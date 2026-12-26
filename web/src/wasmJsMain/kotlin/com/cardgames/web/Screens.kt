@@ -551,6 +551,7 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
                     )
                 }
             }
+            app.pendingSafetyCode?.let { SelectableText { Text(GameplayLocalization.web("safetyCodeCompareWithHostFormat", uiLoc, it)) } }
             SettingsGroup(GameplayLocalization.web("remoteRelayRoomCode", uiLoc)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = room, onValueChange = { room = InviteLinkCodec.roomCodeFromInput(it) }, label = { Text(GameplayLocalization.party("tableCode", uiLoc)) }, singleLine = true, modifier = Modifier.weight(1f))
@@ -649,6 +650,7 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
     override fun onPeerConnected(link: PeerLink, peerId: String) {
         if (session == null && !isCurrent(link)) return link.close()
         hubPeer = peerId
+        if (session == null) app.pendingSafetyCode = (link as? RelayLink)?.safetyCodeFor(peerId)
         onStatus("Connected. Waiting for the host to seat you…")
         link.send(peerId, TableMessage.PeerHello(roomCode = (link as? RelayLink)?.roomCode.orEmpty(), peerId = app.profile.publicKeyHex, displayName = app.profile.displayName, signsBallots = false, isBrowserGuest = true))
         // Mid-match this is the table's new Hub: ask it for this Seat's view.
@@ -657,7 +659,10 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
 
     override fun onPeerDisconnected(link: PeerLink, peerId: String) {
         val s = session
-        if (s != null) s.onDisconnected() else if (isCurrent(link)) onStatus("The host left.")
+        if (s != null) s.onDisconnected() else if (isCurrent(link)) {
+            app.pendingSafetyCode = null
+            onStatus("The host left.")
+        }
     }
 
     override fun onMessage(link: PeerLink, peerId: String, message: TableMessage) {
@@ -677,11 +682,13 @@ private class GuestWiring(val app: WebAppState, val onNoSeat: () -> Unit, val on
                     ?: return onStatus("The host is playing a game this version doesn't know.")
                 session = s
                 app.pendingGuestLink = null
+                app.pendingSafetyCode = null
                 app.open(WebScreen.Table(s))
             }
             is TableMessage.SeatBotTakeover -> if (message.seatIndex == -1) {
                 // Leave the room, so a place stays free for the Player the Seat is waiting for.
                 link.close()
+                app.pendingSafetyCode = null
                 onStatus(if (link is RelayLink) "The host has no free room-code Seat for you." else "The host has no free Bluetooth Seat for you.")
                 onNoSeat()
             }
@@ -812,6 +819,8 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
     var showImport by remember(session) { mutableStateOf(false) }
     var sendCode by remember(session) { mutableStateOf<String?>(null) }
     var pickingNextGame by remember(session) { mutableStateOf(false) }
+    val guestSafetyCode = (session as? GuestSession)?.safetyCode
+    var showSafetyCode by remember(session) { mutableStateOf(false) }
 
     var nowMs by remember { mutableStateOf(Browser.nowMs()) }
     val timer = snap.ruleset.turnTimer
@@ -906,7 +915,11 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 turnTimerTotalSeconds = if (timer.enabled) timer.secondsPerTurn else null,
                 onToggleAfkBot = null,
                 isNetworked = session.isNetworked,
-                onOpenSyncMethods = hub?.let { { it.showConnections = true } },
+                onOpenSyncMethods = when {
+                    hub != null -> ({ hub.showConnections = true })
+                    guestSafetyCode != null -> ({ showSafetyCode = true })
+                    else -> null
+                },
                 onSendTurn = hub?.takeIf { it.turnCodeSeatOnTurn() != null }?.let { h -> { sendCode = h.buildTurnCode() } },
                 onImportTurn = hub?.takeIf { it.turnCodeSeatOnTurn() != null }?.let { { showImport = true } },
                 pendingTurnSyncPrompt = hub?.turnCodeSeatOnTurn() != null,
@@ -931,6 +944,14 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
         )
     }
     if (hub != null && hub.showConnections) ConnectionsDialog(hub) { hub.showConnections = false }
+    if (showSafetyCode && guestSafetyCode != null) {
+        AlertDialog(
+            onDismissRequest = { showSafetyCode = false },
+            confirmButton = { TextButton(onClick = { showSafetyCode = false }) { Text(GameplayLocalization.ui("close", localeCode)) } },
+            title = { Text(GameplayLocalization.web("connections", localeCode)) },
+            text = { SelectableText { Text(GameplayLocalization.web("safetyCodeCompareWithHostFormat", localeCode, guestSafetyCode)) } }
+        )
+    }
     hub?.handoffNotice?.let { msg ->
         AlertDialog(onDismissRequest = { hub.handoffNotice = null }, confirmButton = { TextButton(onClick = { hub.handoffNotice = null }) { Text("OK") } }, text = { SelectableText { Text(GameplayLocalization.status(msg, localeCode)) } })
     }

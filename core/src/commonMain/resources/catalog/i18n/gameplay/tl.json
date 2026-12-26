@@ -3004,6 +3004,7 @@
     "seatFormat": "Upuan %d: %s",
     "switchingToAtThisFormat": "Lilipat sa %s sa susunod na patas na pagkakataon ng upuang ito",
     "safetyCodeCompareItFormat": "Safety code %s: basahin ito nang malakas at ihambing kay %s",
+    "safetyCodeCompareWithHostFormat": "Safety code %s: basahin ito nang malakas at ihambing sa host",
     "createInvite": "Gumawa ng imbitasyon",
     "inviteForFormat": "Imbitasyon para kay %s",
     "theirReplyCode": "Reply code niya",

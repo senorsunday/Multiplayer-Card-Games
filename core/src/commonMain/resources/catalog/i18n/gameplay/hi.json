@@ -3004,6 +3004,7 @@
     "seatFormat": "सीट %d: %s",
     "switchingToAtThisFormat": "इस सीट के अगले सही मौके पर %s पर बदल जाएगा",
     "safetyCodeCompareItFormat": "सुरक्षा कोड %s: इसे %s के साथ बोलकर मिलाएँ",
+    "safetyCodeCompareWithHostFormat": "सुरक्षा कोड %s: इसे होस्ट के साथ बोलकर मिलाएँ",
     "createInvite": "आमंत्रण बनाएँ",
     "inviteForFormat": "%s के लिए आमंत्रण",
     "theirReplyCode": "उनका जवाब कोड",

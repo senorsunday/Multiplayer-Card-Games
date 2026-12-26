@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.SeatConnectionsView
+import com.cardgames.app.network.SafetyCodeToCompare
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.ConnectionKind
@@ -26,6 +27,8 @@ import com.cardgames.core.multiplayer.ConnectionKind
 fun SeatConnectionsDialog(
     view: SeatConnectionsView,
     seats: List<Seat>,
+    /** The safety code for each connected device, by peer ID. */
+    safetyCodes: Map<String, String> = emptyMap(),
     isHub: Boolean,
     onRequestSwitch: (seatIndex: Int, to: ConnectionKind) -> String?,
     botHeldSeats: Set<Int> = emptySet(),
@@ -53,7 +56,8 @@ fun SeatConnectionsDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 for ((seatIdx, kind) in view.connections.entries.sortedBy { it.key }) {
-                    val name = seats.firstOrNull { it.seatIndex == seatIdx }?.displayName ?: GameplayLocalization.app("seatFormat", uiLoc, seatIdx + 1)
+                    val seat = seats.firstOrNull { it.seatIndex == seatIdx }
+                    val name = seat?.displayName ?: GameplayLocalization.app("seatFormat", uiLoc, seatIdx + 1)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("S${seatIdx + 1} · $name", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
@@ -64,6 +68,7 @@ fun SeatConnectionsDialog(
                         view.joinInfo[seatIdx]?.let { info ->
                             Text(GameplayLocalization.app("joinFormat", uiLoc, GameplayLocalization.status(info, uiLoc)), style = MaterialTheme.typography.bodySmall)
                         }
+                        seat?.let { safetyCodes[it.peerId] }?.let { SafetyCodeLine(SafetyCodeToCompare(name, it)) }
                         if (isHub && seatIdx in view.failedSeats) {
                             TextButton(onClick = onRetryFailed) { Text(GameplayLocalization.app("tryThisConnectionAgain", uiLoc)) }
                         }

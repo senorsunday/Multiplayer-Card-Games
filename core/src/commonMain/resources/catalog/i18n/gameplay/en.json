@@ -3004,6 +3004,7 @@
     "seatFormat": "Seat %d: %s",
     "switchingToAtThisFormat": "Switching to %s at this Seat's next Safe Point",
     "safetyCodeCompareItFormat": "Safety code %s: compare it with %s out loud",
+    "safetyCodeCompareWithHostFormat": "Safety code %s: compare it with the host out loud",
     "createInvite": "Create invite",
     "inviteForFormat": "Invite for %s",
     "theirReplyCode": "Their reply code",

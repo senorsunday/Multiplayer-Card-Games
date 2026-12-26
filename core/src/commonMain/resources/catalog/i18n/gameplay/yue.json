@@ -3004,6 +3004,7 @@
     "seatFormat": "座位 %d：%s",
     "switchingToAtThisFormat": "會喺呢個座位下一個安全時機轉去 %s",
     "safetyCodeCompareItFormat": "安全碼 %s：請同 %s 讀出嚟核對",
+    "safetyCodeCompareWithHostFormat": "安全碼 %s：請同房主讀出嚟核對",
     "createInvite": "建立邀請",
     "inviteForFormat": "畀 %s 嘅邀請",
     "theirReplyCode": "對方嘅回覆代碼",

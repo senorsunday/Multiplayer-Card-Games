@@ -3004,6 +3004,7 @@
     "seatFormat": "Platz %d: %s",
     "switchingToAtThisFormat": "Wechsel zum nächsten fairen Zeitpunkt: %s",
     "safetyCodeCompareItFormat": "Sicherheitscode %s: Lest ihn euch gegenseitig laut vor und vergleicht (mit %s)",
+    "safetyCodeCompareWithHostFormat": "Sicherheitscode %s: Vergleiche ihn laut mit dem Gastgeber",
     "createInvite": "Einladung erstellen",
     "inviteForFormat": "Einladung für %s",
     "theirReplyCode": "Antwortcode der anderen Person",

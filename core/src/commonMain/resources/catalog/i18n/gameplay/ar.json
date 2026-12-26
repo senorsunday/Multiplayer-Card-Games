@@ -3004,6 +3004,7 @@
     "seatFormat": "المقعد %d: %s",
     "switchingToAtThisFormat": "سيتم الانتقال إلى %s في أقرب وقت عادل لهذا المقعد",
     "safetyCodeCompareItFormat": "رمز الأمان %s: قارنه بصوت مسموع مع %s",
+    "safetyCodeCompareWithHostFormat": "رمز الأمان %s: قارنه بصوت مسموع مع المضيف",
     "createInvite": "إنشاء دعوة",
     "inviteForFormat": "دعوة إلى %s",
     "theirReplyCode": "رمز رد اللاعب",

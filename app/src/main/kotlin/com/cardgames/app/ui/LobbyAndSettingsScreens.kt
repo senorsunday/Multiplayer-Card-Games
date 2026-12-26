@@ -24,6 +24,7 @@ import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.MultiplayerRoomState
 import com.cardgames.app.network.NetworkSettings
 import com.cardgames.app.network.lobbyPlayModes
+import com.cardgames.app.network.safetyCodesToCompare
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
@@ -58,6 +59,7 @@ fun LobbySetupScreen(
     pausedMatchesForPreset: List<PausedMatchSnapshot> = emptyList(),
     onResumePausedMatch: (PausedMatchSnapshot) -> Unit = {},
     roomState: MultiplayerRoomState = MultiplayerRoomState(),
+    safetyCodes: Map<String, String> = emptyMap(),
     onHostP2pRoom: (Ruleset, PlayMode, Int, Boolean) -> Unit = { _, _, _, _ -> },
     onLeaveP2pRoom: () -> Unit = {},
     /** Players the Host can hand the lobby to, as peer ID to name (empty hides the control). */
@@ -673,6 +675,7 @@ fun LobbySetupScreen(
                                         }
                                     }
                                 }
+                                SafetyCodeLines(safetyCodesToCompare(roomState, safetyCodes))
                                 if (roomState.isActive) {
                                     HostTransferMenu(hostTransferTargets, activeLocale.code, onTransferHost = onTransferHost)
                                     val cannotVote = roomState.connectedPeers.filterKeys { it in roomState.peersWithoutBallots }.values

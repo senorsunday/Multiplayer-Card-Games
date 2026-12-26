@@ -3004,6 +3004,7 @@
     "seatFormat": "Місце %d: %s",
     "switchingToAtThisFormat": "У наступний чесний момент для цього місця з'єднання зміниться на: %s",
     "safetyCodeCompareItFormat": "Код безпеки: %s. Звірте його вголос. З ким: %s",
+    "safetyCodeCompareWithHostFormat": "Код безпеки: %s. Звірте його вголос із ведучим",
     "createInvite": "Створити запрошення",
     "inviteForFormat": "Запрошення для гравця %s",
     "theirReplyCode": "Код відповіді гравця",

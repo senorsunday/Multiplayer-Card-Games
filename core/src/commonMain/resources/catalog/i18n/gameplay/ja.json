@@ -3004,6 +3004,7 @@
     "seatFormat": "席 %d: %s",
     "switchingToAtThisFormat": "この席の次の安全なタイミングで%sに切り替えます",
     "safetyCodeCompareItFormat": "安全コード %s: %sさんと声に出して照合してください",
+    "safetyCodeCompareWithHostFormat": "安全コード %s: ホストと声に出して照合してください",
     "createInvite": "招待を作成",
     "inviteForFormat": "%sさんへの招待",
     "theirReplyCode": "相手の返信コード",

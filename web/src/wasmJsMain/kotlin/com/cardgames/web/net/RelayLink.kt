@@ -1,12 +1,12 @@
 package com.cardgames.web.net
 
 import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.crypto.SafetyCode
 import com.cardgames.core.crypto.hexToBytes
 import com.cardgames.core.crypto.toHex
 import com.cardgames.core.model.PlayerProfile
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.platform.Base64Url
-import com.cardgames.core.platform.Digests
 import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
@@ -268,7 +268,7 @@ class RelayLink(
             peerKeys.put(from, keyId)?.takeIf { it != keyId }?.let { forgetKey(it) }
             peerPubs[from] = remotePub
             seenIds.remove(from); highestId.remove(from)
-            safetyCodes[from] = safetyCode(localPeerId, localPub, from, remotePub)
+            safetyCodes[from] = SafetyCode.of(localPeerId, localPub, from, remotePub)
             if (from !in sentKx) initiateKeyExchange(from)
             if (connected.add(from) && speaksForTable(from)) listener.onPeerConnected(this, from)
             pendingOutbound.remove(from)?.forEach { enqueueSend(from, it) }
@@ -471,18 +471,6 @@ class RelayLink(
         private const val FRAGMENT_TTL_MS = 30_000.0
         private const val MAX_EARLY_FRAMES = 8
         private const val EARLY_DATA_TTL_MS = 10_000.0
-
-        /** Same 6-digit Short Authentication String as the Android app, for comparing out loud. */
-        fun safetyCode(idA: String, pubA: String, idB: String, pubB: String): String {
-            val (fId, fPub, sId, sPub) = if (idA <= idB) listOf(idA, pubA, idB, pubB) else listOf(idB, pubB, idA, pubA)
-            val material = "MCG-SAS-V1:".encodeToByteArray() + fId.encodeToByteArray() + byteArrayOf(0) +
-                fPub.encodeToByteArray() + byteArrayOf(0) + sId.encodeToByteArray() + byteArrayOf(0) + sPub.encodeToByteArray()
-            val h = Digests.sha256(material)
-            val num = (((h[0].toInt() and 0x7F) shl 24) or ((h[1].toInt() and 0xFF) shl 16) or
-                ((h[2].toInt() and 0xFF) shl 8) or (h[3].toInt() and 0xFF)) % 1_000_000
-            val padded = num.toString().padStart(6, '0')
-            return "${padded.substring(0, 3)}-${padded.substring(3, 6)}"
-        }
     }
 }
 

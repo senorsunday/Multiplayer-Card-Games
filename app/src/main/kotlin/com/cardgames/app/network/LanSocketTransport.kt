@@ -205,7 +205,7 @@ class LanSocketTransport(
     override val localPeerId: String,
     private val displayName: String,
     private val localPrivateKeyHex: String
-) : PeerTransport {
+) : PeerTransport, SafetyCodeSource {
 
     companion object {
         /** Closes LAN sockets whose whole handshake runs past its deadline. Shared, daemon. */
@@ -294,6 +294,14 @@ class LanSocketTransport(
 
     /** Returns the 6-digit Short Authentication String (`XXX-XXX`) for an authenticated LAN peer, if connected. */
     fun safetyCodeForPeer(peerId: String): String? = peerConnections[peerId]?.safetyCode
+
+    override fun safetyCodes(): Map<String, String> = peerConnections.mapValues { it.value.safetyCode }
+
+    override fun setSafetyCodesListener(listener: () -> Unit) {
+        safetyCodesListener = listener
+    }
+
+    @Volatile private var safetyCodesListener: () -> Unit = {}
 
     @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
@@ -621,6 +629,7 @@ class LanSocketTransport(
                     // below throws, and the finally block must still remove this peer.
                     registeredConnection = connection
                     pendingSockets.remove(socket)
+                    safetyCodesListener()
 
                     // Clear handshake timeout once authenticated peer loop starts
                     socket.soTimeout = 0
@@ -660,8 +669,9 @@ class LanSocketTransport(
                     val dropped = registeredConnection
                     if (dropped != null) {
                         dropped.writer.shutdownNow()
-                        if (peerConnections.remove(dropped.peerId, dropped) && running) {
-                            disconnectListener?.invoke(dropped.peerId)
+                        if (peerConnections.remove(dropped.peerId, dropped)) {
+                            safetyCodesListener()
+                            if (running) disconnectListener?.invoke(dropped.peerId)
                         }
                     }
                     runCatching { socket.close() }
@@ -745,6 +755,7 @@ class LanSocketTransport(
             peerConnections.clear()
             current
         }
+        safetyCodesListener()
         lastHostAddress = null
         lastHostPort = -1
         pinnedHostPeerId = null
