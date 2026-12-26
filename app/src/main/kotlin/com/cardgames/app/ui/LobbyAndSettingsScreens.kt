@@ -2312,7 +2312,13 @@ fun ProfileStatsAndSettingsScreen(
                                 }
                                 val uriHandler = LocalUriHandler.current
                                 OutlinedButton(
-                                    // A device without a browser has nothing to open it with.
+                                    // A device without a browser has nothing to open these with.
+                                    onClick = { runCatching { uriHandler.openUri(ProjectLinks.REPOSITORY) } },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) {
+                                    Text(GameplayLocalization.app("sourceCode", uiLoc))
+                                }
+                                OutlinedButton(
                                     onClick = { runCatching { uriHandler.openUri(ProjectLinks.REPORT_PROBLEM) } },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {

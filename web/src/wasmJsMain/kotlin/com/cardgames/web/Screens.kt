@@ -1214,6 +1214,11 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                     Spacer(Modifier.width(6.dp))
                     Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
                 }
+                TextButton(onClick = { Browser.openUrl(ProjectLinks.REPOSITORY) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(GameplayLocalization.app("sourceCode", lang))
+                    Spacer(Modifier.width(6.dp))
+                    Icon(AppIcons.OpenInNew, contentDescription = GameplayLocalization.web("opensInANew", lang), modifier = Modifier.size(16.dp))
+                }
                 TextButton(onClick = { Browser.openUrl(ProjectLinks.REPORT_PROBLEM) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(GameplayLocalization.app("reportProblem", lang))
                     Spacer(Modifier.width(6.dp))

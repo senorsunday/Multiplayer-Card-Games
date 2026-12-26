@@ -25,6 +25,7 @@
   "updates": "Die App aktualisiert sich nicht selbst, außer du hast sie über apt installiert. Neue Versionen findest du hier; deine gespeicherten Spiele bleiben erhalten, wenn du sie über die alte installierst.",
   "saves": "Gespeicherte Spiele und deine Spieler-ID werden in der App und im Browser getrennt aufbewahrt.",
   "versions": "Alle Versionen und Prüfsummen",
+  "source": "Quellcode",
   "privacy": "Datenschutzerklärung",
   "licenses": "Lizenzen",
   "notOut": "Die erste Version ist noch nicht erschienen. <a href=\"../\">Spiele so lange im Browser</a>.",
