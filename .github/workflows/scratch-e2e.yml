@@ -1,0 +1,59 @@
+name: Scratch browser tests
+on:
+  push:
+    branches: [ claude/browser-tests-scratch ]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-e2e
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: web/build/dist/wasmJs/productionExecutable
+          key: scratch-site-67c706e
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: ./gradlew :web:wasmJsBrowserDistribution && rm -f web/build/dist/wasmJs/productionExecutable/*.map
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+          retention-days: 1
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        only:
+          - 'stats --project=webkit --repeat-each=6 --retries=0'
+          - 'stats --project=chromium --repeat-each=6 --retries=0'
+          - 'rooms hosted --project=webkit --repeat-each=3 --retries=0'
+          - 'rooms hosted --project=chromium --repeat-each=3 --retries=0'
+          - '--project=webkit'
+          - '--project=chromium'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.24', cache: false }
+      - working-directory: web/e2e
+        run: |
+          npm ci
+          time npx playwright install --with-deps --only-shell chromium webkit > /dev/null
+          time SCRATCH=1 npx playwright test ${{ matrix.only }}

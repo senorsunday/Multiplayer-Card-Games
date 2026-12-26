@@ -80,3 +80,5 @@ test('a guest who reloads the page gets the same Seat back', async ({ host, gues
   await expectToSee(guest, LEAVE);
   await expect.poll(async () => names(await hand(guest, 'Robin'))).toEqual(before);
 });
+
+test.afterEach(async ({ host, guest }, info) => { if (info.status !== info.expectedStatus) for (const p of [host, guest]) await require('./game').dump(p, info.title); });

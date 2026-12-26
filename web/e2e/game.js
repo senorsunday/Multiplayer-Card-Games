@@ -99,7 +99,9 @@ async function type(page, label, text, held = '') {
       if (await holds()) return;
       await page.waitForTimeout(100);
     }
+    await dump(page, `TYPE ${attempt} ${text} field ${JSON.stringify(field)}`);
   }
+  await dump(page, `TYPEFAIL ${text} field ${JSON.stringify(field)}`);
   throw new Error(`The field "${label}" didn't take "${text}"`);
 }
 
@@ -171,7 +173,14 @@ async function hand(page, player) {
   return heading ? (await find(page, CARD)).filter((card) => card.y > heading.y) : [];
 }
 
+async function dump(page, title) {
+  if (!process.env.SCRATCH) return;
+  const text = await spoken(page).then((all) => all.map((e) => `${e.text.replace(/\n/g, '/')} @${Math.round(e.x)},${Math.round(e.y)}`).join(' | ')).catch(String);
+  console.log('DUMP', title, page.url(), text.slice(0, 5000));
+}
+
 module.exports = {
+  dump,
   CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, openLobby, startTable,
   useTestRelay, hostTable, joinRoom, hand,
 };
