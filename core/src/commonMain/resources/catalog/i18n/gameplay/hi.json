@@ -581,7 +581,10 @@
     "blindEscalationLabel": "ब्लाइंड बढ़ोतरी (पोकर)",
     "everyMinutesFormat": "हर %d मि.",
     "tabletSplitMode": "4-साइड टैबलेट",
-    "leaveWindowDetail": "चल रहे गेम यहाँ सेव नहीं होते, इसलिए विंडो बंद या रीलोड करने पर आप टेबल छोड़ देंगे।"
+    "leaveWindowDetail": "चल रहे गेम यहाँ सेव नहीं होते, इसलिए विंडो बंद या रीलोड करने पर आप टेबल छोड़ देंगे।",
+    "phoneListTitle": "होस्ट का फ़ोन चुनें",
+    "phoneListEmpty": "ब्लूटूथ टेबल होस्ट करने वाले आस-पास के फ़ोन खोजे जा रहे हैं…",
+    "phoneListUnnamed": "बिना नाम का फ़ोन"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "पीयर-टू-पीयर टेबल",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "आप टीवी पार्टी %s में हैं",
     "youLeftRoomFormat": "आपने रूम %s छोड़ दिया",
     "returnToParty": "वापस जाएँ",
-    "dismiss": "हटाएँ"
+    "dismiss": "हटाएँ",
+    "sameRoomBluetooth": "एक ही कमरे में: ब्लूटूथ",
+    "bluetoothJoinHelp": "पास में किसी के Android ऐप में होस्ट की गई ब्लूटूथ टेबल से जुड़ें। न Wi-Fi चाहिए, न इंटरनेट।",
+    "findTheHostsPhone": "होस्ट का फ़ोन खोजें"
   },
   "status": {
     "nearbyNeedsGooglePlay": "आस-पास खेलने के लिए Google Play सेवाएँ चाहिए, जो इस डिवाइस में नहीं हैं। होस्ट से रूम कोड या Wi-Fi आमंत्रण माँगें।",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "%d/%d खुले",
     "noteMeldFormat": "मेल्ड #%d",
     "noteSet": "सेट",
-    "noteRun": "रन"
+    "noteRun": "रन",
+    "chooseTheHostsPhone": "सूची से होस्ट का फ़ोन चुनें…",
+    "noPhoneChosen": "कोई फ़ोन नहीं चुना गया।",
+    "connectingToTheHosts": "होस्ट के फ़ोन से कनेक्ट हो रहा है…",
+    "theHostHasNoBluetooth": "होस्ट के पास आपके लिए ब्लूटूथ वाली कोई खाली सीट नहीं है।",
+    "lostTheBluetoothTrying": "होस्ट से ब्लूटूथ कनेक्शन टूट गया। फिर से कनेक्ट करने की कोशिश हो रही है…",
+    "lostTheBluetoothJoin": "होस्ट से ब्लूटूथ कनेक्शन टूट गया। वापस आने के लिए फिर से जुड़ें।",
+    "theGameGoesOnBluetooth": "खेल आपके बिना चलता रहेगा। आपकी सीट एक मिनट तक रखी जाएगी; वापस आने के लिए होस्ट का फ़ोन फिर से चुनें।"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — वेब टेबल",

@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Blind Escalation (Poker)",
     "everyMinutesFormat": "Every %dm",
     "tabletSplitMode": "4-Side Tablet",
-    "leaveWindowDetail": "Games in progress aren't saved here, so closing or reloading the window leaves the table."
+    "leaveWindowDetail": "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
+    "phoneListTitle": "Choose the host's phone",
+    "phoneListEmpty": "Looking for phones nearby that host a Bluetooth table…",
+    "phoneListUnnamed": "Phone without a name"
   },
   "locale": "en",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "You're in TV party %s",
     "youLeftRoomFormat": "You left room %s",
     "returnToParty": "Return",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "sameRoomBluetooth": "Same-room: Bluetooth",
+    "bluetoothJoinHelp": "Join a Bluetooth table that someone nearby hosts in the Android app. It needs no Wi-Fi and no internet.",
+    "findTheHostsPhone": "Find the host's phone"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Nearby needs Google Play services, which this device doesn't have. Ask the host for a room code or a Wi-Fi invite.",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "%d/%d revealed",
     "noteMeldFormat": "Meld #%d",
     "noteSet": "SET",
-    "noteRun": "RUN"
+    "noteRun": "RUN",
+    "chooseTheHostsPhone": "Choose the host's phone from the list…",
+    "noPhoneChosen": "No phone chosen.",
+    "connectingToTheHosts": "Connecting to the host's phone…",
+    "theHostHasNoBluetooth": "The host has no free Bluetooth Seat for you.",
+    "lostTheBluetoothTrying": "Lost the Bluetooth connection to the host. Trying to reconnect…",
+    "lostTheBluetoothJoin": "Lost the Bluetooth connection to the host. Join again to come back.",
+    "theGameGoesOnBluetooth": "The game goes on without you. Your Seat is held for a minute; choose the host's phone again to come back."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Web Table",

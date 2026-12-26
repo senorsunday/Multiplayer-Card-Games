@@ -581,7 +581,10 @@
     "blindEscalationLabel": "تصعيد الرهانات (بوكر)",
     "everyMinutesFormat": "كل %d د",
     "tabletSplitMode": "جهاز لوحي 4 جهات",
-    "leaveWindowDetail": "لا تُحفظ الألعاب الجارية هنا، لذا فإن إغلاق النافذة أو إعادة تحميلها يعني مغادرة الطاولة."
+    "leaveWindowDetail": "لا تُحفظ الألعاب الجارية هنا، لذا فإن إغلاق النافذة أو إعادة تحميلها يعني مغادرة الطاولة.",
+    "phoneListTitle": "اختر هاتف المضيف",
+    "phoneListEmpty": "جارٍ البحث عن هواتف قريبة تستضيف طاولة بلوتوث…",
+    "phoneListUnnamed": "هاتف بلا اسم"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "طاولة نِدّ لنِدّ",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "أنت في حفلة التلفاز %s",
     "youLeftRoomFormat": "غادرت الغرفة %s",
     "returnToParty": "العودة",
-    "dismiss": "تجاهل"
+    "dismiss": "تجاهل",
+    "sameRoomBluetooth": "في الغرفة نفسها: بلوتوث",
+    "bluetoothJoinHelp": "انضم إلى طاولة بلوتوث يستضيفها شخص قريب منك في تطبيق Android. لا حاجة إلى Wi-Fi ولا إلى الإنترنت.",
+    "findTheHostsPhone": "البحث عن هاتف المضيف"
   },
   "status": {
     "nearbyNeedsGooglePlay": "يتطلب اللعب مع القريبين خدمات Google Play، وهي غير متوفرة على هذا الجهاز. اطلب من المضيف رمز غرفة أو دعوة عبر Wi-Fi.",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "مكشوف %d/%d",
     "noteMeldFormat": "تشكيلة #%d",
     "noteSet": "مجموعة",
-    "noteRun": "متتالية"
+    "noteRun": "متتالية",
+    "chooseTheHostsPhone": "اختر هاتف المضيف من القائمة…",
+    "noPhoneChosen": "لم يتم اختيار أي هاتف.",
+    "connectingToTheHosts": "جارٍ الاتصال بهاتف المضيف…",
+    "theHostHasNoBluetooth": "لا يوجد لدى المضيف مقعد بلوتوث شاغر لك.",
+    "lostTheBluetoothTrying": "انقطع اتصال البلوتوث بالمضيف. جارٍ محاولة إعادة الاتصال…",
+    "lostTheBluetoothJoin": "انقطع اتصال البلوتوث بالمضيف. انضم مجددًا للعودة.",
+    "theGameGoesOnBluetooth": "ستستمر اللعبة من دونك. مقعدك محجوز لمدة دقيقة؛ اختر هاتف المضيف مجددًا للعودة."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — طاولة الويب",

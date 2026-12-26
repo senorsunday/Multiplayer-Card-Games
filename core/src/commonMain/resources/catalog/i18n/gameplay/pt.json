@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Aumento de blinds (Pôquer)",
     "everyMinutesFormat": "A cada %d min",
     "tabletSplitMode": "Tablet 4 lados",
-    "leaveWindowDetail": "As partidas em andamento não são salvas aqui: fechar ou recarregar a janela tira você da mesa."
+    "leaveWindowDetail": "As partidas em andamento não são salvas aqui: fechar ou recarregar a janela tira você da mesa.",
+    "phoneListTitle": "Escolha o celular do anfitrião",
+    "phoneListEmpty": "Procurando celulares por perto com uma mesa Bluetooth…",
+    "phoneListUnnamed": "Celular sem nome"
   },
   "locale": "pt",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Você está na festa na TV %s",
     "youLeftRoomFormat": "Você saiu da sala %s",
     "returnToParty": "Voltar",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "sameRoomBluetooth": "Na mesma sala: Bluetooth",
+    "bluetoothJoinHelp": "Entre em uma mesa Bluetooth que alguém por perto criou no app para Android. Não precisa de Wi-Fi nem de Internet.",
+    "findTheHostsPhone": "Encontrar o celular do anfitrião"
   },
   "status": {
     "nearbyNeedsGooglePlay": "A conexão Por perto precisa do Google Play Services, que este dispositivo não tem. Peça ao anfitrião um código da sala ou um convite por Wi-Fi.",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "%d/%d reveladas",
     "noteMeldFormat": "Combinação #%d",
     "noteSet": "TRINCA",
-    "noteRun": "SEQUÊNCIA"
+    "noteRun": "SEQUÊNCIA",
+    "chooseTheHostsPhone": "Escolha o celular do anfitrião na lista…",
+    "noPhoneChosen": "Nenhum celular escolhido.",
+    "connectingToTheHosts": "Conectando ao celular do anfitrião…",
+    "theHostHasNoBluetooth": "O anfitrião não tem nenhum lugar Bluetooth livre para você.",
+    "lostTheBluetoothTrying": "A conexão Bluetooth com o anfitrião foi perdida. Tentando reconectar…",
+    "lostTheBluetoothJoin": "A conexão Bluetooth com o anfitrião foi perdida. Entre de novo para voltar.",
+    "theGameGoesOnBluetooth": "A partida continua sem você. Seu lugar fica reservado por um minuto; escolha o celular do anfitrião de novo para voltar."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa web",

@@ -581,7 +581,10 @@
     "blindEscalationLabel": "升盲間隔（撲克）",
     "everyMinutesFormat": "每 %d 分鐘",
     "tabletSplitMode": "四面平板模式",
-    "leaveWindowDetail": "進行中嘅遊戲唔會喺度儲存，閂咗或者重新載入視窗就會離開牌枱。"
+    "leaveWindowDetail": "進行中嘅遊戲唔會喺度儲存，閂咗或者重新載入視窗就會離開牌枱。",
+    "phoneListTitle": "揀房主部手機",
+    "phoneListEmpty": "搵緊附近開咗藍牙牌枱嘅手機…",
+    "phoneListUnnamed": "未命名嘅手機"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "點對點牌枱",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "你喺電視派對 %s 入面",
     "youLeftRoomFormat": "你離開咗房間 %s",
     "returnToParty": "返回",
-    "dismiss": "略過"
+    "dismiss": "略過",
+    "sameRoomBluetooth": "同一間房：藍牙",
+    "bluetoothJoinHelp": "加入附近有人喺 Android 應用程式開嘅藍牙牌枱。唔使 Wi-Fi，亦唔使上網。",
+    "findTheHostsPhone": "搵房主部手機"
   },
   "status": {
     "nearbyNeedsGooglePlay": "「附近」功能要有 Google Play 服務，但呢部裝置冇。請問房主攞房碼或者 Wi-Fi 邀請。",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "已打開%d/%d",
     "noteMeldFormat": "組合 #%d",
     "noteSet": "同點組",
-    "noteRun": "順子"
+    "noteRun": "順子",
+    "chooseTheHostsPhone": "請喺清單揀房主部手機…",
+    "noPhoneChosen": "冇揀到手機。",
+    "connectingToTheHosts": "連接緊房主部手機…",
+    "theHostHasNoBluetooth": "房主冇藍牙空位可以畀你。",
+    "lostTheBluetoothTrying": "同房主嘅藍牙連線斷咗。試緊重新連線…",
+    "lostTheBluetoothJoin": "同房主嘅藍牙連線斷咗。想返嚟就再加入一次。",
+    "theGameGoesOnBluetooth": "遊戲會喺你離開之後繼續。你個座位會留一分鐘；想返嚟就再揀房主部手機。"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — 網頁牌枱",

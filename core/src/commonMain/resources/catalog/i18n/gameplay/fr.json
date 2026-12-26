@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Hausse des blinds (Poker)",
     "everyMinutesFormat": "Toutes les %d min",
     "tabletSplitMode": "Tablette 4 côtés",
-    "leaveWindowDetail": "Les parties en cours ne sont pas enregistrées ici : fermer ou recharger la fenêtre vous fait quitter la table."
+    "leaveWindowDetail": "Les parties en cours ne sont pas enregistrées ici : fermer ou recharger la fenêtre vous fait quitter la table.",
+    "phoneListTitle": "Choisissez le téléphone de l'hôte",
+    "phoneListEmpty": "Recherche des téléphones à proximité qui hébergent une table Bluetooth…",
+    "phoneListUnnamed": "Téléphone sans nom"
   },
   "locale": "fr",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Vous êtes dans la soirée télé %s",
     "youLeftRoomFormat": "Vous avez quitté le salon %s",
     "returnToParty": "Revenir",
-    "dismiss": "Ignorer"
+    "dismiss": "Ignorer",
+    "sameRoomBluetooth": "Même pièce : Bluetooth",
+    "bluetoothJoinHelp": "Rejoignez une table Bluetooth créée par quelqu'un à proximité dans l'appli Android. Ni Wi-Fi ni Internet ne sont nécessaires.",
+    "findTheHostsPhone": "Trouver le téléphone de l'hôte"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Le mode « À proximité » nécessite les services Google Play, absents de cet appareil. Demandez à l'hôte un code de salon ou une invitation Wi-Fi.",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "%d/%d dévoilées",
     "noteMeldFormat": "Combinaison #%d",
     "noteSet": "BRELAN",
-    "noteRun": "SUITE"
+    "noteRun": "SUITE",
+    "chooseTheHostsPhone": "Choisissez le téléphone de l'hôte dans la liste…",
+    "noPhoneChosen": "Aucun téléphone choisi.",
+    "connectingToTheHosts": "Connexion au téléphone de l'hôte…",
+    "theHostHasNoBluetooth": "L'hôte n'a plus de place Bluetooth libre pour vous.",
+    "lostTheBluetoothTrying": "La connexion Bluetooth avec l'hôte a été perdue. Tentative de reconnexion…",
+    "lostTheBluetoothJoin": "La connexion Bluetooth avec l'hôte a été perdue. Rejoignez la table à nouveau pour revenir.",
+    "theGameGoesOnBluetooth": "La partie continue sans vous. Votre place est réservée une minute ; choisissez à nouveau le téléphone de l'hôte pour revenir."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Table web",

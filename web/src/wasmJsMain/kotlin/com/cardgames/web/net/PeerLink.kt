@@ -11,10 +11,18 @@ interface LinkListener {
     fun onStatus(link: PeerLink, status: String) {}
 }
 
-/** One live transport this browser holds (the relay socket, or one WebRTC data channel). */
+/** One live transport this browser holds (the relay socket, a WebRTC data channel, or a Bluetooth connection). */
 interface PeerLink {
     val kind: ConnectionKind
     val linkId: String
+
+    /** What a guest reads when the host can't be reached any more. */
+    val lostNotice: String
+        get() = "Lost the connection to the host. Your Seat is held for a minute; rejoin with the same invite."
+
+    /** What leaving the table means for a guest. */
+    val leavingNotice: String
+        get() = "The game goes on without you. You'd need a new invite from the host to come back."
     fun connectedPeers(): Set<String>
     fun send(peerId: String, message: TableMessage)
     fun close()

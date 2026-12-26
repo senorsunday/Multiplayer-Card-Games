@@ -581,7 +581,10 @@
     "blindEscalationLabel": "블라인드 상승 (포커)",
     "everyMinutesFormat": "%d분마다",
     "tabletSplitMode": "4면 태블릿",
-    "leaveWindowDetail": "진행 중인 게임은 여기에 저장되지 않으므로 창을 닫거나 새로고침하면 테이블에서 나가게 됩니다."
+    "leaveWindowDetail": "진행 중인 게임은 여기에 저장되지 않으므로 창을 닫거나 새로고침하면 테이블에서 나가게 됩니다.",
+    "phoneListTitle": "호스트의 휴대폰 선택",
+    "phoneListEmpty": "블루투스 테이블을 연 가까운 휴대폰을 찾는 중…",
+    "phoneListUnnamed": "이름 없는 휴대폰"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "P2P 테이블",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "TV 파티 %s에 참가 중입니다",
     "youLeftRoomFormat": "방 %s에서 나왔습니다",
     "returnToParty": "돌아가기",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "sameRoomBluetooth": "같은 공간: 블루투스",
+    "bluetoothJoinHelp": "가까이 있는 사람이 Android 앱에서 연 블루투스 테이블에 참가합니다. Wi-Fi도 인터넷도 필요 없습니다.",
+    "findTheHostsPhone": "호스트의 휴대폰 찾기"
   },
   "status": {
     "nearbyNeedsGooglePlay": "근거리 연결에는 Google Play 서비스가 필요하지만 이 기기에는 없습니다. 호스트에게 방 코드나 Wi-Fi 초대를 요청하세요.",
@@ -3575,7 +3581,14 @@
     "noteRevealedFormat": "%d/%d장 공개",
     "noteMeldFormat": "멜드 #%d",
     "noteSet": "세트",
-    "noteRun": "런"
+    "noteRun": "런",
+    "chooseTheHostsPhone": "목록에서 호스트의 휴대폰을 선택하세요…",
+    "noPhoneChosen": "휴대폰을 선택하지 않았습니다.",
+    "connectingToTheHosts": "호스트의 휴대폰에 연결하는 중…",
+    "theHostHasNoBluetooth": "블루투스로 참가할 수 있는 빈 좌석이 없습니다.",
+    "lostTheBluetoothTrying": "호스트와의 블루투스 연결이 끊겼습니다. 다시 연결하는 중…",
+    "lostTheBluetoothJoin": "호스트와의 블루투스 연결이 끊겼습니다. 돌아오려면 다시 참가하세요.",
+    "theGameGoesOnBluetooth": "게임은 나 없이 계속됩니다. 좌석을 1분간 비워 두니 돌아오려면 호스트의 휴대폰을 다시 선택하세요."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — 웹 테이블",
