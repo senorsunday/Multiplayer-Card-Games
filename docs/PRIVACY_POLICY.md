@@ -1,7 +1,7 @@
 # Privacy Policy — Multiplayer Card Games
 
 **Effective Date:** December 2026  
-**Developer:** `[DEVELOPER_NAME]`  
+**Developer:** Alex Palson  
 **App Package:** `com.cardgames.app`  
 **Contact Email:** [multiplayercardgames+github@gmail.com](mailto:multiplayercardgames%2Bgithub@gmail.com)  
 **Source Repository:** https://github.com/senorsunday/Multiplayer-Card-Games
@@ -95,6 +95,6 @@ We may update this Privacy Policy if app features or legal requirements change. 
 ## 8. Contact Us
 
 For privacy questions or support requests, please contact:
-- **Developer:** `[DEVELOPER_NAME]`
+- **Developer:** Alex Palson
 - **Email:** [multiplayercardgames+github@gmail.com](mailto:multiplayercardgames%2Bgithub@gmail.com)
 - **GitHub Issues:** https://github.com/senorsunday/Multiplayer-Card-Games/issues

@@ -9,7 +9,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
 - [ ] **Verify Application ID availability (`com.cardgames.app`):**
   > **IMPORTANT:** Generic package names like `com.cardgames.app` are frequently already claimed on Google Play. Before your first AAB upload, create the app entry in Play Console or test uploading an internal-track AAB. If `com.cardgames.app` is taken, update `applicationId` in `app/build.gradle.kts` (for example, `io.github.senorsunday.cardgames`) **and** update the package name listed in [PRIVACY_POLICY.md](./PRIVACY_POLICY.md), [privacy-policy.html](./pages/privacy-policy.html), and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
 - [ ] **Check the contact details** in all three copies of the privacy policy:
-  - The developer name must match your Play Console developer display name. Replace `[DEVELOPER_NAME]` wherever it still appears.
+  - The policy names **Alex Palson** as the developer. Your Play Console developer display name must match it.
   - Each place has its own contact address, so you can tell where a message came from. They all reach the `multiplayercardgames@gmail.com` inbox, because Gmail ignores the plus sign and what follows it:
 
     | Where people see it | Address |
