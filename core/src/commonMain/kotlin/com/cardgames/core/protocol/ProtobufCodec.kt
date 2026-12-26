@@ -4,8 +4,11 @@ import com.cardgames.core.platform.ByteArrayOutputStream
 import com.cardgames.core.crypto.*
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.storage.AcceptedTurnReplyGuard
 import com.cardgames.core.storage.CompendiumRestoreState
+import com.cardgames.core.storage.HostedSeat
+import com.cardgames.core.storage.HostedTable
 import com.cardgames.core.storage.PausedMatchSnapshot
 
 /**
@@ -1543,9 +1546,74 @@ object PausedMatchProtobufCodec {
                         writeSInt32(4, guard.turnSequence, writeDefault = true)
                     }
                 }
+                m.hosted?.let { table -> writeMessage(22) { writeHostedTable(table) } }
             }
         }
     }.toByteArray()
+
+    private fun ProtoWriter.writeHostedTable(table: HostedTable) {
+        for (seat in table.seats) {
+            writeMessage(1) {
+                writeInt32(1, seat.seatIndex)
+                writeString(2, seat.connection.name)
+                writeString(3, seat.playerKey)
+                writeBool(4, !seat.isKeyProven)
+                writeBool(5, !seat.hasJoined)
+                writeBool(6, seat.isAiHolding)
+            }
+        }
+        writeString(2, table.roomCode)
+        writeString(3, table.hostToken)
+    }
+
+    private fun readHostedTable(r: ProtoReader): HostedTable {
+        val seats = mutableListOf<HostedSeat>()
+        var roomCode = ""
+        var hostToken = ""
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> {
+                    val seat = readHostedSeat(r.readSubReader())
+                    if (seats.size < MAX_PAUSED_SEATS) seats += seat
+                }
+                2 -> roomCode = r.readString()
+                3 -> hostToken = r.readString()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return HostedTable(seats, roomCode, hostToken)
+    }
+
+    /** Fails on a connection it doesn't know: guessing one could show a Player's hand to someone else. */
+    private fun readHostedSeat(r: ProtoReader): HostedSeat {
+        var seatIndex = 0
+        var connection = ""
+        var playerKey = ""
+        var isUnproven = false
+        var isWaiting = false
+        var isAiHolding = false
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> seatIndex = r.readInt32()
+                2 -> connection = r.readString()
+                3 -> playerKey = r.readString()
+                4 -> isUnproven = r.readBool()
+                5 -> isWaiting = r.readBool()
+                6 -> isAiHolding = r.readBool()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return HostedSeat(
+            seatIndex = seatIndex,
+            connection = ConnectionKind.valueOf(connection),
+            playerKey = playerKey,
+            isKeyProven = !isUnproven,
+            hasJoined = !isWaiting,
+            isAiHolding = isAiHolding
+        )
+    }
 
     private const val MAX_PAUSED_MATCHES = 64
     private const val MAX_PAUSED_SEATS = 64
@@ -1587,6 +1655,7 @@ object PausedMatchProtobufCodec {
         var turnSeqHighWater = 0
         var acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
         var gameCarry = ""
+        var hosted: HostedTable? = null
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1660,6 +1729,7 @@ object PausedMatchProtobufCodec {
                 }
                 18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
                 21 -> gameCarry = r.readString().take(TableMessageProtobufCodec.MAX_GAME_CARRY_CHARS)
+                22 -> hosted = readHostedTable(r.readSubReader())
                 19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
                 20 -> {
                     val sub = r.readSubReader()
@@ -1707,7 +1777,8 @@ object PausedMatchProtobufCodec {
             compendiumState = compendiumState,
             turnSequenceHighWaterMark = turnSeqHighWater,
             acceptedTurnReplyGuard = acceptedTurnReplyGuard,
-            gameCarry = gameCarry
+            gameCarry = gameCarry,
+            hosted = hosted
         )
     }
 }

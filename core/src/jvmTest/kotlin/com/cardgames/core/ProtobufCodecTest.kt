@@ -2,7 +2,10 @@ package com.cardgames.core
 
 import com.cardgames.core.crypto.*
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.protocol.*
+import com.cardgames.core.storage.HostedSeat
+import com.cardgames.core.storage.HostedTable
 import com.cardgames.core.storage.PausedMatchSnapshot
 import org.junit.Assert.*
 import org.junit.Test
@@ -152,6 +155,37 @@ class ProtobufCodecTest {
         val bytes = PausedMatchProtobufCodec.encodeList(snapshots)
         val decoded = PausedMatchProtobufCodec.decodeList(bytes)
         assertEquals(snapshots, decoded)
+    }
+
+    @Test
+    fun savedMatchKeepsWhoSitsWhereAtATableWithOtherDevices() {
+        val match = PausedMatchSnapshot("m-1", "MCG1:hearts", "trick-taking", "hearts", FairPlayMode.PRIVATE_SHUFFLING, 2, 1L)
+        val hosted = match.copy(
+            hosted = HostedTable(
+                seats = listOf(
+                    HostedSeat(0, ConnectionKind.PASS_AND_PLAY),
+                    HostedSeat(1, ConnectionKind.RELAY_ROOM_CODE, playerKey = "ab".repeat(32), isAiHolding = true),
+                    HostedSeat(2, ConnectionKind.BROWSER_DIRECT_INVITE, playerKey = "cd".repeat(32), isKeyProven = false),
+                    HostedSeat(3, ConnectionKind.RELAY_ROOM_CODE, hasJoined = false)
+                ),
+                roomCode = "A7K9P2",
+                hostToken = "t0ken"
+            )
+        )
+        assertEquals(listOf(hosted), PausedMatchProtobufCodec.decodeList(PausedMatchProtobufCodec.encodeList(listOf(hosted))))
+        // Everyone on this screen is a different thing from a table whose connections were lost.
+        assertEquals(null, PausedMatchProtobufCodec.decodeList(PausedMatchProtobufCodec.encodeList(listOf(match))).single().hosted)
+    }
+
+    @Test
+    fun savedMatchWithAnUnknownConnectionIsRefusedInsteadOfGuessed() {
+        val bytes = ProtoWriter().apply {
+            writeMessage(1) {
+                writeString(1, "m-1")
+                writeMessage(22) { writeMessage(1) { writeString(2, "CARRIER_PIGEON") } }
+            }
+        }.toByteArray()
+        assertThrows(IllegalArgumentException::class.java) { PausedMatchProtobufCodec.decodeList(bytes) }
     }
 
     @Test

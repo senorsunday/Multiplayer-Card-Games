@@ -5,7 +5,7 @@ import com.cardgames.core.storage.PausedMatchSnapshot
 import kotlin.io.encoding.Base64
 
 /**
- * Unfinished Matches played on this screen, kept in localStorage in the format the Android app saves
+ * Unfinished Matches whose Hub is this browser, kept in localStorage in the format the Android app saves
  * them in. Each has a key of its own, so two tabs with a game each don't overwrite one another.
  */
 object SavedMatches {
@@ -15,6 +15,9 @@ object SavedMatches {
 
     /** The saved Matches, latest first. One that can't be read is left out. */
     fun all(): List<PausedMatchSnapshot> = keys().mapNotNull(::read).sortedByDescending { it.savedAtEpochMs }
+
+    /** The Match as last saved, by whichever tab played it. */
+    fun find(matchId: String): PausedMatchSnapshot? = read(PREFIX + matchId)
 
     /** False when this browser refuses to store it. When there are too many, the oldest makes room. */
     fun save(match: PausedMatchSnapshot): Boolean {

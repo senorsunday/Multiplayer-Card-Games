@@ -22,6 +22,8 @@ import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.storage.HostedSeat
+import com.cardgames.core.storage.HostedTable
 import com.cardgames.core.table.toggleSelection
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
@@ -235,6 +237,8 @@ class HubSession(
     var relayRoomCode by mutableStateOf<String?>(null)
         private set
     var relayError by mutableStateOf<String?>(null)
+    /** Why the room code isn't the one the Players had, until the Hub has seen it. */
+    var roomNotice by mutableStateOf<String?>(null)
     /** Something the Hub should know about who joined a Seat, shown with the Seats' connections. */
     var joinNotice by mutableStateOf<String?>(null)
         private set
@@ -247,6 +251,8 @@ class HubSession(
     private var relayClaim: RelayLink.RoomClaim? = null
     private var relayReclaims = 0
     private var relayRetryAtMs: Long? = null
+    /** The room a saved table is going back to (empty if it had none), until the relay answers. */
+    private var returningToRoom: String? = null
     /** Relay peers watching without a Seat, such as a TV. They get a Spectator's view and can't move. */
     private val spectators = linkedSetOf<String>()
 
@@ -279,6 +285,7 @@ class HubSession(
 
     override fun changed() {
         syncTurnReplyNotice()
+        livePlayers = greeted.size
         super.changed()
     }
     private val rtcLinks = linkedMapOf<Int, RtcLink>()
@@ -306,18 +313,57 @@ class HubSession(
     var isSaved by mutableStateOf(false)
         private set
 
-    /**
-     * Saves the Match, or drops its saved copy when it can't go on from one: a finished Match, or a table
-     * with Players on other devices, whose connections a saved Match doesn't keep.
-     */
+    /** How many Players on other devices are connected right now. */
+    private var livePlayers by mutableStateOf(0)
+
+    /** Saves the Match, or drops its saved copy once it is finished. */
     private fun keepMatch() {
         val store = savedMatches ?: return
-        isSaved = if (isNetworked || isMatchOver) {
+        isSaved = if (isMatchOver) {
             store.remove(controller.matchId)
             false
         } else {
-            store.save(controller.exportPausedSnapshot(Browser.nowMs().toLong()))
+            val match = controller.exportPausedSnapshot(Browser.nowMs().toLong())
+            store.save(if (isNetworked) match.copy(hosted = hostedTable()) else match)
         }
+    }
+
+    private fun hostedTable() = HostedTable(
+        seats = switcher.currentConnections().map { (seat, kind) ->
+            HostedSeat(
+                seatIndex = seat,
+                connection = kind,
+                playerKey = seatOwner[seat].orEmpty(),
+                isKeyProven = seat !in unprovenOwners,
+                hasJoined = seat !in awaitingFirstJoin,
+                isAiHolding = seat in controller.botHeldSeats
+            )
+        },
+        roomCode = relayClaim?.roomCode.orEmpty(),
+        hostToken = relayClaim?.token.orEmpty()
+    )
+
+    /**
+     * Takes [table] up again after its page closed. Each Seat still belongs to the same Player. One who
+     * was connected gets the usual hold to come back, and the relay room is taken back under its old code.
+     * A direct invite's channel is gone for good, so its Player needs a new invite.
+     */
+    fun returnTo(table: HostedTable) {
+        val now = Browser.nowMs()
+        for (saved in table.seats) {
+            val seat = saved.seatIndex
+            if (saved.playerKey.isNotEmpty()) seatOwner[seat] = saved.playerKey
+            if (!saved.isKeyProven) unprovenOwners += seat
+            if (saved.isAiHolding) controller.setSeatBotTakeover(seat, true)
+            if (saved.hasJoined && awaitingFirstJoin.remove(seat)) handle(switcher.onDisconnected(seat, now))
+        }
+        turnSequence = controller.turnSequenceHighWaterMark + 1
+        // The replayed moves can leave a handoff owed, but one Player alone has nobody to hide a hand from.
+        if (localSeats().size == 1) controller.confirmPassAndPlayHandoff()
+        showConnections = table.seats.any { it.connection == ConnectionKind.BROWSER_DIRECT_INVITE && it.hasJoined }
+        if (table.hostToken.isNotEmpty()) relayClaim = RelayLink.RoomClaim(table.roomCode, table.hostToken)
+        returningToRoom = table.roomCode
+        if (relayClaim != null || table.seats.any { it.connection == ConnectionKind.RELAY_ROOM_CODE }) ensureRelayRoom()
     }
 
     override val isNetworked: Boolean
@@ -479,6 +525,7 @@ class HubSession(
     /** Keeps [seat] for the Player whose key is [playerId], before they have joined. */
     fun reserveSeat(seat: Int, playerId: String) {
         seatOwner[seat] = playerId
+        keepMatch()
     }
 
     /** A Player who joined counts under their own key, once it is proven; the rest as on Android. */
@@ -517,12 +564,14 @@ class HubSession(
         rtcOffers.remove(seat)
         val kind = switcher.currentConnections()[seat]
         if (kind != null && !kind.isLocal) awaitingFirstJoin += seat
+        keepMatch()
         changed()
     }
 
     fun letAiHold(seat: Int, holding: Boolean) {
         // Holding is separate from joining: give the Seat back and it waits for its Player again.
         controller.setSeatBotTakeover(seat, holding)
+        keepMatch()
         broadcastViews()
         changed()
     }
@@ -563,6 +612,7 @@ class HubSession(
             }
             is ConnectionEvent.HoldExpired -> {
                 controller.setSeatBotTakeover(ev.seatIndex, true)
+                keepMatch()
                 broadcastViews()
             }
             is ConnectionEvent.SeatResumed -> controller.setSeatBotTakeover(ev.seatIndex, false)
@@ -632,6 +682,8 @@ class HubSession(
         from.relayRoomCode = null
         from.relayClaim = null
         from.relayRetryAtMs = null
+        // Its saved copy would otherwise take the room back from this table.
+        from.keepMatch()
     }
 
     /** Shows this game to everyone who came along with the room; whoever has no Seat in it is let go. */
@@ -653,6 +705,7 @@ class HubSession(
             sendView(link, peer, seat, force = true)
         }
         arriving = emptySet()
+        keepMatch()
         changed()
     }
 
@@ -711,6 +764,12 @@ class HubSession(
         relayRoomCode = code
         relayReclaims = 0
         relayClaim = link.claim
+        keepMatch()
+        returningToRoom?.takeIf { it != code }?.let {
+            roomNotice = "The old room has closed. Send everyone this new room code."
+            showConnections = true
+        }
+        returningToRoom = null
         onRelayRoom?.invoke(code)
         changed()
     }
@@ -829,6 +888,7 @@ class HubSession(
                 renameSeat(seat, message.displayName)
                 awaitingFirstJoin -= seat
                 handle(switcher.onConnected(seat, Browser.nowMs()))
+                keepMatch()
                 sendView(link, peerId, seat, force = true)
                 changed()
             }
@@ -1022,10 +1082,15 @@ class HubSession(
 
     private fun otherPlayers(): Int = switcher.currentConnections().filterValues { !it.isLocal }.keys.count(::hasPlayer)
 
-    /** A saved game, or a finished one that nobody else is at, has nothing to lose. */
-    override val asksBeforeLeaving: Boolean get() = !isSaved && (!isMatchOver || otherPlayers() > 0)
+    /** A saved game with nobody else connected, or a finished one that nobody else is at, has nothing to lose. */
+    override val asksBeforeLeaving: Boolean
+        get() = if (isSaved) livePlayers > 0 else !isMatchOver || otherPlayers() > 0
 
     override fun leavingMeans(): String {
+        if (isSaved) {
+            return if (livePlayers <= 1) "You're hosting, so the game stops for the other player until you come back. It's saved under Continue Playing."
+            else "You're hosting, so the game stops for the $livePlayers other players until you come back. It's saved under Continue Playing."
+        }
         val others = otherPlayers()
         return when (others) {
             0 -> "This game isn't saved, so leaving ends it."

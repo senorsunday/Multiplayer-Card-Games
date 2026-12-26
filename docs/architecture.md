@@ -144,7 +144,7 @@ Nothing is stored on a server.
 | Browser, `localStorage` (records) | Statistics and Deal replays. |
 | Browser, `localStorage` | Profile, favorites, recent games, unfinished matches, games from the Game Builder, relay address and display settings. |
 
-The browser version saves a match after every move when everyone plays on its own screen, and offers it under **Continue Playing**. It keeps the latest 20. A table with Players on other devices isn't saved, because a saved match doesn't keep their connections: closing the tab ends it.
+The browser version saves a match it hosts after every move, and offers it under **Continue Playing**. It keeps the latest 20. For a table with Players on other devices it also saves whose Seat is whose and the token that takes the relay room back, so that a reload or a crashed tab doesn't end the game. See [what a reload does](multiplayer.md#when-the-browser-host-reloads).
 
 Both apps ask [`LocalMatchOutcome`](../core/src/commonMain/kotlin/com/cardgames/core/storage/MatchRecords.kt) whether a Match counts in the Player's statistics and who won. A Match that is left and resumed counts once, with its latest result. Android records it when the Player leaves the table. The browser also records it after every Deal, because a tab can be closed at any time. Replays are kept on the device that ran the table, so Guests have statistics but no replays. In the browser the oldest replays make room when its storage is full.
 

@@ -355,6 +355,22 @@ message PausedMatchSnapshotProto {
   int32 turn_sequence_high_water_mark = 19;          // highest turn-code sequence sent/accepted by this Hub
   AcceptedTurnReplyGuardProto accepted_turn_reply_guard = 20; // last accepted non-committing reply guard
   string game_carry = 21;                                     // lives, levels or pots the paused deal started from
+  HostedTableProto hosted = 22;                               // browser Hubs only: how Players on other devices come back
+}
+
+message HostedTableProto {
+  repeated HostedSeatProto seats = 1;  // every human Seat
+  string room_code = 2;                // the relay room the Hub opened
+  string host_token = 3;               // proves to the relay that the room is the Hub's
+}
+
+message HostedSeatProto {
+  int32 seat_index = 1;
+  string connection = 2;   // ConnectionKind name
+  string player_key = 3;   // empty: the Seat is anyone's
+  bool key_unproven = 4;
+  bool waiting_for_player = 5;
+  bool ai_holding = 6;
 }
 
 message AcceptedTurnReplyGuardProto {
