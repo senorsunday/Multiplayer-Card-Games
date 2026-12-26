@@ -10,6 +10,9 @@ const CARD = /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/;
 const GAME = 'Gin Rummy';
 const LOST_HOST = /^Lost the connection to the host/;
 
+// Two browsers, and the site opened three or four times.
+test.setTimeout(120_000);
+
 let folder;
 let relay;
 let port;
@@ -68,6 +71,9 @@ async function sharedTable(browser) {
   const host = await newPlayer(browser);
   await openHome(host);
   await press(host, 'Host table');
+  await expectToSee(host, 'Choose a game to host');
+  // The list slides in, and clicks on its way are lost.
+  await host.waitForTimeout(1000);
   await press(host, /^Search/);
   // The field takes a moment to get the keyboard, and the list a moment to follow what is typed.
   await host.waitForTimeout(500);
