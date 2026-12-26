@@ -71,7 +71,7 @@ CI shows coverage totals on each run's summary page and attaches the full `core`
 - **Don't reuse message field numbers.** `mcg_wire.proto` lists the rules for changing messages.
 - **Use the glossary's words.** The [glossary](../GLOSSARY.md) defines terms such as Seat, Deal and Match, and names the ones to avoid.
 - **Avoid trademarked game names.** Give such games an original name.
-- **Keep the three copies of the privacy policy in step:** `docs/PRIVACY_POLICY.md`, `docs/pages/privacy-policy.html` and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`.
+- **Keep the three copies of the privacy policy in step:** `docs/PRIVACY_POLICY.md`, `docs/pages/privacy-policy.html` and `app/src/main/assets/licenses/PRIVACY_POLICY.txt`. Only the contact address differs: each copy has [its own](PLAY_CONSOLE_CHECKLIST.md#1-pre-upload-blockers-complete-first).
 
 ## Game guides
 
