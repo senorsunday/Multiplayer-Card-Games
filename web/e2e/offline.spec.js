@@ -69,6 +69,9 @@ test('a game on the home screen plays without internet, and says what needs it',
   // While the message fades out it still takes the clicks.
   await expect.poll(async () => (await find(page, 'OK')).length).toBe(0);
   await page.waitForTimeout(500);
+  // WebKit also reports the German texts that were meant not to load as page errors. Nothing else may fail.
+  expect(problems.filter((text) => text !== 'TypeError: Load failed' && !/\/i18n\/(\w+\/)?de\.json\.$/.test(text))).toEqual([]);
+  problems = [];
   await press(page, 'Join');
   await expectToSee(page, /^You're offline\. Room codes and direct invites need internet\./);
   await openLobby(page, 'Hearts');
