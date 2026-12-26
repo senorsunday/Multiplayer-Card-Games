@@ -85,7 +85,7 @@ async function expectDrawn(page) {
 async function type(page, label, text, held = '') {
   let field = (await settled(page, label)).pop();
   const holds = async () => (await find(page, text)).some((e) => Math.abs(e.y - field.y) < 30);
-  // On a busy machine a letter can go missing or land in the wrong place: then type it all again.
+  // On a busy machine the first letters can go missing: then type it all again.
   for (let attempt = 1, extra = held.length; attempt <= 3; attempt++, extra = text.length + 1) {
     // The field can move when what it finds changes. It says its label only while it's empty, but keeps its size.
     const sameSize = (e) => e.x === field.x && e.width === field.width && e.height === field.height;
@@ -95,7 +95,7 @@ async function type(page, label, text, held = '') {
     await page.waitForTimeout(500);
     await page.keyboard.press('End');
     for (let i = 0; i < extra; i++) await page.keyboard.press('Backspace');
-    // About as fast as a person types. The faster it is, the more often that happens.
+    // About as fast as a person types.
     await page.keyboard.type(text, { delay: 120 });
     for (let checks = 0; checks < 20; checks++) {
       if (await holds()) return;
@@ -119,6 +119,9 @@ async function listedGames(page) {
   stars.sort((a, b) => (Math.abs(a.y - b.y) < 20 ? a.x - b.x : a.y - b.y));
   return stars.map((star) => star.text.match(/^Save (.+) to favorites$/)[1]);
 }
+
+/** How the game called [name] is read out in a list: all that its card says, from its family to its balance. */
+const readOut = (name) => new RegExp(`\\n${name.replace(/[^\w\s]/g, '\\$&')}\\n[^]*Luck \\d+ of 10`);
 
 /** Opens the lobby of the game called [name]. */
 async function openLobby(page, name) {
@@ -146,9 +149,8 @@ async function hostTable(page, name) {
   // The list slides up from the bottom. On a busy machine it can seem to stop on the way.
   await expect.poll(async () => (await find(page, 'Choose a game to host')).some((title) => title.y < 100), { message: 'the list of games all the way up' }).toBe(true);
   await type(page, /^Search/, name);
-  // Each game in this list is read out as its balance. The best match for a full name is first.
-  const [first] = await settled(page, /^Luck \d+ of 10/);
-  await click(page, first);
+  const [game] = await settled(page, readOut(name));
+  await click(page, game);
   await expectToSee(page, name);
   await startTable(page);
   await expectToSee(page, /^Room code \S+$/);
@@ -174,6 +176,6 @@ async function hand(page, player) {
 }
 
 module.exports = {
-  CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, openLobby, startTable,
+  CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, readOut, openLobby, startTable,
   useTestRelay, hostTable, joinRoom, hand,
 };

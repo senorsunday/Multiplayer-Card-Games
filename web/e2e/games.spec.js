@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { CARD, LEAVE, find, expectToSee, expectDrawn, press, openHome, search, listedGames, openLobby, startTable, hand } = require('./game');
+const { CARD, LEAVE, find, click, expectToSee, expectDrawn, press, settled, openHome, search, listedGames, readOut, openLobby, startTable, hand } = require('./game');
 
 // A script error leaves the page drawn but dead, so any of them fails the test.
 let problems;
@@ -84,6 +84,38 @@ test('a shared screen still hides the next hand after a reload', async ({ page }
 test('a game searched for by name comes first', async ({ page }) => {
   await search(page, 'Speed');
   await expect.poll(async () => (await listedGames(page))[0]).toBe('Speed / Spit');
+});
+
+test('a game in a list is read out with its name', async ({ page }) => {
+  await search(page, 'Hearts');
+  await expectToSee(page, readOut('Hearts'));
+});
+
+test('letters typed fast on a busy computer stay in order', async ({ page }) => {
+  await press(page, 'Browse');
+  await click(page, (await settled(page, /^Search/)).pop());
+  await page.waitForTimeout(500);
+  // Every frame takes long, as when the list of games is slow to change.
+  await page.evaluate(() => {
+    const busy = () => {
+      const end = performance.now() + 25;
+      while (performance.now() < end);
+      requestAnimationFrame(busy);
+    };
+    busy();
+  });
+  // No game is called this, so only the search field can say it.
+  const text = 'the quick brown fox';
+  // Again in the emptied field, because browsers leave a line break in it.
+  for (let round = 1; round <= 3; round++) {
+    for (const key of text) {
+      await page.keyboard.press(key === ' ' ? 'Space' : key);
+      await page.waitForTimeout(25);
+    }
+    await expectToSee(page, text);
+    for (let i = 0; i <= text.length; i++) await page.keyboard.press('Backspace');
+    await expectToSee(page, /^Search/);
+  }
 });
 
 test('a hand of thirteen fits a laptop screen', async ({ page }) => {
