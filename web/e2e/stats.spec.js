@@ -3,6 +3,16 @@ const { find, expectToSee, press, openHome, openLobby, startTable } = require('.
 
 const TITLE = 'Local Competitive Stats';
 
+/**
+ * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
+ * told where they are either way, so a click there would land on the hand.
+ */
+async function showButtons(page) {
+  await page.mouse.move(1000, 450);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+}
+
 /** Plays blackjack Deal [number] to its end the simple way: a bet, then stand. */
 async function playDeal(page, number) {
   const next = `Start Deal #${number + 1}`;
@@ -10,6 +20,7 @@ async function playDeal(page, number) {
     if ((await find(page, next)).length) return true;
     for (const move of ['Bet 10', 'Stand', 'No insurance']) {
       if ((await find(page, move)).length) {
+        await showButtons(page);
         await press(page, move);
         break;
       }
@@ -46,6 +57,8 @@ test('a match counts once however often it is left, and its deals can be replaye
 
   await press(page, 'Play');
   await press(page, 'Resume');
+  await expectToSee(page, 'Start Deal #2');
+  await showButtons(page);
   await press(page, 'Start Deal #2');
   await playDeal(page, 2);
   await press(page, 'Pause and exit match');
