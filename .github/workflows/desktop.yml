@@ -218,8 +218,11 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: needs.site.outputs.version != ''
+    if: needs.site.outputs.version != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [ site, package, snap ]
+    # Holds the store secrets. GitHub gives them only to runs from main and from version tags, so a
+    # changed workflow on another branch can't publish either.
+    environment: stores
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -267,8 +270,9 @@ jobs:
             --target "$GITHUB_SHA" --title "Multiplayer Card Games $VERSION" --generate-notes
 
   snap-store:
-    if: needs.site.outputs.version != ''
+    if: needs.site.outputs.version != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [ site, release ]
+    environment: stores
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
