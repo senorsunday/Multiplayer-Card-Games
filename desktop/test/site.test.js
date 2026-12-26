@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, isExternalUrl } = require('../site');
+const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, SOURCE_URL, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -94,7 +94,16 @@ test('the menus are in the language of the game', () => {
     assert.strictEqual(menu('de').find((item) => item.role === 'editMenu').submenu[0].label, 'Rückgängig');
     menu('de').at(-1).submenu.forEach((item) => item.click());
   }
-  assert.deepStrictEqual(opened, [DOWNLOAD_URL, SITE_URL, DOWNLOAD_URL, SITE_URL]);
+  assert.deepStrictEqual(opened, [DOWNLOAD_URL, SITE_URL, SOURCE_URL, DOWNLOAD_URL, SITE_URL, SOURCE_URL]);
+});
+
+test('every version links to the same source code', () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
+  assert.ok(read('core/src/commonMain/kotlin/com/cardgames/core/catalog/ProjectLinks.kt').includes(`REPOSITORY = "${SOURCE_URL}"`));
+  assert.strictEqual(require('../package.json').repository.url, `git+${SOURCE_URL}.git`);
+  for (const page of ['web/src/wasmJsMain/resources/download/index.html', 'app/src/main/assets/web/index.html']) {
+    assert.ok(read(page).includes(`href="${SOURCE_URL}"`), page);
+  }
 });
 
 test('the download page has every text in every language', () => {

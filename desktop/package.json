@@ -5,6 +5,10 @@
   "private": true,
   "description": "Hundreds of card games to play on one screen, in the same room, or remotely, with or without AI Players.",
   "homepage": "https://senorsunday.github.io/Multiplayer-Card-Games/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/senorsunday/Multiplayer-Card-Games.git"
+  },
   "author": "Multiplayer Card Games Contributors",
   "license": "MIT",
   "main": "main.js",

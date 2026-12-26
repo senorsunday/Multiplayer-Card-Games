@@ -25,6 +25,7 @@
   "updates": "La aplicación no se actualiza sola, salvo que la instales con apt. Vuelve aquí para obtener una versión nueva; tus partidas guardadas se conservan al instalarla sobre la anterior.",
   "saves": "Las partidas guardadas y tu ID de jugador se guardan por separado en la aplicación y en el navegador.",
   "versions": "Todas las versiones y sumas de verificación",
+  "source": "Código fuente",
   "privacy": "Política de privacidad",
   "licenses": "Licencias",
   "notOut": "La primera versión aún no ha salido. Mientras tanto, <a href=\"../\">juega en el navegador</a>.",

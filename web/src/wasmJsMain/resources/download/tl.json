@@ -25,6 +25,7 @@
   "updates": "Hindi kusang nag-a-update ang app, maliban kung in-install mo ito gamit ang apt. Bumalik dito para sa bagong bersyon; mananatili ang mga na-save mong laro kapag in-install mo ito sa ibabaw ng luma.",
   "saves": "Magkahiwalay na nakatago ang mga na-save na laro at ang Player ID mo sa app at sa browser.",
   "versions": "Lahat ng bersyon at checksum",
+  "source": "Source code",
   "privacy": "Patakaran sa privacy",
   "licenses": "Mga lisensya",
   "notOut": "Hindi pa lumalabas ang unang bersyon. Habang wala pa, <a href=\"../\">maglaro sa browser</a>.",
