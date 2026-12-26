@@ -25,6 +25,7 @@
   "updates": "O app não se atualiza sozinho, a não ser que você o instale pelo apt. Volte aqui para obter uma nova versão; seus jogos salvos continuam no lugar quando você a instala por cima da antiga.",
   "saves": "Os jogos salvos e o seu ID de jogador ficam guardados separadamente no app e no navegador.",
   "versions": "Todas as versões e checksums",
+  "source": "Código-fonte",
   "privacy": "Política de privacidade",
   "licenses": "Licenças",
   "notOut": "A primeira versão ainda não saiu. Até lá, <a href=\"../\">jogue no navegador</a>.",

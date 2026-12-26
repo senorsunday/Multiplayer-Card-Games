@@ -189,7 +189,11 @@ class WebAppState {
     fun replacePendingGuestLink(link: com.cardgames.web.net.PeerLink?) {
         pendingGuestLink?.takeIf { it !== link }?.close()
         pendingGuestLink = link
+        pendingSafetyCode = null
     }
+
+    /** The code to compare with the host while [pendingGuestLink] waits for its Seat. */
+    var pendingSafetyCode by mutableStateOf<String?>(null)
 
     /** The TV party this phone is in, whatever screen it shows. */
     var party by mutableStateOf<PartyMember?>(null)
@@ -225,6 +229,7 @@ class WebAppState {
         val closing = from.table?.takeIf { it !== screen.table }
         if (closing != null) closeTable(closing)
         if (screen is WebScreen.Table) {
+            screen.session.records = PlayRecords
             leftRoom = null
             (screen.session as? HubSession)?.let {
                 it.savedMatches = SavedMatches
@@ -249,6 +254,7 @@ class WebAppState {
     }
 
     private fun closeTable(session: TableSession) {
+        session.recordLeaving()
         session.close()
         if (session is HubSession) Browser.releaseTable(session.controller.matchId)
         history.forget { it.table === session }

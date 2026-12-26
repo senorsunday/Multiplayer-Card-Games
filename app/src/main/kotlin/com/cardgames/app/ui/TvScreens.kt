@@ -60,6 +60,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.cardgames.app.ui.theme.keyboardFocusRing
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
+import com.cardgames.core.catalog.ProjectLinks
 import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.multiplayer.TvParty
@@ -145,6 +146,7 @@ private fun TvLobby(
     fun t(key: String, vararg args: Any?) = GameplayLocalization.party(key, loc, *args)
     val colors = MaterialTheme.colorScheme
     var askCode by remember { mutableStateOf(false) }
+    var showSource by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -187,14 +189,16 @@ private fun TvLobby(
                 }
             }
         }
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TvButton(t("showTable")) { askCode = true }
             if (onFullScreen != null) TvButton(t("fullScreen"), onFullScreen)
+            TvButton(t("sourceCode")) { showSource = true }
             TvButton(t("exit"), onExit)
         }
     }
 
     if (askCode) TvCodeDialog(onDismiss = { askCode = false }, onShowTable = { askCode = false; onShowTable(it) })
+    if (showSource) SourceCodeDialog(onDismiss = { showSource = false })
 }
 
 @Composable
@@ -230,6 +234,30 @@ private fun EndPartyDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
             TextButton(onClick = onEnd) { Text(t("endParty"), style = TvText.medium) }
             Button(onClick = onKeep, modifier = Modifier.focusRequester(keep)) { Text(t("keepParty"), style = TvText.medium) }
+        }
+    }
+}
+
+/** Where the source code is. A TV may have no browser, so a phone opens the address. */
+@Composable
+private fun SourceCodeDialog(onDismiss: () -> Unit) {
+    val loc = LocalAppLocale.current.code
+    fun t(key: String) = GameplayLocalization.party(key, loc)
+    TvDialog(onDismiss) {
+        val close = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { close.requestFocus() } }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            QrCodeView(payload = ProjectLinks.REPOSITORY, caption = "GitHub", sizeDp = 160.dp, captionStyle = TvText.small)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(t("sourceCode"), style = TvText.large, modifier = Modifier.semantics { heading() })
+                Text(t("sourceCodeHelp"), style = TvText.small)
+                SelectableText {
+                    Text(ltr(ProjectLinks.REPOSITORY.substringAfter("://")), style = TvText.small, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(onClick = onDismiss, modifier = Modifier.focusRequester(close)) { Text(GameplayLocalization.ui("close", loc), style = TvText.medium) }
         }
     }
 }

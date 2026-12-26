@@ -2,6 +2,7 @@ package com.cardgames.web
 
 import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.multiplayer.RemoteMoveGate
+import com.cardgames.core.storage.LocalMatchOutcome
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.PlayTempo
 import com.cardgames.core.model.PlayerProfile
+import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.ConnectionEvent
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
@@ -64,6 +66,48 @@ abstract class TableSession(val profile: PlayerProfile) {
 
     protected open fun changed() {
         tick++
+        recordFinishedDeal()
+    }
+
+    /** Where this Player's statistics and replays go; null records nothing. */
+    var records: PlayRecords? = null
+        set(value) {
+            field = value
+            // A Deal that was over before this table opened here was counted then, or wasn't played here.
+            dealRecorded = controller.isDealComplete()
+        }
+    /** True while the finished Deal on the table is already in [records]. */
+    private var dealRecorded = false
+
+    /** Who plays [seat], for the head-to-head record. */
+    protected open fun opponentKey(seat: Seat): String = seat.peerId
+
+    /**
+     * Records each Deal as it ends and not only on leaving, because a tab can be closed at any time. The
+     * Match still counts once: its latest result replaces the one before.
+     */
+    private fun recordFinishedDeal() {
+        val store = records ?: return
+        if (!controller.isDealComplete()) {
+            dealRecorded = false
+            return
+        }
+        if (dealRecorded) return
+        dealRecorded = true
+        recordOutcome(store)
+        // A Guest doesn't know the whole Deal, only its own view of it.
+        if (!controller.isSeatViewMirror) runCatching { store.recordDeal(controller.exportReplayRecord(Browser.nowMs())) }
+    }
+
+    /** The table closes: a Match left between Deals or during one counts as it stands. */
+    fun recordLeaving() {
+        val store = records ?: return
+        if (!dealRecorded) recordOutcome(store)
+        records = null
+    }
+
+    private fun recordOutcome(store: PlayRecords) {
+        LocalMatchOutcome.of(controller, profile.publicKeyHex) { opponentKey(it) }?.let { store.recordMatch(it) }
     }
 
     /** Applies a move on this device; returns null when accepted or the reason it wasn't. */
@@ -482,6 +526,17 @@ class HubSession(
     fun reserveSeat(seat: Int, playerId: String) {
         seatOwner[seat] = playerId
         keepMatch()
+    }
+
+    /** A Player who joined counts under their own key, once it is proven; the rest as on Android. */
+    override fun opponentKey(seat: Seat): String {
+        val i = seat.seatIndex
+        return seatOwner[i]?.takeIf { i !in unprovenOwners } ?: when {
+            seat.peerId != "seat-$i" -> seat.peerId
+            seat.isAi -> "ai-$i"
+            i in localSeats() -> "local-human-$i"
+            else -> seat.peerId
+        }
     }
 
     /** True once a Player has joined [seat]; only they get its view until the Hub [releaseSeat]s it. */
@@ -1161,6 +1216,9 @@ class GuestSession(
 
     /** The room this table is in, or null without one: a direct invite or a Bluetooth table. */
     val roomCode: String? get() = (link as? RelayLink)?.roomCode?.takeIf { it.isNotBlank() }
+
+    /** The code to compare out loud with the host, on a room-code table. */
+    val safetyCode: String? get() = (link as? RelayLink)?.safetyCodeFor(hubPeerId)
 
     override fun leavingMeans(): String = roomCode?.let {
         "The game goes on without you. Your Seat is held for a minute, and room code $it brings you back."

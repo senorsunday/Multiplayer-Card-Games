@@ -175,7 +175,16 @@ You won't see the button when the table can't move:
 | USB cable | **Not encrypted**, including its manual TCP/IP option |
 | Turn codes, by any method | **Signed but not encrypted.** Anyone who gets the code can read that Player's hand. |
 
-**Encryption can't confirm who someone is the first time you meet.** In principle, a dishonest relay could put itself in the middle of a first connection. When you host from a browser, the Connections window shows a six-digit safety code for each room-code Player. Compare it out loud; if it matches, nobody is in between. Android doesn't show this code yet.
+**Encryption can't confirm who someone is the first time you meet.** In principle, a dishonest relay could put itself in the middle of a first connection. So the host and each Player who joins by room code can compare a six-digit safety code out loud. On Android, the code also covers Same Wi-Fi.
+
+- **If the codes differ,** someone may be in between, so leave the room.
+- **If they match,** that's a good sign but not proof. A relay built to fool this check could find keys that give both of you the same six digits.
+
+| Where to find your code | Host | Guest |
+| :--- | :--- | :--- |
+| Android, before a Match | The lobby, one code for each person | The lobby |
+| Android, during a Match | The connection button at the top of the table | The same button |
+| Browser | The connection button at the top of the table | The Join page while you wait, then the connection button |
 
 **You are trusting the host.** The Hub shuffles and holds every hand, so a host with a modified app could look. The code includes building blocks for shuffling without a trusted dealer (`PrivateShuffling`) and for checking a deal afterwards (`HostDealtAudit`), but live tables don't use them yet. This is true of both labels you may see, **Peer Table** and **Host-Dealt**. The first is for turn-based games with up to 10 Seats, and the second is for real-time games and larger tables.
 

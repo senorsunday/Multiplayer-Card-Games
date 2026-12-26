@@ -524,6 +524,7 @@ class MainActivity : ComponentActivity() {
                                     pausedMatchesForPreset = pausedForPreset,
                                     onResumePausedMatch = { viewModel.resumePausedMatch(it) },
                                     roomState = state.roomState,
+                                    safetyCodes = state.safetyCodes,
                                     onHostP2pRoom = { configuredRuleset, playMode, seatCount, isPublic ->
                                         val perms = AppPermissions.requiredPermissionsForPlayMode(playMode)
                                         permissionGate.runWithPermissions(
@@ -1106,6 +1107,7 @@ class MainActivity : ComponentActivity() {
                         SeatConnectionsDialog(
                             view = seatConnectionsView,
                             seats = seatConnectionsTable.controller.seats,
+                            safetyCodes = state.safetyCodes,
                             isHub = state.roomState.isHost,
                             onRequestSwitch = { seatIdx, kind -> viewModel.requestSeatConnectionSwitch(seatIdx, kind) },
                             botHeldSeats = seatConnectionsTable.controller.botHeldSeats.toSet(),

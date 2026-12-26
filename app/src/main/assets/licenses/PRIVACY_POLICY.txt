@@ -16,6 +16,9 @@ All app data is stored locally in your Android device's private application stor
 
 We do not have access to this data. You can rotate your Ed25519 identity key or erase all local data at any time in Profile & Settings -> Privacy, Security & Discovery, or by clearing app storage / uninstalling in Android Settings.
 
+In the Browser and Desktop Versions:
+The website and the Windows, Mac and Linux apps keep the same kinds of data in the browser's or app's own storage for the site, on that device only: your Player Profile and its key, favorite and recent games, games you built, unfinished Matches, win/loss statistics, Deal replays, and settings. None of it is sent to us. Settings -> Clear statistics and replays erases those records; clearing the site's data in your browser erases everything.
+
 Optional Android Auto Backup:
 The app permits standard Android OS Auto Backup (android:allowBackup="true") for non-secret gameplay files (mcg_store/) if Android Backup is enabled in system settings. Device-bound secrets (mcg_secrets/, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are explicitly excluded from cloud backup and device transfer via data_extraction_rules.xml and full_backup_content.xml.
 
@@ -28,7 +31,7 @@ Solo AI, Pass-and-Play, Split-Table, and browsing the Lobbies tab make zero netw
 
 - Internet P2P (6-Character Room Codes & Direct Peer Links):
   By default, Internet rooms connect over TLS (wss://, enforced by Android Network Security Config) to our stateless, open-source Go WebSocket relay hosted on Fly.io (wss://multiplayer-card-games-signaling.fly.dev/ws), or any self-hosted server URL you enter in Settings.
-  Game messages are end-to-end encrypted between peers using Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use (TOFU) key pinning: keys seen on first contact are trusted without an out-of-band check. The app does not yet show per-peer safety codes, so it cannot detect a compromised relay substituting peer identities on first contact.
+  Game messages are end-to-end encrypted between peers using Ed25519-authenticated ephemeral ECDH P-256 + AES-256-GCM with Trust-On-First-Use (TOFU) key pinning: keys seen on first contact are trusted without an out-of-band check. The app shows a 6-digit safety code that a host and a player can compare out loud. Codes that differ can reveal a relay substituting keys on first contact; codes that match make that unlikely but do not rule it out.
   Rooms exist in RAM only and expire automatically after 60 minutes of inactivity. Our Go relay maintains no database and does not log IP addresses, room codes, display names, or game moves; client IPs are held transiently in RAM strictly for in-memory token-bucket rate limiting and pruned after 60 minutes. At the hosting layer, Fly.io's edge proxy still processes your IP address during TLS termination and routing under Fly.io's Privacy Policy.
   If you explicitly toggle Public Room when hosting online, your chosen display name, game preset, seat count, and room code are listed transiently in RAM on GET /rooms until the room closes or expires.
   For direct peer-to-peer NAT traversal (MCG2 manual peer links), the app queries Google's public STUN servers (stun:stun.l.google.com:19302 / stun:stun1.l.google.com:19302, or custom STUN/TURN URLs you configure), which transiently observe your IP address to report your network endpoint back to your device under Google's Privacy Policy.

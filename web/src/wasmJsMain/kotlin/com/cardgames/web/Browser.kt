@@ -22,11 +22,15 @@ object Browser {
     fun storageGet(key: String): String? = jsStorageGet(key)
 
     fun storageSet(key: String, value: String) {
-        jsStorageSet(key, value)
+        storageTrySet(key, value)
     }
 
-    /** Stores [value]; false when the browser refuses (private mode, storage full or blocked). */
-    fun storageTrySet(key: String, value: String): Boolean = jsStorageSet(key, value)
+    /**
+     * Stores [value]; false when the browser refuses (private mode, storage full or blocked). When it is
+     * full, the oldest Deal replays make room.
+     */
+    fun storageTrySet(key: String, value: String): Boolean =
+        jsStorageSet(key, value) || (PlayRecords.makeRoom(key.length + value.length) && jsStorageSet(key, value))
 
     fun storageRemove(key: String) {
         jsStorageRemove(key)

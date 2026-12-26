@@ -72,7 +72,7 @@ All packages are under `com.cardgames.core`.
 | `multiplayer` | Rules for mixed connections, Seat Views and checks on incoming moves | `SeatConnections.kt` |
 | `protocol` | Messages between devices, turn codes and the sound modem | `TwoTierSession.kt` |
 | `crypto` | Ed25519 identity, plus shuffling and audit primitives | `IdentityCrypto.kt` |
-| `storage` | Shapes of saved matches, replays and statistics | `LocalMatchStore.kt` |
+| `storage` | Shapes of saved matches, replays and statistics, and which Matches count | `MatchRecords.kt` |
 | `platform` | The few things that differ between the JVM and Wasm | `Platform.kt` |
 
 ### From a catalog entry to a playable game
@@ -141,9 +141,12 @@ Nothing is stored on a server.
 | :--- | :--- |
 | Android, `mcg_store/` | Profile name and color, saved rulesets, favorites, paused matches, replays, statistics and settings. Android may include it in the user's own device backup. |
 | Android, `mcg_secrets/` | The private signing key and any TURN password, encrypted with Android Keystore and left out of backups. |
+| Browser, `localStorage` (records) | Statistics and Deal replays. |
 | Browser, `localStorage` | Profile, favorites, recent games, unfinished matches, games from the Game Builder, relay address and display settings. |
 
 The browser version saves a match it hosts after every move, and offers it under **Continue Playing**. It keeps the latest 20. For a table with Players on other devices it also saves whose Seat is whose and the token that takes the relay room back, so that a reload or a crashed tab doesn't end the game. See [what a reload does](multiplayer.md#when-the-browser-host-reloads).
+
+Both apps ask [`LocalMatchOutcome`](../core/src/commonMain/kotlin/com/cardgames/core/storage/MatchRecords.kt) whether a Match counts in the Player's statistics and who won. A Match that is left and resumed counts once, with its latest result. Android records it when the Player leaves the table. The browser also records it after every Deal, because a tab can be closed at any time. Replays are kept on the device that ran the table, so Guests have statistics but no replays. In the browser the oldest replays make room when its storage is full.
 
 ## Messages and codes
 

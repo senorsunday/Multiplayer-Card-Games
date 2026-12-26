@@ -46,6 +46,7 @@ MULTIPLAYER EVERYWHERE — ZERO ACCOUNTS REQUIRED
 
 PRIVACY-FIRST & ACCESSIBLE
 • Zero advertisements, zero in-app purchases, zero analytics SDKs, and zero accounts.
+• Free and open source under the MIT License. View the source code: https://github.com/senorsunday/Multiplayer-Card-Games
 • WCAG AAA High-Contrast mode, Reduce Motion support, 4-Color Tournament & Colorblind Suit Skins, 4 Table Felt Themes, 4 procedural Card Back Patterns, Light/Dark/System themes, and 14 interface languages (including RTL support).
 • Virtual Play-Chips used in Poker, Blackjack, and casino-style presets have zero monetary value and cannot be bought, sold, or redeemed.
 ```

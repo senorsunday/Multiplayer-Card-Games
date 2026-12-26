@@ -81,7 +81,7 @@ class RemoteRelayTransport(
     private val settings: NetworkSettings = NetworkSettings(),
     private val httpClient: OkHttpClient = defaultHttpClient(),
     private val localPrivateKeyHex: String? = null
-) : PeerTransport {
+) : PeerTransport, SafetyCodeSource {
 
     companion object {
         private const val HOST_TRANSFER_TIMEOUT_MS = 5_000L
@@ -320,6 +320,7 @@ class RemoteRelayTransport(
     @Volatile private var pendingReconnectNotify: Boolean = false
     @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var connListener: ((String, Boolean) -> Unit)? = null
+    @Volatile private var safetyCodesListener: () -> Unit = {}
     @Volatile private var peerDisconnectListener: ((String) -> Unit)? = null
     @Volatile private var reconnectedListener: (() -> Unit)? = null
     private val closed = AtomicBoolean(false)
@@ -448,7 +449,11 @@ class RemoteRelayTransport(
     /** The relay key currently installed for [peerId], for tests. */
     internal fun installedRelayKeyForPeer(peerId: String): String? = relayPeerPubKeys[peerId]
 
-    fun allSafetyCodes(): Map<String, String> = peerSafetyCodes.toMap()
+    override fun safetyCodes(): Map<String, String> = peerSafetyCodes.toMap()
+
+    override fun setSafetyCodesListener(listener: () -> Unit) {
+        safetyCodesListener = listener
+    }
 
     fun setConnectionListener(listener: (String, Boolean) -> Unit) {
         connListener = listener
@@ -774,6 +779,7 @@ class RemoteRelayTransport(
             if (closed.get() || relayGeneration.get() != gen) return
             forgetPeerChannel(leftPeer)
         }
+        safetyCodesListener()
         var wasConnected = false
         var notifyDeferredNow = false
         var relistedLeft = false
@@ -1111,6 +1117,7 @@ class RemoteRelayTransport(
                     // Announced under the generation lock, so a retirement's "lost" can't come first.
                     if (becameConnected) connListener?.invoke(fromPeerId, true)
                 }
+                safetyCodesListener()
                 for (raw in queuedToFlush) {
                     sendEncryptedRelayBytes(fromPeerId, sharedKey, raw)
                 }
@@ -1252,6 +1259,7 @@ class RemoteRelayTransport(
         sentKxToPeers.clear()
         pendingOutbound.clear()
         inboundChunkBuffers.clear()
+        safetyCodesListener()
         for (peer in peers) {
             connListener?.invoke(peer, false)
         }

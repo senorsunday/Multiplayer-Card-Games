@@ -22,6 +22,7 @@ import com.cardgames.app.AppViewModel
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.network.UsbDirectTransport
+import com.cardgames.app.network.safetyCodesToCompare
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.model.PlayMode
@@ -217,6 +218,8 @@ fun MatchSyncMethodDialog(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
+
+                SafetyCodeLines(safetyCodesToCompare(uiState.roomState, uiState.safetyCodes))
 
                 connectingTo?.let { mode ->
                     Text(

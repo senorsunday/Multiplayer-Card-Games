@@ -25,6 +25,7 @@
   "updates": "L'app non si aggiorna da sola, a meno che tu non l'abbia installata con apt. Torna qui per una nuova versione; le partite salvate restano al loro posto se la installi sopra la vecchia.",
   "saves": "Le partite salvate e il tuo ID giocatore sono conservati separatamente nell'app e nel browser.",
   "versions": "Tutte le versioni e i checksum",
+  "source": "Codice sorgente",
   "privacy": "Informativa sulla privacy",
   "licenses": "Licenze",
   "notOut": "La prima versione non è ancora uscita. Nel frattempo, <a href=\"../\">gioca nel browser</a>.",

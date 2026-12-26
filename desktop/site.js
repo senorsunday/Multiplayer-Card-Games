@@ -14,6 +14,7 @@ const SITE_ORIGIN = 'https://senorsunday.github.io';
 const SITE_PATH = '/Multiplayer-Card-Games/';
 const SITE_URL = SITE_ORIGIN + SITE_PATH;
 const DOWNLOAD_URL = `${SITE_URL}download/`;
+const SOURCE_URL = 'https://github.com/senorsunday/Multiplayer-Card-Games';
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -147,7 +148,7 @@ const MENU_ENGLISH = {
   undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', pasteMatchStyle: 'Paste and match style', delete: 'Delete', selectAll: 'Select all',
   reload: 'Reload', forceReload: 'Force reload', devTools: 'Developer tools', actualSize: 'Actual size', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fullScreen: 'Full screen',
   minimize: 'Minimize', zoomWindow: 'Zoom', bringToFront: 'Bring all to front',
-  latestVersion: 'Get the latest version', playInBrowser: 'Play in the browser',
+  latestVersion: 'Get the latest version', playInBrowser: 'Play in the browser', sourceCode: 'View the source code on GitHub',
   about: 'About %s', services: 'Services', hide: 'Hide %s', hideOthers: 'Hide others', showAll: 'Show all', quit: 'Quit %s',
 };
 
@@ -194,6 +195,7 @@ function menuTemplate(lang, read, { mac, appName, open }) {
       submenu: [
         { label: label('latestVersion'), click: () => open(DOWNLOAD_URL) },
         { label: label('playInBrowser'), click: () => open(SITE_URL) },
+        { label: label('sourceCode'), click: () => open(SOURCE_URL) },
       ],
     },
   ];
@@ -205,4 +207,4 @@ function isExternalUrl(address) {
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, SOURCE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl };

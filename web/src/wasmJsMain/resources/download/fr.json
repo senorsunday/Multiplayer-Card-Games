@@ -25,6 +25,7 @@
   "updates": "L'app ne se met pas à jour toute seule, sauf si vous l'avez installée avec apt. Revenez ici pour une nouvelle version ; vos parties enregistrées sont conservées si vous l'installez par-dessus l'ancienne.",
   "saves": "Les parties enregistrées et votre identifiant de joueur sont conservés séparément dans l'app et dans le navigateur.",
   "versions": "Toutes les versions et sommes de contrôle",
+  "source": "Code source",
   "privacy": "Politique de confidentialité",
   "licenses": "Licences",
   "notOut": "La première version n'est pas encore sortie. En attendant, <a href=\"../\">jouez dans le navigateur</a>.",
