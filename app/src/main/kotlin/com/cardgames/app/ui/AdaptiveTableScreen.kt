@@ -162,7 +162,8 @@ fun AdaptiveTableScreen(
             cards = cards,
             extraContextCards = extraContext,
             preset = snapshot.preset,
-            ruleset = snapshot.ruleset
+            ruleset = snapshot.ruleset,
+            loc = uiLoc
         )
     }
 
@@ -1702,14 +1703,16 @@ fun AdaptiveTableScreen(
                             snapshot.tableCards,
                             snapshot.preset.id,
                             snapshot.ruleset,
-                            learnerOverlay.showHandRankHelper
+                            learnerOverlay.showHandRankHelper,
+                            uiLoc
                         ) {
                             if (controls.showsScoringHands && learnerOverlay.showHandRankHelper && inspectableOwnCards.isNotEmpty()) {
                                 ScoringHandInspector.quickSummaryBadge(
                                     cards = inspectableOwnCards,
                                     extraContextCards = snapshot.tableCards,
                                     preset = snapshot.preset,
-                                    ruleset = snapshot.ruleset
+                                    ruleset = snapshot.ruleset,
+                                    loc = uiLoc
                                 )
                             } else null
                         }

@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, isExternalUrl } = require('../site');
+const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -74,5 +74,44 @@ test('the question before leaving a table and the list of phones are in the lang
       for (const part of Object.keys(english)) assert.notStrictEqual(question[part], english[part], `${lang} ${part}`);
     }
     assert.deepStrictEqual(words('../secret', read), english);
+  }
+});
+
+test('the menus are in the language of the game', () => {
+  const resources = path.join(__dirname, '../../core/src/commonMain/resources');
+  const read = (file) => fs.readFileSync(path.join(resources, file), 'utf8');
+  const missing = () => { throw new Error('missing'); };
+  const opened = [];
+  const labels = (items) => items.flatMap((item) => [item.label, ...labels(item.submenu || [])]).filter(Boolean);
+  for (const mac of [true, false]) {
+    const menu = (lang, from = read) => menuTemplate(lang, from, { mac, appName: 'Cards', open: (address) => opened.push(address) });
+    assert.deepStrictEqual(labels(menu('en')), labels(menu('en', missing)));
+    const count = labels(menu('en')).length;
+    for (const lang of ['de', 'ar', 'ja', 'yue']) {
+      assert.strictEqual(labels(menu(lang)).length, count);
+      assert.ok(!labels(menu(lang)).some((label) => label.includes('%s')));
+    }
+    assert.strictEqual(menu('de').find((item) => item.role === 'editMenu').submenu[0].label, 'Rückgängig');
+    menu('de').at(-1).submenu.forEach((item) => item.click());
+  }
+  assert.deepStrictEqual(opened, [DOWNLOAD_URL, SITE_URL, DOWNLOAD_URL, SITE_URL]);
+});
+
+test('the download page has every text in every language', () => {
+  const folder = path.join(__dirname, '../../web/src/wasmJsMain/resources/download');
+  const page = fs.readFileSync(path.join(folder, 'index.html'), 'utf8');
+  const used = [...page.matchAll(/data-t="(\w+)">/g), ...page.matchAll(/texts\.(\w+)/g)].map((match) => match[1]);
+  const markup = (text) => (text.match(/<[^>]+>|\{\w+\}/g) || []).sort();
+  const listed = JSON.parse(page.match(/\['ar'[^\]]*\]/)[0].replace(/'/g, '"'));
+  const files = fs.readdirSync(folder).filter((file) => file.endsWith('.json')).map((file) => file.replace('.json', ''));
+  const languages = fs.readdirSync(path.join(__dirname, '../../core/src/commonMain/resources/catalog/i18n/gameplay'))
+    .map((file) => file.replace('.json', '')).filter((lang) => lang !== 'en');
+  assert.deepStrictEqual(listed, languages.sort());
+  assert.deepStrictEqual(files.sort(), languages);
+  const first = JSON.parse(fs.readFileSync(path.join(folder, 'de.json'), 'utf8'));
+  for (const lang of languages) {
+    const texts = JSON.parse(fs.readFileSync(path.join(folder, `${lang}.json`), 'utf8'));
+    assert.deepStrictEqual(Object.keys(texts).sort(), [...new Set(used)].sort(), lang);
+    for (const key of Object.keys(texts)) assert.deepStrictEqual(markup(texts[key]), markup(first[key]), `${lang} ${key}`);
   }
 });

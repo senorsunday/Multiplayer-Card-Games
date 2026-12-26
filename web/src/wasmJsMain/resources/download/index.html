@@ -33,74 +33,93 @@
     code { background: var(--panel); padding: .1em .4em; border-radius: 4px; overflow-wrap: anywhere; }
     pre { background: var(--panel); padding: 1rem; border-radius: 10px; overflow-x: auto; }
     pre code { padding: 0; overflow-wrap: normal; }
+    [dir=rtl] code { direction: ltr; unicode-bidi: isolate; }
+    [dir=rtl] pre { direction: ltr; text-align: left; }
     .unreleased .files, .unreleased details { display: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Download the game</h1>
-    <p>The same game as <a href="../">the browser version</a>, in its own window. It works offline, with AI Players or friends around one screen.</p>
-    <p id="status" class="soft" role="status">These links always point to the latest version.</p>
+    <h1 data-t="heading">Download the game</h1>
+    <p data-t="intro">The same game as <a href="../">the browser version</a>, in its own window. It works offline, with AI Players or friends around one screen.</p>
+    <p id="status" class="soft" role="status" data-t="always">These links always point to the latest version.</p>
 
     <section id="windows">
       <h2>Windows</h2>
-      <p class="soft">Windows 10 or newer.</p>
+      <p class="soft" data-t="winNeeds">Windows 10 or newer.</p>
       <ul class="files">
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-windows-x64.exe">Download the installer</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-windows-x64.exe" data-t="winFile">Download the installer</a></li>
       </ul>
       <details>
-        <summary>If Windows warns you about the installer</summary>
-        <p>The installer isn't signed, so Windows says it protected your PC from an unrecognized app. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <summary data-t="winWarning">If Windows warns you about the installer</summary>
+        <p data-t="winWarningHelp">The installer isn't signed, so Windows says it protected your PC from an unrecognized app. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
       </details>
     </section>
 
     <section id="mac">
       <h2>Mac</h2>
-      <p class="soft">macOS 13 or newer. To check your chip, open the Apple menu and choose About This Mac.</p>
+      <p class="soft" data-t="macNeeds">macOS 13 or newer. To check your chip, open the Apple menu and choose About This Mac.</p>
       <ul class="files">
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-arm64.dmg">Apple chip (M1 or newer)</a></li>
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-x64.dmg">Intel chip</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-arm64.dmg" data-t="macArm">Apple chip (M1 or newer)</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-mac-x64.dmg" data-t="macIntel">Intel chip</a></li>
       </ul>
       <details>
-        <summary>If your Mac won't open the game</summary>
-        <p>The app isn't registered with Apple, so macOS blocks it the first time. Drag the game to Applications and try to open it once. Then open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and choose <strong>Open Anyway</strong>. The button stays there for about an hour after you try to open the game.</p>
+        <summary data-t="macBlocked">If your Mac won't open the game</summary>
+        <p data-t="macBlockedHelp">The app isn't registered with Apple, so macOS blocks it the first time. Drag the game to Applications and try to open it once. Then open <strong>System Settings</strong>, choose <strong>Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and choose <strong>Open Anyway</strong>. The button stays there for about an hour after you try to open the game.</p>
       </details>
     </section>
 
     <section id="linux">
       <h2>Linux</h2>
-      <p class="soft">For 64-bit Intel and AMD computers.</p>
+      <p class="soft" data-t="linuxNeeds">For 64-bit Intel and AMD computers.</p>
       <ul class="files">
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.deb">.deb for Ubuntu, Debian, Mint</a></li>
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.rpm">.rpm for Fedora, openSUSE</a></li>
-        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.AppImage">AppImage for the rest</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.deb" data-t="deb">.deb for Ubuntu, Debian, Mint</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.rpm" data-t="rpm">.rpm for Fedora, openSUSE</a></li>
+        <li><a href="https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/Multiplayer-Card-Games-linux-x64.AppImage" data-t="appImage">AppImage for the rest</a></li>
       </ul>
       <details>
-        <summary>How to install these</summary>
-        <p>Install the .deb with <code>sudo apt install ./Multiplayer-Card-Games-linux-x64.deb</code>, or the .rpm with <code>sudo dnf install ./Multiplayer-Card-Games-linux-x64.rpm</code>.</p>
+        <summary data-t="install">How to install these</summary>
+        <p data-t="installHelp">Install the .deb with <code>sudo apt install ./Multiplayer-Card-Games-linux-x64.deb</code>, or the .rpm with <code>sudo dnf install ./Multiplayer-Card-Games-linux-x64.rpm</code>.</p>
         <div id="apt" hidden>
-          <p>To get updates along with the rest of your Ubuntu or Debian system, set up the game's apt repository instead:</p>
+          <p data-t="aptHelp">To get updates along with the rest of your Ubuntu or Debian system, set up the game's apt repository instead:</p>
           <pre><code>sudo mkdir -p /etc/apt/keyrings
 curl -fsSL https://github.com/senorsunday/multiplayer-card-games/releases/latest/download/multiplayer-card-games.asc | sudo tee /etc/apt/keyrings/multiplayer-card-games.asc
 echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/multiplayer-card-games.asc] https://github.com/senorsunday/multiplayer-card-games/releases/latest/download /" | sudo tee /etc/apt/sources.list.d/multiplayer-card-games.list
 sudo apt update
 sudo apt install multiplayer-card-games</code></pre>
         </div>
-        <p>The AppImage needs no installation: run <code>chmod +x Multiplayer-Card-Games-linux-x64.AppImage</code>, then open it.</p>
+        <p data-t="appImageHelp">The AppImage needs no installation: run <code>chmod +x Multiplayer-Card-Games-linux-x64.AppImage</code>, then open it.</p>
       </details>
     </section>
 
     <section>
-      <h2>Good to know</h2>
-      <p>The app doesn't update itself, unless you installed it through apt. Come back here for a new version; your saved games stay in place when you install it over the old one.</p>
-      <p>Saved games and your Player ID are kept separately in the app and in your browser.</p>
-      <p><a href="https://github.com/senorsunday/multiplayer-card-games/releases">All versions and checksums</a> · <a href="../privacy-policy.html">Privacy policy</a> · <a href="../licenses/THIRD_PARTY_LICENSES.md">Licenses</a></p>
+      <h2 data-t="goodToKnow">Good to know</h2>
+      <p data-t="updates">The app doesn't update itself, unless you installed it through apt. Come back here for a new version; your saved games stay in place when you install it over the old one.</p>
+      <p data-t="saves">Saved games and your Player ID are kept separately in the app and in your browser.</p>
+      <p><a href="https://github.com/senorsunday/multiplayer-card-games/releases" data-t="versions">All versions and checksums</a> · <a href="../privacy-policy.html" data-t="privacy">Privacy policy</a> · <a href="../licenses/THIRD_PARTY_LICENSES.md" data-t="licenses">Licenses</a></p>
     </section>
   </main>
   <script>
     (function () {
       var status = document.getElementById('status');
+
+      // The page is written in English; each other language is a file beside it, with a text for every
+      // data-t. The language is chosen as the game does (CatalogLocalizationRegistry).
+      var parts = (navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
+      var lang = parts[0] === 'fil' ? 'tl' : parts[0] === 'zh' && (parts.includes('hk') || parts.includes('mo')) ? 'yue' : parts[0];
+      var texts = {};
+      var translated = ['ar', 'de', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'tl', 'uk', 'yue', 'zh'].includes(lang)
+        ? fetch(lang + '.json').then(function (response) { return response.ok ? response.json() : {}; }).then(function (found) {
+          if (!found.title) return;
+          texts = found;
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          document.title = texts.title;
+          document.querySelector('meta[name=description]').content = texts.description;
+          document.querySelectorAll('[data-t]').forEach(function (element) { element.innerHTML = texts[element.dataset.t]; });
+        }).catch(function () {})
+        : Promise.resolve();
 
       // Put the visitor's own system first. Phones match none of these and keep the page order.
       var agent = navigator.userAgent;
@@ -113,16 +132,21 @@ sudo apt install multiplayer-card-games</code></pre>
 
       // Without this answer (offline, or GitHub's hourly limit) the plain links above still work.
       fetch('https://api.github.com/repos/senorsunday/multiplayer-card-games/releases/latest').then(function (response) {
+        return translated.then(function () { return response; });
+      }).then(function (response) {
         if (response.status === 404) {
           document.body.classList.add('unreleased');
-          status.innerHTML = "The first version isn't out yet. Until then, <a href=\"../\">play in the browser</a>.";
+          status.innerHTML = texts.notOut || 'The first version isn\'t out yet. Until then, <a href="../">play in the browser</a>.';
           return null;
         }
         return response.ok ? response.json() : null;
       }).then(function (release) {
         if (!release) return;
-        var published = new Date(release.published_at).toLocaleDateString(undefined, { dateStyle: 'long' });
-        status.textContent = 'Version ' + release.tag_name.replace(/^v/, '') + ', released ' + published + '.';
+        // Browsers know Cantonese dates as Hong Kong Chinese and Tagalog ones as Filipino.
+        var locale = texts.title ? { yue: 'zh-HK', tl: 'fil' }[lang] || navigator.language : undefined;
+        var published = new Date(release.published_at).toLocaleDateString(locale, { dateStyle: 'long' });
+        status.textContent = (texts.released || 'Version {version}, released {date}.')
+          .replace('{version}', release.tag_name.replace(/^v/, '')).replace('{date}', published);
         // Releases carry the apt repository only once its signing key is set up.
         document.getElementById('apt').hidden = !release.assets.some(function (a) { return a.name === 'InRelease'; });
         document.querySelectorAll('.files a').forEach(function (link) {
@@ -131,7 +155,7 @@ sudo apt install multiplayer-card-games</code></pre>
           if (!asset) { link.parentElement.hidden = true; return; }
           link.href = asset.browser_download_url;
           var size = document.createElement('small');
-          size.textContent = Math.round(asset.size / 1e6) + ' MB';
+          size.textContent = Math.round(asset.size / 1e6).toLocaleString(locale, { style: 'unit', unit: 'megabyte' });
           link.append(size);
         });
       }).catch(function () {});
