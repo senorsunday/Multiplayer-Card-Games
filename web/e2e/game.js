@@ -85,16 +85,20 @@ async function expectDrawn(page) {
 async function type(page, label, text, held = '') {
   let field = (await settled(page, label)).pop();
   const holds = async () => (await find(page, text)).some((e) => Math.abs(e.y - field.y) < 30);
-  // On a busy machine the field can miss a letter or put it in the wrong place: then type it again.
+  // On a busy machine that can happen all the same: then type it again.
   for (let attempt = 1, extra = held.length; attempt <= 3; attempt++, extra = text.length + 1) {
-    // An empty field shows its label, so it can be found again if it has moved.
-    field = (await find(page, label)).pop() || field;
-    await click(page, field);
-    // The field takes a moment to get the keyboard; keys typed before that are lost.
-    await page.waitForTimeout(500);
+    // Once the field holds something else, it may have moved, but it still has the keyboard.
+    const [shown] = (await find(page, label)).slice(-1);
+    if (shown) {
+      field = shown;
+      await click(page, field);
+      // The field takes a moment to get the keyboard; keys typed before that are lost.
+      await page.waitForTimeout(500);
+    }
     await page.keyboard.press('End');
     for (let i = 0; i < extra; i++) await page.keyboard.press('Backspace');
-    await page.keyboard.type(text, { delay: 40 });
+    // No faster than a person: a letter typed before the list has followed the last one can land in the wrong place.
+    await page.keyboard.type(text, { delay: 120 });
     for (let checks = 0; checks < 20; checks++) {
       if (await holds()) return;
       await page.waitForTimeout(100);

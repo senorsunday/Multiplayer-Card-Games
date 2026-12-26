@@ -13,16 +13,16 @@ async function showButtons(page) {
   await page.waitForTimeout(300);
 }
 
-/** Plays blackjack Deal [number] to its end the simple way: a bet, then stand. */
+/** Starts blackjack Deal [number] if it's waiting to be, and plays it to its end the simple way: a bet, then stand. */
 async function playDeal(page, number) {
   const next = `Start Deal #${number + 1}`;
   await expect.poll(async () => {
     if ((await find(page, next)).length) return true;
     if (process.env.SCRATCH) console.log('DEAL', number, Date.now() % 1000000, (await require('./game').spoken(page)).filter((e) => /Deal #|^(Bet|Stand|Hit|No ins|Take ins|Double|Split|Surr|Bet)/.test(e.text) || /\(\d+\)/.test(e.text)).map((e) => `${e.text.replace(/\n/g, '/')}@${Math.round(e.x)},${Math.round(e.y)}+${Math.round(e.height)}`).join(' | '));
-    for (const move of ['Bet 10', 'Stand', 'No insurance']) {
+    for (const move of [`Start Deal #${number}`, 'Bet 10', 'Stand', 'No insurance']) {
       if ((await find(page, move)).length) {
         await showButtons(page);
-        // It may have gone meanwhile, if the last click was slow to show.
+        // It may have gone meanwhile, if the last click was slow to show. If this one gets lost, the next round clicks again.
         const button = (await find(page, move)).pop();
         if (button) await click(page, button);
         break;
@@ -69,8 +69,6 @@ test('a match counts once however often it is left, and its deals can be replaye
   await press(page, 'Play');
   await press(page, 'Resume');
   await expectToSee(page, 'Start Deal #2');
-  await showButtons(page);
-  await press(page, 'Start Deal #2');
   await playDeal(page, 2);
   await press(page, 'Pause and exit match');
   await press(page, 'Settings');
