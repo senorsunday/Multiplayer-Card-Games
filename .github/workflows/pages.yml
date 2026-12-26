@@ -62,26 +62,12 @@ jobs:
           ls "$site"/*.wasm >/dev/null
           rm -f "$site"/*.map
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/e2e/package-lock.json
-
-      - name: Play the built site in a browser
-        working-directory: web/e2e
-        run: |
-          npm ci
-          npx playwright install --with-deps --only-shell chromium
-          npm test
-
-      - name: Upload the browser test report
-        if: failure()
+      - name: Upload the site for the browser tests
         uses: actions/upload-artifact@v4
         with:
-          name: browser-test-report
-          path: web/e2e/playwright-report
-          if-no-files-found: ignore
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+          retention-days: 1
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
@@ -89,9 +75,54 @@ jobs:
         with:
           path: web/build/dist/wasmJs/productionExecutable
 
+  # Each engine on a machine of its own, so that the check doesn't take twice as long.
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [ chromium, webkit ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/build/dist/wasmJs/productionExecutable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/e2e/package-lock.json
+
+      # For the relays that the two-player tests meet on.
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      # Both engines, because the two-player tests seat one of each at a table.
+      - name: Play the built site in a browser
+        working-directory: web/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium webkit
+          npm test -- --project=${{ matrix.engine }}
+
+      - name: Upload the browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report-${{ matrix.engine }}
+          path: web/e2e/playwright-report
+          if-no-files-found: ignore
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [ build, test ]
     runs-on: ubuntu-latest
     permissions:
       pages: write

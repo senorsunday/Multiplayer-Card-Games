@@ -4,9 +4,8 @@ const { execFileSync, spawn } = require('node:child_process');
 const { mkdtempSync, rmSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { LEAVE, find, expectToSee, press, openHome, startTable } = require('./game');
+const { CARD, LEAVE, find, expectToSee, press, openHome, hostTable } = require('./game');
 
-const CARD = /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/;
 const GAME = 'Gin Rummy';
 const LOST_HOST = /^Lost the connection to the host/;
 
@@ -66,28 +65,13 @@ async function join(page, code) {
   await expectToSee(page, LEAVE, { timeout: 20_000 });
 }
 
-/** A two-player table hosted on one page and joined on the other, with the host's dialog closed. */
+/** A two-player table hosted on one page and joined on the other. */
 async function sharedTable(browser) {
   const host = await newPlayer(browser);
   await openHome(host);
-  await press(host, 'Host table');
-  await expectToSee(host, 'Choose a game to host');
-  // The list slides in, and clicks on its way are lost.
-  await host.waitForTimeout(1000);
-  await press(host, /^Search/);
-  // The field takes a moment to get the keyboard, and the list a moment to follow what is typed.
-  await host.waitForTimeout(500);
-  await host.keyboard.type(GAME, { delay: 40 });
-  await host.waitForTimeout(1000);
-  // Each game in this list is read out as its balance. The best match for a full name is first.
-  const [first] = await find(host, /^Luck \d+ of 10/);
-  await host.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
-  await expectToSee(host, GAME);
-  await startTable(host);
-  const code = await roomCode(host);
+  const code = await hostTable(host, GAME);
   const guest = await newPlayer(browser);
   await join(guest, code);
-  await press(host, 'Close');
   await expect.poll(async () => (await cards(host)).length).toBeGreaterThan(9);
   return { host, guest, code };
 }
