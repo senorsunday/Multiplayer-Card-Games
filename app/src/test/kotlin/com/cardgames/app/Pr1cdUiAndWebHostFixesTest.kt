@@ -88,6 +88,36 @@ class Pr1cdUiAndWebHostFixesTest {
     }
 
     @Test
+    fun aMatchPausedAndResumedCountsOnceWithItsLatestResult() {
+        val dir = Files.createTempDirectory("mcg-resumed-stats").toFile()
+        try {
+            val repo = LocalPersistenceRepository(dir)
+            val vm = AppViewModel(repository = repo)
+            val hearts = vm.registry.getPreset("hearts")!!
+            val seats = listOf(Seat(0, vm.uiState.value.profile.publicKeyHex, "You")) +
+                (1..3).map { Seat(it, "ai-$it", "Bot $it", isAi = true) }
+            fun table() = (vm.uiState.value.screen as AppScreen.ActiveTable).controller
+
+            vm.startMatch(hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats)
+            table().startNewDeal(explicitDealNumber = 2)
+            listOf(50, 10, 10, 10).forEachIndexed { seat, score -> table().cumulativeScores[seat] = score }
+            vm.pauseAndExitTable()
+            val paused = repo.loadStats().byPreset.getValue(hearts.id)
+            assertEquals(listOf(0, 1, 2), listOf(paused.matchesWon, paused.matchesLost, paused.dealsPlayed))
+
+            vm.resumePausedMatch(vm.uiState.value.pausedMatches.single())
+            table().startNewDeal(explicitDealNumber = 3)
+            listOf(50, 60, 70, 80).forEachIndexed { seat, score -> table().cumulativeScores[seat] = score }
+            vm.pauseAndExitTable()
+            val resumed = LocalPersistenceRepository(dir).loadStats().byPreset.getValue(hearts.id)
+            assertEquals(listOf(1, 0, 3), listOf(resumed.matchesWon, resumed.matchesLost, resumed.dealsPlayed))
+            assertEquals(1, resumed.currentWinStreak)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun seatViewMirrorResolvesLocalSeatFromViewingSeatIndexForStats() {
         val dir = Files.createTempDirectory("mcg-pr1cd-mirror-stats").toFile()
         try {

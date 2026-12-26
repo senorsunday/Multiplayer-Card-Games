@@ -115,7 +115,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d Spiele • %3$d/%4$d Regionen • %5$d/%6$d Decks",
     "familiesExploredFormat": "Entdeckte Spielfamilien: %1$d/%2$d",
     "headToHeadTitle": "Direkte Duelle",
-    "filterReplaysHint": "Replays nach Spiel oder Match-ID filtern"
+    "filterReplaysHint": "Replays nach Spiel oder Match-ID filtern",
+    "clearRecords": "Statistiken und Wiederholungen löschen",
+    "clearRecordsQuestion": "Statistiken und Wiederholungen löschen?",
+    "clearRecordsExplained": "Deine Siege, Serien und aufgezeichneten Runden werden aus diesem Browser gelöscht. Partien, die du noch fortsetzen kannst, bleiben erhalten. Das kann nicht rückgängig gemacht werden.",
+    "clearRecordsConfirm": "Löschen",
+    "recordsNotStored": "Dieser Browser speichert deine Statistiken und Wiederholungen nicht (privates Surfen, oder der Speicher ist voll oder deaktiviert). Sie bleiben nur, bis diese Seite geschlossen wird."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "Geschätzte Dauer: %s",

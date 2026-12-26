@@ -229,6 +229,7 @@ class WebAppState {
         val closing = from.table?.takeIf { it !== screen.table }
         if (closing != null) closeTable(closing)
         if (screen is WebScreen.Table) {
+            screen.session.records = PlayRecords
             leftRoom = null
             (screen.session as? HubSession)?.savedMatches = SavedMatches
         }
@@ -250,6 +251,7 @@ class WebAppState {
     }
 
     private fun closeTable(session: TableSession) {
+        session.recordLeaving()
         session.close()
         history.forget { it.table === session }
         pausedMatches = SavedMatches.all()

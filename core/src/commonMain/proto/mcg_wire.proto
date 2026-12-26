@@ -368,6 +368,60 @@ message PausedMatchStoreProto {
   repeated PausedMatchSnapshotProto matches = 1;
 }
 
+// What a browser keeps about finished play, in localStorage (Android keeps the same as JSON files).
+message StatBucketProto {
+  string key = 1;              // family, preset or opponent
+  int32 deals_played = 2;
+  int32 matches_won = 3;
+  int32 matches_lost = 4;
+  int32 current_win_streak = 5;
+  int32 best_win_streak = 6;
+  sint64 highest_score_or_pot = 7;
+}
+
+message MatchOutcomeProto {
+  string match_id = 1;
+  string family_id = 2;
+  string preset_id = 3;
+  repeated string opponent_peer_keys = 4;
+  bool won = 5;
+  int32 deals_played = 6;
+  sint64 score_or_pot = 7;
+  bool is_finished = 8;
+}
+
+message LocalStatsProto {
+  repeated StatBucketProto by_family = 1;
+  repeated StatBucketProto by_preset = 2;
+  repeated StatBucketProto head_to_head = 3;
+  repeated MatchOutcomeProto recent = 4;   // not in the totals above yet, oldest first
+}
+
+message ShownHandProto {
+  string peer_id = 1;
+  repeated string cards = 2;
+}
+
+message PeerScoreProto {
+  string peer_id = 1;
+  sint32 score = 2;
+}
+
+message DealReplayProto {
+  string deal_id = 1;
+  string match_id = 2;
+  string family_id = 3;
+  string preset_id = 4;
+  bool is_real_time_summary_only = 5;
+  repeated string events = 6;
+  repeated ShownHandProto shown_hands = 7;
+  repeated string redacted_folded_peers = 8;
+  repeated PeerScoreProto score_deltas = 9;
+  int64 completed_at_epoch_ms = 10;
+  string audit_deck_commitment_hash = 11;
+  string deck_system_id = 12;
+}
+
 // TV party mode (docs/adr/0004). A phone tells the TV who it is; the host's phone also names the
 // table it opened. Sent on joining the party room and whenever something in it changes.
 message PartyUpdateProto {

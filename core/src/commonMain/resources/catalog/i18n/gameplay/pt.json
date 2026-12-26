@@ -115,7 +115,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d jogos • %3$d/%4$d regiões • %5$d/%6$d baralhos",
     "familiesExploredFormat": "Famílias exploradas: %1$d/%2$d",
     "headToHeadTitle": "Confrontos diretos",
-    "filterReplaysHint": "Filtrar replays por jogo ou ID"
+    "filterReplaysHint": "Filtrar replays por jogo ou ID",
+    "clearRecords": "Apagar estatísticas e replays",
+    "clearRecordsQuestion": "Apagar estatísticas e replays?",
+    "clearRecordsExplained": "Suas vitórias, sequências e mãos gravadas serão apagadas deste navegador. As partidas que você ainda pode retomar continuam salvas. Isso não pode ser desfeito.",
+    "clearRecordsConfirm": "Apagar",
+    "recordsNotStored": "Este navegador não está salvando suas estatísticas e replays (navegação privada, ou armazenamento cheio ou desativado). Eles duram até esta página ser fechada."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "Tempo estimado: %s",

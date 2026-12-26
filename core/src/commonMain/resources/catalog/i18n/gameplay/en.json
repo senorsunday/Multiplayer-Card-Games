@@ -115,7 +115,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d games • %3$d/%4$d regions • %5$d/%6$d decks",
     "familiesExploredFormat": "Game Families Explored: %1$d/%2$d",
     "headToHeadTitle": "Head-to-Head Rivalries",
-    "filterReplaysHint": "Filter replays by game or match ID"
+    "filterReplaysHint": "Filter replays by game or match ID",
+    "clearRecords": "Clear statistics and replays",
+    "clearRecordsQuestion": "Clear statistics and replays?",
+    "clearRecordsExplained": "This deletes your wins, streaks and recorded deals from this browser. Games you can still resume stay. This can't be undone.",
+    "clearRecordsConfirm": "Clear",
+    "recordsNotStored": "This browser isn't storing your statistics and replays (private browsing, or its storage is full or turned off). They last until this page closes."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "Estimated Time: %s",

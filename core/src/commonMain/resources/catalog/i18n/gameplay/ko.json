@@ -116,7 +116,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d 게임 • %3$d/%4$d 지역 • %5$d/%6$d 덱",
     "familiesExploredFormat": "탐험한 게임 계열: %1$d/%2$d",
     "headToHeadTitle": "상대 전적",
-    "filterReplaysHint": "게임 또는 매치 ID로 리플레이 필터"
+    "filterReplaysHint": "게임 또는 매치 ID로 리플레이 필터",
+    "clearRecords": "전적과 리플레이 지우기",
+    "clearRecordsQuestion": "전적과 리플레이를 지울까요?",
+    "clearRecordsExplained": "승리, 연승 기록, 저장된 딜을 이 브라우저에서 삭제합니다. 이어서 할 수 있는 매치는 그대로 남습니다. 되돌릴 수 없습니다.",
+    "clearRecordsConfirm": "지우기",
+    "recordsNotStored": "이 브라우저에 전적과 리플레이가 저장되지 않습니다 (비공개 브라우징 중이거나 저장소가 가득 찼거나 꺼져 있음). 이 페이지를 닫으면 사라집니다."
   },
   "timeEstimate": {
     "estimatedTimeFormat": "예상 시간: %s",

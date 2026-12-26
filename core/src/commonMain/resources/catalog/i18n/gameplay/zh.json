@@ -116,7 +116,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d 款游戏 • %3$d/%4$d 个地区 • %5$d/%6$d 种牌组",
     "familiesExploredFormat": "已体验玩法类别：%1$d/%2$d",
     "headToHeadTitle": "对战记录",
-    "filterReplaysHint": "按游戏或对局 ID 筛选回放"
+    "filterReplaysHint": "按游戏或对局 ID 筛选回放",
+    "clearRecords": "清除战绩与回放",
+    "clearRecordsQuestion": "清除战绩与回放？",
+    "clearRecordsExplained": "将从此浏览器中删除您的胜场、连胜和已记录的牌局。仍可继续的对局会保留。此操作无法撤销。",
+    "clearRecordsConfirm": "清除",
+    "recordsNotStored": "此浏览器没有保存您的战绩与回放（可能处于无痕浏览模式，或存储已满或已关闭）。关闭此页面后它们就会消失。"
   },
   "timeEstimate": {
     "estimatedTimeFormat": "预计时长：%s",

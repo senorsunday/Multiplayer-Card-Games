@@ -30,6 +30,7 @@ import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.storage.DealReplayRecord
+import com.cardgames.core.storage.LocalMatchOutcome
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
 import com.cardgames.core.table.toggleSelection
@@ -3143,42 +3144,8 @@ class AppViewModel(
     }
 
     private fun recordLocalMatchOutcomeIfEligible(controller: TableMatchController) {
-        if (!(controller.dealNumber > 1 || controller.isDealComplete())) return
         if (_uiState.value.roomState.isSpectator) return
-        val myPeerId = _uiState.value.profile.publicKeyHex
-        val localSeat = if (controller.isSeatViewMirror) {
-            val snap = controller.snapshot()
-            if (snap.isSpectatorView) return
-            controller.seats.firstOrNull { !it.isAi && it.seatIndex == snap.viewingSeatIndex }
-        } else {
-            controller.seats.firstOrNull { !it.isAi && it.peerId == myPeerId }
-                ?: if (!controller.playMode.isLiveNetworked) {
-                    controller.seats.firstOrNull { it.seatIndex == 0 && !it.isAi }
-                } else {
-                    null
-                }
-        } ?: return
-        val localIdx = localSeat.seatIndex
-        val myScore = controller.cumulativeScores[localIdx] ?: 0
-        val otherScores = controller.cumulativeScores.filterKeys { it != localIdx }.values
-        val localWon = if (controller.isLowerScoreBetter) {
-            val minOther = otherScores.minOrNull() ?: myScore
-            myScore <= minOther
-        } else {
-            val maxOther = otherScores.maxOrNull() ?: 0
-            myScore >= maxOther
-        }
-        val opponentKeys = controller.seats
-            .filter { it.seatIndex != localIdx && it.peerId != myPeerId }
-            .map { it.peerId }
-        repository.recordMatchOutcome(
-            familyId = controller.ruleset.familyId,
-            presetId = controller.ruleset.presetId,
-            opponentPeerKeys = opponentKeys,
-            localWon = localWon,
-            dealsPlayed = controller.dealNumber,
-            highlightScoreOrPot = myScore.toLong()
-        )
+        LocalMatchOutcome.of(controller, _uiState.value.profile.publicKeyHex)?.let(repository::recordMatchOutcome)
     }
 
     /** Post-match 'Switch Game (Keep Room)' flow: returns host & peers to Lobby with new preset while keeping P2P room open (Issue #58). */

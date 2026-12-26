@@ -116,7 +116,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d種目 • %3$d/%4$d地域 • %5$d/%6$dデッキ",
     "familiesExploredFormat": "プレイ済みジャンル: %1$d/%2$d",
     "headToHeadTitle": "対戦成績",
-    "filterReplaysHint": "ゲーム名や試合IDでリプレイを検索"
+    "filterReplaysHint": "ゲーム名や試合IDでリプレイを検索",
+    "clearRecords": "戦績とリプレイを消去",
+    "clearRecordsQuestion": "戦績とリプレイを消去しますか？",
+    "clearRecordsExplained": "勝敗、連勝記録、保存済みのディールをこのブラウザから削除します。再開できるマッチは残ります。元に戻せません。",
+    "clearRecordsConfirm": "消去",
+    "recordsNotStored": "このブラウザには戦績とリプレイを保存できません（プライベートブラウズ中か、ストレージがいっぱいまたはオフになっています）。このページを閉じると消えます。"
   },
   "timeEstimate": {
     "estimatedTimeFormat": "目安時間: %s",

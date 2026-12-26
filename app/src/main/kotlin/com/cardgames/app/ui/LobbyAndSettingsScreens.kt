@@ -37,7 +37,6 @@ import com.cardgames.core.model.*
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
-import com.cardgames.core.storage.WorldExplorerCalculator
 
 /**
  * Multi-Mode Lobby Staging Screen (Issues #6, #7, #15, #16, #52, #53, #54, #60, #61):
@@ -1673,9 +1672,6 @@ fun ProfileStatsAndSettingsScreen(
     var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
     var showRotateKeyConfirm by remember { mutableStateOf(false) }
     var showEraseDataConfirm by remember { mutableStateOf(false) }
-    var selectedReplay by remember { mutableStateOf<DealReplayRecord?>(null) }
-    var replaySearchQuery by remember { mutableStateOf("") }
-    val explorerReport = remember(stats, registry) { WorldExplorerCalculator.compute(stats, registry) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -2053,232 +2049,7 @@ fun ProfileStatsAndSettingsScreen(
 
                 // Visual Stats Dashboard & "World Explorer" Catalog Progression (Issue #63)
                 item {
-                    val filteredReplays = remember(dealHistory, replaySearchQuery, activeLocale.code) {
-                        WorldExplorerCalculator.filterReplays(dealHistory, replaySearchQuery) { pid ->
-                            CatalogLocalizationRegistry.resolvePreset(pid, activeLocale.code)?.displayName ?: pid
-                        }
-                    }
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = cardBorderStroke(emphasized = explorerReport.totalDealsPlayed > 0)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeading(text = strings.localCompetitiveStats)
-
-                            // Top KPI tiles: Win Rate, Deals Played, Best Streak, Games Explored
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "${explorerReport.winRatePercent}%",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                        Text(
-                                            text = GameplayLocalization.settings("winRateLabel", activeLocale.code),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.secondaryContainer
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "${explorerReport.totalDealsPlayed}",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                        Text(
-                                            text = GameplayLocalization.settings("dealsPlayedLabel", activeLocale.code),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier.weight(1f),
-                                    shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.tertiaryContainer
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = "${explorerReport.bestWinStreak}",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                                        )
-                                        Text(
-                                            text = GameplayLocalization.settings("bestStreakLabel", activeLocale.code),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                                        )
-                                    }
-                                }
-                            }
-
-                            // World Explorer Catalog Mastery
-                            HorizontalDivider()
-                            val regionsExplored = explorerReport.playedRegions.count { it.playedCount > 0 }
-                            val familiesExplored = explorerReport.playedFamilies.count { it.playedCount > 0 }
-                            val decksExplored = explorerReport.playedDeckSystems.count { it.playedCount > 0 }
-                            Text(
-                                text = GameplayLocalization.settings("worldExplorerTitle", activeLocale.code),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = GameplayLocalization.settings(
-                                    "worldExplorerSummaryFormat",
-                                    activeLocale.code,
-                                    explorerReport.playedPresetCount,
-                                    explorerReport.totalPresetCount,
-                                    regionsExplored,
-                                    explorerReport.playedRegions.size,
-                                    decksExplored,
-                                    explorerReport.playedDeckSystems.size
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (explorerReport.totalPresetCount > 0) {
-                                        explorerReport.playedPresetCount.toFloat() / explorerReport.totalPresetCount.toFloat()
-                                    } else 0f
-                                },
-                                modifier = Modifier.fillMaxWidth().height(8.dp)
-                            )
-                            // Region mastery chips
-                            @OptIn(ExperimentalLayoutApi::class)
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                for (reg in explorerReport.playedRegions) {
-                                    val label = CatalogLocalizationRegistry.resolveFacetValue(
-                                        com.cardgames.core.catalog.CatalogFacets.REGION,
-                                        reg.id,
-                                        activeLocale.code
-                                    )
-                                    MetadataPill(text = "$label ${reg.playedCount}/${reg.totalCount}")
-                                }
-                            }
-
-                            // Family breakdown
-                            if (stats.byFamily.isEmpty()) {
-                                Text(
-                                    text = GameplayLocalization.settings("playDealToRecordStats", activeLocale.code),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else {
-                                Text(
-                                    text = GameplayLocalization.settings(
-                                        "familiesExploredFormat",
-                                        activeLocale.code,
-                                        familiesExplored,
-                                        explorerReport.playedFamilies.size
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                                for ((family, bucket) in stats.byFamily) {
-                                    val famLabel = GameplayLocalization.familyName(family, activeLocale.code, family)
-                                    Text(
-                                        text = GameplayLocalization.settings(
-                                            "statsBucketFormat",
-                                            activeLocale.code,
-                                            famLabel,
-                                            bucket.matchesWon,
-                                            bucket.matchesLost,
-                                            bucket.dealsPlayed,
-                                            bucket.bestWinStreak
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                            }
-
-                            if (explorerReport.headToHeadRecords.isNotEmpty()) {
-                                HorizontalDivider()
-                                Text(
-                                    text = GameplayLocalization.settings("headToHeadTitle", activeLocale.code),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                for ((peerKey, rec) in explorerReport.headToHeadRecords.take(5)) {
-                                    Text(
-                                        text = GameplayLocalization.app("wLDealsFormat", uiLoc, peerKey.take(14), rec.matchesWon, rec.matchesLost, rec.dealsPlayed),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            HorizontalDivider()
-                            Text(
-                                text = GameplayLocalization.settings("recordedReplaysFormat", activeLocale.code, dealHistory.size),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            if (dealHistory.isNotEmpty()) {
-                                OutlinedTextField(
-                                    value = replaySearchQuery,
-                                    onValueChange = { replaySearchQuery = it },
-                                    singleLine = true,
-                                    label = { Text(GameplayLocalization.settings("filterReplaysHint", activeLocale.code)) },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                for (record in filteredReplays.take(8)) {
-                                    val recTitle = CatalogLocalizationRegistry.resolvePreset(record.presetId, activeLocale.code)?.displayName
-                                        ?: record.presetId
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = GameplayLocalization.settings("replayRowStepsFormat", activeLocale.code, recTitle, record.events.size),
-                                                style = MaterialTheme.typography.labelLarge
-                                            )
-                                            Text(
-                                                text = if (!record.auditDeckCommitmentHash.isNullOrBlank()) {
-                                                    GameplayLocalization.settings(
-                                                        "auditShaShortFormat",
-                                                        activeLocale.code,
-                                                        record.auditDeckCommitmentHash!!.take(12)
-                                                    )
-                                                } else {
-                                                    GameplayLocalization.settings("matchIdFormat", activeLocale.code, record.matchId)
-                                                },
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        OutlinedButton(
-                                            onClick = { selectedReplay = record },
-                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                        ) { Text(strings.replay) }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    PlayRecordCard(stats = stats, dealHistory = dealHistory, skin = uiPrefs.preferredSkin, registry = registry)
                 }
 
                 // About, Open-Source Licenses, Bundled Font Notices & Trademarks
@@ -2393,14 +2164,6 @@ fun ProfileStatsAndSettingsScreen(
 
     if (showLicensesDialog) {
         LicensesAndAttributionsDialog(onDismiss = { showLicensesDialog = false })
-    }
-
-    selectedReplay?.let { record ->
-        DealReplayViewerDialog(
-            record = record,
-            skin = uiPrefs.preferredSkin,
-            onDismiss = { selectedReplay = null }
-        )
     }
 }
 

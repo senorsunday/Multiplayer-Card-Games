@@ -116,7 +116,12 @@
     "worldExplorerSummaryFormat": "%1$d/%2$d खेल • %3$d/%4$d क्षेत्र • %5$d/%6$d डेक",
     "familiesExploredFormat": "खोजे गए गेम परिवार: %1$d/%2$d",
     "headToHeadTitle": "आमने-सामने रिकॉर्ड",
-    "filterReplaysHint": "गेम या मैच ID से रीप्ले खोजें"
+    "filterReplaysHint": "गेम या मैच ID से रीप्ले खोजें",
+    "clearRecords": "आँकड़े और रीप्ले मिटाएँ",
+    "clearRecordsQuestion": "आँकड़े और रीप्ले मिटाएँ?",
+    "clearRecordsExplained": "इस ब्राउज़र से आपकी जीतें, जीत के सिलसिले और रिकॉर्ड की गई डील मिट जाएँगी। जो मैच आप आगे खेल सकते हैं, वे बने रहेंगे। इसे वापस नहीं लाया जा सकता।",
+    "clearRecordsConfirm": "मिटाएँ",
+    "recordsNotStored": "यह ब्राउज़र आपके आँकड़े और रीप्ले नहीं सहेज रहा (प्राइवेट ब्राउज़िंग चालू है, या स्टोरेज भरा या बंद है)। ये इस पेज के बंद होने तक ही रहेंगे।"
   },
   "timeEstimate": {
     "estimatedTimeFormat": "अनुमानित समय: %s",
