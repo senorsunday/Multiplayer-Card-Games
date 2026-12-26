@@ -68,8 +68,15 @@ async function sharedTable(browser) {
   const host = await newPlayer(browser);
   await openHome(host);
   await press(host, 'Host table');
-  await expectToSee(host, 'Choose a game to host');
-  await press(host, GAME);
+  await press(host, /^Search/);
+  // The field takes a moment to get the keyboard, and the list a moment to follow what is typed.
+  await host.waitForTimeout(500);
+  await host.keyboard.type(GAME, { delay: 40 });
+  await host.waitForTimeout(1000);
+  // Each game in this list is read out as its balance. The best match for a full name is first.
+  const [first] = await find(host, /^Luck \d+ of 10/);
+  await host.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
+  await expectToSee(host, GAME);
   await startTable(host);
   const code = await roomCode(host);
   const guest = await newPlayer(browser);
