@@ -25,8 +25,11 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -50,6 +53,13 @@ fun SectionHeading(
         modifier = modifier.semantics { heading() }
     )
 }
+
+/**
+ * What screen readers say for a picture or icon inside something tappable. It counts as text, not as a
+ * content description: in a browser, one description replaces all the text it is tapped with, which left
+ * games in a list without their names.
+ */
+fun Modifier.spokenAsText(words: String): Modifier = clearAndSetSemantics { text = AnnotatedString(words) }
 
 /**
  * Full-row accessible Switch control: merges label and switch state into a single >= 56dp touch target

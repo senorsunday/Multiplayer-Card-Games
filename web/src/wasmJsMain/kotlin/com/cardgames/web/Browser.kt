@@ -63,6 +63,16 @@ object Browser {
      */
     fun installClipboardStandIn(): Boolean = jsInstallClipboardStandIn { text -> copyToClipboard(text) }
 
+    /**
+     * Keeps letters in the order they were typed. Call it once, before the first text field.
+     *
+     * Compose reads keys through a hidden page element, which holds the field's text, and handles them at the
+     * next frame. When it writes an older text back meanwhile (Compose 1.13.0, and still in 1.14.0-alpha01), the
+     * letter that waits is gone from the element. The next one is then put in front of it: "Teas Hold'emx". So
+     * while a key waits, the element keeps what the browser typed into it.
+     */
+    fun keepTypedOrder() = jsKeepTypedOrder()
+
     /** How [shareOrCopy] ended. */
     enum class ShareResult { SHARED, COPIED, CANCELLED, FAILED }
 
@@ -240,6 +250,43 @@ private external fun jsCopy(text: String, done: (Boolean) -> Unit)
     } catch (e) { return false; }
 }""")
 private external fun jsInstallClipboardStandIn(copy: (String) -> Unit): Boolean
+
+@JsFun("""() => {
+    // The keys that wait for the next frame, for each of Compose's elements.
+    const waiting = new WeakMap();
+    const text = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    const guard = (event) => {
+        const field = event.composedPath()[0];
+        if (!field.classList || !field.classList.contains('compose-backing-field') || waiting.has(field)) return;
+        waiting.set(field, 0);
+        // Compose listened first, so at the next frame it handles the key before this stops waiting.
+        const wait = () => {
+            waiting.set(field, waiting.get(field) + 1);
+            requestAnimationFrame(() => waiting.set(field, waiting.get(field) - 1));
+        };
+        field.addEventListener('keydown', wait);
+        field.addEventListener('beforeinput', wait);
+        Object.defineProperty(field, 'textContent', {
+            configurable: true,
+            get() { return text.get.call(field); },
+            set(value) { if (!waiting.get(field)) text.set.call(field, value); }
+        });
+    };
+    window.addEventListener('keydown', guard, true);
+    window.addEventListener('beforeinput', guard, true);
+    // The caret belongs to the text, so it stays too. A place that the text doesn't have is an error, after
+    // which Compose reads no more keys: the text may just have become shorter, or only a line break is left.
+    const select = Selection.prototype.setBaseAndExtent;
+    Selection.prototype.setBaseAndExtent = function (anchor, start, focus, end) {
+        const field = [anchor, anchor && anchor.parentNode].find((node) => waiting.has(node));
+        if (!field) return select.call(this, anchor, start, focus, end);
+        if (waiting.get(field)) return;
+        const typed = [...field.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+        const last = typed ? typed.length : 0;
+        select.call(this, typed || field, Math.min(start, last), typed || field, Math.min(end, last));
+    };
+}""")
+private external fun jsKeepTypedOrder()
 
 // 1 shared, 2 cancelled by the user, 0 no share sheet or it failed.
 @JsFun("""(title, text, done) => {

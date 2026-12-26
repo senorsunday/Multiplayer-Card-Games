@@ -71,6 +71,7 @@ CI shows coverage totals on each run's summary page and attaches the full `core`
 - **`core` has no dependencies.** Anything the JVM and WebAssembly do differently goes in its `platform` package.
 - **Guests must never receive hidden cards.** Send table state through `SeatViews`, which leaves out everything a Seat shouldn't see.
 - **Never delete `web/src/wasmJsMain/resources/sw.js`.** Games on a home screen get every update through it. See [ADR 5](adr/0005-a-home-screen-game-keeps-its-own-copy.md).
+- **Inside something tappable, describe pictures with `spokenAsText`.** In a browser, a `contentDescription` there replaces all the text that screen readers would say.
 - **Don't reuse message field numbers.** `mcg_wire.proto` lists the rules for changing messages.
 - **Use the glossary's words.** The [glossary](../GLOSSARY.md) defines terms such as Seat, Deal and Match, and names the ones to avoid.
 - **Avoid trademarked game names.** Give such games an original name.
