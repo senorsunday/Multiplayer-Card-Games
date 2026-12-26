@@ -99,6 +99,14 @@ object Browser {
     /** Moves through the browser's own history, so in-app Back keeps it in step. */
     fun moveInHistory(steps: Int) = jsHistoryGo(steps)
 
+    /**
+     * Keeps the table of [matchId] for this tab until [releaseTable] or until the page is gone, however it
+     * went. [onResult] hears false when another tab has it. A browser without locks says true.
+     */
+    fun holdTable(matchId: String, onResult: (Boolean) -> Unit = {}) = jsHoldTable("mcg.table.$matchId") { onResult(it) }
+
+    fun releaseTable(matchId: String) = jsReleaseTable("mcg.table.$matchId")
+
     fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
 
     /** Keeps `<html lang>` and `dir` in step with the chosen language, so screen readers pick the right voice. */
@@ -262,6 +270,26 @@ private external fun jsReplaceHistory(seq: Int)
 
 @JsFun("(steps) => { history.go(steps); }")
 private external fun jsHistoryGo(steps: Int)
+
+/** The browser drops a page's locks when the page goes, so a crashed tab doesn't keep its table. */
+@JsFun("""(name, done) => {
+  const held = window.mcgTables = window.mcgTables || new Map();
+  if (!navigator.locks || held.has(name)) { done(true); return; }
+  let answered = false;
+  const answer = (ours) => { if (!answered) { answered = true; done(ours); } };
+  navigator.locks.request(name, { ifAvailable: true }, (lock) => {
+    const kept = lock && new Promise((free) => held.set(name, free));
+    answer(!!lock);
+    return kept;
+  }).catch(() => answer(true));
+}""")
+private external fun jsHoldTable(name: String, done: (Boolean) -> Unit)
+
+@JsFun("""(name) => {
+  const free = window.mcgTables && window.mcgTables.get(name);
+  if (free) { window.mcgTables.delete(name); free(); }
+}""")
+private external fun jsReleaseTable(name: String)
 
 @JsFun("(t) => { document.title = t; }")
 private external fun jsSetTitle(title: String)

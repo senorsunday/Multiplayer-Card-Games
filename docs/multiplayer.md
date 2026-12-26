@@ -131,6 +131,20 @@ While a Seat is held, its turn timer stops and no AI moves for it. Every change 
 | The Hub, during a Match | The Match waits for the Hub to return. Only the Hub has the deal, so no guest can take over. |
 | The host, before a Match | In a room for a turn-based game with up to 10 Seats, another Player in the Android app becomes host. The first host gets the lobby back on returning, unless a Match has started. In every other lobby, everyone waits for the host. |
 
+### When the browser host reloads
+
+A match hosted in a browser survives a reload, a crashed tab or a closed one. The host opens the site again in the same browser and presses **Resume** under **Continue Playing**. Every hand and score is as it was, and each Seat still belongs to the same Player:
+
+| Seat | After the host resumes |
+| :--- | :--- |
+| Room code | The room opens again under its old code, and guests who are still in it are back within seconds. If the relay has closed the room meanwhile, the host gets a new code to share, and it seats each guest who had joined in their own Seat. |
+| Direct invite | The connection can't be reopened. The host makes a new invite for the Seat, and the game goes on where it was. |
+| Turn codes | Nothing changes. Turn codes never needed the page to stay open. |
+
+The 60 seconds that a Seat is held start when the host resumes. The match is stored only in the host's browser, so clearing its site data ends the game. Leaving the table on purpose keeps the match too, until the host removes it from **Continue Playing**.
+
+In a TV party, the host joins the party again before resuming, so that the TV and the other phones find the table.
+
 ### Changing the host
 
 A host who is still connected can pass the table to another Player. This works between Android apps in a room-code room. Browser Players can follow the table to its new host, but can't become host themselves.

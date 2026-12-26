@@ -1011,6 +1011,8 @@ fun ConnectionsDialog(hub: HubSession, onDismiss: () -> Unit) {
                 val statuses = hub.statuses()
                 if (statuses.any { it.kind == ConnectionKind.RELAY_ROOM_CODE }) {
                     LaunchedEffect(Unit) { hub.ensureRelayRoom() }
+                    DisposableEffect(Unit) { onDispose { hub.roomNotice = null } }
+                    hub.roomNotice?.let { SelectableText { Text(GameplayLocalization.status(it, uiLoc), color = MaterialTheme.colorScheme.primary) } }
                     val code = hub.relayRoomCode
                     when {
                         code != null -> CodeBlock(GameplayLocalization.web("roomCodeFormat", uiLoc, code), code, link = "${Browser.siteBase()}#join=$code")

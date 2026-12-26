@@ -231,7 +231,10 @@ class WebAppState {
         if (screen is WebScreen.Table) {
             screen.session.records = PlayRecords
             leftRoom = null
-            (screen.session as? HubSession)?.savedMatches = SavedMatches
+            (screen.session as? HubSession)?.let {
+                it.savedMatches = SavedMatches
+                Browser.holdTable(it.controller.matchId)
+            }
         }
         // Leaving Join, or opening a different invite, abandons the join attempt; a guest table that
         // opened from it already took the link.
@@ -253,6 +256,7 @@ class WebAppState {
     private fun closeTable(session: TableSession) {
         session.recordLeaving()
         session.close()
+        if (session is HubSession) Browser.releaseTable(session.controller.matchId)
         history.forget { it.table === session }
         pausedMatches = SavedMatches.all()
         val room = (session as? GuestSession)?.takeIf { !it.released }?.roomCode ?: return
@@ -430,20 +434,43 @@ class WebAppState {
 
     /** Goes on with a saved game, from where it was left. */
     fun resumeMatch(match: PausedMatchSnapshot) {
+        if (match.hosted == null) return openSaved(match)
+        // Two tabs hosting one table would fight over its room and its Players.
+        Browser.holdTable(match.matchId) { isOurs ->
+            if ((tableOnScreen as? HubSession)?.controller?.matchId == match.matchId) return@holdTable
+            if (!isOurs) {
+                resumeError = "This game is already open in another tab."
+                return@holdTable
+            }
+            // Another tab may have played on, or to the end, since this one listed the match.
+            val latest = SavedMatches.find(match.matchId)
+            if (latest != null) openSaved(latest) else {
+                Browser.releaseTable(match.matchId)
+                pausedMatches = SavedMatches.all()
+            }
+        }
+    }
+
+    private fun openSaved(match: PausedMatchSnapshot) {
         val controller = runCatching {
             val preset = requireNotNull(registry.getPreset(match.presetId))
             TableMatchController.fromPausedSnapshot(match, preset, RulesetCodec.fromShareCode(match.rulesetCode))
         }.getOrNull()
         if (controller == null) {
+            Browser.releaseTable(match.matchId)
             resumeError = "Could not restore saved match: its move history isn't supported by this version."
             return
         }
         resumeError = null
         val kind = if (match.playMode == PlayMode.SPLIT_TABLE) ConnectionKind.SPLIT_TABLE else ConnectionKind.localDefaultFor(controller.preset.playTempo)
-        val connections = controller.seats.filter { !it.isAi }.associate { it.seatIndex to kind }
+        val connections = match.hosted?.seats?.associate { it.seatIndex to it.connection }
+            ?: controller.seats.filter { !it.isAi }.associate { it.seatIndex to kind }
         val session = HubSession(profile, registry, controller.preset, controller, connections)
         session.coaches = match.matchId.startsWith(TutorialSessionController.PRACTICE_MATCH_PREFIX)
+        match.hosted?.let { session.returnTo(it) }
         open(WebScreen.Table(session))
+        // The party's TV and phones find the table again through the party.
+        if (match.hosted != null) party?.takeIf { it.isHost }?.hostTable(session)
     }
 
     fun deleteSavedMatch(matchId: String) {
@@ -555,9 +582,10 @@ fun WebApp() {
         Browser.keepAwake(app.screen is WebScreen.Tv || (app.party != null && app.screen is WebScreen.Table))
     }
 
-    // Closing or reloading the page ends a table that isn't saved, or the party on this TV, so the browser asks first.
-    val endsSomething = app.screen.table.let { it != null && (it as? HubSession)?.isSaved != true } || app.tvHasPlayers
-    LaunchedEffect(endsSomething) { Browser.warnBeforeLeaving(endsSomething) }
+    // Closing or reloading the page ends a table that isn't saved, stops one that others are playing at, or
+    // ends the party on this TV, so the browser asks first.
+    val costsSomething = app.screen.table?.asksBeforeLeaving == true || app.tvHasPlayers
+    LaunchedEffect(costsSomething) { Browser.warnBeforeLeaving(costsSomething) }
     // Each tab keeps its place in its list while another screen is open.
     val places = rememberSaveableStateHolder()
     var quickStart by remember { mutableStateOf<PlayMode?>(null) }
