@@ -159,12 +159,14 @@ fun WebShell(app: WebAppState, wide: Boolean, content: @Composable () -> Unit) {
             VerticalDivider()
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 ReturnBar(app)
+                OfflineBar(app)
                 Box(Modifier.weight(1f)) { content() }
             }
         }
     } else {
         Column(Modifier.fillMaxSize()) {
             ReturnBar(app)
+            OfflineBar(app)
             Box(Modifier.weight(1f)) { content() }
             NavigationBar {
                 shellTabs.forEach { tab ->
@@ -509,6 +511,9 @@ fun ConnectionPicker(current: ConnectionKind?, options: List<ConnectionKind>, te
     if (current != null && current.isLatencySensitiveIn(tempo)) {
         Text(GameplayLocalization.web("latencySensitiveTheHost", uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    if (current != null && current.needsInternet && !OfflineCopy.isOnline) {
+        Text(GameplayLocalization.web("connectionNeedsInternet", uiLoc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
 }
 
 // ---- Join ----------------------------------------------------------------------------------
@@ -543,6 +548,15 @@ fun JoinScreen(app: WebAppState, screen: WebScreen.Join, wide: Boolean) {
         Page(GameplayLocalization.web("joinATable", uiLoc), onBack = null) {
             OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text(GameplayLocalization.party("yourName", uiLoc)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
+            if (!OfflineCopy.isOnline) {
+                SelectableText {
+                    Text(
+                        GameplayLocalization.web("offlineJoining", uiLoc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
             status?.let {
                 SelectableText {
                     Text(
@@ -1171,6 +1185,8 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                     onCheckedChange = { sound = it; WebPrefs.soundEnabled = it }
                 )
             }
+
+            OfflineSettings()
 
             ExpandableSettingsGroup(GameplayLocalization.ui("connectionLabel", lang), icon = AppIcons.Wifi) {
                 OutlinedTextField(

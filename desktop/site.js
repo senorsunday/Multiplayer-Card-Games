@@ -56,6 +56,8 @@ function siteFile(root, address) {
   }
   if (relative === '' || relative.endsWith('/')) relative += 'index.html';
   if (relative.includes('\0') || relative.includes('\\')) return null;
+  // Keeps a copy for games on a home screen (docs/adr/0005). Here it would go on serving old files after an update.
+  if (relative === 'sw.js') return null;
   const base = path.resolve(root);
   const file = path.resolve(base, relative);
   return file.startsWith(base + path.sep) ? file : null;

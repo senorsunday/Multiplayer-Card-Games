@@ -27,6 +27,7 @@ test('nothing outside the packaged site is served', () => {
     `${SITE_URL}%2fetc/passwd`,
     `${SITE_URL}%00`,
     `${SITE_URL}%zz`,
+    `${SITE_URL}sw.js`, // the home-screen copy, which would outlive the app's updates
     'not a url',
   ]) {
     assert.strictEqual(siteFile(root, address), null, address);

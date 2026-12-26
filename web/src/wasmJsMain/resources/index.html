@@ -7,8 +7,15 @@
   <meta name="description" content="Hundreds of card games to play in the browser: on one screen, in the same room, or remotely, with or without AI Players.">
   <meta name="theme-color" content="#0f3d2e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Card Games">
   <style>
     html, body { margin: 0; height: 100%; background: #0f3d2e; overflow: hidden; }
+    /* Opened from a home screen the page has the whole screen, so keep clear of the notch and the home bar. */
+    @media (display-mode: standalone) {
+      body { box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    }
     #loading { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center;
       color: #f4efe3; font: 18px system-ui, sans-serif; }
     #loading small { opacity: .75; font-size: 14px; max-width: 32em; text-align: center; padding: 0 16px; }
@@ -30,7 +37,7 @@
     })();
   </script>
   <small id="load-failed" hidden><span id="failed-text">The game couldn't load. Check your connection and try again.</span>
-    <br><br><button type="button" id="retry" onclick="location.reload()">Try again</button></small>
+    <br><br><button type="button" id="retry" onclick="mcgRetry()">Try again</button></small>
   <script>
     // The game's own texts aren't loaded yet, so this page brings the few it needs: loading, unsupported
     // browser, failed, retry. The language is chosen as the game does (CatalogLocalizationRegistry).
@@ -61,6 +68,11 @@
     })();
   </script>
   <script>
+    // A copy kept on the device might be why the game doesn't start, so the next try loads the site itself.
+    function mcgRetry() {
+      if (window.mcgOffline) mcgOffline.startAfresh().then(function () { location.reload(); });
+      else location.reload();
+    }
     // If the game script or its WebAssembly fails to start, say so instead of shuffling forever.
     function mcgLoadFailed() {
       const loading = document.getElementById('loading');
@@ -79,15 +91,17 @@
   <script>
     // The game starts only once its network bridge has loaded: with mcg-net.js missing, relay and
     // direct invites would fail later, so either script failing shows the retry message instead.
+    // mcg-offline.js goes first, as it may switch to a newer release; the game does without it if need be.
     (function () {
-      function load(src, next) {
+      function load(src, next, failed) {
         var el = document.createElement('script');
         el.src = src;
         el.onload = next || null;
-        el.onerror = mcgLoadFailed;
+        el.onerror = failed || mcgLoadFailed;
         document.body.appendChild(el);
       }
-      load('mcg-net.js', function () { load('cardgames.js'); });
+      function game() { load('mcg-net.js', function () { load('cardgames.js'); }); }
+      load('mcg-offline.js', function () { mcgOffline.begin(game); }, game);
     })();
   </script>
 </body>

@@ -143,6 +143,7 @@ Nothing is stored on a server.
 | Android, `mcg_secrets/` | The private signing key and any TURN password, encrypted with Android Keystore and left out of backups. |
 | Browser, `localStorage` (records) | Statistics and Deal replays. |
 | Browser, `localStorage` | Profile, favorites, recent games, unfinished matches, games from the Game Builder, relay address and display settings. |
+| Browser, Cache Storage | Only when the game was added to a home screen: its files, so that it opens without internet. [ADR 5](adr/0005-a-home-screen-game-keeps-its-own-copy.md) |
 
 The browser version saves a match it hosts after every move, and offers it under **Continue Playing**. It keeps the latest 20. For a table with Players on other devices it also saves whose Seat is whose and the token that takes the relay room back, so that a reload or a crashed tab doesn't end the game. See [what a reload does](multiplayer.md#when-the-browser-host-reloads).
 
@@ -187,3 +188,4 @@ A new **family** implements `GameFamilyEngine` and is registered in `DefaultFami
 
 - [ADR 1: Per-seat connections through a Hub](adr/0001-per-seat-connections-through-a-hub.md)
 - [ADR 2: Kotlin Multiplatform core and a WebAssembly build](adr/0002-kotlin-multiplatform-core-and-web-build.md)
+- [ADR 5: A game on the home screen keeps its own copy](adr/0005-a-home-screen-game-keeps-its-own-copy.md)

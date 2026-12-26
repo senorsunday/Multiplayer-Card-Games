@@ -8,7 +8,7 @@ The app serves its packaged files under the published address, `https://senorsun
 
 - **Compose for Desktop on the JVM.** The downloads would be smaller, but the relay client, encryption, WebRTC, sound and storage in `:web` are browser code and would be written and maintained twice. The JVM has no WebRTC of its own.
 - **Tauri, which uses the system's web view.** Much smaller downloads, but the game needs WebAssembly garbage collection and WebRTC, which the web views on older Macs and many Linux distributions lack.
-- **An installable web app (PWA).** This needs no installer, but gives no files to download and doesn't work in every browser.
+- **An installable web app (PWA).** This needs no installer, but gives no files to download and doesn't work in every browser. The website can be installed this way since [ADR 5](0005-a-home-screen-game-keeps-its-own-copy.md), beside these apps and not instead of them.
 
 ## Consequences
 

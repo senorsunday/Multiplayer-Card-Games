@@ -91,7 +91,7 @@ A laptop can join a Bluetooth table that an Android phone hosts:
 | Linux | Only in Chrome with its experimental web platform features turned on |
 | iPhone, iPad, Safari, Firefox | No. Use the Wi-Fi Browser Host instead. |
 
-The **Join** screen leaves the option out where the browser can't do it. Browsers also refuse Bluetooth on pages served over plain HTTP, such as the host's own `/play/` page. The desktop app starts without internet; the browser version has to be open already.
+The **Join** screen leaves the option out where the browser can't do it. Browsers also refuse Bluetooth on pages served over plain HTTP, such as the host's own `/play/` page. The desktop app starts without internet, and so does the browser version once it is [on a home screen](../README.md#play-without-internet). In a browser tab it has to be open already.
 
 If the connection drops, the browser tries the same phone a few more times. After that, pick the phone again on the **Join** screen.
 

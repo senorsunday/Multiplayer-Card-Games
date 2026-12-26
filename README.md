@@ -36,6 +36,15 @@ One device, the **Hub**, runs the table. Everyone else connects to it in whichev
 
 Android and the browser don't support the same set. The [multiplayer guide](docs/multiplayer.md) says which works where, what each one encrypts, and what happens when someone drops out.
 
+## Play without internet
+
+The Android app and the desktop apps start without internet. On an iPhone, iPad or any other device, add the website to the home screen:
+
+- **iPhone and iPad:** open [the game](https://senorsunday.github.io/Multiplayer-Card-Games/) in Safari, open the Share menu and choose **Add to Home Screen**.
+- **Android, Chrome and Edge:** choose **Install** in the browser's menu, or in the game under **Settings**.
+
+Then open it from there once while online, until it says that it's saved. AI Players, shared-screen games and turn codes work offline. Room codes and direct invites need internet.
+
 ## Build it yourself
 
 You need JDK 21. The Android app also needs the Android SDK, and the relay server needs Go 1.24 or newer.
@@ -80,7 +89,7 @@ The rules live in one place, so a game behaves the same on a phone and in a brow
 | Build or publish the Windows, Mac and Linux apps | [Desktop apps](desktop/README.md) |
 | Run your own relay | [Relay server](signaling-server/README.md) |
 | Look up a term such as Seat, Deal or Hub | [Glossary](GLOSSARY.md) |
-| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md), [ADR 4: TV party mode](docs/adr/0004-tv-party-mode-is-a-meeting-room-and-a-spectator.md) |
+| Know why something was built this way | [ADR 1: per-seat connections](docs/adr/0001-per-seat-connections-through-a-hub.md), [ADR 2: shared core and web build](docs/adr/0002-kotlin-multiplatform-core-and-web-build.md), [ADR 3: desktop apps](docs/adr/0003-desktop-apps-package-the-web-build.md), [ADR 4: TV party mode](docs/adr/0004-tv-party-mode-is-a-meeting-room-and-a-spectator.md), [ADR 5: a copy for the home screen](docs/adr/0005-a-home-screen-game-keeps-its-own-copy.md) |
 | Learn a game | [Game guides](docs/games/README.md): rules, tips, house rules and history of all 329 games |
 | Find the right game, or change its rules | [Catalog and house rules](docs/catalog-and-house-rules.md) |
 | Publish to Google Play | [Checklist](docs/PLAY_CONSOLE_CHECKLIST.md), [store listing](docs/PLAY_STORE_LISTING.md), [data safety and permissions](docs/DATA_SAFETY_AND_PERMISSIONS.md), [privacy policy](docs/PRIVACY_POLICY.md) |

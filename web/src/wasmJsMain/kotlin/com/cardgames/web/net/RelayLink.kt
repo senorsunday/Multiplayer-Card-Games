@@ -11,6 +11,7 @@ import com.cardgames.core.protocol.HostHandoffAuth
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
 import com.cardgames.web.Browser
+import com.cardgames.web.OfflineCopy
 
 /**
  * Room-code play through the Ephemeral Relay (the Go signaling server), speaking the same
@@ -159,7 +160,8 @@ class RelayLink(
         members.clear()
         for (p in lost) if (speaksForTable(p)) listener.onPeerDisconnected(this, p)
         if (!closed) {
-            onError(if (code == 0) "Couldn't reach the relay" else "Relay connection closed ($code)")
+            if (!OfflineCopy.isOnline) onError("You're offline. Room codes need internet.")
+            else onError(if (code == 0) "Couldn't reach the relay" else "Relay connection closed ($code)")
             listener.onStatus(this, "Relay disconnected")
         }
     }
