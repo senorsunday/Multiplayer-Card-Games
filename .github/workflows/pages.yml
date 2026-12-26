@@ -68,11 +68,18 @@ jobs:
           cache: npm
           cache-dependency-path: web/e2e/package-lock.json
 
-      - name: Play the built site in a browser
+      # For the relay that the two-player tests meet on.
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Play the built site in Chromium and WebKit
         working-directory: web/e2e
         run: |
           npm ci
-          npx playwright install --with-deps --only-shell chromium
+          npx playwright install --with-deps --only-shell chromium webkit
           npm test
 
       - name: Upload the browser test report

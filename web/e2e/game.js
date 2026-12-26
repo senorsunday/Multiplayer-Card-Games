@@ -5,6 +5,9 @@ const { expect } = require('@playwright/test');
 /** The button that leaves a table: whether it says "pause" depends on the game being saved. */
 const LEAVE = /^(Pause and exit match|Leave table)$/;
 
+/** A face-up card. */
+const CARD = /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/;
+
 /** What the page tells screen readers, in order: each element's text and its box. */
 function spoken(page) {
   return page.evaluate(() => {
@@ -34,11 +37,23 @@ async function expectToSee(page, wanted, options) {
   await expect.poll(async () => (await find(page, wanted)).length, { message: `"${wanted}" on the page`, ...options }).toBeGreaterThan(0);
 }
 
+const click = (page, box) => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
 /** Clicks the last match: a button's label comes after headings with the same words. */
 async function press(page, wanted) {
   await expectToSee(page, wanted);
-  const target = (await find(page, wanted)).pop();
-  await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+  await click(page, (await find(page, wanted)).pop());
+}
+
+/** What says [wanted], once it has stopped moving, as in a sheet that slides in: clicks on its way are lost. */
+async function settled(page, wanted) {
+  let found = [];
+  await expect.poll(async () => {
+    const before = JSON.stringify(found);
+    found = await find(page, wanted);
+    return found.length > 0 && JSON.stringify(found) === before;
+  }, { message: `"${wanted}" in place`, intervals: [300] }).toBe(true);
+  return found;
 }
 
 async function openHome(page) {
@@ -46,13 +61,50 @@ async function openHome(page) {
   await expectToSee(page, 'Browse', { timeout: 30_000 });
 }
 
+/**
+ * Fails when the page is blank. Screen readers are told what is there even when none of it is drawn, as
+ * happened on iPhones with Safari 27.2, so this looks at the picture itself: text alone has many shades.
+ */
+async function expectDrawn(page) {
+  const shades = async () => {
+    const png = (await page.screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      return new Set(new Uint32Array(context.getImageData(0, 0, image.width, image.height).data.buffer)).size;
+    }, png);
+  };
+  await expect.poll(shades, { message: 'colours on the page' }).toBeGreaterThan(100);
+}
+
+/** Replaces [held], what the field labelled [label] already holds, with [text]. */
+async function type(page, label, text, held = '') {
+  const field = (await settled(page, label)).pop();
+  const holds = async () => (await find(page, text)).some((e) => Math.abs(e.y - field.y) < 30);
+  // On a busy machine the field can miss a letter or put it in the wrong place: then type it again.
+  for (let attempt = 1, extra = held.length; attempt <= 3; attempt++, extra = text.length + 1) {
+    await click(page, field);
+    // The field takes a moment to get the keyboard; keys typed before that are lost.
+    await page.waitForTimeout(500);
+    await page.keyboard.press('End');
+    for (let i = 0; i < extra; i++) await page.keyboard.press('Backspace');
+    await page.keyboard.type(text, { delay: 40 });
+    for (let checks = 0; checks < 20; checks++) {
+      if (await holds()) return;
+      await page.waitForTimeout(100);
+    }
+  }
+  throw new Error(`The field "${label}" didn't take "${text}"`);
+}
+
 async function search(page, name) {
   await press(page, 'Browse');
   await expectToSee(page, /^Showing \d+ of/);
-  await press(page, /^Search/);
-  // The field takes a moment to get the keyboard; keys typed before that are lost.
-  await page.waitForTimeout(500);
-  await page.keyboard.type(name, { delay: 40 });
+  await type(page, /^Search/, name);
   await expectToSee(page, name);
 }
 
@@ -79,4 +131,44 @@ async function startTable(page) {
   await expectToSee(page, LEAVE);
 }
 
-module.exports = { LEAVE, spoken, find, expectToSee, press, openHome, search, listedGames, openLobby, startTable };
+/** Makes every page of [context] use the tests' own relay instead of the public one. */
+async function useTestRelay(context) {
+  await context.addInitScript(() => localStorage.setItem('mcg.relayUrl.v1', 'ws://localhost:8090/ws'));
+}
+
+/** Hosts the game called [name] from the Play tab, and returns the room code to share. */
+async function hostTable(page, name) {
+  await press(page, 'Host table');
+  await settled(page, 'Choose a game to host');
+  await type(page, /^Search/, name);
+  // Each game in this list is read out as its balance. The best match for a full name is first.
+  const [first] = await settled(page, /^Luck \d+ of 10/);
+  await click(page, first);
+  await expectToSee(page, name);
+  await startTable(page);
+  await expectToSee(page, /^Room code \S+$/);
+  const [heading] = await find(page, /^Room code \S+$/);
+  await press(page, 'Close');
+  return heading.text.split(' ').pop();
+}
+
+/** Joins the table in room [code] from the Join tab, as a player called [name]. */
+async function joinRoom(page, code, name) {
+  await press(page, 'Join');
+  await expectToSee(page, 'Join a table');
+  await type(page, 'Your name', name, 'Player');
+  await type(page, 'Room code', code);
+  await press(page, 'Join');
+  await expectToSee(page, LEAVE);
+}
+
+/** The cards in the hand of [player], whose screen this is: the ones under their name. */
+async function hand(page, player) {
+  const [heading] = await find(page, new RegExp(`^${player} \\(\\d+\\)`));
+  return heading ? (await find(page, CARD)).filter((card) => card.y > heading.y) : [];
+}
+
+module.exports = {
+  CARD, LEAVE, spoken, find, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, openLobby, startTable,
+  useTestRelay, hostTable, joinRoom, hand,
+};

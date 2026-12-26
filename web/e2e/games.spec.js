@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { LEAVE, spoken, find, expectToSee, press, openHome, search, listedGames, openLobby, startTable } = require('./game');
+const { CARD, LEAVE, spoken, find, expectToSee, expectDrawn, press, openHome, search, listedGames, openLobby, startTable } = require('./game');
 
 // A script error leaves the page drawn but dead, so any of them fails the test.
 let problems;
@@ -24,12 +24,19 @@ for (const name of GAMES) {
   });
 }
 
+test('the game is drawn, not just announced to screen readers', async ({ page }) => {
+  await expectDrawn(page);
+  await openLobby(page, 'Hearts');
+  await startTable(page);
+  await expectDrawn(page);
+});
+
 test('a match goes on after the page is reloaded', async ({ page }) => {
   // A saved match isn't lost, so the browser has nothing to ask.
   page.on('dialog', (dialog) => { problems.push(`asked: ${dialog.type()}`); dialog.accept(); });
   await openLobby(page, 'Speed / Spit');
   await startTable(page);
-  const cards = async () => (await find(page, /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/)).map((c) => c.text);
+  const cards = async () => (await find(page, CARD)).map((c) => c.text);
   await expect.poll(async () => (await cards()).length).toBeGreaterThan(5);
   const before = await cards();
 
@@ -70,7 +77,7 @@ test('a shared screen still hides the next hand after a reload', async ({ page }
   await expectToSee(page, 'Continue Playing', { timeout: 30_000 });
   await press(page, 'Resume');
   await expectToSee(page, 'Pass the Device');
-  expect(await find(page, /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/)).toEqual([]);
+  expect(await find(page, CARD)).toEqual([]);
 });
 
 test('a game searched for by name comes first', async ({ page }) => {
@@ -81,7 +88,7 @@ test('a game searched for by name comes first', async ({ page }) => {
 test('a hand of thirteen fits a laptop screen', async ({ page }) => {
   await openLobby(page, 'Hearts');
   await startTable(page);
-  const hand = async () => (await spoken(page)).filter((e) => /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/.test(e.text) && e.y > 500);
+  const hand = async () => (await spoken(page)).filter((e) => CARD.test(e.text) && e.y > 500);
   await expect.poll(async () => (await hand()).length).toBe(13);
   for (const card of await hand()) {
     expect(card.x, card.text).toBeGreaterThanOrEqual(0);

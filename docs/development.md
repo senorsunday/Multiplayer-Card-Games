@@ -28,7 +28,7 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | Run one test class | `./gradlew :core:jvmTest --tests 'com.cardgames.core.GoFishTest'` |
 | Test the engine on the JVM and WebAssembly | `./gradlew :core:allTests` |
 | Test the Android app, with no device needed | `./gradlew :app:testDebugUnitTest` |
-| Play the built website in a browser (needs Node.js) | `cd web/e2e && npm ci && npx playwright install chromium && npm test`, after building the website |
+| Play the built website in Chromium and WebKit, Safari's engine (needs Node.js and Go) | `cd web/e2e && npm ci && npx playwright install chromium webkit && npm test`, after building the website |
 | Build or run the desktop apps | See the [desktop guide](../desktop/README.md) |
 | Test the relay | `cd signaling-server && go test -race -v ./...` |
 | Report `core` and `app` test coverage into `build/reports/kover/html` | `./gradlew koverHtmlReport` |
@@ -60,6 +60,8 @@ Gradle configures every module, but you don't need the Android SDK to build `:co
 | The relay | `go test -race ./...` |
 
 Most engine tests are in `core/src/jvmTest`. Put a test in `core/src/commonTest` when it should also run on WebAssembly. Use JUnit's asserts in `jvmTest`, because `scripts/run-core-tests-offline.sh` has no `kotlin.test`.
+
+The browser tests start a relay of their own on port 8090, so the two-player ones never open rooms on the public relay. To run them in one engine, add `-- --project=chromium` or `-- --project=webkit`. WebKit here is Safari's engine built for your computer: it finds what the engine gets wrong, but not what depends on iOS, touch or a phone's screen, so check those on an iPhone.
 
 CI shows coverage totals on each run's summary page and attaches the full `core` and `app` report.
 
