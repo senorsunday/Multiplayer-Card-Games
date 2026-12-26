@@ -119,6 +119,9 @@ kotlin {
  * Lists every file of the site with its size and SHA-256 in `offline-manifest.json`, so the Android
  * app can download a checked copy and serve it to browser guests with no internet. Source maps are
  * left out because the Pages workflow deletes them before publishing.
+ *
+ * The same list goes into `sw.js`, which keeps a checked copy for a game on the home screen
+ * (docs/adr/0005), so that script changes with every release, and that is what starts an update.
  */
 val writeOfflineManifest = tasks.register("writeOfflineManifest") {
     val distDir = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
@@ -127,6 +130,20 @@ val writeOfflineManifest = tasks.register("writeOfflineManifest") {
         val manifestName = "offline-manifest.json"
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val worker = root.resolve("sw.js")
+        val release = root.walkTopDown()
+            .filter { it.isFile && it.name != manifestName && it != worker && !it.name.endsWith(".map") }
+            .map { it.relativeTo(root).invariantSeparatorsPath to sha256(it.readBytes()) }
+            .sortedBy { it.first }
+            .toList()
+        val releaseLine = Regex("^const RELEASE = .*$", RegexOption.MULTILINE)
+        val script = worker.readText()
+        check(releaseLine.findAll(script).count() == 1) { "sw.js has no line for this release's files" }
+        val unstamped = releaseLine.replace(script, "")
+        val releaseVersion = sha256((release.joinToString("\n") { "${it.first} ${it.second}" } + unstamped).toByteArray()).take(16)
+        val files = release.joinToString(",") { (path, hash) -> "\"$path\":\"$hash\"" }
+        worker.writeText(releaseLine.replace(script) { "const RELEASE = {\"version\":\"$releaseVersion\",\"files\":{$files}};" })
+
         val entries = root.walkTopDown()
             .filter { it.isFile && it.name != manifestName && !it.name.endsWith(".map") }
             .map { it.relativeTo(root).invariantSeparatorsPath to it.readBytes() }

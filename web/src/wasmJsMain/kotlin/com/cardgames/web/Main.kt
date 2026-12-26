@@ -19,20 +19,58 @@ object CatalogLoader {
     /** Files fetched successfully; a failed fetch stays out so choosing that language again retries it. */
     private val loadedPaths = mutableSetOf<String>()
 
-    suspend fun ensureLocale(tag: String) {
+    /** The letters and signs in each language's files. */
+    private val letters = HashMap<String, MutableSet<Int>>()
+
+    /** Loads the texts of [tag]. False when its game and screen texts didn't arrive, so English would show instead. */
+    suspend fun ensureLocale(tag: String): Boolean {
         val code = CatalogLocalizationRegistry.normalizeLocale(tag)
         val paths = listOf("en", code).distinct().flatMap { lang ->
             // English glossary and house-rule text is built into the engine; only translations are files.
             listOf("catalog/i18n/$lang.json", "catalog/i18n/gameplay/$lang.json") +
                 if (lang == "en") emptyList() else listOf("catalog/i18n/glossary/$lang.json", "catalog/i18n/houserules/$lang.json")
         }.filter { it !in loadedPaths }
-        if (paths.isEmpty()) return
+        if (paths.isEmpty()) return true
         MainScope().run {
             paths.map { path -> async { path to Browser.fetchText(path) } }.awaitAll()
         }.forEach { (path, text) ->
             if (text != null) {
                 CoreResources.register(path, text)
                 loadedPaths += path
+                addLetters(text, letters.getOrPut(path.substringAfterLast('/').removeSuffix(".json")) { HashSet() })
+            }
+        }
+        return "catalog/i18n/$code.json" in loadedPaths && "catalog/i18n/gameplay/$code.json" in loadedPaths
+    }
+
+    private fun addLetters(text: String, to: MutableSet<Int>) {
+        // Nearly every character repeats, so a table keeps the set small and this quick for a megabyte of text.
+        val seen = BooleanArray(Char.MAX_VALUE.code + 1)
+        var i = 0
+        while (i < text.length) {
+            val c = text[i++]
+            if (c.isHighSurrogate() && i < text.length && text[i].isLowSurrogate()) {
+                to += 0x10000 + ((c.code - 0xD800) shl 10) + (text[i++].code - 0xDC00)
+            } else if (c > ' ' && !seen[c.code]) {
+                seen[c.code] = true
+                to += c.code
+            }
+        }
+    }
+
+    /** Every letter and sign the game shows in [code], English texts and the list of languages included. */
+    fun lettersOf(code: String): String {
+        val all = HashSet<Int>()
+        letters["en"]?.let { all += it }
+        letters[code]?.let { all += it }
+        addLetters(CatalogLocalizationRegistry.supportedLocales.joinToString("") { it.nativeLabel }, all)
+        return buildString {
+            for (point in all.sorted()) {
+                if (point < 0x10000) append(point.toChar()) else {
+                    append((0xD800 + ((point - 0x10000) shr 10)).toChar())
+                    append((0xDC00 + ((point - 0x10000) and 0x3FF)).toChar())
+                }
+                append(' ')
             }
         }
     }
@@ -44,6 +82,7 @@ fun main() {
         val fonts = listOf("fonts/fraunces.ttf", "fonts/plus_jakarta_sans.ttf").map { url ->
             async { Browser.fetchBytes(url) }
         }
+        val keptFonts = async { loadKeptFonts() }
         CatalogLoader.ensureLocale(Browser.language())
         val (display, body) = fonts.awaitAll()
         if (display != null) {
@@ -60,9 +99,12 @@ fun main() {
             )
         }
         val standInClipboard = Browser.installClipboardStandIn()
+        val kept = keptFonts.await()
         document.getElementById("loading")?.remove()
         ComposeViewport(document.body!!) {
-            if (standInClipboard) PlainHttpClipboard { WebApp() } else WebApp()
+            WithKeptFonts(kept) {
+                if (standInClipboard) PlainHttpClipboard { WebApp() } else WebApp()
+            }
         }
     }
 }

@@ -559,10 +559,20 @@ fun WebApp() {
         CatalogLocalizationRegistry.resolveEffectiveLocale(app.languageTag, Browser.language())
     }
     var catalogReady by remember { mutableStateOf(0) }
+    var shownLanguage by remember { mutableStateOf(app.languageTag) }
     LaunchedEffect(locale.code) {
-        CatalogLoader.ensureLocale(locale.code)
+        val arrived = CatalogLoader.ensureLocale(locale.code)
+        if (!arrived && app.languageTag != shownLanguage) {
+            // Without its texts the choice would show English, so stay with the language that is here.
+            app.languageTag = shownLanguage
+            app.notice = "That language isn't on this device yet. Connect to the internet and choose it again."
+            return@LaunchedEffect
+        }
+        shownLanguage = app.languageTag
         catalogReady++
     }
+    LaunchedEffect(Unit) { OfflineCopy.follow() }
+    KeepFontsFor(locale.code, catalogReady)
     LaunchedEffect(Unit) {
         app.startHistory()
         app.handleHash()
