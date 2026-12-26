@@ -7,11 +7,13 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { SITE_URL } = require('../site');
+const { SITE_URL, FONT_ORIGIN } = require('../site');
 
 const PORT = 9339;
 // The app never answers a request it was handling when its graphics process stopped. Asking again works.
 const ANSWER_MS = 10_000;
+// Languages with letters that the game's own fonts lack.
+const LANGUAGES = ['ar', 'hi', 'ja', 'ko', 'uk', 'yue', 'zh'];
 const DEADLINE_MS = Number(process.env.SMOKE_DEADLINE_MS) || 90_000;
 
 const [program, screenshot] = process.argv.slice(2);
@@ -79,6 +81,14 @@ function check(condition, message) {
   console.log(`ok: ${message}`);
 }
 
+/** Runs in the page: the fonts it has asked for so far, and which of those the app doesn't have. */
+async function askedFonts(origin) {
+  const asked = [...new Set(performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => name.startsWith(origin)))];
+  const missing = [];
+  for (const name of asked) if (!await fetch(name).then((response) => response.ok, () => false)) missing.push(name);
+  return { asked: asked.length, missing };
+}
+
 /** Runs in the page: how many different colors the picture has. A blank window has one or two. */
 async function countColors(base64) {
   const picture = new Image();
@@ -130,6 +140,30 @@ async function main() {
     check(await answer("fetch('licenses/LICENSE.txt').then((r) => r.ok)"), 'license texts are included');
     check(await answer("fetch('https://example.com/', { mode: 'no-cors' }).then(() => fetch('missing.txt')).then((r) => r.status === 404)"), 'other addresses are answered inside the app');
     check(await answer("localStorage.setItem('mcg-smoke', '1'), localStorage.getItem('mcg-smoke') === '1'"), 'settings and saves can be stored');
+    const agent = await answer('navigator.userAgent');
+    for (const language of LANGUAGES) {
+      // The game starts in the computer's language. Cantonese goes by Hong Kong's Chinese there.
+      await send('Emulation.setUserAgentOverride', { userAgent: agent, acceptLanguage: language === 'yue' ? 'zh-HK' : language });
+      await send('Page.reload');
+      await until(`the game in ${language}`, () => {
+        alive();
+        return evaluate(`document.documentElement.lang === '${language}' && !document.getElementById('loading')`);
+      });
+      let before = 0;
+      const fonts = await until(`the letters of ${language}`, async () => {
+        alive();
+        const now = await evaluate(`(${askedFonts})('${FONT_ORIGIN}')`);
+        const settled = now.asked > 0 && now.asked === before;
+        before = now.asked;
+        return settled && now;
+      });
+      if (fonts.missing.length) throw new Error(`${language} needs fonts that aren't in the app: ${fonts.missing.join(', ')}`);
+      if (screenshot) {
+        const { data } = await send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(screenshot.replace(/\.png$/, `-${language}.png`), Buffer.from(data, 'base64'));
+      }
+      check(true, `the letters of ${language} are in the app (${fonts.asked} fonts)`);
+    }
     send('Browser.close').catch(() => {});
     await Promise.race([new Promise((resolve) => child.on('exit', resolve)), wait(5000)]);
   } finally {

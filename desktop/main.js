@@ -4,13 +4,14 @@ const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron')
 const { readFileSync } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { SITE_ORIGIN, SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl } = require('./site');
+const { SITE_ORIGIN, SITE_URL, isSiteUrl, siteFile, fontFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl } = require('./site');
 const { phonePicker } = require('./phone-picker');
 
 // Packaged builds carry the site; `npm start` uses the one Gradle built.
 const SITE_ROOT = app.isPackaged
   ? path.join(__dirname, 'site')
   : path.join(__dirname, '..', 'web', 'build', 'dist', 'wasmJs', 'productionExecutable');
+const FONT_ROOT = path.join(__dirname, 'fonts');
 
 // Microphone and camera are for joining by sound and by QR code. Bluetooth asks through the list of phones instead.
 const ALLOWED_PERMISSIONS = new Set(['media', 'clipboard-sanitized-write', 'fullscreen']);
@@ -22,7 +23,19 @@ app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 let mainWindow = null;
 let pageLanguage = 'en';
 
+async function serveFont(file) {
+  // The page is on another address than the fonts, so the answer has to allow it, as Google's does.
+  const headers = { 'access-control-allow-origin': '*' };
+  try {
+    return new Response(await fs.readFile(file), { headers: { ...headers, 'content-type': mimeType(file) } });
+  } catch {
+    return new Response('Not found', { status: 404, headers });
+  }
+}
+
 async function serveSite(request) {
+  const font = fontFile(FONT_ROOT, request.url);
+  if (font) return serveFont(font);
   const file = siteFile(SITE_ROOT, request.url);
   if (!file) return new Response('Not part of the game', { status: 403 });
   try {

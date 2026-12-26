@@ -71,6 +71,20 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the fonts for letters that the game's own fonts lack
+        run: node desktop/scripts/fetch-fonts.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fonts
+          path: desktop/fonts
+          if-no-files-found: error
+          retention-days: 1
+
   package:
     needs: site
     strategy:
@@ -98,6 +112,11 @@ jobs:
         with:
           name: site
           path: web/build/dist/wasmJs/productionExecutable
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fonts
+          path: desktop/fonts
 
       - uses: actions/setup-node@v4
         with:
@@ -132,13 +151,13 @@ jobs:
           sudo apt-get install -y multiplayer-card-games
 
       - name: Open the app and check the game loads
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           PROGRAM: ${{ matrix.program }}
         run: ${{ matrix.system == 'linux' && 'xvfb-run -a' || '' }} node scripts/smoke-test.js "$PROGRAM" dist/screenshot.png
 
       - name: Open the AppImage and check the game loads
-        timeout-minutes: 5
+        timeout-minutes: 10
         if: matrix.system == 'linux'
         run: xvfb-run -a node scripts/smoke-test.js dist/Multiplayer-Card-Games-linux-x64.AppImage
 
@@ -156,7 +175,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: screenshot-${{ matrix.system }}
-          path: desktop/dist/screenshot.png
+          path: desktop/dist/screenshot*.png
           if-no-files-found: error
 
   snap:
@@ -173,6 +192,11 @@ jobs:
         with:
           name: site
           path: web/build/dist/wasmJs/productionExecutable
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fonts
+          path: desktop/fonts
 
       - uses: actions/setup-node@v4
         with:
