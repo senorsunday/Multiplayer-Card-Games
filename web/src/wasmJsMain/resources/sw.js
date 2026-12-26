@@ -67,7 +67,6 @@ async function keep(path, cache, older) {
  * tries again at a later start, with the files that did arrive already in place.
  */
 async function install() {
-  const cache = await caches.open(SITE_CACHE);
   const older = await Promise.all((await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== SITE_CACHE).map((name) => caches.open(name)));
   const languages = new Set();
   for (const copy of older) {
@@ -78,13 +77,21 @@ async function install() {
   }
   const wanted = [...Object.keys(RELEASE.files).filter(isCore), ...languages];
   if (!wanted.includes('index.html')) throw new Error('This build has no list of files');
-  const queue = [...wanted];
-  await Promise.all(Array.from({ length: 4 }, async () => {
-    for (let path = queue.shift(); path; path = queue.shift()) await keep(path, cache, older);
-  }));
-  // Opened again by name, in case an older copy that was just starting cleaned this one away meanwhile.
-  const kept = await caches.open(SITE_CACHE);
-  for (const path of wanted) if (!await kept.match(addressOf(path))) throw new Error(`${path} wasn't kept`);
+  // A second round from scratch, for when the first one's cache lost files: an older copy that was just
+  // starting cleaned it away, or Safari's private windows can't read back what a broken-off install left there.
+  for (let round = 1; round <= 2; round++) {
+    const cache = await caches.open(SITE_CACHE);
+    const queue = [...wanted];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let path = queue.shift(); path; path = queue.shift()) await keep(path, cache, older);
+    }));
+    const kept = await caches.open(SITE_CACHE); // by name again, as the page will
+    let complete = true;
+    for (const path of wanted) complete = complete && !!await kept.match(addressOf(path)); // one by one: they are large
+    if (complete) return;
+    await caches.delete(SITE_CACHE);
+  }
+  throw new Error("This browser doesn't keep the files");
 }
 
 async function activate() {
