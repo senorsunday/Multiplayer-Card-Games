@@ -32,6 +32,8 @@ object Browser {
         jsStorageRemove(key)
     }
 
+    fun storageKeys(): List<String> = jsStorageKeys().split('\n').filter { it.isNotEmpty() }
+
     /** Removes [key]; false when the browser refuses. */
     fun storageTryRemove(key: String): Boolean = jsStorageRemove(key)
 
@@ -170,6 +172,9 @@ private external fun jsFetchBase64(url: String, ok: (String) -> Unit, fail: () -
 
 @JsFun("(k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }")
 private external fun jsStorageGet(key: String): String?
+
+@JsFun("() => { try { return Object.keys(localStorage).join('\\n'); } catch (e) { return ''; } }")
+private external fun jsStorageKeys(): String
 
 @JsFun("(k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }")
 private external fun jsStorageSet(key: String, value: String): Boolean

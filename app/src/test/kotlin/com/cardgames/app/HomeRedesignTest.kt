@@ -1,10 +1,12 @@
 package com.cardgames.app
 
+import androidx.compose.ui.unit.dp
 import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.*
 import com.cardgames.app.ui.AppStringsCatalog
 import com.cardgames.app.ui.CatalogSorting
 import com.cardgames.app.ui.DeckPreviewCache
+import com.cardgames.app.ui.handFitScale
 import com.cardgames.core.catalog.CatalogBrowser
 import com.cardgames.core.catalog.CatalogFilter
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
@@ -270,5 +272,23 @@ class HomeRedesignTest {
             assertTrue("${locale.code} seeAllFormat", s.seeAllFormat.contains("%d"))
             assertTrue("${locale.code} welcomeBackFormat", s.welcomeBackFormat.contains("%s"))
         }
+    }
+
+    @Test
+    fun theGameSomeoneSearchesForComesBeforeMorePopularOnes() {
+        val found = CatalogBrowser(DefaultFamilyRegistry.create()).browse(CatalogFilter(query = "Speed"))
+        assertEquals("Speed / Spit", CatalogSorting.sort(found, CatalogSortOrder.POPULAR).first().preset.displayName)
+        // A chosen order isn't second-guessed.
+        val byName = CatalogSorting.sort(found, CatalogSortOrder.A_TO_Z).map { it.preset.displayName.lowercase() }
+        assertEquals(byName.sorted(), byName)
+    }
+
+    @Test
+    fun aHandShrinksOnlyWhenThatShowsAllOfIt() {
+        assertEquals("it fits already", 1f, handFitScale(1256.dp, 90.dp, 5), 0f)
+        val laptop = handFitScale(1256.dp, 91.dp, 13)
+        assertTrue("$laptop", laptop < 1f && (91.dp * laptop) * 13 + 8.dp * 12 <= 1256.5.dp)
+        assertEquals("a phone scrolls either way", 1f, handFitScale(366.dp, 72.dp, 13), 0f)
+        assertEquals(1f, handFitScale(366.dp, 72.dp, 0), 0f)
     }
 }

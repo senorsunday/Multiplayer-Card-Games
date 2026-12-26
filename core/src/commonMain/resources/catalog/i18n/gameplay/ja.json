@@ -2659,6 +2659,7 @@
     "multiplayerCardGamesMitLicense": "Multiplayer Card Games — MIT License。Fraunces と Plus Jakarta Sans（SIL OFL 1.1）、Apache 2.0 のオープンソースライブラリ、Google Play Services Nearby を使用しています。独立したオープンソースプロジェクトであり、いかなる商用ゲーム会社とも関係ありません。",
     "multiplayerCardGamesMitLicenseIncludes": "Multiplayer Card Games — MIT License。Fraunces と Plus Jakarta Sans（SIL OFL 1.1）、Apache 2.0 のオープンソースライブラリを使用しています。独立したオープンソースプロジェクトであり、いかなる商用ゲーム会社とも関係ありません。",
     "privacyPolicy": "プライバシーポリシー",
+    "reportProblem": "GitHubで問題を報告",
     "licensesCopyrightsTrademarks": "ライセンス・著作権・商標",
     "rotateLocalIdentityKeyQuestion": "端末のIDキーを更新しますか？",
     "generatesABrandNewEd25519": "新しいEd25519キーペアを生成し、Android Keystoreに保存します。表示名、戦績、保存済みのルールはそのまま残りますが、今後の対戦相手には新しい暗号IDが表示されます。",

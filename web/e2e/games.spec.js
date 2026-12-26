@@ -1,0 +1,90 @@
+const { test, expect } = require('@playwright/test');
+const { LEAVE, spoken, find, expectToSee, press, openHome, search, listedGames, openLobby, startTable } = require('./game');
+
+// A script error leaves the page drawn but dead, so any of them fails the test.
+let problems;
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await openHome(page);
+});
+test.afterEach(() => expect(problems).toEqual([]));
+
+/** One game from each family, and a second real-time one, which slaps instead of racing. */
+const GAMES = [
+  'Hearts', "Texas Hold'em", 'Crazy Eights / Mau-Mau', 'Gin Rummy', 'Scopa', 'Speed / Spit', 'Snap',
+  'Cheat / I Doubt It', 'Six-Card Golf (2×3 Classic)', 'Cribbage', 'Kein Stich',
+];
+
+for (const name of GAMES) {
+  test(`${name} starts against a bot with the settings its lobby opens with`, async ({ page }) => {
+    await openLobby(page, name);
+    await startTable(page);
+    await expectToSee(page, name);
+  });
+}
+
+test('a match goes on after the page is reloaded', async ({ page }) => {
+  // A saved match isn't lost, so the browser has nothing to ask.
+  page.on('dialog', (dialog) => { problems.push(`asked: ${dialog.type()}`); dialog.accept(); });
+  await openLobby(page, 'Speed / Spit');
+  await startTable(page);
+  const cards = async () => (await find(page, /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/)).map((c) => c.text);
+  await expect.poll(async () => (await cards()).length).toBeGreaterThan(5);
+  const before = await cards();
+
+  await page.reload();
+  await expectToSee(page, 'Continue Playing', { timeout: 30_000 });
+  await press(page, 'Resume');
+  await expectToSee(page, LEAVE);
+  await expect.poll(cards).toEqual(before);
+});
+
+test('leaving a match keeps it, and removing it from the Play tab forgets it', async ({ page }) => {
+  await openLobby(page, 'Hearts');
+  await startTable(page);
+  await press(page, 'Pause and exit match');
+  // Leaving goes back to the lobby, and from there to the list the game was picked from.
+  await press(page, 'Back');
+  await press(page, 'Play');
+  await expectToSee(page, 'Continue Playing');
+  await press(page, 'Options for Hearts');
+  await press(page, 'Remove unfinished game');
+  await press(page, 'Remove');
+  await expect.poll(async () => (await find(page, 'Continue Playing')).length).toBe(0);
+  await page.reload();
+  await expectToSee(page, 'Host table', { timeout: 30_000 });
+  expect(await find(page, 'Continue Playing')).toEqual([]);
+});
+
+test('a shared screen still hides the next hand after a reload', async ({ page }) => {
+  await openLobby(page, 'Gin Rummy');
+  await press(page, 'Player 2');
+  await press(page, 'Human');
+  // While the menu fades out it still takes the clicks.
+  await page.waitForTimeout(500);
+  await startTable(page);
+  await press(page, 'Pass');
+  await expectToSee(page, 'Pass the Device');
+  await page.reload();
+  await expectToSee(page, 'Continue Playing', { timeout: 30_000 });
+  await press(page, 'Resume');
+  await expectToSee(page, 'Pass the Device');
+  expect(await find(page, /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/)).toEqual([]);
+});
+
+test('a game searched for by name comes first', async ({ page }) => {
+  await search(page, 'Speed');
+  await expect.poll(async () => (await listedGames(page))[0]).toBe('Speed / Spit');
+});
+
+test('a hand of thirteen fits a laptop screen', async ({ page }) => {
+  await openLobby(page, 'Hearts');
+  await startTable(page);
+  const hand = async () => (await spoken(page)).filter((e) => /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/.test(e.text) && e.y > 500);
+  await expect.poll(async () => (await hand()).length).toBe(13);
+  for (const card of await hand()) {
+    expect(card.x, card.text).toBeGreaterThanOrEqual(0);
+    expect(card.x + card.width, card.text).toBeLessThanOrEqual(1280);
+  }
+});

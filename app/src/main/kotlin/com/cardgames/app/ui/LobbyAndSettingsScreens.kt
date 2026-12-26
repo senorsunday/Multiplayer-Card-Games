@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -26,6 +27,7 @@ import com.cardgames.app.network.lobbyPlayModes
 import com.cardgames.app.ui.theme.cardBorderStroke
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.FamilyRegistry
+import com.cardgames.core.catalog.ProjectLinks
 import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.catalog.PresetMetadata
@@ -2307,6 +2309,14 @@ fun ProfileStatsAndSettingsScreen(
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
                                     Text(GameplayLocalization.app("licensesCopyrightsTrademarks", uiLoc))
+                                }
+                                val uriHandler = LocalUriHandler.current
+                                OutlinedButton(
+                                    // A device without a browser has nothing to open it with.
+                                    onClick = { runCatching { uriHandler.openUri(ProjectLinks.REPORT_PROBLEM) } },
+                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                ) {
+                                    Text(GameplayLocalization.app("reportProblem", uiLoc))
                                 }
                             }
                         }

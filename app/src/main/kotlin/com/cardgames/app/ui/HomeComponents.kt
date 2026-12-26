@@ -70,7 +70,9 @@ object CatalogSorting {
 
         return when (sortOrder) {
             CatalogSortOrder.POPULAR -> cards.sortedWith(
-                compareByDescending<PresetDiscoveryCard> { it.isFavorite }
+                // Someone who types a game's name wants that game, however popular the others are.
+                compareBy<PresetDiscoveryCard> { it.nameRank }
+                    .thenByDescending { it.isFavorite }
                     .thenBy { recentRank[it.preset.id] ?: Int.MAX_VALUE }
                     .thenBy { signaturePopularIds[it.preset.id] ?: Int.MAX_VALUE }
                     .thenBy { it.preset.difficultyLevel.ordinal }

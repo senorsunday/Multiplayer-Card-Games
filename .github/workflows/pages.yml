@@ -62,6 +62,27 @@ jobs:
           ls "$site"/*.wasm >/dev/null
           rm -f "$site"/*.map
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/e2e/package-lock.json
+
+      - name: Play the built site in a browser
+        working-directory: web/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm test
+
+      - name: Upload the browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report
+          path: web/e2e/playwright-report
+          if-no-files-found: ignore
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
