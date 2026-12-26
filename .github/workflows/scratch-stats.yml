@@ -1,0 +1,22 @@
+name: Scratch stats test
+on:
+  push:
+    branches: [ claude/fix-stats-browser-test ]
+permissions:
+  contents: read
+jobs:
+  scratch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :web:wasmJsBrowserDistribution
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: web/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npx playwright test scratch.spec.js --reporter=line
