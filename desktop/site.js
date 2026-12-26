@@ -119,6 +119,17 @@ function gameTexts(lang, section, read) {
   return {};
 }
 
+/** The words of the list of phones hosting a Bluetooth table. */
+function phoneListTexts(lang, read) {
+  const texts = gameTexts(lang, 'ui', read);
+  return {
+    title: texts.phoneListTitle || "Choose the host's phone",
+    empty: texts.phoneListEmpty || 'Looking for phones nearby that host a Bluetooth table…',
+    unnamed: texts.phoneListUnnamed || 'Phone without a name',
+    cancel: texts.cancel || 'Cancel',
+  };
+}
+
 /** The words of the question asked before the window leaves a table. */
 function leaveQuestion(lang, read) {
   const texts = gameTexts(lang, 'ui', read);
@@ -194,4 +205,4 @@ function isExternalUrl(address) {
   return !!url && (url.protocol === 'https:' || url.protocol === 'http:');
 }
 
-module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, menuTemplate, isExternalUrl };
+module.exports = { SITE_ORIGIN, SITE_URL, DOWNLOAD_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, isExternalUrl };

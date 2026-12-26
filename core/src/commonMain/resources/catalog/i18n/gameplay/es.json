@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Subida de ciegas (Póker)",
     "everyMinutesFormat": "Cada %d min",
     "tabletSplitMode": "Tableta 4 lados",
-    "leaveWindowDetail": "Aquí no se guardan las partidas en curso: si cierras o recargas la ventana, sales de la mesa."
+    "leaveWindowDetail": "Aquí no se guardan las partidas en curso: si cierras o recargas la ventana, sales de la mesa.",
+    "phoneListTitle": "Elige el teléfono del anfitrión",
+    "phoneListEmpty": "Buscando teléfonos cercanos con una mesa Bluetooth…",
+    "phoneListUnnamed": "Teléfono sin nombre"
   },
   "locale": "es",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Estás en la fiesta en la TV %s",
     "youLeftRoomFormat": "Saliste de la sala %s",
     "returnToParty": "Volver",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "sameRoomBluetooth": "En la misma sala: Bluetooth",
+    "bluetoothJoinHelp": "Únete a una mesa Bluetooth que alguien cercano haya creado en la app de Android. No hace falta Wi-Fi ni Internet.",
+    "findTheHostsPhone": "Buscar el teléfono del anfitrión"
   },
   "status": {
     "nearbyNeedsGooglePlay": "La conexión Cerca necesita los servicios de Google Play, y este dispositivo no los tiene. Pide al anfitrión un código de sala o una invitación por Wi-Fi.",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "%d/%d descubiertas",
     "noteMeldFormat": "Combinación #%d",
     "noteSet": "GRUPO",
-    "noteRun": "ESCALERA"
+    "noteRun": "ESCALERA",
+    "chooseTheHostsPhone": "Elige el teléfono del anfitrión en la lista…",
+    "noPhoneChosen": "No se eligió ningún teléfono.",
+    "connectingToTheHosts": "Conectando con el teléfono del anfitrión…",
+    "theHostHasNoBluetooth": "El anfitrión no tiene ningún asiento Bluetooth libre para ti.",
+    "lostTheBluetoothTrying": "Se perdió la conexión Bluetooth con el anfitrión. Intentando reconectar…",
+    "lostTheBluetoothJoin": "Se perdió la conexión Bluetooth con el anfitrión. Únete otra vez para volver.",
+    "theGameGoesOnBluetooth": "La partida sigue sin ti. Tu asiento queda reservado un minuto; vuelve a elegir el teléfono del anfitrión para regresar."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Mesa web",

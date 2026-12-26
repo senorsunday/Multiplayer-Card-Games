@@ -581,7 +581,10 @@
     "blindEscalationLabel": "ブラインド上昇（ポーカー）",
     "everyMinutesFormat": "%d分ごと",
     "tabletSplitMode": "4方向タブレット",
-    "leaveWindowDetail": "進行中のゲームはここでは保存されません。ウィンドウを閉じるか再読み込みすると、テーブルを離れます。"
+    "leaveWindowDetail": "進行中のゲームはここでは保存されません。ウィンドウを閉じるか再読み込みすると、テーブルを離れます。",
+    "phoneListTitle": "ホストのスマホを選択",
+    "phoneListEmpty": "Bluetoothテーブルを開いている近くのスマホを探しています…",
+    "phoneListUnnamed": "名前のないスマホ"
   },
   "fairPlay": {
     "PRIVATE_SHUFFLING_title": "P2Pテーブル",
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "テレビパーティー %s に参加中です",
     "youLeftRoomFormat": "ルーム %s から退出しました",
     "returnToParty": "戻る",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "sameRoomBluetooth": "同じ部屋: Bluetooth",
+    "bluetoothJoinHelp": "近くの人がAndroidアプリで開いたBluetoothテーブルに参加します。Wi-Fiもインターネットも不要です。",
+    "findTheHostsPhone": "ホストのスマホを探す"
   },
   "status": {
     "nearbyNeedsGooglePlay": "「近くの端末」にはGoogle Play開発者サービスが必要ですが、この端末にはありません。ホストにルームコードかWi-Fiの招待をもらってください。",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "%d/%d枚公開",
     "noteMeldFormat": "メルド #%d",
     "noteSet": "セット",
-    "noteRun": "ラン"
+    "noteRun": "ラン",
+    "chooseTheHostsPhone": "リストからホストのスマホを選んでください…",
+    "noPhoneChosen": "スマホが選択されませんでした。",
+    "connectingToTheHosts": "ホストのスマホに接続しています…",
+    "theHostHasNoBluetooth": "Bluetoothで参加できる空席がありません。",
+    "lostTheBluetoothTrying": "ホストとのBluetooth接続が切れました。再接続しています…",
+    "lostTheBluetoothJoin": "ホストとのBluetooth接続が切れました。戻るにはもう一度参加してください。",
+    "theGameGoesOnBluetooth": "ゲームはあなた抜きで続きます。席は1分間確保されます。戻るにはホストのスマホをもう一度選んでください。"
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Webテーブル",

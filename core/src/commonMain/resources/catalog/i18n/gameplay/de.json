@@ -580,7 +580,10 @@
     "blindEscalationLabel": "Blind-Erhöhung (Poker)",
     "everyMinutesFormat": "Alle %d Min.",
     "tabletSplitMode": "4-Seiten-Tablet",
-    "leaveWindowDetail": "Laufende Spiele werden hier nicht gespeichert. Wenn du das Fenster schließt oder neu lädst, verlässt du den Tisch."
+    "leaveWindowDetail": "Laufende Spiele werden hier nicht gespeichert. Wenn du das Fenster schließt oder neu lädst, verlässt du den Tisch.",
+    "phoneListTitle": "Handy des Hosts auswählen",
+    "phoneListEmpty": "Suche nach Handys in der Nähe, die einen Bluetooth-Tisch hosten…",
+    "phoneListUnnamed": "Handy ohne Namen"
   },
   "locale": "de",
   "fairPlay": {
@@ -3034,7 +3037,10 @@
     "inTvPartyFormat": "Du bist in der TV-Party %s",
     "youLeftRoomFormat": "Du hast Raum %s verlassen",
     "returnToParty": "Zurück",
-    "dismiss": "Ausblenden"
+    "dismiss": "Ausblenden",
+    "sameRoomBluetooth": "Im selben Raum: Bluetooth",
+    "bluetoothJoinHelp": "Tritt einem Bluetooth-Tisch bei, den jemand in der Nähe in der Android-App hostet. Dafür brauchst du weder WLAN noch Internet.",
+    "findTheHostsPhone": "Handy des Hosts suchen"
   },
   "status": {
     "nearbyNeedsGooglePlay": "Für „In der Nähe“ sind die Google Play-Dienste nötig, die auf diesem Gerät fehlen. Bitte den Host um einen Raumcode oder eine WLAN-Einladung.",
@@ -3576,7 +3582,14 @@
     "noteRevealedFormat": "%d/%d aufgedeckt",
     "noteMeldFormat": "Meldung #%d",
     "noteSet": "SATZ",
-    "noteRun": "FOLGE"
+    "noteRun": "FOLGE",
+    "chooseTheHostsPhone": "Wähle das Handy des Hosts aus der Liste…",
+    "noPhoneChosen": "Kein Handy ausgewählt.",
+    "connectingToTheHosts": "Verbindung zum Handy des Hosts wird hergestellt…",
+    "theHostHasNoBluetooth": "Der Host hat keinen freien Bluetooth-Platz für dich.",
+    "lostTheBluetoothTrying": "Die Bluetooth-Verbindung zum Host ist abgebrochen. Verbindung wird wiederhergestellt…",
+    "lostTheBluetoothJoin": "Die Bluetooth-Verbindung zum Host ist abgebrochen. Tritt erneut bei, um zurückzukommen.",
+    "theGameGoesOnBluetooth": "Das Spiel geht ohne dich weiter. Dein Platz bleibt eine Minute reserviert; wähle das Handy des Hosts erneut aus, um zurückzukommen."
   },
   "hostPage": {
     "title": "Multiplayer Card Games — Web-Tisch",

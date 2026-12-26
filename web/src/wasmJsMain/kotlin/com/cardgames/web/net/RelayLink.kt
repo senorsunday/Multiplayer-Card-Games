@@ -492,19 +492,19 @@ class RelayLink(
 private external fun later(ms: Int, cb: () -> Unit)
 
 @JsFun("(id) => window.mcgE2E.forget(id)")
-private external fun forgetKey(id: String)
+internal external fun forgetKey(id: String)
 
 @JsFun("(cb) => window.mcgE2E.newKeyPair((id, pub) => cb(id, pub))")
-private external fun newKeyPair(cb: (String, String) -> Unit)
+internal external fun newKeyPair(cb: (String, String) -> Unit)
 
 @JsFun("(kp, pub, a, b, cb) => window.mcgE2E.derive(kp, pub, a, b, (id) => cb(id))")
-private external fun derive(keyPairId: String, remotePub: String, peerA: String, peerB: String, cb: (String) -> Unit)
+internal external fun derive(keyPairId: String, remotePub: String, peerA: String, peerB: String, cb: (String) -> Unit)
 
 @JsFun("(k, p, aad, cb) => window.mcgE2E.encrypt(k, p, aad, (c) => cb(c))")
-private external fun encrypt(keyId: String, plainB64: String, aad: String, cb: (String) -> Unit)
+internal external fun encrypt(keyId: String, plainB64: String, aad: String, cb: (String) -> Unit)
 
 @JsFun("(k, c, aad, cb) => window.mcgE2E.decrypt(k, c, aad, (p) => cb(p))")
-private external fun decrypt(keyId: String, packetB64: String, aad: String, cb: (String) -> Unit)
+internal external fun decrypt(keyId: String, packetB64: String, aad: String, cb: (String) -> Unit)
 
 @JsFun("(url, onOpen, onMessage, onClose) => window.mcgSocket.open(url, () => onOpen(), (t) => onMessage(t), (c) => onClose(c))")
 internal external fun socketOpen(url: String, onOpen: () -> Unit, onMessage: (String) -> Unit, onClose: (Int) -> Unit): String

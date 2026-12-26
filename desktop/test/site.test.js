@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, menuTemplate, DOWNLOAD_URL, isExternalUrl } = require('../site');
+const { SITE_URL, isSiteUrl, siteFile, isGamePage, withDrawingRecovery, mimeType, leaveQuestion, phoneListTexts, menuTemplate, DOWNLOAD_URL, isExternalUrl } = require('../site');
 
 const root = path.resolve('packaged-site');
 
@@ -62,17 +62,19 @@ test('WebAssembly gets the type that lets it compile while loading', () => {
   assert.strictEqual(mimeType('file.unknown'), 'application/octet-stream');
 });
 
-test('the question before leaving a table is asked in the language of the game', () => {
+test('the question before leaving a table and the list of phones are in the language of the game', () => {
   const resources = path.join(__dirname, '../../core/src/commonMain/resources');
   const read = (file) => fs.readFileSync(path.join(resources, file), 'utf8');
-  const english = leaveQuestion('en', read);
-  assert.deepStrictEqual(english, leaveQuestion('en', () => { throw new Error('missing'); }));
-  for (const lang of fs.readdirSync(path.join(resources, 'catalog/i18n/gameplay')).map((file) => file.replace('.json', ''))) {
-    if (lang === 'en') continue;
-    const question = leaveQuestion(lang, read);
-    for (const part of Object.keys(english)) assert.notStrictEqual(question[part], english[part], `${lang} ${part}`);
+  for (const words of [leaveQuestion, phoneListTexts]) {
+    const english = words('en', read);
+    assert.deepStrictEqual(english, words('en', () => { throw new Error('missing'); }));
+    for (const lang of fs.readdirSync(path.join(resources, 'catalog/i18n/gameplay')).map((file) => file.replace('.json', ''))) {
+      if (lang === 'en') continue;
+      const question = words(lang, read);
+      for (const part of Object.keys(english)) assert.notStrictEqual(question[part], english[part], `${lang} ${part}`);
+    }
+    assert.deepStrictEqual(words('../secret', read), english);
   }
-  assert.deepStrictEqual(leaveQuestion('../secret', read), english);
 });
 
 test('the menus are in the language of the game', () => {

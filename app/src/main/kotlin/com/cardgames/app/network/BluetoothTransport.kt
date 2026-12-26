@@ -17,6 +17,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelUuid
 import androidx.annotation.RequiresApi
+import com.cardgames.core.protocol.BluetoothPackets
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import java.io.InputStream
@@ -33,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * The host opens an L2CAP channel and announces its number with the room code ([BluetoothBeacon]).
  * Guests scan for the code and connect. The channel is an "insecure" one, which only means Android
  * shows no pairing prompt: [AuthenticatedStreamPeers] authenticates both sides and encrypts everything.
+ * Browsers can't open such a channel, so [BluetoothBrowserService] lets them in through GATT.
  *
  * L2CAP channels need Android 10. Callers check [isSupported] and hold the permissions in
  * [AppPermissions.bluetoothPermissionsForSdk] first.
@@ -40,7 +42,7 @@ import java.util.concurrent.atomic.AtomicInteger
 @SuppressLint("MissingPermission")
 @RequiresApi(Build.VERSION_CODES.Q)
 class BluetoothTransport(
-    context: Context,
+    private val context: Context,
     override val localPeerId: String,
     private val displayName: String,
     localPrivateKeyHex: String
@@ -50,7 +52,6 @@ class BluetoothTransport(
         /** Phones commonly hold about seven Bluetooth LE connections at once. */
         const val MAX_PEERS = 7
         const val OFF_NOTICE = "Bluetooth is off. Turn it on and try again."
-        private const val DOMAIN = "BLUETOOTH"
         private const val CONNECT_TIMEOUT_MS = 15_000L
         private const val FIND_TIMEOUT_MS = 20_000L
         private const val LOST_AFTER_MS = 15_000L
@@ -73,13 +74,14 @@ class BluetoothTransport(
     }
 
     private val adapter = adapter(context)
-    private val peers = AuthenticatedStreamPeers(localPeerId, localPrivateKeyHex, DOMAIN, MAX_PEERS)
+    private val peers = AuthenticatedStreamPeers(localPeerId, localPrivateKeyHex, BluetoothPackets.DOMAIN, MAX_PEERS)
     private val workers = Executors.newCachedThreadPool { r -> Thread(r, "bluetooth-play").apply { isDaemon = true } }
     private val timers = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "bluetooth-timer").apply { isDaemon = true } }
     private val stopped = AtomicBoolean(false)
     private val scanLock = Any()
 
     @Volatile private var server: BluetoothServerSocket? = null
+    @Volatile private var browsers: BluetoothBrowserService? = null
     @Volatile private var advertising: AdvertiseCallback? = null
     private var scan: ScanCallback? = null
     @Volatile private var dialing: BluetoothSocket? = null
@@ -152,6 +154,10 @@ class BluetoothTransport(
                 onError("Couldn't announce the table over Bluetooth: ${it.message ?: "unknown error"}")
                 return@runWorker
             }
+            val door = BluetoothBrowserService(context.applicationContext) { link -> runWorker { peers.serve(link) } }
+            browsers = door
+            door.start()
+            if (stopped.get()) door.stop()
             while (!stopped.get()) {
                 val socket = runCatching { opened.accept() }.getOrElse {
                     // Bluetooth was turned off, most likely: guests can't come back to this channel.
@@ -367,6 +373,7 @@ class BluetoothTransport(
         stopScanning()
         advertising?.let { runCatching { adapter?.bluetoothLeAdvertiser?.stopAdvertising(it) } }
         advertising = null
+        browsers?.stop()
         runCatching { server?.close() }
         runCatching { dialing?.close() }
         peers.stop()

@@ -9,6 +9,10 @@ directories:
 files:
   - main.js
   - site.js
+  - phone-picker.js
+  - phone-picker.html
+  - phone-picker-page.js
+  - phone-picker-preload.js
   - package.json
   - build/icon.png
   - from: ../web/build/dist/wasmJs/productionExecutable
@@ -50,6 +54,7 @@ mac:
       arch: [arm64, x64]
   extendInfo:
     NSMicrophoneUsageDescription: Listens for a nearby device when you join a table by sound.
+    NSBluetoothAlwaysUsageDescription: Connects to the phone that hosts a Bluetooth table.
     NSCameraUsageDescription: Scans the QR code of a table or a turn.
 dmg:
   artifactName: Multiplayer-Card-Games-mac-${arch}.${ext}
