@@ -146,7 +146,7 @@ You won't see the button when the table can't move:
 
 - The table uses Wi-Fi, Nearby, Bluetooth or USB, or mixes several connections.
 - During a Match, someone at the table has an app too old to follow the change.
-- The game is real-time or has more than 10 Seats, and the relay hasn't been updated to support changing hosts. The public relay may not support it yet.
+- The game is real-time or has more than 10 Seats, and you use your own relay that hasn't been updated to support changing hosts. The public relay supports it.
 
 ## Privacy and fair play
 
