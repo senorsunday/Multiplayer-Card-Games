@@ -87,14 +87,12 @@ async function type(page, label, text, held = '') {
   const holds = async () => (await find(page, text)).some((e) => Math.abs(e.y - field.y) < 30);
   // On a busy machine that can happen all the same: then type it again.
   for (let attempt = 1, extra = held.length; attempt <= 3; attempt++, extra = text.length + 1) {
-    // Once the field holds something else, it may have moved, but it still has the keyboard.
-    const [shown] = (await find(page, label)).slice(-1);
-    if (shown) {
-      field = shown;
-      await click(page, field);
-      // The field takes a moment to get the keyboard; keys typed before that are lost.
-      await page.waitForTimeout(500);
-    }
+    // The field can move when what it finds changes. It says its label only while it's empty, but keeps its size.
+    const sameSize = (e) => e.x === field.x && e.width === field.width && e.height === field.height;
+    field = (await find(page, label)).pop() || (await spoken(page)).find(sameSize) || field;
+    await click(page, field);
+    // The field takes a moment to get the keyboard; keys typed before that are lost.
+    await page.waitForTimeout(500);
     await page.keyboard.press('End');
     for (let i = 0; i < extra; i++) await page.keyboard.press('Backspace');
     // No faster than a person: a letter typed before the list has followed the last one can land in the wrong place.

@@ -1,5 +1,5 @@
 const base = require('@playwright/test');
-const { LEAVE, find, expectToSee, press, openHome, useTestRelay, hostTable, joinRoom, hand } = require('./game');
+const { LEAVE, click, find, expectToSee, press, openHome, useTestRelay, hostTable, joinRoom, hand } = require('./game');
 const { expect } = base;
 
 const DRAW = 'Draw from the stock';
@@ -46,8 +46,10 @@ async function takeTurn(page, player) {
   await press(page, DRAW);
   await expect.poll(async () => (await hand(page, player)).length).toBe(11);
   const [card] = await hand(page, player);
-  await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
-  await press(page, /^(Discard|Play)$/);
+  await click(page, card);
+  // A chosen card rises, and only then can it be thrown away.
+  await expect.poll(async () => (await find(page, card.text)).pop().y, { message: `${card.text} chosen` }).toBeLessThan(card.y);
+  await press(page, 'Discard');
   await expect.poll(async () => (await hand(page, player)).length).toBe(10);
 }
 
