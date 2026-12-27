@@ -512,6 +512,8 @@ fun ProceduralCardView(
     width: Dp = LocalCardSize.current.width,
     height: Dp = LocalCardSize.current.height,
     onClick: (() -> Unit)? = null,
+    /** On when [onClick] selects the card or puts it back, so that screen readers say whether it is [selected]. */
+    togglesSelection: Boolean = false,
     onSwipeUpToPlay: (() -> Unit)? = null,
     /** Runs when the player taps a face-up card that can't be played, e.g. to explain why. */
     onExplainNotPlayable: (() -> Unit)? = null,
@@ -587,6 +589,7 @@ fun ProceduralCardView(
             .offset(y = liftDp)
             .alpha(if (highlightedLegal || faceDown || !dimUnplayable) 1f else 0.58f)
             .then(swipeModifier)
+            .then(if (togglesSelection) Modifier.spokenAsToggle(selected) else Modifier)
             .then(interactiveModifier)
             .semantics(mergeDescendants = true) {
                 contentDescription = cardDescription

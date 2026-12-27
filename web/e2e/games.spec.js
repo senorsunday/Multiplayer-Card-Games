@@ -114,6 +114,36 @@ test('a choice with its options side by side is read out with the one that is on
   await expect(page.getByRole('radio', { name: 'Fast', exact: true, checked: false })).toHaveCount(1);
 });
 
+test('a filter button is read out as on or off', async ({ page }) => {
+  const filter = (name, checked) => page.getByRole('checkbox', { name, exact: true, checked });
+  // The glossary's row can be below the edge of the page.
+  await page.mouse.move(400, 600);
+  await page.mouse.wheel(0, 2000);
+  await click(page, (await settled(page, 'Card Game Glossary')).pop());
+  await expect(filter(/^All \(\d+\)$/, true)).toHaveCount(1);
+  await expect(filter('Trick-Taking', false)).toHaveCount(1);
+  await press(page, 'Trick-Taking');
+  await expect(filter('Trick-Taking', true)).toHaveCount(1);
+  await expect(filter(/^All \(\d+\)$/, false)).toHaveCount(1);
+});
+
+// Go Fish shows its hand as one stack for each rank.
+for (const name of ['Hearts', 'Go Fish (Books)']) {
+  test(`a card in the hand is read out as selected in ${name}`, async ({ page }) => {
+    await openLobby(page, name);
+    await startTable(page);
+    const cards = (checked) => page.getByRole('checkbox', { name: / of (Clubs|Diamonds|Hearts|Spades)$/, checked });
+    // The others may play first. A card that can't be played yet has nothing to turn on.
+    await expect(cards(false)).not.toHaveCount(0, { timeout: 30_000 });
+    await expect(cards(true)).toHaveCount(0);
+    const card = await cards(false).first().boundingBox();
+    await click(page, card);
+    await expect(cards(true)).toHaveCount(1);
+    await click(page, card);
+    await expect(cards(true)).toHaveCount(0);
+  });
+}
+
 test('letters typed fast on a busy computer stay in order', async ({ page }) => {
   await press(page, 'Browse');
   await click(page, (await settled(page, /^Search/)).pop());
