@@ -904,7 +904,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 hapticsEnabled = false,
                 soundEnabled = WebPrefs.soundEnabled,
                 callouts = session.callouts,
-                coachHintBanner = if (hub?.coaches == true) TutorialSessionController.generateLiveCoachHint(snap) else null,
+                coachHintBanner = if (hub != null && (hub.coaches || hub.hintAsked && !snap.dealComplete)) TutorialSessionController.generateLiveCoachHint(snap) else null,
                 // Over the table, so the game goes on and closing it comes back here.
                 onOpenTutorial = { app.help = WebHelp.Tutorial(snap.preset, snap.ruleset) },
                 onOpenSwitchGame = hub?.let { { pickingNextGame = true } },
@@ -922,6 +922,10 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 },
                 aiPaceMs = aiPace,
                 onSelectAiPaceMs = { aiPace = it; WebPrefs.aiPaceMs = it },
+                onUndoLastMove = hub?.takeIf { it.canTakeMovesBack }?.let { h -> { h.undoLastMove() } },
+                // A practice game shows its coach's hints all the time.
+                onRequestSoloHint = hub?.takeIf { !it.coaches }?.let { h -> { h.hintAsked = true } },
+                onDismissSoloHint = { hub?.hintAsked = false },
                 onEmitCallout = if (session.canCallOut) session::callOut else null,
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },

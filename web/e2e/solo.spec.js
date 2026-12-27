@@ -1,0 +1,97 @@
+const { test, expect } = require('@playwright/test');
+const { LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
+
+const UNDO = 'Undo last move';
+const HINT = 'Coach Hint';
+const COACH = /^Coach: /;
+/** The button that gives away three cards at Hearts. It names them. */
+const PASS = /^Pass \S+ \S+ \S+$/;
+
+let problems;
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await openHome(page);
+});
+test.afterEach(() => expect(problems).toEqual([]));
+
+const expectGone = (page, wanted) => expect.poll(async () => (await find(page, wanted)).length, { message: `"${wanted}" gone` }).toBe(0);
+const cards = async (page) => (await hand(page, 'Player')).map((card) => card.text);
+
+/** Passes three cards at Hearts, which is every Player's first move. */
+async function passCards(page) {
+  await expectToSee(page, PASS);
+  await makeMove(page, [PASS]);
+  await expectGone(page, PASS);
+}
+
+test('undo takes back the last move, also in the saved match', async ({ page }) => {
+  await openLobby(page, 'Hearts');
+  await startTable(page);
+  await expectToSee(page, PASS);
+  await expect.poll(async () => (await cards(page)).length).toBe(13);
+  const before = await cards(page);
+  // Nothing to take back yet.
+  expect(await find(page, UNDO)).toEqual([]);
+
+  await passCards(page);
+  await expect.poll(() => cards(page)).not.toEqual(before);
+  await press(page, UNDO);
+  await expectToSee(page, PASS);
+  await expect.poll(() => cards(page)).toEqual(before);
+  await expectGone(page, UNDO);
+
+  await page.reload();
+  await expectToSee(page, 'Continue Playing', { timeout: 30_000 });
+  await press(page, 'Resume');
+  await expectToSee(page, PASS);
+  await expect.poll(() => cards(page)).toEqual(before);
+
+  // The game goes on from there, and the new move can be taken back too.
+  await passCards(page);
+  await expectToSee(page, UNDO);
+});
+
+test('a hint shows when asked for, until it is closed or the player moves', async ({ page }) => {
+  await openLobby(page, 'Hearts');
+  await startTable(page);
+  await expectToSee(page, PASS);
+  expect(await find(page, COACH)).toEqual([]);
+
+  await press(page, HINT);
+  await expectToSee(page, COACH);
+  await press(page, COACH);
+  await expectGone(page, COACH);
+
+  await press(page, HINT);
+  await expectToSee(page, COACH);
+  await passCards(page);
+  await expectGone(page, COACH);
+});
+
+test("the buttons over the table don't cover each other on a small phone", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openLobby(page, 'Blackjack (21)');
+  await startTable(page);
+  // The scorecard's button comes with the first Deal's scores, and Undo with a move in the next one.
+  await playDeal(page, 1);
+  await expect.poll(async () => {
+    if ((await find(page, UNDO)).length) return true;
+    await makeMove(page, [/^Start Deal #\d+$/, 'Bet 10']);
+    return false;
+  }, { message: 'a move to take back', timeout: 30_000, intervals: [400] }).toBe(true);
+
+  // Games whose hand can be sorted have one more button, and are as crowded on a phone 360 wide.
+  await page.setViewportSize({ width: 320, height: 640 });
+  const buttons = async () => (await spoken(page))
+    .filter((e) => e.y < 64 && e.width <= 56 && e.height <= 56)
+    .map((e) => ({ text: e.text, middle: e.x + e.width / 2 }))
+    .sort((a, b) => a.middle - b.middle);
+  await expect.poll(async () => (await buttons()).every((b) => b.middle < 320), { message: 'the narrow table' }).toBe(true);
+  const row = await buttons();
+  expect(row[0].text).toMatch(LEAVE);
+  expect(row.map((b) => b.text)).toEqual(expect.arrayContaining([HINT, UNDO]));
+  for (let i = 1; i < row.length; i++) {
+    expect(row[i].middle - row[i - 1].middle, `${row[i - 1].text} and ${row[i].text}`).toBeGreaterThan(36);
+  }
+});

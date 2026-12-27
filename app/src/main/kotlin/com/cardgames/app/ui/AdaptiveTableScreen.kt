@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
@@ -109,7 +110,8 @@ fun AdaptiveTableScreen(
     onSortByRankChanged: (Boolean) -> Unit = {},
     aiPaceMs: Long = 380L,
     onSelectAiPaceMs: (Long) -> Unit = {},
-    onUndoLastMove: () -> Unit = {},
+    /** Null where a move can't be taken back; the table then has no Undo button. */
+    onUndoLastMove: (() -> Unit)? = null,
     /** Calls out to everyone at the table. Null hides the callouts, where nobody else would hear them. */
     onEmitCallout: ((QuickCallout) -> Unit)?,
     onDismissValidation: () -> Unit = {},
@@ -311,7 +313,7 @@ fun AdaptiveTableScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            TableTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 ),
@@ -396,7 +398,7 @@ fun AdaptiveTableScreen(
                             )
                         }
                     }
-                    if (snapshot.playMode == PlayMode.SOLO_AI && snapshot.canUndo) {
+                    if (snapshot.playMode == PlayMode.SOLO_AI && snapshot.canUndo && onUndoLastMove != null) {
                         IconButton(
                             onClick = {
                                 if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -3495,4 +3497,40 @@ private fun TabletFourSideSplitTableScreen(
     }
 }
 
-
+/**
+ * A [TopAppBar] whose [actions] move a little closer together when a narrow phone can't fit them all beside
+ * the [navigationIcon]. Left to itself, the bar would lay the first of them over that button.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TableTopAppBar(
+    title: @Composable () -> Unit,
+    navigationIcon: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    colors: TopAppBarColors
+) {
+    TopAppBar(
+        title = title,
+        navigationIcon = navigationIcon,
+        colors = colors,
+        actions = {
+            val row = this
+            Layout(content = { row.actions() }) { measurables, constraints ->
+                val buttons = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+                val wanted = buttons.sumOf { it.width }
+                val last = buttons.lastOrNull()?.width ?: 0
+                // The button before them, with the bar's own margin.
+                val room = if (constraints.hasBoundedWidth) constraints.maxWidth - 52.dp.roundToPx() else wanted
+                val closer = if (wanted <= room || wanted == last) 1f else ((room - last).toFloat() / (wanted - last)).coerceAtLeast(0f)
+                val height = buttons.maxOfOrNull { it.height } ?: 0
+                layout(minOf(wanted, maxOf(room, last)), height) {
+                    var x = 0f
+                    for (button in buttons) {
+                        button.placeRelative(x.toInt(), (height - button.height) / 2)
+                        x += button.width * closer
+                    }
+                }
+            }
+        }
+    )
+}

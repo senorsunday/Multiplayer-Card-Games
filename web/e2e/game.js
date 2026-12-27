@@ -178,7 +178,52 @@ async function hand(page, player) {
   return heading ? (await find(page, CARD)).filter((card) => card.y > heading.y) : [];
 }
 
+/**
+ * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
+ * told where they are either way, so a click there would land on the hand.
+ */
+async function showButtons(page) {
+  await page.mouse.move(1000, 450);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+}
+
+/**
+ * Presses the first of [moves] that the table offers, once it lies still: the table is laid out anew when a
+ * Deal ends, and a click on a button's way lands on what is there now, such as the log, which then opens.
+ */
+async function makeMove(page, moves) {
+  for (const move of moves) {
+    if (!(await find(page, move)).length) continue;
+    await showButtons(page);
+    let before;
+    for (let looks = 0; looks < 10; looks++) {
+      const button = (await find(page, move)).pop();
+      // It may have gone meanwhile, if the last click was slow to show.
+      if (!button) return;
+      if (before && button.x === before.x && button.y === before.y) {
+        await click(page, button);
+        return;
+      }
+      before = button;
+      await page.waitForTimeout(300);
+    }
+    return;
+  }
+}
+
+/** Starts blackjack Deal [number] if it's waiting to be, and plays it to its end the simple way: a bet, then stand. */
+async function playDeal(page, number) {
+  const next = `Start Deal #${number + 1}`;
+  await expect.poll(async () => {
+    if ((await find(page, next)).length) return true;
+    // If this click gets lost, the next round clicks again.
+    await makeMove(page, [`Start Deal #${number}`, 'Bet 10', 'Stand', 'No insurance']);
+    return false;
+  }, { message: `the end of Deal ${number}`, timeout: 30_000, intervals: [400] }).toBe(true);
+}
+
 module.exports = {
   CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, readOut, openLobby, startTable,
-  useTestRelay, hostTable, joinRoom, hand,
+  useTestRelay, hostTable, joinRoom, hand, makeMove, playDeal,
 };

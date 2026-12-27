@@ -328,6 +328,8 @@ class HubSession(
     var learnerOverlay: com.cardgames.core.model.LearnerOverlayConfig = com.cardgames.core.model.LearnerOverlayConfig()
     /** A tutorial's practice game, played with the coach's hints. */
     var coaches: Boolean = false
+    /** The Player asked for a hint. It follows the table until they move or close it. */
+    var hintAsked by mutableStateOf(false)
 
     /** Where the Match is kept so that it can go on later; null keeps it nowhere. */
     var savedMatches: SavedMatches? = null
@@ -440,8 +442,24 @@ class HubSession(
         if (switcher.isPaused) return "The Match is paused until a human Player reconnects."
         val before = controller.dealNumber
         val reason = apply()
-        if (reason == null) afterChange(dealChanged = controller.dealNumber != before)
+        if (reason == null) {
+            hintAsked = false
+            afterChange(dealChanged = controller.dealNumber != before)
+        }
         return reason
+    }
+
+    /** A TV that shows this table takes no view from before the one it has, so there every move stands. */
+    val canTakeMovesBack: Boolean get() = spectators.isEmpty()
+
+    /** Takes back the Player's last move in a solo game, and what the AI Players did after it. */
+    fun undoLastMove() {
+        if (!canTakeMovesBack || !controller.undoLastHumanMove()) return
+        selectedCardIds = emptySet()
+        validationMessage = null
+        hintAsked = false
+        afterChange(dealChanged = false)
+        changed()
     }
 
     /** Runs one AI move when it's an AI's (or a bot-held Seat's) turn. Returns true if it moved. */
