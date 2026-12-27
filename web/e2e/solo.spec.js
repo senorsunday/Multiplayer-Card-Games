@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { LEAVE, spoken, find, click, expectToSee, press, openHome, openLobby, startTable, hand, showButtons, playDeal } = require('./game');
+const { LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
 
 const UNDO = 'Undo last move';
 const HINT = 'Coach Hint';
@@ -21,8 +21,7 @@ const cards = async (page) => (await hand(page, 'Player')).map((card) => card.te
 /** Passes three cards at Hearts, which is every Player's first move. */
 async function passCards(page) {
   await expectToSee(page, PASS);
-  await showButtons(page);
-  await press(page, PASS);
+  await makeMove(page, [PASS]);
   await expectGone(page, PASS);
 }
 
@@ -78,14 +77,7 @@ test("the buttons over the table don't cover each other on a small phone", async
   await playDeal(page, 1);
   await expect.poll(async () => {
     if ((await find(page, UNDO)).length) return true;
-    for (const move of [/^Start Deal #\d+$/, 'Bet 10']) {
-      if ((await find(page, move)).length) {
-        await showButtons(page);
-        const button = (await find(page, move)).pop();
-        if (button) await click(page, button);
-        break;
-      }
-    }
+    await makeMove(page, [/^Start Deal #\d+$/, 'Bet 10']);
     return false;
   }, { message: 'a move to take back', timeout: 30_000, intervals: [400] }).toBe(true);
 
