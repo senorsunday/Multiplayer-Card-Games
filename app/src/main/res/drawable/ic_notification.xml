@@ -1,0 +1,11 @@
+<!-- The app icon's card with its spade cut out: Android draws notification icons in one color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M30,20h48a6,6 0,0 1,6 6v56a6,6 0,0 1,-6 6h-48a6,6 0,0 1,-6 -6v-56a6,6 0,0 1,6 -6zM54,34C48,44 38,50 38,58a8,8 0,0 0,14 5.2L50,74h8l-2,-10.8A8,8 0,0 0,70 58C70,50 60,44 54,34z" />
+</vector>

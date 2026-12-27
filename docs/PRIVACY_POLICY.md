@@ -21,6 +21,8 @@ We do not have access to this data. You can rotate your local Ed25519 identity k
 ### In the Browser and Desktop Versions
 The website and the Windows, Mac and Linux apps keep the same kinds of data in the browser's or app's own storage for the site, on that device only: your Player Profile and its key, favorite and recent games, games you built, unfinished Matches, win/loss statistics, Deal replays, and settings. None of it is sent to us. **Settings → Clear statistics and replays** erases those records; clearing the site's data in your browser erases everything.
 
+If you turn on turn alerts, your browser asks whether the site may show notifications. The game makes them on your device, without a push service.
+
 ### Optional Android Auto Backup
 The app permits standard Android OS Auto Backup (`android:allowBackup="true"`) for non-secret gameplay files (`mcg_store/`) so your display name, saved rulesets, stats, and paused matches can persist across reinstalls if you have Android Backup enabled in system settings. Device-bound secrets (`mcg_secrets/`, containing your Keystore-encrypted Ed25519 private key and optional TURN password) are **explicitly excluded** from cloud backup and device-to-device transfer via `data_extraction_rules.xml` and `full_backup_content.xml`. You can disable Android Backup anytime in Android system settings.
 
@@ -64,7 +66,7 @@ Every sensitive permission is optional and requested **only when you invoke the 
 | **Location** (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, Android 12L / API 32 and below only) | Only on Android 12L and below when scanning or hosting local Wi-Fi / Bluetooth / Nearby multiplayer | Required by older Android versions for Bluetooth/Wi-Fi Direct peer discovery. The app **never** reads, stores, or transmits your GPS coordinates and never requests location on Android 13+. |
 | **Camera** (`CAMERA`) | Only when you open the in-app QR scanner | Decode room invite, house-rule, or turn-sync QR codes locally on-device. Frames are processed in memory and never saved or uploaded. |
 | **Microphone** (`RECORD_AUDIO`) | Only when you tap **Listen** in Audio/Ultrasonic Join or Turn Sync | Demodulate acoustic FSK turn/invite tones in memory. Audio is never recorded, saved, or transmitted to any server. |
-| **Notifications** (`POST_NOTIFICATIONS`, Android 13+) | Only when starting Local Wi-Fi Browser Host | Display the ongoing status notification (`Multiplayer Card Games — Web Host`, with a one-tap **Stop Host** button) required by Android while the local browser host foreground service is running. |
+| **Notifications** (`POST_NOTIFICATIONS`, Android 13+) | Only when you start Local Wi-Fi Browser Host or turn on turn alerts | Display the ongoing status notification that Android requires while the app keeps a table running in the background (`Multiplayer Card Games — Web Host`, with a one-tap **Stop Host** button, or `Your table stays connected`), and tell you when it's your turn. Turn alerts are made on your device: no push service is used and nothing is sent to us. |
 | **NFC** (`NFC`) & **USB Accessory** | Only when using NFC Tap or plugging in a USB peer cable | Exchange local invite or turn payloads directly with a tapped device/tag or cabled device. |
 
 ---

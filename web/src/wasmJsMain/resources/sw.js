@@ -152,6 +152,16 @@ self.addEventListener('fetch', (event) => {
   if (path) event.respondWith(serve(path, request));
 });
 
+/** The player pressed a turn alert (TurnAlerts.kt): bring back the window that showed it. */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((open) => {
+    const games = open.filter((client) => client.url.startsWith(registration.scope));
+    const game = games.find((client) => client.url === event.notification.data) || games[0];
+    return game ? game.focus() : clients.openWindow(registration.scope);
+  }));
+});
+
 /**
  * The page asks a downloaded release to take over. Other open windows still run the old one, so at a start
  * it takes over only when there are none; [evenIfOpen] is the player asking for it.

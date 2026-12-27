@@ -19,6 +19,7 @@ object WebPrefs {
     private const val RELAY_URL = "mcg.relayUrl.v1"
     private const val AI_PACE = "mcg.aiPace.v1"
     private const val SOUND = "mcg.sound.v1"
+    private const val TURN_ALERTS = "mcg.turnAlerts.v1"
     private const val BUILT_GAMES = "mcg.builtGames.v1"
     private const val DISPLAY = "mcg.display.v1"
 
@@ -77,6 +78,13 @@ object WebPrefs {
         set(v) {
             soundChoice = v
             Browser.storageSet(SOUND, if (v) "1" else "0")
+        }
+
+    /** Whether the player wants an alert when it's their turn; null until they have said. */
+    var turnAlerts: Boolean?
+        get() = Browser.storageGet(TURN_ALERTS)?.let { it == "1" }
+        set(v) {
+            if (v == null) Browser.storageRemove(TURN_ALERTS) else Browser.storageSet(TURN_ALERTS, if (v) "1" else "0")
         }
 
     var display: WebDisplayPrefs

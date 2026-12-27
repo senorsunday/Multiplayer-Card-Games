@@ -34,7 +34,9 @@ Exact, audited answers for the **Google Play Console → App content → Data sa
 
 ## 2. Foreground Service Permission Declaration (`FOREGROUND_SERVICE_SPECIAL_USE`)
 
-Google Play requires a formal declaration and short video demo for `android.permission.FOREGROUND_SERVICE_SPECIAL_USE`.
+Google Play requires a formal declaration and short video demo for `android.permission.FOREGROUND_SERVICE_SPECIAL_USE`. Two services use it, so declare both.
+
+### Local Wi-Fi Browser Host
 
 - **Declared Service:** `com.cardgames.app.network.LocalWebHostService`
 - **Manifest Property (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`):** `Local Wi-Fi multiplayer card game HTTP server`
@@ -52,6 +54,16 @@ Record a clean screen capture (and optionally a second device/browser window) sh
 3. Show the local LAN URL / QR code on screen and a browser joining a seat and making a move.
 4. Tap **Stop Host** (in-app or in the notification) and show the foreground service notification dismissing cleanly.
 
+### Turn alerts
+
+- **Declared Service:** `com.cardgames.app.network.SharedTableService`
+- **Manifest Property (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`):** `Keeps a live multiplayer card table connected so the player can be alerted to their turn`
+- **Why it is needed:** From Android 14, the system freezes an app 10 seconds after it leaves the screen. The player's connection to the table then stops, so their turn can't reach them. A push service would avoid this, but the relay is built not to know whose turn it is, and the app uses no Firebase.
+- **Why no standard foreground service type fits:** `remoteMessaging` is for text messages between a person's own devices, `dataSync` is for finite transfers, and `connectedDevice` doesn't cover tables on the internet.
+- **Copy-paste justification for Play Console:**
+  > Players of a live multiplayer card game wait for each other's turns. If a player has turned on "Turn alerts" and leaves the app during a game with people on other devices, a foreground service (`specialUse`) keeps the connection to the table open, and a notification tells them when it is their turn. An ongoing, user-visible notification ("Your table stays connected") shows while it runs. The service starts only when the player leaves the app during such a game with alerts on. It stops when they return, when the game ends, when they close the app, or after an hour without a move. The feature is off until the player turns it on.
+- **Demo video:** join a room from a second device, turn on alerts when the app offers them, press Home, show the ongoing notification, make a move on the second device, and show the "It's your turn" notification bringing the game back.
+
 ---
 
 ## 3. Complete Manifest Permission Audit
@@ -67,8 +79,8 @@ Every `<uses-permission>` in [AndroidManifest.xml](../app/src/main/AndroidManife
 | `NEARBY_WIFI_DEVICES` (`neverForLocation`) | Android 13+ | Yes | Requested **only** when the user taps Scan, enables Auto-Scan, or starts LAN / Offline Nearby multiplayer. |
 | `CAMERA` | All | Yes | Requested **only** when the user opens the in-app QR scanner for join invites, rulesets, or turn codes. Frames are decoded in memory only. |
 | `RECORD_AUDIO` | All | Yes | Requested **only** when the user taps **Listen** in Audio/Ultrasonic Join or Turn Sync. Audio is demodulated in memory and never recorded or uploaded. |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | All / Android 14+ | No (declared in Play Console) | Keeps `LocalWebHostService` alive while hosting a Local Wi-Fi Browser table. |
-| `POST_NOTIFICATIONS` | Android 13+ | Yes | Requested **only** when starting Local Wi-Fi Browser Host so Android displays the ongoing service notification with a **Stop Host** button. Zero background notification workers exist. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | All / Android 14+ | No (declared in Play Console) | Keeps `LocalWebHostService` alive while hosting a Local Wi-Fi Browser table, and `SharedTableService` while a player with turn alerts on leaves the app during a game with others. |
+| `POST_NOTIFICATIONS` | Android 13+ | Yes | Requested **only** when the user starts Local Wi-Fi Browser Host, so Android displays the ongoing service notification with a **Stop Host** button, or turns on turn alerts, which are off by default. No push service and no background notification workers exist. |
 | `NFC` | All | No (normal) | Enables NFC HCE phone-to-phone tap and NDEF tag reads when the user activates NFC Join / Turn Sync. |
 | `com.google.android.gms.permission.AD_ID` | Removed (`tools:node="remove"`) | N/A | Explicitly stripped so no transitive Play Services library can declare Advertising ID permission. |
 

@@ -230,6 +230,7 @@ class WebAppState {
         if (closing != null) closeTable(closing)
         if (screen is WebScreen.Table) {
             screen.session.records = PlayRecords
+            TurnAlerts.follow(screen.session)
             leftRoom = null
             (screen.session as? HubSession)?.let {
                 it.savedMatches = SavedMatches
@@ -255,6 +256,7 @@ class WebAppState {
 
     private fun closeTable(session: TableSession) {
         session.recordLeaving()
+        TurnAlerts.stopFollowing(session)
         session.close()
         if (session is HubSession) Browser.releaseTable(session.controller.matchId)
         history.forget { it.table === session }

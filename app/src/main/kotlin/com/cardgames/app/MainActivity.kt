@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.DiscoveredLobby
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var viewModel: AppViewModel
+    private lateinit var backgroundTable: BackgroundTable
     private val pendingExternalPayload = mutableStateOf<String?>(null)
     private val pendingExternalTurnConfirm = mutableStateOf<String?>(null)
     private val externalTurnRefused = mutableStateOf(false)
@@ -77,6 +79,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         viewModel = createdViewModel
+        backgroundTable = BackgroundTable(applicationContext, viewModel, lifecycleScope)
         syncSystemLocale(resources.configuration)
         if (savedInstanceState == null) {
             handleLaunchIntent(intent)
@@ -613,6 +616,9 @@ class MainActivity : ComponentActivity() {
                             is AppScreen.ActiveTable -> {
                                 BackHandler {
                                     viewModel.requestLeaveTable()
+                                }
+                                if (state.uiPrefs.turnAlerts == null && viewModel.isAtSharedTable()) {
+                                    TurnAlertOffer(onAnswer = { viewModel.setTurnAlerts(it) })
                                 }
                                 val controller = current.controller
                                 // The tutorial opens over the table so the match (and any live sync) keeps
@@ -1580,6 +1586,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         if (::viewModel.isInitialized) {
             viewModel.refreshAvailableRadios()
+            backgroundTable.onShown()
         }
     }
 
@@ -1587,7 +1594,14 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         if (::viewModel.isInitialized) {
             viewModel.autoSaveActiveMatchIfNeeded()
+            // Turning the phone replaces this screen at once.
+            if (!isChangingConfigurations && !isFinishing) backgroundTable.onHidden()
         }
+    }
+
+    override fun onDestroy() {
+        if (::backgroundTable.isInitialized) backgroundTable.onShown()
+        super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

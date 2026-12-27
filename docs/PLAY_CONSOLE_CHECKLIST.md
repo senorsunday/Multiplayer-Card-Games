@@ -54,8 +54,9 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
 - [ ] **Financial features:** Select **"My app doesn't provide any financial features"**.
 - [ ] **Health:** Select **"My app does not have any health features"**.
 - [ ] **Foreground service permissions (`FOREGROUND_SERVICE_SPECIAL_USE`):**
+  - Two services use it: `LocalWebHostService` and `SharedTableService` (turn alerts). Declare both.
   - Paste the justification from [DATA_SAFETY_AND_PERMISSIONS.md](./DATA_SAFETY_AND_PERMISSIONS.md#2-foreground-service-permission-declaration-foreground_service_special_use).
-  - Attach your 15–30s screen-recording demo of `LocalWebHostService`.
+  - Attach your 15–30s screen-recording demos of both services.
 - [ ] **Advertising ID (`AD_ID`):** Declare **`No`** (`com.google.android.gms.permission.AD_ID` is defensively stripped via `tools:node="remove"` in `AndroidManifest.xml`; still spot-check the merged release manifest before uploading).
 
 ---
@@ -77,7 +78,7 @@ Step-by-step release checklist for submitting `Multiplayer Card Games` (`com.car
   - **Licenses, Copyrights & Trademarks** dialog opens and displays Fraunces/Plus Jakarta Sans SIL OFL 1.1 text, Apache 2.0 text, Google Play Services Nearby notice, and trademark non-affiliation notices.
   - **View the source code on GitHub** opens the project's repository.
 - [ ] Verify **Lobbies** tab does **not** prompt for Wi-Fi/Bluetooth/Location permissions on fresh install until the user taps **Scan** or enables Auto-Scan.
-- [ ] Verify **QR Scanner** (`CAMERA`), **Audio/Ultrasonic Listen** (`RECORD_AUDIO`), and **Local Wi-Fi Browser Host** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
+- [ ] Verify **QR Scanner** (`CAMERA`), **Audio/Ultrasonic Listen** (`RECORD_AUDIO`), **Local Wi-Fi Browser Host** and **Turn alerts** (`POST_NOTIFICATIONS`) each request permissions strictly on demand and degrade gracefully if denied.
 - [ ] Run full verification suite:
   ```bash
   ./gradlew :core:allTests :app:testDebugUnitTest :app:assembleDebug --no-daemon

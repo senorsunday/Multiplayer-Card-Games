@@ -878,6 +878,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+        TurnAlertOffer(session, localeCode)
         if (hub != null && hub.isTableOnly && snap.dealComplete && snap.matchWinnerHeadline == null) {
             // No Seat plays on this screen, so the Hub starts the next Deal itself.
             Button(onClick = { session.validationMessage = hub.startNextDealAsHub() }, modifier = Modifier.padding(8.dp)) {
@@ -1189,6 +1190,7 @@ fun SettingsScreen(app: WebAppState, wide: Boolean) {
                     checked = sound,
                     onCheckedChange = { sound = it; WebPrefs.soundEnabled = it }
                 )
+                TurnAlertSetting(lang)
             }
 
             OfflineSettings()

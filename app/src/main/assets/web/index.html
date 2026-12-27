@@ -330,8 +330,22 @@
       return el;
     }
 
+    const PAGE_TITLE = document.title;
+
+    // Says in the tab's title that it's this player's turn while they look at something else. Pages from a
+    // phone's own address can't show notifications: browsers allow those only over HTTPS.
+    function renderTitle() {
+      const away = document.visibilityState === 'hidden' || !document.hasFocus();
+      const waits = Boolean(latestState && latestState.match && latestState.match.isMyTurn);
+      document.title = away && waits ? `${t('yourTurn', 'Your turn')} · ${PAGE_TITLE}` : PAGE_TITLE;
+    }
+    window.addEventListener('focus', renderTitle);
+    window.addEventListener('blur', renderTitle);
+    document.addEventListener('visibilitychange', renderTitle);
+
     function renderState(st, opts = {}) {
       latestState = st;
+      renderTitle();
       const previouslyFocusedCardId = opts.restoreCardId ||
         (document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cardId : null);
 

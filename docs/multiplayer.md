@@ -145,6 +145,25 @@ The 60 seconds that a Seat is held start when the host resumes. The match is sto
 
 In a TV party, the host joins the party again before resuming, so that the TV and the other phones find the table.
 
+### Alerts when it's your turn
+
+At a table with people on other devices, the game can tell you that it's your turn while you look at something else. It asks once, at your first such table, and **Settings → Turn alerts** changes your answer. Games where everyone acts at once have no turns to announce.
+
+| Where you play | What you get | Until when |
+| :--- | :--- | :--- |
+| Android app | A notification. Android also shows that your table stays connected. | An hour without a move, or until you close the app |
+| Windows, Mac and Linux apps | A notification, and the app's icon asks for attention | You close the window |
+| Browser on a computer | A notification, and "It's your turn" in the tab's title | You close the tab. Browsers may put tabs to sleep that you haven't opened for a long time. |
+| Browser on an Android phone | A notification, if you added the game to your home screen | Often only a few minutes, because Android pauses it. The Android app doesn't have this limit. |
+| iPhone and iPad | Nothing: they pause the game as soon as you leave it | |
+| Page served by a Wi-Fi Browser Host | "Your turn" in the tab's title. Browsers allow notifications only over HTTPS. | The browser pauses the page |
+
+Even without alerts turned on, the tab's title says when it's your turn, and a tab you can't see plays the turn chime if sounds are on. The Mac app isn't signed with a paid certificate, so macOS may refuse its notifications. The icon in the dock still bounces.
+
+**The alerts are made on your own device.** There is no push service behind them, because the relay can't know whose turn it is. So a game that is closed, or that the system has stopped, can't alert you.
+
+The host's device keeps moving the AI Players while its game is in the background, so nobody has to wait for the host to come back.
+
 ### Changing the host
 
 A host who is still connected can pass the table to another Player. This works between Android apps in a room-code room. Browser Players can follow the table to its new host, but can't become host themselves.
@@ -217,6 +236,7 @@ You can use your own relay. Change its address in **Settings** (under **Connecti
 | :--- | :--- |
 | The list of connections and which are allowed together | [`SeatConnections.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/SeatConnections.kt) |
 | Safe Points, holds and pauses | [`ConnectionSwitching.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/ConnectionSwitching.kt) |
+| When a turn alert is due | [`TurnWatch.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/TurnWatch.kt) |
 | Checks on incoming moves | [`RemoteMoveGate.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/RemoteMoveGate.kt) |
 | Quick callouts, and how often each Player is heard | [`TableCallouts.kt`](../core/src/commonMain/kotlin/com/cardgames/core/table/TableCallouts.kt) |
 | What each guest is allowed to see | [`SeatViews.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/SeatViews.kt) |

@@ -1898,6 +1898,7 @@ fun ProfileStatsAndSettingsScreen(
                             checked = uiPrefs.soundEnabled,
                             onCheckedChange = { onUpdateUiPrefs(uiPrefs.copy(soundEnabled = it)) }
                         )
+                        TurnAlertSwitch(isOn = uiPrefs.turnAlerts == true) { onUpdateUiPrefs(uiPrefs.copy(turnAlerts = it)) }
                         AccessibleSwitchRow(
                             title = strings.hapticFeedback,
                             subtitle = GameplayLocalization.settings("hapticSub", activeLocale.code),

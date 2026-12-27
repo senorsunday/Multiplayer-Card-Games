@@ -117,7 +117,29 @@ object Browser {
 
     fun releaseTable(matchId: String) = jsReleaseTable("mcg.table.$matchId")
 
-    fun setDocumentTitle(screenTitle: String?) = jsSetTitle(if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME")
+    fun setDocumentTitle(screenTitle: String?) {
+        documentTitle = if (screenTitle == null) SITE_NAME else "$screenTitle · $SITE_NAME"
+        showTitle()
+    }
+
+    /** Something the Player should see in the list of tabs or windows, ahead of the page's own title. */
+    var titleNotice: String? = null
+        set(value) {
+            field = value
+            showTitle()
+        }
+
+    private var documentTitle = SITE_NAME
+    private fun showTitle() = jsSetTitle(titleNotice?.let { "$it · $documentTitle" } ?: documentTitle)
+
+    /** True while none of the page can be seen, when browsers also stop drawing it. */
+    fun isHidden(): Boolean = jsIsHidden()
+
+    /**
+     * True while the Player is at something else, even with the page in view. The desktop apps' page always
+     * counts as visible, so there only the keyboard's focus tells.
+     */
+    fun isInBackground(): Boolean = jsIsHidden() || !jsHasFocus()
 
     /** Keeps `<html lang>` and `dir` in step with the chosen language, so screen readers pick the right voice. */
     fun setDocumentLanguage(tag: String, rtl: Boolean) = jsSetLang(tag, if (rtl) "rtl" else "ltr")
@@ -337,6 +359,12 @@ private external fun jsHoldTable(name: String, done: (Boolean) -> Unit)
   if (free) { window.mcgTables.delete(name); free(); }
 }""")
 private external fun jsReleaseTable(name: String)
+
+@JsFun("() => document.visibilityState === 'hidden'")
+private external fun jsIsHidden(): Boolean
+
+@JsFun("() => document.hasFocus()")
+private external fun jsHasFocus(): Boolean
 
 @JsFun("(t) => { document.title = t; }")
 private external fun jsSetTitle(title: String)
