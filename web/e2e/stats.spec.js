@@ -1,35 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const { click, find, expectToSee, press, openHome, openLobby, startTable } = require('./game');
+const { find, expectToSee, press, openHome, openLobby, startTable, playDeal } = require('./game');
 
 const TITLE = 'Local Competitive Stats';
-
-/**
- * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
- * told where they are either way, so a click there would land on the hand.
- */
-async function showButtons(page) {
-  await page.mouse.move(1000, 450);
-  await page.mouse.wheel(0, 2000);
-  await page.waitForTimeout(300);
-}
-
-/** Starts blackjack Deal [number] if it's waiting to be, and plays it to its end the simple way: a bet, then stand. */
-async function playDeal(page, number) {
-  const next = `Start Deal #${number + 1}`;
-  await expect.poll(async () => {
-    if ((await find(page, next)).length) return true;
-    for (const move of [`Start Deal #${number}`, 'Bet 10', 'Stand', 'No insurance']) {
-      if ((await find(page, move)).length) {
-        await showButtons(page);
-        // It may have gone meanwhile, if the last click was slow to show. If this one gets lost, the next round clicks again.
-        const button = (await find(page, move)).pop();
-        if (button) await click(page, button);
-        break;
-      }
-    }
-    return false;
-  }, { message: `the end of Deal ${number}`, timeout: 30_000, intervals: [400] }).toBe(true);
-}
 
 /** Scrolls the page until [wanted] is in view, clear of the edges, and lies still: a click on its way is lost. */
 async function bringIntoView(page, wanted) {

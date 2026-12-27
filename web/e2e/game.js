@@ -175,7 +175,35 @@ async function hand(page, player) {
   return heading ? (await find(page, CARD)).filter((card) => card.y > heading.y) : [];
 }
 
+/**
+ * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
+ * told where they are either way, so a click there would land on the hand.
+ */
+async function showButtons(page) {
+  await page.mouse.move(1000, 450);
+  await page.mouse.wheel(0, 2000);
+  await page.waitForTimeout(300);
+}
+
+/** Starts blackjack Deal [number] if it's waiting to be, and plays it to its end the simple way: a bet, then stand. */
+async function playDeal(page, number) {
+  const next = `Start Deal #${number + 1}`;
+  await expect.poll(async () => {
+    if ((await find(page, next)).length) return true;
+    for (const move of [`Start Deal #${number}`, 'Bet 10', 'Stand', 'No insurance']) {
+      if ((await find(page, move)).length) {
+        await showButtons(page);
+        // It may have gone meanwhile, if the last click was slow to show. If this one gets lost, the next round clicks again.
+        const button = (await find(page, move)).pop();
+        if (button) await click(page, button);
+        break;
+      }
+    }
+    return false;
+  }, { message: `the end of Deal ${number}`, timeout: 30_000, intervals: [400] }).toBe(true);
+}
+
 module.exports = {
   CARD, LEAVE, spoken, find, click, expectToSee, expectDrawn, press, settled, type, openHome, search, listedGames, readOut, openLobby, startTable,
-  useTestRelay, hostTable, joinRoom, hand,
+  useTestRelay, hostTable, joinRoom, hand, showButtons, playDeal,
 };
