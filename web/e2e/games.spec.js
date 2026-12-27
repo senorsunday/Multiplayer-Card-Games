@@ -67,7 +67,7 @@ test('leaving a match keeps it, and removing it from the Play tab forgets it', a
 
 test('a shared screen still hides the next hand after a reload', async ({ page }) => {
   await openLobby(page, 'Gin Rummy');
-  await press(page, 'Player 2');
+  await press(page, 'Player 2: Bot');
   await press(page, 'Human');
   // While the menu fades out it still takes the clicks.
   await page.waitForTimeout(500);
@@ -89,6 +89,29 @@ test('a game searched for by name comes first', async ({ page }) => {
 test('a game in a list is read out with its name', async ({ page }) => {
   await search(page, 'Hearts');
   await expectToSee(page, readOut('Hearts'));
+});
+
+test('a menu is read out with its choice', async ({ page }) => {
+  const menu = (choice) => page.getByRole('menu', { name: `Sort: ${choice}`, exact: true });
+  const chosen = (choice) => page.getByRole('radio', { name: choice, exact: true, checked: true });
+  await press(page, 'Browse');
+  await expect(menu('Popular')).toHaveCount(1);
+  await press(page, 'Sort: Popular');
+  await expect(chosen('Popular')).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: 'Shortest', exact: true, checked: false })).toHaveCount(1);
+  await press(page, 'Shortest');
+  await expect(menu('Shortest')).toHaveCount(1);
+  // While the menu fades out it still takes the clicks.
+  await page.waitForTimeout(500);
+  await press(page, 'Sort: Shortest');
+  await expect(chosen('Shortest')).toHaveCount(1);
+  await expect(chosen('Popular')).toHaveCount(0);
+});
+
+test('a choice with its options side by side is read out with the one that is on', async ({ page }) => {
+  await press(page, 'Settings');
+  await expect(page.getByRole('radio', { name: 'Normal', exact: true, checked: true })).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: 'Fast', exact: true, checked: false })).toHaveCount(1);
 });
 
 test('letters typed fast on a busy computer stay in order', async ({ page }) => {
