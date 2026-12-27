@@ -382,7 +382,7 @@ fun BrowseCatalogScreen(
                                     )
                                 },
                                 label = { Text(GameplayLocalization.ui("fitsLobbyFormat", activeLocale.code, currentLobbySeatCount)) },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).spokenAsToggle(filterState.fitLobbyOnly)
                             )
                         }
                     }
@@ -540,7 +540,7 @@ private fun ActiveRemovableFilterChip(
                 modifier = Modifier.size(16.dp)
             )
         },
-        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+        modifier = Modifier.defaultMinSize(minHeight = 48.dp).spokenAsToggle(true)
     )
 }
 

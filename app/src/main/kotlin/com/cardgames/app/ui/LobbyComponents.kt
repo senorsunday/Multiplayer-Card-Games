@@ -136,7 +136,7 @@ private fun HouseRuleGroupControls(
                             { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                         } else null,
                         label = { Text(HouseRuleFormatter.formatShortButtonLabel(spec, loc)) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).spokenAsToggle(on)
                     )
                 }
             }

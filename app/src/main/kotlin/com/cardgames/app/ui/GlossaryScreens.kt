@@ -119,7 +119,7 @@ fun GlossaryIndexScreen(
                                 selected = selectedCategory == null,
                                 onClick = { onCategoryChange(null) },
                                 label = { Text("${strings.allLabel} (${CardGameGlossary.entries.size})") },
-                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                modifier = Modifier.defaultMinSize(minHeight = 44.dp).spokenAsToggle(selectedCategory == null)
                             )
                         }
                         items(GlossaryCategory.entries, key = { it.name }) { category ->
@@ -129,7 +129,7 @@ fun GlossaryIndexScreen(
                                     onCategoryChange(if (selectedCategory == category) null else category)
                                 },
                                 label = { Text(category.localizedLabel(strings)) },
-                                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                modifier = Modifier.defaultMinSize(minHeight = 44.dp).spokenAsToggle(selectedCategory == category)
                             )
                         }
                     }
