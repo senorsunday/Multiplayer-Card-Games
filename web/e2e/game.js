@@ -8,7 +8,10 @@ const LEAVE = /^(Pause and exit match|Leave table)$/;
 /** A face-up card. */
 const CARD = /^\S+ of (Clubs|Diamonds|Hearts|Spades)$/;
 
-/** What the page tells screen readers, in order: each element's text and its box. */
+/**
+ * What the page tells screen readers, in order: each element's text and its box. A card goes by its name
+ * alone, because whether it can be played changes with the turn.
+ */
 function spoken(page) {
   return page.evaluate(() => {
     const found = [];
@@ -17,7 +20,7 @@ function spoken(page) {
         if (element.shadowRoot) walk(element.shadowRoot);
         if (['STYLE', 'SCRIPT', 'NOSCRIPT'].includes(element.tagName)) continue;
         const own = [...element.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.data).join('');
-        const text = (element.getAttribute('aria-label') || own).trim();
+        const text = (element.getAttribute('aria-label') || own).trim().replace(/, Not playable this turn$/, '');
         const box = element.getBoundingClientRect();
         if (text && box.width && box.height) found.push({ text, x: box.x, y: box.y, width: box.width, height: box.height });
       }

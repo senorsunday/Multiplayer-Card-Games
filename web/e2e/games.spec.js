@@ -127,6 +127,17 @@ test('a filter button is read out as on or off', async ({ page }) => {
   await expect(filter(/^All \(\d+\)$/, false)).toHaveCount(1);
 });
 
+/** The cards in the hand that are read out as not playable yet. */
+const unplayable = (page) => page.getByRole('button', { name: / of (Clubs|Diamonds|Hearts|Spades), Not playable this turn$/ });
+
+test("a card that can't be played yet is read out as such", async ({ page }) => {
+  // In gin rummy nothing can be thrown away before drawing.
+  await openLobby(page, 'Gin Rummy');
+  await startTable(page);
+  await expect(unplayable(page)).toHaveCount(10);
+  await expect(page.getByRole('checkbox', { name: / of / })).toHaveCount(0);
+});
+
 // Go Fish shows its hand as one stack for each rank.
 for (const name of ['Hearts', 'Go Fish (Books)']) {
   test(`a card in the hand is read out as selected in ${name}`, async ({ page }) => {
@@ -135,6 +146,7 @@ for (const name of ['Hearts', 'Go Fish (Books)']) {
     const cards = (checked) => page.getByRole('checkbox', { name: / of (Clubs|Diamonds|Hearts|Spades)$/, checked });
     // The others may play first. A card that can't be played yet has nothing to turn on.
     await expect(cards(false)).not.toHaveCount(0, { timeout: 30_000 });
+    await expect(unplayable(page)).toHaveCount(0);
     await expect(cards(true)).toHaveCount(0);
     const card = await cards(false).first().boundingBox();
     await click(page, card);

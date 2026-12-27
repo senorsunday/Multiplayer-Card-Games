@@ -477,6 +477,10 @@ internal fun spokenCardLabel(card: Card, visual: CardVisualSpec, loc: String): S
     return if (points == null) name else "$name, $points"
 }
 
+/** What screen readers say for a card, or stack of cards, that can't be played yet. Browsers leave out a stateDescription. */
+internal fun spokenUnplayable(name: String, loc: String): String =
+    "$name, ${GameplayLocalization.app("notPlayableThisTurn", loc)}"
+
 /** Packs whose badge is what the card is worth; the other badges repeat the card's name. */
 private val POINT_BADGE_DECKS = setOf(DeckSystemIds.LATIN_40, DeckSystemIds.TAROT_78, DeckSystemIds.TAROCK_54, DeckSystemIds.FOUR_SUIT_ROOK_57)
 
@@ -533,16 +537,16 @@ fun ProceduralCardView(
 
     val liftDp by selectedCardLift(selected && liftWhenSelected)
 
-    val cardDescription = if (faceDown) {
-        GameplayLocalization.app("faceDownCard", uiLoc)
-    } else {
-        spokenCardLabel(card, visual, uiLoc)
+    val unplayable = !faceDown && !selected && !highlightedLegal
+    val cardDescription = when {
+        faceDown -> GameplayLocalization.app("faceDownCard", uiLoc)
+        unplayable -> spokenUnplayable(spokenCardLabel(card, visual, uiLoc), uiLoc)
+        else -> spokenCardLabel(card, visual, uiLoc)
     }
     val playabilityState = when {
         faceDown -> GameplayLocalization.app("hidden", uiLoc)
         selected -> GameplayLocalization.app("selected", uiLoc)
-        highlightedLegal -> GameplayLocalization.app("playable", uiLoc)
-        else -> GameplayLocalization.app("notPlayableThisTurn", uiLoc)
+        else -> GameplayLocalization.app("playable", uiLoc)
     }
 
     val interactiveModifier = if (onClick != null) {
@@ -593,9 +597,10 @@ fun ProceduralCardView(
             .then(interactiveModifier)
             .semantics(mergeDescendants = true) {
                 contentDescription = cardDescription
-                stateDescription = playabilityState
-                if (onClick != null) {
-                    this.selected = selected
+                // The description of an unplayable card already says so.
+                if (!unplayable) {
+                    stateDescription = playabilityState
+                    if (onClick != null) this.selected = selected
                 }
             },
         shape = RoundedCornerShape(12.dp),
