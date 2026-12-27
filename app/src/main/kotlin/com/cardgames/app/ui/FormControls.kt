@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -219,7 +218,7 @@ private fun <T> SegmentedChoice(
                 onClick = { onSelect(option) },
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                modifier = Modifier.heightIn(min = 48.dp)
+                modifier = Modifier.heightIn(min = 48.dp).spokenAsOption(option == selected)
             ) {
                 Text(optionLabel(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -251,8 +250,8 @@ private fun <T> MenuChoice(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.fillMaxWidth().semantics {
                 role = Role.DropdownList
-                contentDescription = label
-                stateDescription = current
+                // Not a stateDescription, which browsers leave out.
+                contentDescription = "$label: $current"
             }
         ) {
             Row(
@@ -309,7 +308,7 @@ private fun <T> MenuChoice(
                         open = false
                         onSelect(option)
                     },
-                    modifier = Modifier.semantics { this.selected = isSelected }
+                    modifier = Modifier.spokenAsOption(isSelected)
                 )
             }
         }
@@ -336,8 +335,8 @@ fun <T> CompactChoice(
             contentPadding = PaddingValues(start = 10.dp, end = 4.dp),
             modifier = Modifier.defaultMinSize(minHeight = 48.dp).semantics {
                 role = Role.DropdownList
-                contentDescription = label
-                stateDescription = current
+                // Not a stateDescription, which browsers leave out.
+                contentDescription = "$label: $current"
             }
         ) {
             if (icon != null) {
@@ -359,7 +358,7 @@ fun <T> CompactChoice(
                         open = false
                         onSelect(option)
                     },
-                    modifier = Modifier.semantics { this.selected = isSelected }
+                    modifier = Modifier.spokenAsOption(isSelected)
                 )
             }
         }

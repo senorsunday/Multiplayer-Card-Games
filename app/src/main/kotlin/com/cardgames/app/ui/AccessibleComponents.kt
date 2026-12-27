@@ -27,8 +27,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
@@ -60,6 +64,16 @@ fun SectionHeading(
  * games in a list without their names.
  */
 fun Modifier.spokenAsText(words: String): Modifier = clearAndSetSemantics { text = AnnotatedString(words) }
+
+/**
+ * Has screen readers say whether this is the [chosen] one of a few options. Android goes by `selected`.
+ * Browsers ignore that here: they want a radio button, and take whether it is on from its toggle state.
+ */
+fun Modifier.spokenAsOption(chosen: Boolean): Modifier = semantics {
+    role = Role.RadioButton
+    selected = chosen
+    toggleableState = ToggleableState(chosen)
+}
 
 /**
  * Full-row accessible Switch control: merges label and switch state into a single >= 56dp touch target
