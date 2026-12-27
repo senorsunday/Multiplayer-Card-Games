@@ -925,6 +925,7 @@ fun AdaptiveTableScreen(
                             item(key = "felt-afk-bot") {
                                 FilterChip(
                                     selected = localBotHeld,
+                                    modifier = Modifier.spokenAsToggle(localBotHeld),
                                     onClick = onToggleAfkBot,
                                     label = {
                                         Text(
@@ -1810,6 +1811,7 @@ fun AdaptiveTableScreen(
                                     onPlaySeatCard(snapshot.viewingSeatIndex, card)
                                 }
                             } else null,
+                            togglesSelection = isLegal,
                             onClick = {
                                 if (isLegal) {
                                     onToggleCardSelection(card)
@@ -1966,6 +1968,7 @@ fun AdaptiveTableScreen(
                             items(paceOptions) { (ms, label) ->
                                 FilterChip(
                                     selected = aiPaceMs == ms,
+                                    modifier = Modifier.spokenAsToggle(aiPaceMs == ms),
                                     onClick = { onSelectAiPaceMs(ms) },
                                     label = { Text(label) }
                                 )
@@ -2102,6 +2105,7 @@ private fun RankStack(
             .offset(y = lift)
             // Fades the stack as one, so covered cards don't show through the ones on top.
             .alpha(if (highlightedLegal) 1f else 0.58f)
+            .then(if (highlightedLegal) Modifier.spokenAsToggle(selected) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = description
@@ -2940,7 +2944,7 @@ private fun RaiseAmountDialog(
                                 textValue = target.toString()
                             },
                             label = { Text(label) },
-                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                            modifier = Modifier.defaultMinSize(minHeight = 40.dp).spokenAsToggle(raiseTo == target)
                         )
                     }
                 }
@@ -3166,6 +3170,7 @@ private fun DropInRuleProposalDialog(
                     items(specs, key = { it.key }) { spec ->
                         FilterChip(
                             selected = selectedSpec?.key == spec.key,
+                            modifier = Modifier.spokenAsToggle(selectedSpec?.key == spec.key),
                             onClick = { selectedSpec = spec },
                             label = { Text(HouseRuleFormatter.formatRuleTitle(spec, loc)) }
                         )
@@ -3176,6 +3181,7 @@ private fun DropInRuleProposalDialog(
                         items(spec.allowedValues) { option ->
                             FilterChip(
                                 selected = selectedValue == option,
+                                modifier = Modifier.spokenAsToggle(selectedValue == option),
                                 onClick = { selectedValue = option },
                                 label = { Text(HouseRuleFormatter.formatOptionLabel(spec, option, loc)) }
                             )

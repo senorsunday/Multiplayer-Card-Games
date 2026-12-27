@@ -198,7 +198,7 @@ fun TutorialWalkthroughScreen(
                                     visitedCount = session.completedStepsCount
                                 },
                                 label = { Text("${s.stepNumber}. $chipTitle") },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).spokenAsToggle(idx == currentIndex)
                             )
                         }
                     }

@@ -72,7 +72,7 @@ CI shows coverage totals on each run's summary page and attaches the full `core`
 - **Guests must never receive hidden cards.** Send table state through `SeatViews`, which leaves out everything a Seat shouldn't see.
 - **Never delete `web/src/wasmJsMain/resources/sw.js`.** Games on a home screen get every update through it. See [ADR 5](adr/0005-a-home-screen-game-keeps-its-own-copy.md).
 - **Inside something tappable, describe pictures with `spokenAsText`.** In a browser, a `contentDescription` there replaces all the text that screen readers would say.
-- **Mark one of a few options with `spokenAsOption`,** and put a menu's choice in its `contentDescription`. Browsers leave out `selected` and `stateDescription`.
+- **Mark one of a few options with `spokenAsOption`, and what a tap turns on or off, like a filter or a card, with `spokenAsToggle`.** Put a menu's choice in its `contentDescription`. Browsers leave out `selected` and `stateDescription`.
 - **Don't reuse message field numbers.** `mcg_wire.proto` lists the rules for changing messages.
 - **Use the glossary's words.** The [glossary](../GLOSSARY.md) defines terms such as Seat, Deal and Match, and names the ones to avoid.
 - **Avoid trademarked game names.** Give such games an original name.
