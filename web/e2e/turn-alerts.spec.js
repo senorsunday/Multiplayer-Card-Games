@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { find, expectToSee, press, settled, type, readOut, click, openHome, startTable, useTestRelay, hostTable, joinRoom } = require('./game');
+const { find, expectToSee, press, settled, readOut, click, openHome, startTable, useTestRelay, hostTable, joinRoom } = require('./game');
 
 const TITLE = /^It's your turn · /;
 
@@ -94,9 +94,15 @@ test('AI Players move on while the host looks away, until the host is on turn', 
   // Everyone arranges their hand once, the host last.
   await press(host, 'Host table');
   await expect.poll(async () => (await find(host, 'Choose a game to host')).some((title) => title.y < 100), { message: 'the list of games all the way up' }).toBe(true);
+  // With only one game left, the list gets short and its search field moves, so look for the game instead.
   const name = 'Kitti (Nine-Card Showdown)';
-  await type(host, /^Search/, name);
-  await click(host, (await settled(host, readOut(name)))[0]);
+  await expect(async () => {
+    await click(host, (await settled(host, /^Search/)).pop());
+    await host.waitForTimeout(500);
+    await host.keyboard.type('Kitti', { delay: 120 });
+    await expectToSee(host, readOut(name), { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
+  await click(host, (await settled(host, readOut(name))).pop());
   await expectToSee(host, name);
   await startTable(host);
   await expectToSee(host, /^Room code \S+$/);
