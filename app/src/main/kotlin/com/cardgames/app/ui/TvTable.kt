@@ -66,6 +66,7 @@ import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Seat
+import com.cardgames.core.table.ShownCallout
 import kotlinx.coroutines.delay
 
 // The table as a TV shows it (docs/adr/0004). Nobody can scroll or tap here, so everything is sized to
@@ -82,6 +83,7 @@ internal object TvText {
 @Composable
 internal fun TvTableView(
     table: TableUiSnapshot,
+    callouts: List<ShownCallout>,
     connected: Boolean,
     /** The party's code, for latecomers; null when there is no party. */
     joinLabel: String?,
@@ -112,10 +114,10 @@ internal fun TvTableView(
         )
         if (result != null) {
             // The result lists every Player's total, so it takes the seats' place too.
-            Felt(Modifier.weight(1f).fillMaxWidth()) { ShrinkToFit(Modifier.fillMaxSize()) { DealResult(result, skin) } }
+            Felt(Modifier.weight(1f).fillMaxWidth(), callouts, table.seats) { ShrinkToFit(Modifier.fillMaxSize()) { DealResult(result, skin) } }
         } else {
             if (table.partnershipScores.isNotEmpty()) TeamScores(table.partnershipScores)
-            Felt(Modifier.weight(1f).fillMaxWidth()) { Centre(table, skin) }
+            Felt(Modifier.weight(1f).fillMaxWidth(), callouts, table.seats) { Centre(table, skin) }
             SeatTiles(table)
         }
     }
@@ -307,7 +309,7 @@ private fun SeatTile(table: TableUiSnapshot, seat: Seat, status: String?, anySta
 // ---- The middle of the table ------------------------------------------------------------------
 
 @Composable
-private fun Felt(modifier: Modifier, content: @Composable () -> Unit) {
+private fun Felt(modifier: Modifier, callouts: List<ShownCallout>, seats: List<Seat>, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val contrast = LocalHighContrast.current
     val shape = RoundedCornerShape(20.dp)
@@ -321,7 +323,10 @@ private fun Felt(modifier: Modifier, content: @Composable () -> Unit) {
             .border(if (contrast) 2.dp else 1.dp, colors.outlineVariant, shape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
-    ) { content() }
+    ) {
+        content()
+        CalloutBubbles(callouts, seats, TvText.medium, Modifier.align(Alignment.TopCenter))
+    }
 }
 
 @Composable

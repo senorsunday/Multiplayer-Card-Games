@@ -1,5 +1,5 @@
 const base = require('@playwright/test');
-const { LEAVE, click, find, expectToSee, press, openHome, useTestRelay, hostTable, joinRoom, hand } = require('./game');
+const { LEAVE, click, find, expectToSee, press, settled, openHome, useTestRelay, hostTable, joinRoom, hand } = require('./game');
 const { expect } = base;
 
 const DRAW = 'Draw from the stock';
@@ -67,6 +67,22 @@ test('two players meet by room code and take turns', async ({ host, guest }) => 
     await takeTurn(page, name);
     // Both screens say so, whoever moved.
     for (const other of players) await expectToSee(other.page, new RegExp(`^${name} discards `));
+  }
+});
+
+test('a callout reaches the other player', async ({ host, guest }) => {
+  await meet(host, guest);
+  const screens = [host, guest];
+  for (const [page, name] of [[guest, 'Robin'], [host, 'Player']]) {
+    // The buttons are the last thing on the table, which can be scrolled partly under the player's hand.
+    await page.mouse.move(1000, 450);
+    await page.mouse.wheel(0, 2000);
+    const [button] = await settled(page, 'Nice Play!');
+    await click(page, button);
+    const line = `${name}: "Nice Play!"`;
+    await Promise.all(screens.map((screen) => expectToSee(screen, line)));
+    // It goes away by itself.
+    for (const screen of screens) await expect.poll(async () => (await find(screen, line)).length, { timeout: 15_000 }).toBe(0);
   }
 });
 

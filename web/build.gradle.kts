@@ -24,6 +24,7 @@ val sharedAppUiFiles = listOf(
     "ui/ConnectionLabels.kt",
     "ui/QrCodeView.kt",
     "ui/AdaptiveTableScreen.kt",
+    "ui/CalloutBubbles.kt",
     "ui/GameInfoAndGlossaryDialogs.kt",
     "ui/GameBuilderScreen.kt",
     "ui/TableAudioSynthesizer.kt",

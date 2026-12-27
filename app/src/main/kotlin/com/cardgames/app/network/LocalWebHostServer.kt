@@ -4,7 +4,11 @@ import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.engine.TableCalloutCatalog
+import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.table.QuickCallout
+import com.cardgames.core.table.ShownCallout
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -85,6 +89,13 @@ interface CardWebHostBridge {
     }
     fun submitBrowserPlayCards(token: String, cardIds: List<Int>): CardWebActionResult
     fun submitBrowserAction(token: String, actionId: String): CardWebActionResult
+
+    /**
+     * What Players at the table have just called out. They don't count as a new [currentStateVersion],
+     * because the table is the same: a card picked before one is still the card picked.
+     */
+    fun currentCallouts(): List<ShownCallout> = emptyList()
+    fun submitBrowserCallout(token: String, callout: QuickCallout): CardWebActionResult = CardWebActionResult(false)
 }
 
 /**
@@ -407,13 +418,15 @@ class LocalWebHostServer(
                     method == "GET" && path == "/api/state" -> {
                         val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: query["token"].orEmpty()
                         val since = query["since"]?.toLongOrNull() ?: -1L
+                        // The latest callout the page knows of.
+                        val heard = query["heard"]?.toLongOrNull() ?: Long.MAX_VALUE
                         val waitMs = (query["waitMs"]?.toLongOrNull() ?: 0L).coerceIn(0L, 20_000L)
                         val canLongPoll = joinPin.isNullOrBlank() || (token.isNotBlank() && bridge.resolveSeatForToken(token) != null)
-                        if (canLongPoll && waitMs > 0L && since >= 0L && bridge.currentStateVersion() <= since) {
+                        if (canLongPoll && waitMs > 0L && since >= 0L && !hasNews(since, heard)) {
                             // Reserve worker threads for /api/join, /api/play, and /api/action by bounding concurrent long polls.
                             if (activeLongPolls.incrementAndGet() <= MAX_CONCURRENT_LONG_POLLS) {
                                 try {
-                                    waitForVersionChange(since, waitMs)
+                                    waitForNews(since, heard, waitMs)
                                 } finally {
                                     activeLongPolls.decrementAndGet()
                                 }
@@ -460,6 +473,20 @@ class LocalWebHostServer(
                         val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
                         val actionId = json.optString("actionId", "").trim()
                         val res = bridge.submitBrowserAction(token, actionId)
+                        if (res.ok) notifyStateChanged()
+                        writeJson(
+                            out,
+                            if (res.ok) 200 else 400,
+                            JSONObject().put("ok", res.ok).apply {
+                                res.error?.let { put("error", it) }
+                            }
+                        )
+                    }
+                    method == "POST" && path == "/api/callout" -> {
+                        val json = runCatching { JSONObject(bodyStr) }.getOrNull() ?: JSONObject()
+                        val token = headers["x-mcg-token"]?.trim()?.takeIf { it.isNotEmpty() } ?: json.optString("token", "")
+                        val callout = QuickCallout.of(json.optInt("number", 0))
+                        val res = if (callout == null) CardWebActionResult(false, "Invalid action") else bridge.submitBrowserCallout(token, callout)
                         if (res.ok) notifyStateChanged()
                         writeJson(
                             out,
@@ -602,6 +629,7 @@ class LocalWebHostServer(
 
     private fun buildStateJson(token: String): JSONObject {
         val version = bridge.currentStateVersion()
+        val heard = latestCalloutId()
         val lobby = bridge.currentLobbySnapshot()
         val (seated, parked) = if (token.isNotBlank()) bridge.seatTableOrParked(token) else (null to false)
         val seatInfo = seated?.first
@@ -611,6 +639,7 @@ class LocalWebHostServer(
 
         val root = JSONObject()
             .put("version", version)
+            .put("heard", heard)
             .put("phase", if (tableSnap == null) "LOBBY" else if (tableSnap.dealComplete) "DEAL_COMPLETE" else "ACTIVE")
             .put("seatIndex", seatInfo?.first ?: JSONObject.NULL)
             .put("playerName", seatInfo?.second ?: JSONObject.NULL)
@@ -712,6 +741,21 @@ class LocalWebHostServer(
                             }
                         }
                     })
+                    .put("callouts", JSONArray().apply {
+                        if (revealMatchDetails) {
+                            for (said in bridge.currentCallouts()) {
+                                val name = tableSnap.seats.firstOrNull { it.seatIndex == said.seatIndex }?.displayName ?: continue
+                                put(JSONObject().put("id", said.id).put("text", said.callout.saidBy(name)))
+                            }
+                        }
+                    })
+                    .put("calloutButtons", JSONArray().apply {
+                        if (seatInfo != null) {
+                            for (callout in TableCalloutCatalog.calloutsFor(tableSnap.preset, PlayMode.LOCAL_WEB_HOST)) {
+                                put(JSONObject().put("number", callout.number).put("label", callout.label))
+                            }
+                        }
+                    })
                     .put("recentLog", if (revealMatchDetails) JSONArray(tableSnap.recentLog.takeLast(8)) else JSONArray())
             )
         }
@@ -804,10 +848,14 @@ class LocalWebHostServer(
         }
     }
 
-    private fun waitForVersionChange(since: Long, waitMs: Long) {
+    private fun latestCalloutId(): Long = bridge.currentCallouts().lastOrNull()?.id ?: 0L
+
+    private fun hasNews(since: Long, heard: Long): Boolean = bridge.currentStateVersion() > since || latestCalloutId() > heard
+
+    private fun waitForNews(since: Long, heard: Long, waitMs: Long) {
         val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs)
         versionLock.withLock {
-            while (running && bridge.currentStateVersion() <= since) {
+            while (running && !hasNews(since, heard)) {
                 val remaining = deadlineNs - System.nanoTime()
                 if (remaining <= 0L) break
                 runCatching { versionChanged.awaitNanos(remaining) }

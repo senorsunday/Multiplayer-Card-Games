@@ -10,6 +10,7 @@ import com.cardgames.core.storage.CompendiumRestoreState
 import com.cardgames.core.storage.HostedSeat
 import com.cardgames.core.storage.HostedTable
 import com.cardgames.core.storage.PausedMatchSnapshot
+import com.cardgames.core.table.QuickCallout
 
 /**
  * Pure-Kotlin standard Protocol Buffers v3 binary wire writer and reader (Issue #26).
@@ -409,6 +410,11 @@ object TableMessageProtobufCodec {
                 writeString(5, message.presetId)
                 message.playerIds.take(MAX_PARTY_PLAYERS).forEach { writeString(6, it, writeDefault = true) }
             }
+            is TableMessage.Callout -> writeMessage(30) {
+                writeString(1, message.matchId)
+                writeInt32(2, message.seatIndex, writeDefault = true)
+                writeInt32(3, message.callout.number)
+            }
         }
     }.toByteArray()
 
@@ -454,6 +460,7 @@ object TableMessageProtobufCodec {
                 27 -> readPartyUpdate(sub)
                 28 -> readTableHandover(sub)
                 29 -> readPartyState(sub)
+                30 -> readCallout(sub)
                 else -> result
             }
         }
@@ -1120,6 +1127,23 @@ object TableMessageProtobufCodec {
             }
         }
         return TableMessage.PartyState(names, host, you, table, preset, ids)
+    }
+
+    private fun readCallout(r: ProtoReader): TableMessage.Callout {
+        var matchId = ""
+        var seat = 0
+        var number = 0
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> matchId = r.readString()
+                2 -> seat = r.readInt32()
+                3 -> number = r.readInt32()
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        // Receivers skip a message that can't be read, so a newer version's callout is left out.
+        return TableMessage.Callout(matchId, seat, requireNotNull(QuickCallout.of(number)) { "Unknown callout $number" })
     }
 
     private fun readSeatMove(r: ProtoReader): TableMessage.SeatMove {
