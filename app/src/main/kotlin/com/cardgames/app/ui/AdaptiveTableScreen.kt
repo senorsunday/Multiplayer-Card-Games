@@ -1860,6 +1860,7 @@ fun AdaptiveTableScreen(
                                             skin = skin,
                                             learnerOverlay = learnerOverlay,
                                             selected = snapshot.canPlayCardsNow && stack.any { it.id in selectedCardIds },
+                                            togglesSelection = isLegal,
                                             highlightedLegal = isLegal,
                                             onSwipeUpToPlay = if (isLegal) {
                                                 {
@@ -2093,6 +2094,8 @@ private fun RankStack(
     learnerOverlay: LearnerOverlayConfig,
     onClick: () -> Unit,
     selected: Boolean = false,
+    /** On when [onClick] selects the stack or puts it back, instead of playing it. */
+    togglesSelection: Boolean = false,
     highlightedLegal: Boolean = true,
     width: Dp = LocalCardSize.current.width,
     height: Dp = LocalCardSize.current.height,
@@ -2104,21 +2107,20 @@ private fun RankStack(
     val description = cards.joinToString(", ") {
         spokenCardLabel(it, CardVisualMapper.resolve(it, skin, learnerOverlay, uiLoc), uiLoc)
     }
+    val unplayable = !selected && !highlightedLegal
     Box(
         modifier = Modifier
             .offset(y = lift)
             // Fades the stack as one, so covered cards don't show through the ones on top.
             .alpha(if (highlightedLegal) 1f else 0.58f)
-            .then(if (highlightedLegal) Modifier.spokenAsToggle(selected) else Modifier)
+            .then(if (togglesSelection) Modifier.spokenAsToggle(selected) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {
-                contentDescription = description
-                stateDescription = when {
-                    selected -> GameplayLocalization.app("selected", uiLoc)
-                    highlightedLegal -> GameplayLocalization.app("playable", uiLoc)
-                    else -> GameplayLocalization.app("notPlayableThisTurn", uiLoc)
+                contentDescription = if (unplayable) spokenUnplayable(description, uiLoc) else description
+                if (!unplayable) {
+                    stateDescription = GameplayLocalization.app(if (selected) "selected" else "playable", uiLoc)
+                    this.selected = selected
                 }
-                this.selected = selected
             }
     ) {
         Box(Modifier.width(width + step * (cards.size - 1)).height(height).clearAndSetSemantics {}) {
