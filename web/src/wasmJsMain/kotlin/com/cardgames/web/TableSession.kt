@@ -25,6 +25,9 @@ import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.storage.HostedSeat
 import com.cardgames.core.storage.HostedTable
+import com.cardgames.core.table.QuickCallout
+import com.cardgames.core.table.ShownCallout
+import com.cardgames.core.table.TableCallouts
 import com.cardgames.core.table.toggleSelection
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
@@ -189,6 +192,29 @@ abstract class TableSession(val profile: PlayerProfile) {
             timerStartMs = nowMs
         }
         return (timer.secondsPerTurn - ((nowMs - timerStartMs) / 1000).toInt()).coerceAtLeast(0)
+    }
+
+    private var said by mutableStateOf(TableCallouts())
+    /** What Players have just called out at this table. */
+    val callouts: List<ShownCallout> get() = said.at(controller.matchId)
+
+    /** False where nobody else would hear a callout, or no Player is on this screen to make one. */
+    open val canCallOut: Boolean get() = true
+
+    /** Calls out to everyone at the table, as the Player whose hand this screen shows. */
+    open fun callOut(callout: QuickCallout) {
+        val mine = TableMessage.Callout(controller.matchId, viewerSeat(), callout)
+        if (showCallout(mine, TableCallouts.OWN_GAP_MS)) passOn(mine)
+    }
+
+    /** Sends a callout made or accepted here to the other devices at the table. */
+    protected open fun passOn(callout: TableMessage.Callout) {}
+
+    /** Shows [callout] on this screen. False if it isn't from this table, or follows that Seat's last one too soon. */
+    protected fun showCallout(callout: TableMessage.Callout, gapMs: Long): Boolean {
+        if (callout.matchId != controller.matchId || controller.seats.none { it.seatIndex == callout.seatIndex }) return false
+        said = said.plus(callout.matchId, callout.seatIndex, callout.callout, Browser.nowMs(), gapMs) ?: return false
+        return true
     }
 
     fun confirmHandoff() {
@@ -921,6 +947,11 @@ class HubSession(
             // Moves and views only for a link that has greeted the Hub: a direct invite's channel is
             // bound to its Seat when the invite is made, before anyone has answered it.
             is TableMessage.SeatMove -> if (key in greeted) acceptRemoteMove(key, link, peerId, message)
+            is TableMessage.Callout -> if (key in greeted) relay.seatFor(key)?.let { seat ->
+                // The link says whose callout it is, whichever Seat the message names.
+                val heard = message.copy(seatIndex = seat)
+                if (showCallout(heard, TableCallouts.HUB_GAP_MS)) passOn(heard)
+            }
             is TableMessage.ResyncRequest -> if (key in greeted) relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
             else -> Unit
         }
@@ -997,6 +1028,14 @@ class HubSession(
                 link.connectedPeers().firstOrNull()?.let { block(link, it, seat) }
             }
         }
+    }
+
+    override val canCallOut: Boolean get() = !isTableOnly
+
+    /** To every other device at the table, Spectators included. */
+    override fun passOn(callout: TableMessage.Callout) {
+        forEachLinkedPeer { link, peer, seat -> if (seat != callout.seatIndex) link.send(peer, callout) }
+        relayLink?.let { link -> spectators.forEach { link.send(it, callout) } }
     }
 
     /** Every linked Guest gets a fresh Seat View of its own Seat, if it changed. */
@@ -1191,8 +1230,15 @@ class GuestSession(
         return null
     }
 
+    override fun callOut(callout: QuickCallout) {
+        if (connected) super.callOut(callout)
+    }
+
+    override fun passOn(callout: TableMessage.Callout) = link.send(hubPeerId, callout)
+
     fun onMessage(message: TableMessage) {
         when (message) {
+            is TableMessage.Callout -> showCallout(message, gapMs = 0)
             is TableMessage.SeatView -> {
                 val current = controller
                 val next = runCatching { SeatViews.guestTable(current, message, PlayMode.WEBRTC_P2P) }.getOrNull() ?: return
@@ -1273,6 +1319,9 @@ class TurnGuestSession(
 
     override val forceViewer: Boolean get() = true
     override fun viewerSeat(): Int = mySeat
+
+    /** A turn code carries a turn and nothing else. */
+    override val canCallOut: Boolean get() = false
 
     /** A turn from a turn code is played whenever it's opened: no clock. */
     override fun timerApplies(seat: Int): Boolean = false

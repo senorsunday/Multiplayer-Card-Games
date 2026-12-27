@@ -63,6 +63,8 @@
       padding: 10px 12px; border-radius: 12px; background: rgba(242,183,73,0.16);
       border: 1px solid rgba(242,183,73,0.45); font-weight: 600;
     }
+    .callouts { display: flex; flex-direction: column; gap: 6px; }
+    .callouts > div { padding: 8px 14px; border-radius: 16px; background: var(--card-bg); color: var(--ink); font-weight: 700; }
     .error { color: #ff9f9f; font-size: 0.9rem; margin-top: 6px; }
     .log { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
   </style>
@@ -116,6 +118,8 @@
       <div style="height:12px;"></div>
       <div id="actionButtons" class="row"></div>
       <div id="actionError" class="error"></div>
+      <div id="callouts" class="callouts" role="status"></div>
+      <div id="calloutButtons" class="row" style="margin-top:8px;"></div>
       <div style="height:10px;"></div>
       <div id="recentLog" class="log"></div>
     </div>
@@ -260,6 +264,32 @@
       } catch (e) {
         $('actionError').textContent = t('connectionErrorFormat', 'Connection error: %s', e.message);
       }
+    }
+
+    // The latest callout shown here; -1 until the first answer, whose callouts may be old.
+    let heard = -1;
+    // Each new callout stays for a few seconds. The table underneath isn't drawn again for one.
+    function renderCallouts(st) {
+      const said = st.match ? st.match.callouts || [] : [];
+      if (heard >= 0) {
+        said.filter((c) => c.id > heard).forEach((c) => {
+          const line = document.createElement('div');
+          line.textContent = c.text;
+          $('callouts').appendChild(line);
+          setTimeout(() => line.remove(), 5000);
+        });
+      }
+      heard = Math.max(heard, st.heard || 0, ...said.map((c) => c.id));
+    }
+
+    async function sendCallout(number) {
+      try {
+        await fetch('/api/callout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-MCG-Token': token },
+          body: JSON.stringify({ number })
+        });
+      } catch (_) { /* The next poll says that the host can't be reached. */ }
     }
 
     function renderCard(card, opts = {}) {
@@ -461,6 +491,21 @@
         if (again) again.focus();
       }
 
+      // The same buttons all game: made once, so that they keep the keyboard's focus.
+      const cb = $('calloutButtons');
+      const callouts = m.calloutButtons || [];
+      const offered = callouts.map((c) => c.number).join();
+      if (cb.dataset.offered !== offered) {
+        cb.dataset.offered = offered;
+        cb.replaceChildren(...callouts.map((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = c.label;
+          btn.onclick = () => sendCallout(c.number);
+          return btn;
+        }));
+      }
+
       const rl = $('recentLog');
       rl.innerHTML = '';
       (m.recentLog || []).forEach((line) => {
@@ -476,7 +521,7 @@
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       activePollController = controller;
       try {
-        const q = new URLSearchParams({ since: String(stateVersion), waitMs: String(waitMs) });
+        const q = new URLSearchParams({ since: String(stateVersion), heard: String(heard), waitMs: String(waitMs) });
         const headers = requestToken ? { 'X-MCG-Token': requestToken } : {};
         const fetchOpts = controller ? { headers, signal: controller.signal } : { headers };
         const res = await fetch('/api/state?' + q.toString(), fetchOpts);
@@ -486,6 +531,7 @@
           if (myGen !== sessionGen) return;
           stateVersion = st.version;
           renderState(st, { requestHadToken: Boolean(requestToken) });
+          renderCallouts(st);
         }
       } catch (_e) {
         if (myGen !== sessionGen) return;

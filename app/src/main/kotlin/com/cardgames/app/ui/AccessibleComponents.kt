@@ -75,6 +75,13 @@ fun Modifier.spokenAsOption(chosen: Boolean): Modifier = semantics {
     toggleableState = ToggleableState(chosen)
 }
 
+/** Has screen readers say whether something is [on], when a tap turns it on or off. See [spokenAsOption]. */
+fun Modifier.spokenAsToggle(on: Boolean): Modifier = semantics {
+    role = Role.Checkbox
+    selected = on
+    toggleableState = ToggleableState(on)
+}
+
 /**
  * Full-row accessible Switch control: merges label and switch state into a single >= 56dp touch target
  * with `Role.Switch` semantics (WCAG 2.5.8 & Android a11y). [subtitle] explains the setting and is a

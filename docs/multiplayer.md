@@ -181,6 +181,21 @@ You won't see the button when the table can't move:
 - During a Match, someone at the table has an app too old to follow the change.
 - The game is real-time or has more than 10 Seats, and you use your own relay that hasn't been updated to support changing hosts. The public relay supports it.
 
+## Quick callouts
+
+The buttons under the table, such as "Nice Play!" and "Good Game!", speak to everyone at it. Each callout shows over the table for a few seconds, with the name of whoever made it.
+
+| At this table by | Callouts |
+| :--- | :--- |
+| Same Wi-Fi, Wi-Fi Browser Host, Nearby, Bluetooth, USB cable, room code or direct invite | Make and see them |
+| Sharing the Hub's screen | See them there. The buttons speak for the Player whose hand is showing. |
+| Watching, or a TV | See them |
+| Turn codes, by any method | None. A turn code carries a turn and nothing else. |
+
+- **They are never typed text.** Devices send each other the number of a callout from a fixed list, so nobody can write a message, even with a modified app.
+- **The Hub passes them on**, under the Seat of whoever sent them, and leaves out one that follows the same Player's last by less than about two seconds.
+- **Everyone needs a version that has them.** An older app or page ignores callouts, and an older Hub doesn't pass them on. The game itself isn't affected.
+
 ## Privacy and fair play
 
 | Connection | Protection between devices |
@@ -223,6 +238,7 @@ You can use your own relay. Change its address in **Settings** (under **Connecti
 | Safe Points, holds and pauses | [`ConnectionSwitching.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/ConnectionSwitching.kt) |
 | When a turn alert is due | [`TurnWatch.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/TurnWatch.kt) |
 | Checks on incoming moves | [`RemoteMoveGate.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/RemoteMoveGate.kt) |
+| Quick callouts, and how often each Player is heard | [`TableCallouts.kt`](../core/src/commonMain/kotlin/com/cardgames/core/table/TableCallouts.kt) |
 | What each guest is allowed to see | [`SeatViews.kt`](../core/src/commonMain/kotlin/com/cardgames/core/multiplayer/SeatViews.kt) |
 | Android connections | [`app/…/network/`](../app/src/main/kotlin/com/cardgames/app/network) |
 | Browser connections | [`web/…/net/`](../web/src/wasmJsMain/kotlin/com/cardgames/web/net) |

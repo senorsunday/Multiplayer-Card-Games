@@ -63,6 +63,8 @@ import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.*
+import com.cardgames.core.table.QuickCallout
+import com.cardgames.core.table.ShownCallout
 import com.cardgames.core.table.TableControls
 import com.cardgames.core.table.arrangedHand
 import com.cardgames.core.table.canSortHand
@@ -90,7 +92,8 @@ fun AdaptiveTableScreen(
     learnerOverlay: LearnerOverlayConfig,
     hapticsEnabled: Boolean,
     soundEnabled: Boolean = true,
-    lastCalloutBanner: String?,
+    /** What Players have just called out at this table. */
+    callouts: List<ShownCallout> = emptyList(),
     coachHintBanner: String? = null,
     validationMessage: String? = null,
     seatSnapshots: List<TableUiSnapshot> = emptyList(),
@@ -107,7 +110,8 @@ fun AdaptiveTableScreen(
     aiPaceMs: Long = 380L,
     onSelectAiPaceMs: (Long) -> Unit = {},
     onUndoLastMove: () -> Unit = {},
-    onEmitCallout: (String) -> Unit,
+    /** Calls out to everyone at the table. Null hides the callouts, where nobody else would hear them. */
+    onEmitCallout: ((QuickCallout) -> Unit)?,
     onDismissValidation: () -> Unit = {},
     onExplainIllegalCard: (String) -> Unit = {},
     customTitle: String? = null,
@@ -925,6 +929,7 @@ fun AdaptiveTableScreen(
                             item(key = "felt-afk-bot") {
                                 FilterChip(
                                     selected = localBotHeld,
+                                    modifier = Modifier.spokenAsToggle(localBotHeld),
                                     onClick = onToggleAfkBot,
                                     label = {
                                         Text(
@@ -1127,14 +1132,6 @@ fun AdaptiveTableScreen(
                     }
                 }
 
-                lastCalloutBanner?.let { banner ->
-                    Text(
-                        text = banner,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                }
             }
 
             // Center Table Play Surface, Event Popup (Issue #28), Deal Summary (Issue #22) & Action Buttons
@@ -1602,18 +1599,26 @@ fun AdaptiveTableScreen(
                     val relevantCallouts = remember(snapshot.preset.id, snapshot.playMode) {
                         com.cardgames.core.engine.TableCalloutCatalog.calloutsFor(snapshot.preset, snapshot.playMode)
                     }
-                    if (relevantCallouts.isNotEmpty()) {
+                    if (onEmitCallout != null && !snapshot.isSpectatorView) {
                         Spacer(Modifier.height(6.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(relevantCallouts) { label ->
+                            items(relevantCallouts) { callout ->
                                 TextButton(
-                                    onClick = { onEmitCallout(label) },
+                                    onClick = { onEmitCallout(callout) },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                ) { Text(label) }
+                                ) { Text(callout.label) }
                             }
                         }
                     }
                 }
+
+                CalloutBubbles(
+                    callouts,
+                    snapshot.seats,
+                    MaterialTheme.typography.labelLarge,
+                    // Below the event cue while there is one.
+                    Modifier.align(Alignment.TopCenter).padding(top = if (activePopup != null) 72.dp else 4.dp)
+                )
 
                 // Floating Tap-to-Dismiss / Auto-Dismissed Mid-Deal Event Cue (Issues #28, #43)
                 androidx.compose.animation.AnimatedVisibility(
@@ -1810,6 +1815,7 @@ fun AdaptiveTableScreen(
                                     onPlaySeatCard(snapshot.viewingSeatIndex, card)
                                 }
                             } else null,
+                            togglesSelection = isLegal,
                             onClick = {
                                 if (isLegal) {
                                     onToggleCardSelection(card)
@@ -1854,6 +1860,7 @@ fun AdaptiveTableScreen(
                                             skin = skin,
                                             learnerOverlay = learnerOverlay,
                                             selected = snapshot.canPlayCardsNow && stack.any { it.id in selectedCardIds },
+                                            togglesSelection = isLegal,
                                             highlightedLegal = isLegal,
                                             onSwipeUpToPlay = if (isLegal) {
                                                 {
@@ -1966,6 +1973,7 @@ fun AdaptiveTableScreen(
                             items(paceOptions) { (ms, label) ->
                                 FilterChip(
                                     selected = aiPaceMs == ms,
+                                    modifier = Modifier.spokenAsToggle(aiPaceMs == ms),
                                     onClick = { onSelectAiPaceMs(ms) },
                                     label = { Text(label) }
                                 )
@@ -2086,6 +2094,8 @@ private fun RankStack(
     learnerOverlay: LearnerOverlayConfig,
     onClick: () -> Unit,
     selected: Boolean = false,
+    /** On when [onClick] selects the stack or puts it back, instead of playing it. */
+    togglesSelection: Boolean = false,
     highlightedLegal: Boolean = true,
     width: Dp = LocalCardSize.current.width,
     height: Dp = LocalCardSize.current.height,
@@ -2097,20 +2107,20 @@ private fun RankStack(
     val description = cards.joinToString(", ") {
         spokenCardLabel(it, CardVisualMapper.resolve(it, skin, learnerOverlay, uiLoc), uiLoc)
     }
+    val unplayable = !selected && !highlightedLegal
     Box(
         modifier = Modifier
             .offset(y = lift)
             // Fades the stack as one, so covered cards don't show through the ones on top.
             .alpha(if (highlightedLegal) 1f else 0.58f)
+            .then(if (togglesSelection) Modifier.spokenAsToggle(selected) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {
-                contentDescription = description
-                stateDescription = when {
-                    selected -> GameplayLocalization.app("selected", uiLoc)
-                    highlightedLegal -> GameplayLocalization.app("playable", uiLoc)
-                    else -> GameplayLocalization.app("notPlayableThisTurn", uiLoc)
+                contentDescription = if (unplayable) spokenUnplayable(description, uiLoc) else description
+                if (!unplayable) {
+                    stateDescription = GameplayLocalization.app(if (selected) "selected" else "playable", uiLoc)
+                    this.selected = selected
                 }
-                this.selected = selected
             }
     ) {
         Box(Modifier.width(width + step * (cards.size - 1)).height(height).clearAndSetSemantics {}) {
@@ -2940,7 +2950,7 @@ private fun RaiseAmountDialog(
                                 textValue = target.toString()
                             },
                             label = { Text(label) },
-                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
+                            modifier = Modifier.defaultMinSize(minHeight = 40.dp).spokenAsToggle(raiseTo == target)
                         )
                     }
                 }
@@ -3166,6 +3176,7 @@ private fun DropInRuleProposalDialog(
                     items(specs, key = { it.key }) { spec ->
                         FilterChip(
                             selected = selectedSpec?.key == spec.key,
+                            modifier = Modifier.spokenAsToggle(selectedSpec?.key == spec.key),
                             onClick = { selectedSpec = spec },
                             label = { Text(HouseRuleFormatter.formatRuleTitle(spec, loc)) }
                         )
@@ -3176,6 +3187,7 @@ private fun DropInRuleProposalDialog(
                         items(spec.allowedValues) { option ->
                             FilterChip(
                                 selected = selectedValue == option,
+                                modifier = Modifier.spokenAsToggle(selectedValue == option),
                                 onClick = { selectedValue = option },
                                 label = { Text(HouseRuleFormatter.formatOptionLabel(spec, option, loc)) }
                             )

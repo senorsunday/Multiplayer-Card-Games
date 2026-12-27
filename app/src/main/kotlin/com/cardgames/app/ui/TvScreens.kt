@@ -74,6 +74,7 @@ data class TvScreenState(
     val tableCode: String?,
     val presetId: String,
     val table: com.cardgames.core.engine.TableUiSnapshot?,
+    val callouts: List<com.cardgames.core.table.ShownCallout>,
     val tableConnected: Boolean,
     val roomProblem: String?,
     val tableProblem: String?
@@ -85,6 +86,7 @@ data class TvScreenState(
             tableCode = party.tableCode,
             presetId = party.presetId,
             table = party.table?.snapshot(),
+            callouts = party.callouts,
             tableConnected = party.tableConnected,
             roomProblem = party.roomProblem,
             tableProblem = party.tableProblem
@@ -298,7 +300,7 @@ private fun TvTable(state: TvScreenState, skin: RegionalSuitSkin, onExit: () -> 
     val table = state.table
     if (table != null) {
         // Latecomers can still join the party, and play from the next game.
-        TvTableView(table, state.tableConnected, state.partyCode?.let { t("joinBadgeFormat", ltr(it)) }, skin)
+        TvTableView(table, state.callouts, state.tableConnected, state.partyCode?.let { t("joinBadgeFormat", ltr(it)) }, skin)
         return
     }
     Column(

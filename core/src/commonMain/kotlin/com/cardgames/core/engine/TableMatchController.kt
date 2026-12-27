@@ -21,6 +21,7 @@ import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.DealReplayRecorder
 import com.cardgames.core.storage.PausedMatchSnapshot
 import com.cardgames.core.table.CardPick
+import com.cardgames.core.table.QuickCallout
 import kotlin.random.Random
 
 data class TableActionButton(
@@ -54,35 +55,35 @@ data class RevealedSeatCards(
  * Context-aware quick chat / callout options filtered strictly to the active game (Issue #39).
  */
 object TableCalloutCatalog {
-    fun calloutsFor(preset: PresetMetadata, playMode: PlayMode): List<String> {
-        val result = mutableListOf<String>()
+    fun calloutsFor(preset: PresetMetadata, playMode: PlayMode): List<QuickCallout> {
+        val result = mutableListOf<QuickCallout>()
         when (preset.id) {
-            "hanafuda-koi-koi" -> result += "Koi-Koi!"
+            "hanafuda-koi-koi" -> result += QuickCallout.KOI_KOI
             "go-stop-hwatu" -> {
-                result += "Go!"
-                result += "Stop!"
+                result += QuickCallout.GO
+                result += QuickCallout.STOP
             }
-            "gin-rummy", "oklahoma-gin", "hollywood-gin", "knock-rummy" -> result += "Gin!"
+            "gin-rummy", "oklahoma-gin", "hollywood-gin", "knock-rummy" -> result += QuickCallout.GIN
             "truco" -> {
-                result += "Truco!"
-                result += "Envido!"
+                result += QuickCallout.TRUCO
+                result += QuickCallout.ENVIDO
             }
-            "scopa", "scopone", "escoba", "basra" -> result += "Scopa!"
+            "scopa", "scopone", "escoba", "basra" -> result += QuickCallout.SCOPA
             "color-shift", "crazy-eights", "mau-mau", "switch-last-card", "one-card-korean", "kenyan-kadi", "ocho-loco" ->
-                result += "Last Card!"
-            "cheat", "liars-deck", "verish-ne-verish", "mentiroso" -> result += "I Doubt It!"
-            "yaniv" -> result += "Yaniv!"
+                result += QuickCallout.LAST_CARD
+            "cheat", "liars-deck", "verish-ne-verish", "mentiroso" -> result += QuickCallout.I_DOUBT_IT
+            "yaniv" -> result += QuickCallout.YANIV
         }
         if (playMode != PlayMode.SOLO_AI) {
-            result += "Nice Play!"
-            result += "Thinking..."
+            result += QuickCallout.NICE_PLAY
+            result += QuickCallout.THINKING
             if (preset.familyId == PokerVyingEngine.FAMILY_ID) {
-                result += "Nice Hand!"
+                result += QuickCallout.NICE_HAND
             }
-            result += "Good Game!"
+            result += QuickCallout.GOOD_GAME
         } else if (result.isEmpty()) {
             // In Solo vs AI, keep only a minimal non-cluttered reaction if no game-specific callout applies
-            result += "Nice Play!"
+            result += QuickCallout.NICE_PLAY
         }
         return result.distinct()
     }

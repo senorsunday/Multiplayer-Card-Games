@@ -13,6 +13,7 @@ import com.cardgames.core.families.PokerVyingEngine
 import com.cardgames.core.model.HouseRuleGrouper
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.table.QuickCallout
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.random.Random
@@ -94,20 +95,20 @@ class UxEnhancementsAndStudFixTest {
     @Test
     fun quickChatCalloutsExcludeIrrelevantGameSpecificOptions() {
         val spadesCallouts = TableCalloutCatalog.calloutsFor(registry.getPreset("spades")!!, PlayMode.WEBRTC_P2P)
-        assertFalse("Koi-Koi!" in spadesCallouts)
-        assertFalse("Gin!" in spadesCallouts)
-        assertFalse("Truco!" in spadesCallouts)
-        assertFalse("Last Card!" in spadesCallouts)
+        assertFalse(QuickCallout.KOI_KOI in spadesCallouts)
+        assertFalse(QuickCallout.GIN in spadesCallouts)
+        assertFalse(QuickCallout.TRUCO in spadesCallouts)
+        assertFalse(QuickCallout.LAST_CARD in spadesCallouts)
 
         val studCallouts = TableCalloutCatalog.calloutsFor(registry.getPreset("five-card-stud")!!, PlayMode.SOLO_AI)
-        assertFalse("Koi-Koi!" in studCallouts)
-        assertFalse("Gin!" in studCallouts)
-        assertFalse("Truco!" in studCallouts)
+        assertFalse(QuickCallout.KOI_KOI in studCallouts)
+        assertFalse(QuickCallout.GIN in studCallouts)
+        assertFalse(QuickCallout.TRUCO in studCallouts)
 
-        assertTrue("Koi-Koi!" in TableCalloutCatalog.calloutsFor(registry.getPreset("hanafuda-koi-koi")!!, PlayMode.SOLO_AI))
-        assertTrue("Gin!" in TableCalloutCatalog.calloutsFor(registry.getPreset("gin-rummy")!!, PlayMode.SOLO_AI))
-        assertTrue("Truco!" in TableCalloutCatalog.calloutsFor(registry.getPreset("truco")!!, PlayMode.SOLO_AI))
-        assertTrue("Last Card!" in TableCalloutCatalog.calloutsFor(registry.getPreset("color-shift")!!, PlayMode.SOLO_AI))
+        assertTrue(QuickCallout.KOI_KOI in TableCalloutCatalog.calloutsFor(registry.getPreset("hanafuda-koi-koi")!!, PlayMode.SOLO_AI))
+        assertTrue(QuickCallout.GIN in TableCalloutCatalog.calloutsFor(registry.getPreset("gin-rummy")!!, PlayMode.SOLO_AI))
+        assertTrue(QuickCallout.TRUCO in TableCalloutCatalog.calloutsFor(registry.getPreset("truco")!!, PlayMode.SOLO_AI))
+        assertTrue(QuickCallout.LAST_CARD in TableCalloutCatalog.calloutsFor(registry.getPreset("color-shift")!!, PlayMode.SOLO_AI))
     }
 
     @Test
