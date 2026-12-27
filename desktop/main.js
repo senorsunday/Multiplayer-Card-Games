@@ -14,7 +14,12 @@ const SITE_ROOT = app.isPackaged
 const FONT_ROOT = path.join(__dirname, 'fonts');
 
 // Microphone and camera are for joining by sound and by QR code. Bluetooth asks through the list of phones instead.
-const ALLOWED_PERMISSIONS = new Set(['media', 'clipboard-sanitized-write', 'fullscreen']);
+// Notifications are turn alerts, which the game sends only once the player turns them on.
+const ALLOWED_PERMISSIONS = new Set(['media', 'clipboard-sanitized-write', 'fullscreen', 'notifications']);
+
+// Windows shows notifications only from an app it knows by the name on its Start menu shortcut, the
+// appId in electron-builder.yml.
+if (process.platform === 'win32') app.setAppUserModelId('com.cardgames.desktop');
 
 // The game draws with WebGL. Computers without a usable graphics driver draw it in software instead,
 // which Chromium allows only on request; the page being drawn is always the packaged one.
@@ -90,6 +95,13 @@ function openPhoneList(language, onPick) {
   };
 }
 
+function bringForward() {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -100,6 +112,7 @@ function createWindow() {
     title: 'Multiplayer Card Games',
     icon: process.platform === 'linux' ? path.join(__dirname, 'build', 'icon.png') : undefined,
     webPreferences: {
+      preload: path.join(__dirname, 'page-preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -134,6 +147,13 @@ function createWindow() {
     // Preventing this event means going ahead with closing or reloading.
     if (choice === 0) event.preventDefault();
   });
+  // See page-preload.js.
+  page.ipc.on('come-forward', bringForward);
+  page.ipc.on('want-attention', (_event, wanted) => {
+    // On a Mac flashFrame would keep the icon in the dock bouncing until the player comes back; once is enough.
+    if (process.platform !== 'darwin') mainWindow?.flashFrame(wanted === true);
+    else if (wanted === true) app.dock?.bounce();
+  });
   page.on('select-bluetooth-device', phonePicker((onPick) => openPhoneList(pageLanguage, onPick)));
   mainWindow.on('closed', () => { mainWindow = null; });
   mainWindow.loadURL(SITE_URL);
@@ -151,11 +171,7 @@ function showMenu(lang) {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
-  });
+  app.on('second-instance', bringForward);
 
   app.on('web-contents-created', (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {

@@ -27,7 +27,7 @@
     <!-- Optional In-App QR Code Scanner for Room Invites & Turn Codes -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Foreground Service to keep Local Wi-Fi Web Host alive when screen locks -->
+    <!-- Foreground Services: the Local Wi-Fi Web Host, and shared tables with turn alerts, when screen locks -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -140,6 +140,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Local Wi-Fi multiplayer card game HTTP server" />
+        </service>
+
+        <service
+            android:name=".network.SharedTableService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="true">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a live multiplayer card table connected so the player can be alerted to their turn" />
         </service>
 
         <provider

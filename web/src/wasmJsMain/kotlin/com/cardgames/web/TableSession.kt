@@ -20,6 +20,7 @@ import com.cardgames.core.multiplayer.ConnectionEvent
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.ConnectionSwitchCoordinator
 import com.cardgames.core.multiplayer.HubRelay
+import com.cardgames.core.multiplayer.TurnWatch
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.storage.HostedSeat
@@ -64,9 +65,16 @@ abstract class TableSession(val profile: PlayerProfile) {
         return controller.snapshot(defaultViewerSeat = viewerSeat(), localeTag = localeTag, forceViewerSeat = forceViewer)
     }
 
+    /** True at a table where people on other devices take turns with this one's, so a turn can come unseen. */
+    open val hasTurnsToWaitFor: Boolean get() = false
+
+    /** True while the table waits for a Player on this screen. */
+    open val waitsForPlayer: Boolean get() = false
+
     protected open fun changed() {
         tick++
         recordFinishedDeal()
+        TurnAlerts.onTableChanged(this)
     }
 
     /** Where this Player's statistics and replays go; null records nothing. */
@@ -373,6 +381,23 @@ class HubSession(
         applyScreenSeats()
     }
 
+    override val hasTurnsToWaitFor: Boolean
+        get() = TurnWatch.hasTurns(preset) &&
+            switcher.currentConnections().values.any { it.cadence == com.cardgames.core.multiplayer.ConnectionCadence.LIVE }
+
+    override val waitsForPlayer: Boolean
+        get() = !switcher.isPaused && TurnWatch.waitsFor(controller.snapshot(), localSeats())
+
+    /**
+     * The table's screen paces the AI Players, but a browser draws nothing on a hidden page. So that the
+     * others needn't wait for this Player to come back, the AI Players up next then move at once.
+     */
+    private fun playAiWhileHidden() {
+        if (!hasTurnsToWaitFor || !Browser.isHidden()) return
+        var moves = 0
+        while (moves++ < MAX_HIDDEN_AI_MOVES && shouldStepAi() && stepAi()) Unit
+    }
+
     fun localSeats(): Set<Int> = switcher.currentConnections().filterValues { it.isLocal }.keys
 
     private fun applyScreenSeats() {
@@ -464,6 +489,7 @@ class HubSession(
         handle(switcher.tick(now))
         applyReachedSafePoints(now)
         enforceTurnTimer(now)
+        playAiWhileHidden()
         relayRetryAtMs?.takeIf { now >= it }?.let { ensureRelayRoom() }
         banner = when {
             switcher.isPaused -> "Paused: no human Player is connected. Play resumes when someone reconnects."
@@ -937,6 +963,7 @@ class HubSession(
             return
         }
         afterChange(dealChanged = controller.dealNumber != before)
+        playAiWhileHidden()
         changed()
     }
 
@@ -1108,6 +1135,8 @@ class HubSession(
     companion object {
         private const val MAX_SPECTATORS = 2
         private const val MIN_ROOM = 16
+        /** Enough for every AI Player to move a few times; [onTick] goes on from there. */
+        private const val MAX_HIDDEN_AI_MOVES = 60
         /** Tries to take a dropped room back, [RECLAIM_RETRY_MS] apart, before opening a new one. */
         private const val MAX_RECLAIMS = 5
         private const val RECLAIM_RETRY_MS = 3_000L
@@ -1144,6 +1173,8 @@ class GuestSession(
     override val isNetworked: Boolean get() = true
     override val forceViewer: Boolean get() = true
     override fun viewerSeat(): Int = mySeat
+    override val hasTurnsToWaitFor: Boolean get() = !released && TurnWatch.hasTurns(controller.preset)
+    override val waitsForPlayer: Boolean get() = connected && TurnWatch.waitsFor(controller.snapshot(), setOf(mySeat))
 
     /** The Hub plays timed-out turns; this browser only shows the clock. */
     override fun submitLocal(seat: Int, apply: () -> String?): String? {

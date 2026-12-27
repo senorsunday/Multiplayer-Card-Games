@@ -2,7 +2,7 @@
 
 The Windows, Mac and Linux apps are the `:web` build inside Electron (`desktop/`). The browser version already has every game, the lobby, the relay, WebRTC invites and turn codes, so the desktop apps get all of it, and every later change to it, without a second user interface.
 
-The app serves its packaged files under the published address, `https://senorsunday.github.io/Multiplayer-Card-Games/`, and answers every other `https` request with an error. The one exception is the fonts for letters that the game's own fonts lack, which Compose asks Google Fonts for: the app carries all of them and answers itself, so every language works offline and Google sees no one. Invite and turn links made in the app therefore open for anyone, the relay sees the origin it already accepts, and no code is loaded from the network. The page runs sandboxed, without access to Node.js, and other links open in the user's browser.
+The app serves its packaged files under the published address, `https://senorsunday.github.io/Multiplayer-Card-Games/`, and answers every other `https` request with an error. The one exception is the fonts for letters that the game's own fonts lack, which Compose asks Google Fonts for: the app carries all of them and answers itself, so every language works offline and Google sees no one. Invite and turn links made in the app therefore open for anyone, the relay sees the origin it already accepts, and no code is loaded from the network. The page runs sandboxed, without access to Node.js. For turn alerts it can bring its own window forward and mark the app's icon (`page-preload.js`), and nothing else. Other links open in the user's browser.
 
 ## Considered Options
 

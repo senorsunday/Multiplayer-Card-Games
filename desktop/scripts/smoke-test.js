@@ -140,6 +140,7 @@ async function main() {
     check(await answer("fetch('licenses/LICENSE.txt').then((r) => r.ok)"), 'license texts are included');
     check(await answer("fetch('https://example.com/', { mode: 'no-cors' }).then(() => fetch('missing.txt')).then((r) => r.status === 404)"), 'other addresses are answered inside the app');
     check(await answer("localStorage.setItem('mcg-smoke', '1'), localStorage.getItem('mcg-smoke') === '1'"), 'settings and saves can be stored');
+    check(await answer("Notification.permission === 'granted' && typeof mcgDesktop.comeForward === 'function'"), 'turn alerts can be shown');
     const agent = await answer('navigator.userAgent');
     for (const language of LANGUAGES) {
       // The game starts in the computer's language. Cantonese goes by Hong Kong's Chinese there.

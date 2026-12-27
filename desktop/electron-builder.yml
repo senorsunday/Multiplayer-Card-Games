@@ -9,6 +9,7 @@ directories:
 files:
   - main.js
   - site.js
+  - page-preload.js
   - phone-picker.js
   - phone-picker.html
   - phone-picker-page.js

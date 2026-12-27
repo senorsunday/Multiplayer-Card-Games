@@ -29,7 +29,9 @@ data class UiPreferences(
     val defaultAiTier: Int = 6,
     val screenPrivacyEnabled: Boolean = false,
     /** Explanations are written out under every setting instead of waiting behind an info button. */
-    val showDescriptions: Boolean = false
+    val showDescriptions: Boolean = false,
+    /** Whether to alert the Player to their turn while the app is in the background; null until they have said. */
+    val turnAlerts: Boolean? = null
 ) {
     /** "Maximum accessibility": high contrast, reduced motion and written descriptions, all on. */
     val maxAccessibility: Boolean get() = highContrast && reduceMotion && showDescriptions
@@ -729,7 +731,8 @@ class LocalPersistenceRepository(
                 cardBackPattern = parsedBack,
                 defaultAiTier = o.optInt("defaultAiTier", 6).coerceIn(1, 10),
                 screenPrivacyEnabled = o.optBoolean("screenPrivacyEnabled", false),
-                showDescriptions = o.optBoolean("showDescriptions", false)
+                showDescriptions = o.optBoolean("showDescriptions", false),
+                turnAlerts = if (o.has("turnAlerts")) o.optBoolean("turnAlerts") else null
             )
         }.getOrDefault(UiPreferences())
     }
@@ -754,6 +757,7 @@ class LocalPersistenceRepository(
             put("defaultAiTier", prefs.defaultAiTier.coerceIn(1, 10))
             put("screenPrivacyEnabled", prefs.screenPrivacyEnabled)
             put("showDescriptions", prefs.showDescriptions)
+            prefs.turnAlerts?.let { put("turnAlerts", it) }
         }
         writeAtomically(prefsFile, o.toString())
     }

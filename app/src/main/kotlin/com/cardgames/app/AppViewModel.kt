@@ -1,8 +1,10 @@
 package com.cardgames.app
 
+import com.cardgames.core.multiplayer.ConnectionCadence
 import com.cardgames.core.multiplayer.HubHandover
 import com.cardgames.core.multiplayer.RemoteMoveGate
 import com.cardgames.core.multiplayer.SeatViews
+import com.cardgames.core.multiplayer.TurnWatch
 import android.content.Context
 import android.os.Build
 import androidx.lifecycle.ViewModel
@@ -1545,6 +1547,8 @@ class AppViewModel(
         _uiState.update { it.copy(uiPrefs = updated) }
     }
 
+    fun setTurnAlerts(on: Boolean) = updateUiPreferences(_uiState.value.uiPrefs.copy(turnAlerts = on))
+
     fun updateSystemLocale(systemLocaleTag: String) {
         if (systemLocaleTag.isNotBlank()) {
             _uiState.update { st ->
@@ -2759,6 +2763,37 @@ class AppViewModel(
             }
         }
         return controller.seats.firstOrNull { !it.isAi }?.seatIndex ?: 0
+    }
+
+    /** The table on screen, if people on other devices play at it live and in turns. */
+    private fun sharedTable(): TableMatchController? {
+        val st = _uiState.value
+        val active = st.screen as? AppScreen.ActiveTable ?: return null
+        val connections = st.seatConnections?.connections
+        val isLive = when {
+            connections != null -> connections.values.any { it.cadence == ConnectionCadence.LIVE }
+            st.webHostRunning -> true
+            else -> active.isNetworked && st.roomState.isActive
+        }
+        return active.controller.takeIf { isLive && !st.roomState.isSpectator && TurnWatch.hasTurns(it.preset) }
+    }
+
+    /** True at a table where a turn can come while the Player looks at something else, until the Match is won. */
+    fun isAtSharedTable(): Boolean = sharedTable()?.snapshot()?.isMatchOver == false
+
+    /** True while a shared table waits for a Player on this device. */
+    fun tableWaitsForPlayer(): Boolean {
+        val controller = sharedTable() ?: return false
+        val seatsHere = _uiState.value.seatConnections?.localSeats ?: setOf(localSeatIndexFor(controller))
+        return TurnWatch.waitsFor(controller.snapshot(), seatsHere)
+    }
+
+    /** True while a shared table waits for a Seat that an AI plays. Only its host's device makes the move. */
+    fun isAiOnTurn(): Boolean {
+        val snapshot = sharedTable()?.snapshot() ?: return false
+        val seat = snapshot.seats.firstOrNull { it.seatIndex == snapshot.activeSeatIndex } ?: return false
+        return !snapshot.dealComplete && snapshot.awaitingPrivacyHandoffForSeat == null &&
+            (seat.isAi || seat.seatIndex in snapshot.botHeldSeats)
     }
 
     companion object {
