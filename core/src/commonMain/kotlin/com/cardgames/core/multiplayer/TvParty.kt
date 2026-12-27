@@ -3,7 +3,10 @@ package com.cardgames.core.multiplayer
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.BotIdentityCatalog
 import com.cardgames.core.model.PlayMode
+import com.cardgames.core.platform.currentTimeMillis
 import com.cardgames.core.protocol.TableMessage
+import com.cardgames.core.table.ShownCallout
+import com.cardgames.core.table.TableCallouts
 
 /** The connections a TV needs, supplied by the browser and Android TV builds. */
 interface TvPartyLink {
@@ -47,6 +50,9 @@ class TvParty(private val link: TvPartyLink, private val onChange: () -> Unit) {
     /** The table as a Spectator sees it, once its Hub has sent a view. */
     var table: TableMatchController? = null
         private set
+    private var allCallouts = TableCallouts()
+    /** What Players at the table on show have just called out. */
+    val callouts: List<ShownCallout> get() = table?.let { allCallouts.at(it.matchId) }.orEmpty()
     /** False while the connection to the table's Hub is down; [table] then shows the last view. */
     var tableConnected: Boolean = false
         private set
@@ -189,6 +195,11 @@ class TvParty(private val link: TvPartyLink, private val onChange: () -> Unit) {
                 table = runCatching { SeatViews.guestTable(table, message, PlayMode.WEBRTC_P2P) }.getOrNull() ?: return
                 tableConnected = true
                 tableProblem = null
+                onChange()
+            }
+            is TableMessage.Callout -> {
+                if (message.matchId != table?.matchId) return
+                allCallouts = allCallouts.plus(message.matchId, message.seatIndex, message.callout, currentTimeMillis(), gapMs = 0) ?: return
                 onChange()
             }
             else -> Unit

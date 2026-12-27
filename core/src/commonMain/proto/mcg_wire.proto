@@ -45,6 +45,7 @@ message TableMessageEnvelope {
     PartyUpdateProto party_update = 27;
     TableHandoverProto table_handover = 28;
     PartyStateProto party_state = 29;
+    CalloutProto callout = 30;
   }
 }
 
@@ -455,4 +456,12 @@ message PartyStateProto {
   string table_room_code = 4;        // empty: between games
   string preset_id = 5;
   repeated string player_ids = 6;    // host's phone only, beside player_names; empty text: that player is away
+}
+
+// A quick callout. It is a number from the list in QuickCallout, never text, so that no device can send
+// a message somebody typed. Guests send theirs to the Hub, which passes it on and sets seat_index itself.
+message CalloutProto {
+  string match_id = 1;
+  int32 seat_index = 2;
+  int32 number = 3;
 }

@@ -7,6 +7,7 @@ import com.cardgames.core.platform.BigInteger
 import com.cardgames.core.crypto.*
 import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
+import com.cardgames.core.table.QuickCallout
 
 /**
  * Abstract P2P transport seam.
@@ -161,6 +162,12 @@ sealed class TableMessage {
         val seatIndex: Int,
         val botHolding: Boolean
     ) : TableMessage()
+
+    /**
+     * A quick callout from the Player of [seatIndex]. A Guest sends its own to the Hub, which passes it on
+     * to everyone else at the table and names the Seat itself. Older versions skip this message.
+     */
+    data class Callout(val matchId: String, val seatIndex: Int, val callout: QuickCallout) : TableMessage()
 
     /**
      * The table as one Seat may see it, sent by the Hub to that Seat's Guest after every change
@@ -1241,6 +1248,7 @@ class CardTableSession(
             is TableMessage.ResyncRequest,
             is TableMessage.ResyncState,
             is TableMessage.SeatView,
+            is TableMessage.Callout,
             // A party room carries no table; see TvParty.
             is TableMessage.PartyUpdate,
             is TableMessage.PartyState,

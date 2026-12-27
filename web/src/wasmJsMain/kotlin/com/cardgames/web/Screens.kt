@@ -903,7 +903,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 learnerOverlay = hub?.learnerOverlay ?: com.cardgames.core.model.LearnerOverlayConfig(),
                 hapticsEnabled = false,
                 soundEnabled = WebPrefs.soundEnabled,
-                lastCalloutBanner = null,
+                callouts = session.callouts,
                 coachHintBanner = if (hub?.coaches == true) TutorialSessionController.generateLiveCoachHint(snap) else null,
                 // Over the table, so the game goes on and closing it comes back here.
                 onOpenTutorial = { app.help = WebHelp.Tutorial(snap.preset, snap.ruleset) },
@@ -922,7 +922,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 },
                 aiPaceMs = aiPace,
                 onSelectAiPaceMs = { aiPace = it; WebPrefs.aiPaceMs = it },
-                onEmitCallout = {},
+                onEmitCallout = if (session.canCallOut) session::callOut else null,
                 onDismissValidation = { session.validationMessage = null },
                 onExplainIllegalCard = { session.validationMessage = it },
                 onPauseAndExit = { app.askToLeaveTable(if (app.party != null) ({ app.open(WebScreen.Party()) }) else null) },

@@ -100,6 +100,8 @@ class MultiplayerSessionCoordinator(
     /** The Hub's view of this device's Seat (or of the table, for a Spectator): the Guest's table. */
     var onSeatViewReceived: (TableMessage.SeatView) -> Unit = {},
     var onBotTakeoverReceived: (TableMessage.SeatBotTakeover) -> Unit = {},
+    /** Shows a callout from another Player, and answers false if it was ignored. The Hub passes on only what it shows. */
+    var onCalloutReceived: (TableMessage.Callout) -> Boolean = { false },
     var onRuleProposalApproved: (matchId: String, key: String, value: String) -> Unit = { _, _, _ -> },
     var onAutoResyncNeeded: (matchId: String) -> Unit = {},
     var onHostMigrated: (newHostPeerId: String, term: Int) -> Unit = { _, _ -> },
@@ -644,6 +646,33 @@ class MultiplayerSessionCoordinator(
     /** The Hub sends [view] to the Guest [targetPeerId]. */
     fun sendSeatView(targetPeerId: String, view: TableMessage.SeatView) {
         transport?.sendToPeer(targetPeerId, view)
+    }
+
+    /** Sends a callout made on this device: a Guest's to the Hub, the Hub's to everyone. */
+    fun sendCallout(callout: TableMessage.Callout) {
+        val cur = _roomState.value
+        if (!cur.isActive || cur.isSpectator) return
+        if (cur.isHost) tellTable(callout, except = localPeerId)
+        else if (cur.hostPeerId.isNotBlank()) transport?.sendToPeer(cur.hostPeerId, callout)
+    }
+
+    /** The Hub sends [callout] to every other device at the table, Spectators included. */
+    private fun tellTable(callout: TableMessage.Callout, except: String) {
+        for (peer in connectedPeerIds()) if (peer != except) transport?.sendToPeer(peer, callout)
+    }
+
+    private fun handleCallout(fromPeerId: String, msg: TableMessage.Callout) {
+        if (msg.matchId != activeMatchId) return
+        val cur = _roomState.value
+        if (!cur.isHost) {
+            // Only the Hub speaks for the other Seats.
+            if (fromPeerId == cur.hostPeerId) onCalloutReceived(msg)
+            return
+        }
+        // Whoever sent it speaks for their own Seat, whichever one the message names. Spectators have none.
+        val seat = activeSeats.firstOrNull { !it.isAi && it.peerId == fromPeerId } ?: return
+        val callout = msg.copy(seatIndex = seat.seatIndex)
+        if (onCalloutReceived(callout)) tellTable(callout, except = fromPeerId)
     }
 
     /** Peers connected right now, as the live transport sees them. */
@@ -1204,6 +1233,7 @@ class MultiplayerSessionCoordinator(
                 onBotTakeoverReceived(msg)
             }
             is TableMessage.HostMigration -> handleHostMigration(fromPeerId, msg)
+            is TableMessage.Callout -> handleCallout(fromPeerId, msg)
             else -> {
                 tableSession?.dispatchMessage(fromPeerId, msg)
             }
