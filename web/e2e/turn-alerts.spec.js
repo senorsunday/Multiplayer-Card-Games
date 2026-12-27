@@ -64,8 +64,12 @@ test('a player who looks away is alerted to their turn, once', async ({ browser,
   await joinRoom(guest, await hostTable(host, 'Gin Rummy'), 'Robin');
   await expectToSee(host, /^Robin\s/);
   for (const page of [host, guest]) {
-    await press(page, 'Turn on');
-    await expect.poll(async () => (await find(page, 'Turn on')).length, { message: 'the offer gone' }).toBe(0);
+    await expectToSee(page, 'Turn on');
+    // The table still moves into place around it, and a click on its way is lost. Then the next round clicks again.
+    await expect(async () => {
+      if ((await find(page, 'Turn on')).length) await click(page, (await settled(page, 'Turn on')).pop());
+      await expect.poll(async () => (await find(page, 'Turn on')).length, { message: 'the offer gone', timeout: 2000 }).toBe(0);
+    }).toPass({ timeout: 20_000 });
   }
 
   // Whoever didn't deal is asked about the first card, then the other.
