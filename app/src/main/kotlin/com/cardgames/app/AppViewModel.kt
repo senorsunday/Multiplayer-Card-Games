@@ -33,6 +33,9 @@ import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalMatchOutcome
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.PausedMatchSnapshot
+import com.cardgames.core.table.QuickCallout
+import com.cardgames.core.table.ShownCallout
+import com.cardgames.core.table.TableCallouts
 import com.cardgames.core.table.toggleSelection
 import com.cardgames.core.tutorial.TutorialSessionController
 import kotlinx.coroutines.CoroutineScope
@@ -183,7 +186,8 @@ data class AppUiState(
     val lobbyChannelStatuses: Map<TransportChannelKind, String> = emptyMap(),
     val tableTick: Int = 0,
     val selectedCardIds: Set<Int> = emptySet(),
-    val lastCallout: String? = null,
+    /** What Players have just called out; [TableCallouts.at] keeps one table's from showing at another. */
+    val callouts: TableCallouts = TableCallouts(),
     val tableValidationMessage: String? = null,
     /** Set while the Player is asked whether to leave a table other people are at. */
     val leavePrompt: LeavePrompt? = null,
@@ -957,6 +961,7 @@ class AppViewModel(
         sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
         sessionCoordinator.onSeatViewReceived = { view -> handleIncomingSeatView(view) }
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
+        sessionCoordinator.onCalloutReceived = { said -> handleIncomingCallout(said) }
         sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
         sessionCoordinator.onHostMigrated = { _, _ ->
@@ -1032,7 +1037,7 @@ class AppViewModel(
                 screen = AppScreen.Home,
                 activeTab = nextTab,
                 selectedCardIds = emptySet(),
-                lastCallout = null
+                callouts = TableCallouts()
             )
         }
         if (nextTab == HomeTab.LOBBIES) onLobbiesTabEntered() else stopLobbyDiscovery()
@@ -1515,7 +1520,6 @@ class AppViewModel(
                 pendingInviteNotice = null,
                 permissionNotice = null,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
                 tableValidationMessage = null,
                 soloCoachHint = null,
                 usbDirectIp = "",
@@ -1620,8 +1624,7 @@ class AppViewModel(
                     isNetworked = false
                 ),
                 tableTick = it.tableTick + 1,
-                selectedCardIds = emptySet(),
-                lastCallout = null
+                selectedCardIds = emptySet()
             )
         }
     }
@@ -1670,7 +1673,6 @@ class AppViewModel(
                 activeSyncMode = controller.playMode,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
                 pausedMatchRestoreError = null
             )
         }
@@ -2074,7 +2076,6 @@ class AppViewModel(
                 seatConnections = null,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
                 pendingTurnSyncPrompt = false,
                 lastTurnMessageCode = null,
                 lastTurnShareText = null
@@ -2225,7 +2226,6 @@ class AppViewModel(
                 activeSyncMode = controller.playMode,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
                 pendingTurnSyncPrompt = false,
                 lastTurnMessageCode = null,
                 lastTurnShareText = null,
@@ -3178,7 +3178,6 @@ class AppViewModel(
                 seatConnections = null,
                 roomState = sessionCoordinator.roomState.value,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
                 soloCoachHint = null,
                 tableValidationMessage = null
             )
@@ -3192,10 +3191,32 @@ class AppViewModel(
         _uiState.update { it.copy(selectedCardIds = emptySet(), tableValidationMessage = null, tableTick = it.tableTick + 1) }
     }
 
-    fun emitCallout(text: String) {
-        val name = _uiState.value.profile.displayName
-        _uiState.update { it.copy(lastCallout = "$name: \"$text\"") }
+    /** Calls out to everyone at the table, as the Player whose hand this screen shows. */
+    fun emitCallout(callout: QuickCallout) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        val controller = active.controller
+        if (controller.isSeatViewMirror && controller.snapshot().isSpectatorView) return
+        val said = TableMessage.Callout(controller.matchId, localSeatIndexFor(controller), callout)
+        if (showCallout(said, TableCallouts.OWN_GAP_MS) && active.isNetworked) sessionCoordinator.sendCallout(said)
     }
+
+    /** Shows [said] at the table on screen, here and in this device's browser guests. False if it was ignored. */
+    private fun showCallout(said: TableMessage.Callout, gapMs: Long): Boolean {
+        var shown = false
+        _uiState.update { st ->
+            val table = (st.screen as? AppScreen.ActiveTable)?.controller
+            val next = if (table?.matchId != said.matchId || table.seats.none { it.seatIndex == said.seatIndex }) null
+            else st.callouts.plus(said.matchId, said.seatIndex, said.callout, System.currentTimeMillis(), gapMs)
+            shown = next != null
+            if (next == null) st else st.copy(callouts = next)
+        }
+        if (shown) localWebHostServer?.notifyStateChanged()
+        return shown
+    }
+
+    /** The Hub limits how often each Player is heard; a Guest shows whatever the Hub passes on. */
+    private fun handleIncomingCallout(said: TableMessage.Callout): Boolean =
+        showCallout(said, if (sessionCoordinator.roomState.value.isHost) TableCallouts.HUB_GAP_MS else 0)
 
     fun deletePausedMatch(matchId: String) {
         // An archive that turned unreadable is left alone: keep the list on screen and say why.
@@ -3384,7 +3405,7 @@ class AppViewModel(
                 activeSyncMode = null,
                 seatConnections = null,
                 selectedCardIds = emptySet(),
-                lastCallout = null,
+                callouts = TableCallouts(),
                 tableValidationMessage = null,
                 leavePrompt = null,
                 pendingPauseEviction = null
@@ -4659,6 +4680,21 @@ class AppViewModel(
             afterMixedTableChange()
             notifyWebStateChanged()
             return CardWebActionResult(true)
+        }
+
+        override fun currentCallouts(): List<ShownCallout> {
+            val st = _uiState.value
+            return (st.screen as? AppScreen.ActiveTable)?.let { st.callouts.at(it.controller.matchId) }.orEmpty()
+        }
+
+        override fun submitBrowserCallout(token: String, callout: QuickCallout): CardWebActionResult = synchronized(browserTokenToSeat) {
+            val (seat, _) = resolveSeatForToken(token) ?: return CardWebActionResult(false, "Please join a seat first")
+            val active = _uiState.value.screen as? AppScreen.ActiveTable
+                ?: return CardWebActionResult(false, "Match has not started yet")
+            val said = TableMessage.Callout(active.controller.matchId, seat, callout)
+            // One that follows another too soon is left out, as it is for everyone else.
+            if (showCallout(said, TableCallouts.HUB_GAP_MS) && active.isNetworked) sessionCoordinator.sendCallout(said)
+            CardWebActionResult(true)
         }
 
         // The token is checked and the move made under the reservation lock: a connection switch

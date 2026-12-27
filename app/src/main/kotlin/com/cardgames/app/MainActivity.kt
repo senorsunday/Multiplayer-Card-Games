@@ -768,7 +768,7 @@ class MainActivity : ComponentActivity() {
                                     learnerOverlay = effectiveOverlay,
                                     hapticsEnabled = state.uiPrefs.hapticsEnabled,
                                     soundEnabled = state.uiPrefs.soundEnabled,
-                                    lastCalloutBanner = state.lastCallout,
+                                    callouts = state.callouts.at(controller.matchId),
                                     coachHintBanner = liveCoachHint,
                                     validationMessage = state.tableValidationMessage,
                                     seatSnapshots = seatSnapshots,
@@ -793,7 +793,9 @@ class MainActivity : ComponentActivity() {
                                     aiPaceMs = state.uiPrefs.aiPaceMs,
                                     onSelectAiPaceMs = { viewModel.setAiPaceMs(it) },
                                     onUndoLastMove = { viewModel.undoLastMove() },
-                                    onEmitCallout = { text -> viewModel.emitCallout(text) },
+                                    // Turn codes carry a turn and nothing else.
+                                    onEmitCallout = if ((state.activeSyncMode ?: snap.playMode).isAsyncTurnExchange) null
+                                    else { callout -> viewModel.emitCallout(callout) },
                                     onDismissValidation = { viewModel.clearTableValidationMessage() },
                                     onExplainIllegalCard = { msg -> viewModel.showTableValidationMessage(msg) },
                                     customTitle = state.customGameNames[controller.preset.id],

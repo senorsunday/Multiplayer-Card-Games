@@ -9,6 +9,7 @@ import com.cardgames.core.multiplayer.TvParty
 import com.cardgames.core.multiplayer.TvPartyLink
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
+import com.cardgames.core.table.QuickCallout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -163,6 +164,12 @@ class TvPartyTest {
         assertTrue(snap.isSpectatorView)
         assertTrue(snap.handCards.isEmpty())
         assertTrue(party.tableConnected)
+
+        // The TV also shows what Players call out, but not from a table that it has left.
+        party.onTableMessage(TableMessage.Callout("m0", 2, QuickCallout.NICE_PLAY))
+        assertTrue(party.callouts.isEmpty())
+        party.onTableMessage(TableMessage.Callout("m1", 2, QuickCallout.NICE_PLAY))
+        assertEquals(listOf(2 to QuickCallout.NICE_PLAY), party.callouts.map { it.seatIndex to it.callout })
     }
 
     @Test
