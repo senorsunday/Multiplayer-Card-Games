@@ -22,7 +22,7 @@ The game's own two fonts cover Latin letters. A browser gets the rest, from ♠ 
 
 `phone-picker.*` is the list of phones shown when a player joins a Bluetooth table, because Electron has none of its own. Web Bluetooth is off in Chromium on Linux, so the Linux app doesn't offer it.
 
-To check that a packaged app opens the game and has the letters of every language: `node scripts/smoke-test.js <program> [screenshot.png]`. It also saves a picture of each language that needs those fonts.
+To check that a packaged app opens the game and has the letters of every language, and that a chosen language is still there after a restart: `node scripts/smoke-test.js <program> [screenshot.png]`. It also saves a picture of each language that needs those fonts.
 
 ## Publish a version
 

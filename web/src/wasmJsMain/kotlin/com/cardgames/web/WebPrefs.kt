@@ -3,6 +3,7 @@ package com.cardgames.web
 import com.cardgames.app.data.AppThemeMode
 import com.cardgames.app.data.CardBackPattern
 import com.cardgames.app.data.TableFeltTheme
+import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.model.RegionalSuitSkin
@@ -22,6 +23,8 @@ object WebPrefs {
     private const val TURN_ALERTS = "mcg.turnAlerts.v1"
     private const val BUILT_GAMES = "mcg.builtGames.v1"
     private const val DISPLAY = "mcg.display.v1"
+    /** index.html and download/index.html read this one too, for their own texts. */
+    private const val LANGUAGE = "mcg.language.v1"
 
     /**
      * False when this browser wouldn't store the identity: it lasts only until the page reloads, so a
@@ -90,6 +93,12 @@ object WebPrefs {
     var display: WebDisplayPrefs
         get() = WebDisplayPrefs.decode(Browser.storageGet(DISPLAY))
         set(v) = Browser.storageSet(DISPLAY, v.encode())
+
+    /** The language the player chose, or [CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG] to follow the browser's. */
+    var languageTag: String
+        get() = Browser.storageGet(LANGUAGE)?.takeIf { tag -> CatalogLocalizationRegistry.supportedLocales.any { it.code == tag } }
+            ?: CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG
+        set(v) = if (v == CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG) Browser.storageRemove(LANGUAGE) else Browser.storageSet(LANGUAGE, v)
 }
 
 /**
