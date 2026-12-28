@@ -3932,5 +3932,13 @@
     "forceReload": "Forza ricaricamento",
     "delete": "Elimina",
     "pasteMatchStyle": "Incolla e adatta stile"
+  },
+  "coach": {
+    "suggests": "Suggerimento: %1$s",
+    "usingCards": "%1$s, con %2$s",
+    "cardAt": "la carta %1$s",
+    "waiting": "Tocca a %1$s. Il suggerimento arriva al tuo turno.",
+    "nothingNow": "Non c'è nulla da fare adesso.",
+    "dealOver": "La mano è finita. Guarda i punteggi, poi inizia la prossima."
   }
 }

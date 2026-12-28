@@ -46,7 +46,6 @@ import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.protocol.MessageTurnCodec
-import com.cardgames.core.tutorial.TutorialSessionController
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -679,12 +678,10 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
                                 }
-                                val liveCoachHint = remember(snap, current.coachMode, state.soloCoachHint) {
-                                    when {
-                                        state.soloCoachHint != null -> state.soloCoachHint
-                                        current.coachMode -> TutorialSessionController.generateLiveCoachHint(snap)
-                                        else -> null
-                                    }
+                                val liveCoachHint = remember(snap, current.coachMode, state.soloHintAsked) {
+                                    if (current.coachMode || state.soloHintAsked && !snap.dealComplete) {
+                                        controller.coachHint(snap.viewingSeatIndex, effectiveLocale.code)
+                                    } else null
                                 }
 
                                 // Drive AI seats and temporarily bot-held human seats (#54, #59)

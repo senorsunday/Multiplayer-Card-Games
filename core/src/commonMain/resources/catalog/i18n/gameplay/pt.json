@@ -3932,5 +3932,13 @@
     "forceReload": "Forçar recarregamento",
     "delete": "Excluir",
     "pasteMatchStyle": "Colar e aplicar estilo"
+  },
+  "coach": {
+    "suggests": "Sugestão: %1$s",
+    "usingCards": "%1$s, com %2$s",
+    "cardAt": "a carta %1$s",
+    "waiting": "Vez de %1$s. A dica aparece na sua vez.",
+    "nothingNow": "Não há nada a fazer agora.",
+    "dealOver": "A mão terminou. Veja a pontuação e comece a próxima."
   }
 }

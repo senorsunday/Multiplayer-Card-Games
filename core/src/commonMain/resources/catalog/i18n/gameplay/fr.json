@@ -3932,5 +3932,13 @@
     "forceReload": "Forcer le rechargement",
     "delete": "Supprimer",
     "pasteMatchStyle": "Coller et adapter le style"
+  },
+  "coach": {
+    "suggests": "Suggestion : %1$s",
+    "usingCards": "%1$s, avec %2$s",
+    "cardAt": "la carte %1$s",
+    "waiting": "À %1$s de jouer. L'indice viendra à votre tour.",
+    "nothingNow": "Rien à faire pour le moment.",
+    "dealOver": "La donne est terminée. Regardez les scores, puis lancez la suivante."
   }
 }

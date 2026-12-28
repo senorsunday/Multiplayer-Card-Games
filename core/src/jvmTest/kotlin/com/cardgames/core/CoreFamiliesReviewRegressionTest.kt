@@ -309,20 +309,20 @@ class CoreFamiliesReviewRegressionTest {
         val seats = (0 until seatCount).map { Seat(it, "peer-$it", "P$it", isAi = it > 0) }
         val ctrl = TableMatchController("coach-$presetId", preset, preset.defaultRuleset, PlayMode.SOLO_AI, seats, Random(3))
         if (onMyTurn) ctrl.stepAllPendingAiTurns()
-        return TutorialSessionController.generateLiveCoachHint(ctrl.snapshot(0))
+        return ctrl.coachHint(0, "en")
     }
 
     @Test
     fun tutorialCoachGivesPassingAdviceDuringHeartsPassing() {
         val hint = coachHintFor("hearts", 4, onMyTurn = true)
-        assertTrue(hint, hint.contains("pass", ignoreCase = true))
-        assertFalse(hint, hint.contains("lead", ignoreCase = true))
+        assertTrue(hint, hint.startsWith("Coach suggests: Pass "))
+        assertEquals(hint, 3, hint.count { it in "♠♥♦♣" })
     }
 
     @Test
-    fun tutorialCoachDoesNotDescribeNinetyNineForCribbage() {
-        val hint = coachHintFor("cribbage", 2)
-        assertFalse(hint, hint.contains("running total"))
+    fun tutorialCoachNamesACardForTheCrib() {
+        val hint = coachHintFor("cribbage", 2, onMyTurn = true)
+        assertTrue(hint, hint.startsWith("Coach suggests: Discard "))
     }
 
     // ---- Shedding / Bluffing / Deck / Catalog ----

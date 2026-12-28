@@ -3932,5 +3932,13 @@
     "forceReload": "强制重新加载",
     "delete": "删除",
     "pasteMatchStyle": "粘贴并匹配样式"
+  },
+  "coach": {
+    "suggests": "建议：%1$s",
+    "usingCards": "%1$s（用%2$s）",
+    "cardAt": "第%1$s张牌",
+    "waiting": "现在轮到%1$s。轮到你时会显示提示。",
+    "nothingNow": "现在没有需要做的事。",
+    "dealOver": "本局已结束。看看得分，然后开始下一局。"
   }
 }

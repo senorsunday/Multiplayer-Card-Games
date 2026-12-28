@@ -3932,5 +3932,13 @@
     "forceReload": "Pilitin ang pag-reload",
     "delete": "Burahin",
     "pasteMatchStyle": "I-paste at itugma ang estilo"
+  },
+  "coach": {
+    "suggests": "Mungkahi: %1$s",
+    "usingCards": "%1$s, gamit ang %2$s",
+    "cardAt": "ika-%1$s na baraha",
+    "waiting": "Si %1$s ang tumitira. Lalabas ang pahiwatig sa turn mo.",
+    "nothingNow": "Wala kang kailangang gawin ngayon.",
+    "dealOver": "Tapos na ang Deal. Tingnan ang mga puntos, saka simulan ang susunod."
   }
 }

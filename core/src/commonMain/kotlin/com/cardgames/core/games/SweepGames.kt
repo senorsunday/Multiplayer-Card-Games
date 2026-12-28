@@ -41,6 +41,8 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
     /** Sweeps to be counted at the end, by Seat. */
     private val sweeps = IntArray(n)
     private var lastTaker = -1
+    /** Pişti: the cards under the first upcard, which nobody sees until the Deal is counted. */
+    private var buried = emptyList<Card>()
     /** The card the previous Player left on the table. */
     private var fresh: Card? = null
     private var chain = 0
@@ -73,6 +75,7 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
         val k = if (kind == SweepKind.CUARENTA || kind == SweepKind.SCOPONE && waveSize == 10) 0 else 4
         lay(k)
         while (k > 0 && !allowed()) { stock += floor; floor.clear(); stock.shuffle(s.rng); lay(k) }
+        if (kind == SweepKind.PISTI) buried = floor.dropLast(1)
         turn = nextSeat(dealer)
         wave()
         // Fifteen or thirty on the table at the start is the dealer's.
@@ -421,11 +424,11 @@ class SweepGame(s: GameSetup, private val kind: SweepKind) : TableGame(s) {
             val sweep = if (got.size == floor.size) (if (kind == SweepKind.PASUR) 5.0 else if (kind == SweepKind.BASRA && c.rank != 11 || kind == SweepKind.PISTI && got.size == 1) 10.0 else 2.0) else 0.0
             val jack = if (c.rank == 11 && !latin && !porrazo && kind != SweepKind.TABLANETTE) 1.5 else 0.0
             val left = floor - got.toSet()
-            return worth(c) + got.sumOf { worth(it) } + sweep - jack + (if (fresh != null && fresh in got && fresh!!.rank == c.rank) 2.0 else 0.0) + (if (chainable(c)) 5.0 else 0.0) - exposed(left)
+            return worth(c) + got.sumOf { if (it in buried) 0.5 else worth(it) } + sweep - jack + (if (fresh != null && fresh in got && fresh!!.rank == c.rank) 2.0 else 0.0) + (if (chainable(c)) 5.0 else 0.0) - exposed(left)
         }
         val power = if (!latin && !porrazo && c.rank == 11 && kind != SweepKind.TABLANETTE) 3.0 else 0.0
         // A rank already seen is safer to leave out.
-        val seen = won.sumOf { p -> p.count { it.rank == c.rank } } + hands[seat].count { it.rank == c.rank } - 1
+        val seen = won.sumOf { p -> p.count { it.rank == c.rank && it !in buried } } + hands[seat].count { it.rank == c.rank } - 1
         return -worth(c) - power - exposed(floor + c) + seen * 0.25 + if (porrazo) inPlace(c) * 1.5 else 0.0
     }
     /** How badly [left] on the table invites the next Player to sweep it. */

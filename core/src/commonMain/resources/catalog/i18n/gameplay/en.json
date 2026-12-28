@@ -3932,5 +3932,13 @@
     "forceReload": "Force reload",
     "delete": "Delete",
     "pasteMatchStyle": "Paste and match style"
+  },
+  "coach": {
+    "suggests": "Coach suggests: %1$s",
+    "usingCards": "%1$s, using %2$s",
+    "cardAt": "card %1$s",
+    "waiting": "%1$s is playing. A hint comes up on your turn.",
+    "nothingNow": "Nothing to do right now.",
+    "dealOver": "The Deal is over. Look over the scores, then start the next one."
   }
 }

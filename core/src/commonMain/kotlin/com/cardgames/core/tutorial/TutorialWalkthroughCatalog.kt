@@ -2,15 +2,9 @@ package com.cardgames.core.tutorial
 
 import com.cardgames.core.catalog.CatalogFacets
 import com.cardgames.core.catalog.PresetMetadata
-import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.deck.DeckSystems
-import com.cardgames.core.engine.BlackjackTableSubEngine
-import com.cardgames.core.engine.TableEngine
-import com.cardgames.core.engine.TableEngineRouting
 import com.cardgames.core.engine.TableMatchController
-import com.cardgames.core.engine.TablePhase
-import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.*
 import com.cardgames.core.model.*
 import kotlin.random.Random
@@ -44,8 +38,6 @@ object GameTutorialCatalog {
 
     internal fun setupDetailFor(preset: PresetMetadata): String =
         (blueprints[preset.id] ?: fallbackBlueprint(preset)).setupDetail
-
-    internal fun strategyTipFor(preset: PresetMetadata): String = blueprints[preset.id]?.strategyTip ?: preset.quickRules.objective
 
     fun recommendedOverlayFor(preset: PresetMetadata): LearnerOverlayConfig {
         val deckId = preset.defaultRuleset.deckSystemId
@@ -239,143 +231,5 @@ class TutorialSessionController(
     companion object {
         /** What the ids of practice games start with. */
         const val PRACTICE_MATCH_PREFIX = "tutorial-"
-
-        /** True when playing [card] captures at least one card from [pool] under the active preset's capture rule. */
-        private fun capturesFromPool(card: Card, pool: List<Card>, ruleset: Ruleset): Boolean {
-            if (pool.isEmpty()) return false
-            if (ruleset.deckSystemId == DeckSystemIds.HANAFUDA_48) return pool.any { it.rank == card.rank }
-            val presetId = ruleset.presetId
-            val targetSum = ruleset.intRule("captureTargetSum", 0)
-            return when {
-                presetId == "pisti" -> FishingEngine.evaluatePistiCapture(card, pool) > 0
-                presetId == "basra" && FishingEngine.isBasraUniversalSweeper(card) -> true
-                ruleset.boolRule("aceSweepsTable", false) && (card.rank == 1 || card.rank == 14) -> true
-                presetId == "ronda" -> pool.any { it.rank == card.rank }
-                presetId == "escoba" || targetSum == 15 -> FishingEngine.findEscobaSum15Captures(card, pool).isNotEmpty()
-                presetId == "pasur" || targetSum == 11 -> FishingEngine.findPasurCaptures(card, pool).isNotEmpty()
-                else -> FishingEngine.findScopaCaptureOptions(card, pool).isNotEmpty()
-            }
-        }
-
-        /**
-         * Produces a concrete, jargon-free live Coach Hint for the current [TableUiSnapshot].
-         */
-        fun generateLiveCoachHint(snapshot: TableUiSnapshot): String {
-            if (snapshot.dealComplete) {
-                return "Coach: Deal complete! Review the score strip and tap 'Next Deal' to practice another round or try a higher AI tier."
-            }
-            val activeSeat = snapshot.seats.firstOrNull { it.seatIndex == snapshot.activeSeatIndex }
-            if (activeSeat?.isAi == true) {
-                return "Coach: ${activeSeat.displayName} is taking their turn—watch what cards hit the table to track remaining suits and ranks."
-            }
-
-            // An empty legal set means no card can be played right now (draw / pass instead), never "all cards".
-            val legalCards = snapshot.handCards.filter { it.id in snapshot.legalCardIds }
-            val sampleLegal = legalCards.firstOrNull()
-
-            when (snapshot.phase) {
-                TablePhase.PASSING ->
-                    return "Coach: Choose the cards to pass before play begins—hand off high cards and dangerous penalty cards you don't want to keep."
-                TablePhase.BIDDING ->
-                    return "Coach: Count your likely winners (Aces, high trumps, long suits) and bid or pass using the action buttons before play starts."
-                TablePhase.CONTRACT_SELECTION ->
-                    return "Coach: Pick this Deal's contract with the action buttons—choose one that suits the cards in your hand."
-                else -> Unit
-            }
-
-            val presetId = snapshot.preset.id
-            // Games with rules of their own share no family advice: say what can be done now and give the game's own tip.
-            if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.GAME) {
-                val now = if (legalCards.isNotEmpty()) "${legalCards.size} of your cards can be played now" else {
-                    snapshot.actionButtons.joinToString(" / ") { it.label }.let { if (it.isBlank()) "Nothing to do until your next turn" else "Choose from: $it" }
-                }
-                return "Coach: $now. ${GameTutorialCatalog.strategyTipFor(snapshot.preset)}"
-            }
-            return when (snapshot.ruleset.familyId) {
-                TrickTakingEngine.FAMILY_ID, CompendiumEngine.FAMILY_ID -> {
-                    val isAvoidance = snapshot.ruleset.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
-                    if (snapshot.tableCards.isEmpty()) {
-                        if (isAvoidance) {
-                            val low = legalCards.minByOrNull { it.rank } ?: sampleLegal
-                            "Coach: You lead this trick! In avoidance play, leading a low safe card like ${low?.displayName ?: "your lowest card"} helps dodge penalty points."
-                        } else {
-                            val high = legalCards.maxByOrNull { it.rank } ?: sampleLegal
-                            "Coach: You have the opening lead! Try leading ${high?.displayName ?: "a strong card"} to control the trick—or a low card to probe opponents' suits."
-                        }
-                    } else {
-                        val leadSuit = snapshot.tableCards.first().suit
-                        val followCount = legalCards.count { it.suit == leadSuit }
-                        if (followCount > 0) {
-                            "Coach: Follow the led suit ($leadSuit). Pick ${sampleLegal?.displayName ?: "a highlighted card"} to stay legal and decide whether to win or duck."
-                        } else {
-                            "Coach: You're void in $leadSuit! You can trump in (if trumps are active) or slough an unhelpful card like ${sampleLegal?.displayName ?: "a highlighted card"}."
-                        }
-                    }
-                }
-                PokerVyingEngine.FAMILY_ID -> {
-                    val actionLabels = snapshot.actionButtons.joinToString(" / ") { it.label }
-                    if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.BLACKJACK) {
-                        val (total, soft) = BlackjackTableSubEngine.evaluateTotal(snapshot.handCards)
-                        val handLabel = if (soft) "a soft $total" else "$total"
-                        return "Coach: Your hand totals $handLabel. Hit to draw another card or Stand to keep it and let the dealer play. Available actions: ${actionLabels.ifBlank { "Hit / Stand" }}."
-                    }
-                    "Coach: Check your pot odds and compare your hole cards against the board. Available actions: ${actionLabels.ifBlank { "Check / Call / Fold" }}."
-                }
-                SheddingClimbingEngine.FAMILY_ID -> {
-                    if (legalCards.isNotEmpty()) {
-                        "Coach: You have ${legalCards.size} playable card(s)! Try shedding ${sampleLegal?.displayName}—saving wilds or power cards for tight spots."
-                    } else {
-                        "Coach: No card in hand beats or matches the pile right now. Tap the Draw / Pass button to keep the turn moving."
-                    }
-                }
-                RummyMeldingEngine.FAMILY_ID -> {
-                    // Detect the draw stage by action ID: button labels are localized.
-                    if (snapshot.actionButtons.any { it.id == "DRAW" || it.id == "DRAW_DISCARD" }) {
-                        "Coach: Start your turn by drawing from the Stock—or take the Discard pile only if that card helps complete a 3+ card Set or Run!"
-                    } else {
-                        val highDeadwood = snapshot.handCards.maxByOrNull { it.rank }
-                        "Coach: Discard a high unmatched card like ${highDeadwood?.displayName ?: "an extra card"} to shrink your deadwood toward Knocking or going Gin."
-                    }
-                }
-                FishingEngine.FAMILY_ID -> {
-                    // Koi-Koi / Go-Stop: a new yaku pauses card play until the seat decides to continue or stop.
-                    if (snapshot.actionButtons.any { it.id == "KOI_KOI" || it.id == "STOP_YAKU" }) {
-                        return "Coach: You just made a scoring set! Stop to bank your points now, or call Koi-Koi to keep playing for a bigger score—if an opponent scores first, you get nothing."
-                    }
-                    val capturing = snapshot.handCards.firstOrNull { capturesFromPool(it, snapshot.tableCards, snapshot.ruleset) }
-                    if (capturing != null) {
-                        "Coach: Great capture available! Play ${capturing.displayName} to capture from the table pool."
-                    } else {
-                        "Coach: No capture is available this turn—trail a low card like ${sampleLegal?.displayName ?: "a safe card"} that doesn't hand opponents an easy sweep."
-                    }
-                }
-                RealTimeReflexEngine.FAMILY_ID -> {
-                    "Coach: Stay sharp! Watch the top two center cards—tap Slap the instant a legal pattern lands, or Flip quickly to keep pressure on!"
-                }
-                BluffingSocialEngine.FAMILY_ID -> if (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset) == TableEngine.GO_FISH) {
-                    "Coach: Pick a rank you already hold, then pick an opponent to ask. If they have it you take every matching card and ask again; collect all four of a rank to lay down a Book."
-                } else {
-                    "Coach: Play truthful cards when you have the target rank, or mix in an occasional face-down bluff—tap Challenge if an opponent's claim looks suspicious!"
-                }
-                MemoryGridEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
-                    TableEngine.THIRTY_ONE ->
-                        "Coach: Draw from the stock or take the discard, then discard a card that doesn't help your best single-suit total—knock when you're confident it beats the table!"
-                    TableEngine.CUCKOO ->
-                        "Coach: Keep a high card, or swap a low one with your neighbor so you aren't left holding the lowest card when everyone reveals."
-                    else ->
-                        "Coach: Replace high-value cards in your grid with low draws (Aces, 2s, Kings=0) and line up matching columns to cancel them to zero!"
-                }
-                LayoutAddingEngine.FAMILY_ID -> when (TableEngineRouting.engineFor(snapshot.preset, snapshot.ruleset)) {
-                    TableEngine.SEVENS ->
-                        "Coach: Build each suit outward from its starting card—play cards that open new spots for you, and hold back ones that only help opponents."
-                    TableEngine.CRIBBAGE ->
-                        "Coach: Keep cards that make fifteens, pairs and runs together; while pegging, avoid leaving the count at 5 or 21 for your opponent."
-                    // Every other layout preset runs the shared running-total (Ninety-Nine) sub-engine.
-                    else ->
-                        "Coach: Play a card that keeps the shared running total safely at or under the ceiling—save protective reversal/hold cards (4, 9, 10, K) for totals above 85!"
-                }
-                else -> "Coach: Tap any highlighted card (${sampleLegal?.displayName ?: "in your hand"}) or action button to take your turn."
-            }
-        }
     }
 }

@@ -77,9 +77,12 @@ class SquareGame(s: GameSetup, private val cribbage: Boolean) : TableGame(s) {
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = (0 until cells).mapNotNull { grid[seat][it] } to Msg("pointsNote", points[seat])
 
-    /** Rough promise of an unfinished line. */
+    /** Every card that may still turn out to be the starter. */
+    private val unseen get() = s.deck.drop(round + 1)
+
+    /** Rough promise of an unfinished line, or what a finished one is worth before the starter is known. */
     private fun promise(line: List<Card>): Double {
-        if (line.size == side) return score(line).toDouble() * if (cribbage) 1.2 else 1.0
+        if (line.size == side) return if (cribbage) unseen.sumOf { cribbageShow(line, it) } * 1.2 / unseen.size else score(line).toDouble()
         if (line.isEmpty()) return 0.0
         val same = line.groupBy { it.rank }.values.sumOf { it.size * (it.size - 1) / 2 }
         val scale = if (english) 0.7 else 1.0

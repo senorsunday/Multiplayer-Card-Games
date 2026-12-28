@@ -209,7 +209,7 @@ data class AppUiState(
     val joinAsSpectator: Boolean = false,
     /** The join the join form is waiting on: it stays open, showing "Connecting", until this attempt ends. */
     val joiningAttempt: Long? = null,
-    val soloCoachHint: String? = null,
+    val soloHintAsked: Boolean = false,
     // Extended multiplayer state (USB Direct, Local Wi-Fi Web Host, Direct LAN, Async Turn Sync)
     val webHostRunning: Boolean = false,
     val webHostUrl: String = "",
@@ -1523,7 +1523,7 @@ class AppViewModel(
                 permissionNotice = null,
                 selectedCardIds = emptySet(),
                 tableValidationMessage = null,
-                soloCoachHint = null,
+                soloHintAsked = false,
                 usbDirectIp = "",
                 usbDirectStatus = "",
                 activeLanHostDisplay = "",
@@ -2978,6 +2978,7 @@ class AppViewModel(
             it.copy(
                 selectedCardIds = emptySet(),
                 tableValidationMessage = null,
+                soloHintAsked = false,
                 tableTick = it.tableTick + 1
             )
         }
@@ -2999,7 +3000,7 @@ class AppViewModel(
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val ok = active.controller.undoLastHumanMove()
         if (ok) {
-            _uiState.update { it.copy(selectedCardIds = emptySet(), tableValidationMessage = null, tableTick = it.tableTick + 1) }
+            _uiState.update { it.copy(selectedCardIds = emptySet(), tableValidationMessage = null, soloHintAsked = false, tableTick = it.tableTick + 1) }
         }
         return ok
     }
@@ -3114,17 +3115,13 @@ class AppViewModel(
         return newBet
     }
 
-    /** Requests a live on-demand tactical hint in Solo AI matches (Issue #58). */
+    /** Shows a hint in Solo AI matches (Issue #58). It follows the table until the Player moves or closes it. */
     fun requestSoloCoachHint() {
-        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
-        val loc = _uiState.value.effectiveLocale.code
-        val snap = active.controller.snapshot(defaultViewerSeat = localSeatIndexFor(active.controller), localeTag = loc)
-        val hint = TutorialSessionController.generateLiveCoachHint(snap)
-        _uiState.update { it.copy(soloCoachHint = hint) }
+        if (_uiState.value.screen is AppScreen.ActiveTable) _uiState.update { it.copy(soloHintAsked = true) }
     }
 
     fun dismissSoloCoachHint() {
-        _uiState.update { it.copy(soloCoachHint = null) }
+        _uiState.update { it.copy(soloHintAsked = false) }
     }
 
     /** Interactive Pre-Game Lobby: toggles ready check for the local peer (Issue #60). */
@@ -3213,7 +3210,7 @@ class AppViewModel(
                 seatConnections = null,
                 roomState = sessionCoordinator.roomState.value,
                 selectedCardIds = emptySet(),
-                soloCoachHint = null,
+                soloHintAsked = false,
                 tableValidationMessage = null
             )
         }
@@ -5134,7 +5131,7 @@ class AppViewModel(
                 activeSyncMode = targetMode,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                soloCoachHint = null,
+                soloHintAsked = false,
                 pendingTurnSyncPrompt = false,
                 pendingInviteNotice = notice,
                 lastTurnMessageCode = null,
@@ -5471,7 +5468,7 @@ class AppViewModel(
                 roomState = sessionCoordinator.roomState.value,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = emptySet(),
-                soloCoachHint = null
+                soloHintAsked = false
             )
         }
         notifyWebStateChanged()
@@ -5492,7 +5489,7 @@ class AppViewModel(
                 screen = nextScreen,
                 roomState = sessionCoordinator.roomState.value,
                 selectedCardIds = emptySet(),
-                soloCoachHint = null
+                soloHintAsked = false
             )
         }
     }
@@ -5545,7 +5542,7 @@ class AppViewModel(
                 roomState = sessionCoordinator.roomState.value,
                 tableTick = it.tableTick + 1,
                 selectedCardIds = if (fresh) emptySet() else it.selectedCardIds,
-                soloCoachHint = if (fresh) null else it.soloCoachHint
+                soloHintAsked = if (fresh) false else it.soloHintAsked
             )
         }
     }

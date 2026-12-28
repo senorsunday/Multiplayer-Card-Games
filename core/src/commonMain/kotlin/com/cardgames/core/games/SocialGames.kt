@@ -245,7 +245,7 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
 
     private fun setIndex(c: Card) = if (!literature) c.rank else SUITS.indexOf(c.suit) * 2 + (if (c.rank > 8) 1 else 0)
     private fun setName(k: Int): Any = if (!literature) RankRef(k) else Msg(if (k % 2 == 1) "highHalf" else "lowHalf", SuitRef(SUITS[k / 2]))
-    private fun cardsOf(k: Int) = cards.filter { setOf[it] == k }.sortedBy { it.rank }
+    private fun cardsOf(k: Int) = cards.filter { setOf[it] == k }.sortedWith(compareBy({ it.rank }, { it.suit }))
     override val teams get() = if (literature) listOf((0 until n).filter { it % 2 == 0 }, (0 until n).filter { it % 2 == 1 }) else null
     private fun rivals(seat: Int) = (0 until n).filter { it != seat && hands[it].isNotEmpty() && (!literature || it % 2 != seat % 2) }
 

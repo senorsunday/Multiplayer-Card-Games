@@ -108,9 +108,8 @@ class TutorialWalkthroughSeamTest {
             assertTrue("${preset.id}: practice match should have at least 2 seats", snap.seats.size >= 2)
             assertTrue("${preset.id}: AI opponents should be tier-2 friendly bots", snap.seats.drop(1).all { it.isAi && it.aiDifficultyTier == 2 })
 
-            val hint = TutorialSessionController.generateLiveCoachHint(snap)
-            assertTrue("${preset.id}: live coach hint should start with Coach:", hint.startsWith("Coach:"))
-            assertTrue("${preset.id}: live coach hint should be informative", hint.length > 25)
+            val hint = practiceController.coachHint(0, "en")
+            assertTrue("${preset.id}: the coach should name a move or whom to wait for: $hint", hint.startsWith("Coach suggests: ") || hint.contains(" is playing. "))
         }
     }
 
@@ -127,9 +126,8 @@ class TutorialWalkthroughSeamTest {
             val snap = practice.snapshot(defaultViewerSeat = 0)
             if (snap.dealComplete || snap.actionButtons.none { it.id == "HIT" }) continue // natural or insurance offer; try another deal
             assertTrue(snap.actionButtons.any { it.id == "STAND" })
-            val hint = TutorialSessionController.generateLiveCoachHint(snap)
-            assertTrue("Blackjack hint must name Hit or Stand: $hint", hint.contains("Hit") && hint.contains("Stand"))
-            assertFalse("Blackjack hint must not give poker advice: $hint", hint.contains("pot odds") || hint.contains("board"))
+            val hint = practice.coachHint(0, "en")
+            assertTrue("The hint must name one of the buttons: $hint", snap.actionButtons.any { hint == "Coach suggests: ${it.label}" })
             checked = true
             break
         }
