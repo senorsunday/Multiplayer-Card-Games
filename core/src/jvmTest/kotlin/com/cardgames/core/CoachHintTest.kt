@@ -129,7 +129,8 @@ class CoachHintTest {
                 moves.merge(move.substringBefore(' '), 1, Int::plus)
                 if (id != "deuce-to-seven-triple-draw") return@play
                 val hand = table.snapshot(0).handCards
-                if (move.startsWith("Discard")) assertTrue("$move from ${hand.map { it.displayName }}", hand.filter { it.rank > 9 }.all { it.rank >= 10 && move.contains(it.code.drop(1)) })
+                // Only three cards can be changed, so of four high ones the highest go.
+                if (move.startsWith("Discard")) assertTrue("$move from ${hand.map { it.displayName }}", hand.filter { it.rank > 9 }.sortedByDescending { it.rank }.take(3).all { move.contains(it.code.drop(1)) })
                 if (move.startsWith("Stand")) assertTrue("${hand.map { it.displayName }}", hand.all { it.rank <= 9 } && hand.map { it.rank }.toSet().size == 5)
             }
             assertTrue("$id $moves", moves.getValue("Fold") > 0 && moves.getValue("Raise") > 0 && (moves["Call"] ?: 0) > 0)
