@@ -2523,6 +2523,81 @@ class TableMatchController(
         return ok
     }
 
+    /**
+     * One line of advice for the Player at [seatIndex]: the move to make now, or what they are waiting for. It says
+     * nothing about a hand this screen doesn't show, and only builds on cards that Player may see.
+     */
+    fun coachHint(seatIndex: Int, localeTag: String = this.localeTag): String {
+        fun coach(key: String, vararg args: Any) = GameplayLocalization.format("coach", key, localeTag, *args)
+        if (isDealComplete()) return coach("dealOver")
+        suggestedMove(seatIndex, localeTag)?.let { return coach("suggests", it) }
+        val active = activeSeatIndex()
+        return if (mirror != null || active == seatIndex) coach("nothingNow") else coach("waiting", seatName(active, localeTag))
+    }
+
+    /** The move a hint names for [seatIndex], in words; null while that Player has none to make on this screen. */
+    fun suggestedMove(seatIndex: Int, loc: String = localeTag): String? {
+        if (mirror != null || isDealComplete() || awaitingHandoffSeat != null || !isScreenSeat(seatIndex) || seatIndex in botHeldSeats) return null
+        val text = gameText(loc)
+        fun play(cards: List<Card>, label: String = if (cards.size == 1) "playCard" else "playCards") =
+            text.render(if (cards.size == 1) Msg(label, cards[0]) else Msg(label, cards))
+        val myTurn = activeSeatIndex() == seatIndex
+        return when {
+            game != null -> {
+                val g = game!!
+                if (!g.mayAct(seatIndex)) return null
+                val picking = gamePick?.first == seatIndex
+                val best = g.advise(seatIndex)
+                val open = gameOptions(g, seatIndex)
+                val move = if (!picking || open.any { it.id == best.id }) best else open.maxByOrNull { g.value(seatIndex, it, Random(1)) } ?: return null
+                text.suggestion(move, g.handView(seatIndex))
+            }
+            speedState != null -> {
+                val st = speedState!!
+                SpeedSubEngine.legalPlays(st, seatIndex).firstOrNull()?.let { play(listOf(it)) }
+                    ?: GameplayLocalization.action("flipCenterPiles", loc).takeIf { !SpeedSubEngine.anySeatHasLegalPlay(st) }
+            }
+            ratscrewState != null -> when {
+                RealTimeReflexEngine.isSlappable(ratscrewState!!.centerPile, ruleset) -> GameplayLocalization.action("slap", loc)
+                myTurn -> GameplayLocalization.action("flipCard", loc)
+                else -> null
+            }
+            cheatState != null && MoveAdvice.cheatDoubt(cheatState!!, seatIndex) -> GameplayLocalization.action("callBluff", loc)
+            !myTurn -> null
+            cheatState != null -> if (cheatState!!.pendingWinnerSeat != null) null
+                else MoveAdvice.cheatPlay(cheatState!!, seatIndex, ruleset.intRule("maxCardsPerClaim", 4)).takeIf { it.isNotEmpty() }?.let { play(it) }
+            pokerState != null -> {
+                val st = pokerState!!
+                if (st.inDrawPhase) MoveAdvice.pokerDraw(st, seatIndex).let {
+                    if (it.isEmpty()) GameplayLocalization.action("standPat", loc) else play(it, if (it.size == 1) "discardCard" else "discardCards")
+                } else when (val bet = MoveAdvice.pokerBet(st, seatIndex)) {
+                    "CALL" -> GameplayLocalization.action("callFormat", loc, st.currentBet - st.seats.getValue(seatIndex).committedThisStreet)
+                    else -> GameplayLocalization.action(bet.lowercase(), loc)
+                }
+            }
+            cribbageState != null -> {
+                val st = cribbageState!!
+                MoveAdvice.cribbageCard(st, seatIndex)?.let { play(listOf(it), if (st.stage == CribbageStage.CRIB_DISCARD) "discardCard" else "playCard") }
+                    ?: GameplayLocalization.action("sayGo", loc)
+            }
+            goFishState != null -> MoveAdvice.goFishAsk(goFishState!!, seatIndex)?.let { (rank, whom) ->
+                text.render(Msg("askFor", SeatRef(whom), GoFishSubEngine.rankLabel(rank)))
+            } ?: GameplayLocalization.action("goFish", loc)
+            ninetyNineState != null -> {
+                val st = ninetyNineState!!
+                val pending = pendingNinetyNineChoice?.takeIf { it.seatIndex == seatIndex }
+                if (pending == null) play(listOf(LayoutAddingAiPlayer(10).chooseNinetyNineCard(st.hands.getValue(seatIndex), st.runningTotal, ruleset)))
+                else (if (pending.card.rank == 10) 10 to -10 else 11 to 1).let { (high, low) ->
+                    fun total(up: Boolean) = LayoutAddingEngine.nextNinetyNineTotal(st.runningTotal, pending.card, ruleset, chooseHighOption = up)
+                    val up = total(true) <= ruleset.intRule("bustCeiling", 99)
+                    val step = if (up) high else low
+                    GameplayLocalization.action("ninetyNineOptionFormat", loc, if (step > 0) "+$step" else "$step", total(up))
+                }
+            }
+            else -> null
+        }
+    }
+
     fun stepAllPendingAiTurns(maxSteps: Int = 32) {
         var count = 0
         while (count++ < maxSteps && stepAiTurnIfNeeded()) {

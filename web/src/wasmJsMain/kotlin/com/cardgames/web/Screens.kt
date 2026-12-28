@@ -102,7 +102,6 @@ import com.cardgames.core.multiplayer.ConnectionBucket
 import com.cardgames.core.multiplayer.ConnectionKind
 import com.cardgames.core.multiplayer.SeatConnectionPolicy
 import com.cardgames.core.protocol.TableMessage
-import com.cardgames.core.tutorial.TutorialSessionController
 import com.cardgames.web.net.BluetoothLink
 import com.cardgames.web.net.LinkListener
 import com.cardgames.web.net.PeerLink
@@ -869,6 +868,12 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
         hub.localSeats().sorted().map { session.controller.snapshot(it, localeCode) }.takeIf { it.size in 2..4 } ?: emptyList()
     } else emptyList()
 
+    val showsHint = hub != null && (hub.coaches || hub.hintAsked && !snap.dealComplete)
+    // Working out a move takes a moment in some games, so only when the table or the language changes.
+    val coachHint = remember(session, session.tick, localeCode, showsHint, snap.viewingSeatIndex, snap.awaitingPrivacyHandoffForSeat) {
+        if (showsHint) session.controller.coachHint(snap.viewingSeatIndex, localeCode) else null
+    }
+
     Column(Modifier.fillMaxSize()) {
         session.banner?.let { b ->
             Text(
@@ -905,7 +910,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 hapticsEnabled = false,
                 soundEnabled = WebPrefs.soundEnabled,
                 callouts = session.callouts,
-                coachHintBanner = if (hub != null && (hub.coaches || hub.hintAsked && !snap.dealComplete)) TutorialSessionController.generateLiveCoachHint(snap) else null,
+                coachHintBanner = coachHint,
                 // Over the table, so the game goes on and closing it comes back here.
                 onOpenTutorial = { app.help = WebHelp.Tutorial(snap.preset, snap.ruleset) },
                 onOpenSwitchGame = hub?.let { { pickingNextGame = true } },

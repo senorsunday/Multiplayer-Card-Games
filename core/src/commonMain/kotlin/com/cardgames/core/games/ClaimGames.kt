@@ -346,7 +346,7 @@ class LiarsPokerGame(s: GameSetup) : TableGame(s) {
     /** Chance estimate from the AI's own cards plus the unseen ones. */
     private fun likelihood(c: Claim, seat: Int, rng: Random): Double {
         val mine = hands[seat]
-        val unseen = s.deck - mine.toSet()
+        val unseen = (s.deck - mine.toSet()).sortedBy { it.id }
         val others = liveSeats.sumOf { hands[it].size } - mine.size
         var hits = 0
         repeat(24) { if (exists(c, mine + unseen.shuffled(rng).take(others))) hits++ }

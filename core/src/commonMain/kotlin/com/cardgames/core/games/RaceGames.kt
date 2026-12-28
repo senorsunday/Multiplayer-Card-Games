@@ -256,6 +256,8 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
     private val center = mutableListOf<Card>()
     private val packets: List<List<MutableList<Card>>>
     private val open = IntArray(n) { -1 }
+    /** The packets each Player has looked into. */
+    private val opened = List(n) { mutableSetOf<Int>() }
     private var quiet = 0
 
     init {
@@ -283,7 +285,7 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
 
     override fun apply(seat: Int, opt: Opt) {
         val p = opt.id.split(":")
-        if (p[0] == "OPEN") open[seat] = p[1].toInt() else {
+        if (p[0] == "OPEN") { open[seat] = p[1].toInt(); opened[seat] += p[1].toInt() } else {
             val mine = packets[seat][open[seat]]
             val h = mine.first { it.id == p[1].toInt() }
             val c = center.first { it.id == p[2].toInt() }
@@ -309,12 +311,14 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
 
     override fun choose(seat: Int, tier: Int, rng: Random): Opt {
         val opts = options(seat)
+        // A packet nobody has opened yet is unknown to its owner too.
+        fun full(i: Int) = i in opened[seat] && done(packets[seat][i])
         // Aim every packet at its own rank, preferring ranks this Player holds most of.
-        val held = packets[seat].flatten().groupBy { it.rank }.mapValues { it.value.size }
+        val held = opened[seat].flatMap { packets[seat][it] }.groupBy { it.rank }.mapValues { it.value.size }
         val o = open[seat]
-        val taken = packets[seat].filterIndexed { i, _ -> i != o }.filter { done(it) }.map { it[0].rank }
+        val taken = opened[seat].filter { it != o && full(it) }.map { packets[seat][it][0].rank }
         if (o < 0 || done(packets[seat][o]) || rng.nextInt(12) < 11 - tier) {
-            val todo = opts.filter { it.id.startsWith("OPEN") && !done(packets[seat][it.id.substringAfter(':').toInt()]) }
+            val todo = opts.filter { it.id.startsWith("OPEN") && !full(it.id.substringAfter(':').toInt()) }
             if (todo.isNotEmpty() && (o < 0 || done(packets[seat][o]) || rng.nextInt(3) == 0)) return todo[rng.nextInt(todo.size)]
         }
         val mine = packets[seat][o]
@@ -322,7 +326,7 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
         val aim = count.keys.maxBy { count.getValue(it) * 10 + (held[it] ?: 0) - (if (it in taken) 1 else 0) + rng.nextDouble() * 5 }
         opts.filter { it.id.startsWith("SWAP") }.firstOrNull { x -> x.cards[0].rank != aim && center.first { it.id == x.id.substringAfterLast(':').toInt() }.rank == aim }?.let { return it }
         // Nothing useful on the table: feed it a card other packets want back, or look elsewhere.
-        val opens = opts.filter { it.id.startsWith("OPEN") && !done(packets[seat][it.id.substringAfter(':').toInt()]) }
+        val opens = opts.filter { it.id.startsWith("OPEN") && !full(it.id.substringAfter(':').toInt()) }
         if (opens.isNotEmpty() && rng.nextInt(5) < 3) return opens[rng.nextInt(opens.size)]
         val swaps = opts.filter { it.id.startsWith("SWAP") && it.cards[0].rank != aim }
         return if (swaps.isEmpty()) opts[rng.nextInt(opts.size)] else swaps[rng.nextInt(swaps.size)]

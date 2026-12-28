@@ -3932,5 +3932,13 @@
     "forceReload": "강제 새로고침",
     "delete": "삭제",
     "pasteMatchStyle": "붙여넣고 스타일 일치시킴"
+  },
+  "coach": {
+    "suggests": "추천: %1$s",
+    "usingCards": "%1$s (사용할 카드: %2$s)",
+    "cardAt": "%1$s번째 카드",
+    "waiting": "%1$s 님 차례입니다. 내 차례가 되면 힌트가 나옵니다.",
+    "nothingNow": "지금은 할 일이 없습니다.",
+    "dealOver": "딜이 끝났습니다. 점수를 확인한 뒤 다음 딜을 시작하세요."
   }
 }

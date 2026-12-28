@@ -3,7 +3,7 @@ const { LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable
 
 const UNDO = 'Undo last move';
 const HINT = 'Coach Hint';
-const COACH = /^Coach: /;
+const COACH = /^Coach suggests: Pass \S+ \S+ \S+$/;
 /** The button that gives away three cards at Hearts. It names them. */
 const PASS = /^Pass \S+ \S+ \S+$/;
 
@@ -60,6 +60,9 @@ test('a hint shows when asked for, until it is closed or the player moves', asyn
 
   await press(page, HINT);
   await expectToSee(page, COACH);
+  // It names one of the moves the table offers.
+  const [hint] = await find(page, COACH);
+  expect((await find(page, PASS)).map((button) => button.text)).toContain(hint.text.replace('Coach suggests: ', ''));
   await press(page, COACH);
   await expectGone(page, COACH);
 

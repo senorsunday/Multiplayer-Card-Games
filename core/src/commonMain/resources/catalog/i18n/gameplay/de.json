@@ -3932,5 +3932,13 @@
     "forceReload": "Neu laden ohne Cache",
     "delete": "Löschen",
     "pasteMatchStyle": "Einsetzen und Stil anpassen"
+  },
+  "coach": {
+    "suggests": "Vorschlag: %1$s",
+    "usingCards": "%1$s, mit %2$s",
+    "cardAt": "Karte %1$s",
+    "waiting": "%1$s ist dran. Der Tipp kommt, wenn du an der Reihe bist.",
+    "nothingNow": "Im Moment gibt es nichts zu tun.",
+    "dealOver": "Die Runde ist vorbei. Sieh dir die Punkte an und starte dann die nächste."
   }
 }

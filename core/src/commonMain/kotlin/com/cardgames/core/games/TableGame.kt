@@ -159,6 +159,13 @@ abstract class TableGame(val s: GameSetup) {
     /** The option taken when a Player's turn timer runs out. */
     open fun timeoutChoice(seat: Int, rng: Random): Opt = choose(seat, 10, rng)
 
+    /**
+     * The option a hint suggests to [seat]: what the strongest AI picks most often. It must not depend on a card
+     * the Player can't see; `CoachHintTest` shuffles those and expects the same answer.
+     */
+    fun advise(seat: Int): Opt =
+        (1..5).map { choose(seat, 10, Random(it)) }.groupBy { o -> o.id to o.cards.map { it.id } }.values.maxBy { it.size }[0]
+
     /** `chips` settles in Play-Chips, `wins` counts Deals won, anything else is points. */
     open val unit: String get() = "pts"
     open val lowerWins: Boolean get() = false
@@ -276,6 +283,25 @@ class GameText(private val locale: String, private val seatName: (Int) -> String
         if (m.args.isEmpty()) GameplayLocalization.text("games", m.key, locale)
         else GameplayLocalization.format("games", m.key, locale, *m.args.map { arg(it) }.toTypedArray())
 
+    /**
+     * What [opt] does, with every card it takes. A card lying face down in [hand] is called by its place there.
+     */
+    fun suggestion(opt: Opt, hand: List<Card>): String {
+        fun coach(key: String, vararg args: Any) = GameplayLocalization.format("coach", key, locale, *args)
+        fun name(c: Card): String {
+            val at = if (TableGame.isFaceDown(c)) hand.indexOfFirst { it.id == c.id } else -1
+            return if (at < 0) named(cardLabel(c)) else coach("cardAt", at + 1)
+        }
+        fun mentioned(a: Any?): List<Card> = when (a) { is Card -> listOf(a); is Msg -> a.args.flatMap { mentioned(it) }; is Iterable<*> -> a.flatMap { mentioned(it) }; else -> emptyList() }
+        val told = mentioned(opt.label).map { it.id }
+        val move = render(Msg(opt.label.key, *opt.label.args.map { if (it is Card) name(it) else it }.toTypedArray()))
+        // Laying a card on a place in a grid takes nothing from there, and the label already says where it goes.
+        val rest = if (opt.label.key in ONTO_A_PLACE) "" else opt.cards.filter { it.id !in told }.map { name(it) }
+            // Role cards are already called by their name.
+            .filterNot { told.isEmpty() && move.contains(it, ignoreCase = true) }.joinToString(" ")
+        return if (rest.isEmpty()) move else if (told.isEmpty()) "$move: $rest" else coach("usingCards", move, rest)
+    }
+
     private fun arg(a: Any): Any = when (a) {
         is SeatRef -> seatName(a.seat)
         is SuitRef -> GameplayLocalization.suitName(a.suit, locale)
@@ -293,6 +319,7 @@ class GameText(private val locale: String, private val seatName: (Int) -> String
     private fun named(cards: String): String = CardNames.translate(cards, locale) ?: cards
 
     companion object {
+        private val ONTO_A_PLACE = setOf("placeInCell", "putInPlace")
         private val glyphs = AdventurousHouseRules.ALL_SUIT_OPTIONS.associate { it.id to it.glyph }
 
         fun rankLabel(rank: Int): String = when (rank) {
