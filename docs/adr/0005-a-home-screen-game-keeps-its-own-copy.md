@@ -26,7 +26,7 @@ None of this runs inside the game. If a release shows a blank screen, as [Safari
 
 ## Languages and fonts
 
-The texts of all 14 languages are 13 MB, so a copy has English and each language used so far, and updates bring those along. Choosing another one offline says that it needs internet and keeps the current language.
+The texts of all 14 languages are 18 MB, so a copy has English and each language used so far, and updates bring those along. A language's lessons are a file of their own, about 120 KB compressed, which the game fetches once it has started. Choosing another one offline says that it needs internet and keeps the current language.
 
 The game's two fonts cover Latin letters. Compose downloads others from Google Fonts when a letter first needs them, which is too late offline. So `KeepFontsFor` lays out every letter of the chosen language once, out of sight, and `sw.js` keeps the fonts that this fetches. At each start `WithKeptFonts` hands them back to Compose. Without this a Japanese game could show empty boxes offline.
 
@@ -34,7 +34,7 @@ The game's two fonts cover Latin letters. Compose downloads others from Google F
 
 - **Keep a copy for every visitor.** It would open faster the second time, but each player would be one release behind on their first visit after an update, and any mistake here would reach everyone.
 - **Ask the site first and fall back to the copy.** It is always current online, but a deploy in the middle of loading mixes two releases, and a weak connection makes every start slow.
-- **Keep all languages.** This is simpler, but adds 12 MB to the 21 MB of a copy for texts most players never read, and they would still need their fonts.
+- **Keep all languages.** This is simpler, but adds 17 MB to the 21 MB of a copy for texts most players never read, and they would still need their fonts.
 
 ## Consequences
 
