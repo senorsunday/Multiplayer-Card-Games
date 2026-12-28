@@ -590,12 +590,14 @@ class TableMatchController(
     }
 
     /** Seat currently mid-choice (wild suit, 7-swap, fishing capture, or 99 value), or null if none. */
-    fun pendingChoiceSeatIndex(): Int? =
+    fun pendingChoiceSeatIndex(): Int? = unrecordedChoiceSeatIndex() ?: gamePick?.first
+
+    /** Seat mid-choice on a card that isn't in [dealActionHistory] yet. A [gamePick] is: selecting its cards counts as a move. */
+    private fun unrecordedChoiceSeatIndex(): Int? =
         pendingWildCard?.first
             ?: pendingSevenSwap?.first
             ?: pendingFishingCapture?.seatIndex
             ?: pendingNinetyNineChoice?.seatIndex
-            ?: gamePick?.first
 
     /** Copies transient uncommitted interactive choices from [other] onto this controller. */
     fun copyPendingChoicesFrom(other: TableMatchController) {
@@ -885,6 +887,7 @@ class TableMatchController(
      */
     fun canUndoLastHumanMove(): Boolean {
         if (mirror != null || playMode != PlayMode.SOLO_AI || isDealComplete()) return false
+        if (unrecordedChoiceSeatIndex() == 0) return true
         return dealActionHistory.any { entry ->
             val parts = entry.split(":", limit = 3)
             parts.size >= 3 && parts[1].toIntOrNull() == 0
@@ -893,10 +896,19 @@ class TableMatchController(
 
     /**
      * Deterministically undoes back to immediately before Seat 0's most recent move in the current
-     * deal by replaying the trimmed action log from the saved deal seed (Issue #48).
+     * deal by replaying the trimmed action log from the saved deal seed (Issue #48). While a card
+     * still waits for its follow-up choice, only that card goes back to the hand.
      */
     fun undoLastHumanMove(): Boolean {
         if (!canUndoLastHumanMove()) return false
+        if (unrecordedChoiceSeatIndex() == 0) {
+            pendingWildCard = null
+            pendingSevenSwap = null
+            pendingFishingCapture = null
+            pendingNinetyNineChoice = null
+            announceMoveUndone()
+            return true
+        }
         val lastHumanIdx = dealActionHistory.indexOfLast { entry ->
             val parts = entry.split(":", limit = 3)
             parts.size >= 3 && parts[1].toIntOrNull() == 0
@@ -922,12 +934,16 @@ class TableMatchController(
             applySerializedAction(entry, recordInHistory = false)
             dealActionHistory += entry
         }
+        announceMoveUndone()
+        return true
+    }
+
+    private fun announceMoveUndone() {
         logKey("moveUndoneTitle")
         emitPopup(
             codedLog("moveUndoneTitle"),
             codedLog("moveUndoneDetail")
         )
-        return true
     }
 
     private fun computeDeckSizing(n: Int): Triple<Int, Int, Int?> = deckSizingFor(preset, ruleset, n)
