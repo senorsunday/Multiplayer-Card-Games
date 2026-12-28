@@ -1045,6 +1045,11 @@ fun LobbySetupScreen(
                                     steps = 8,
                                     modifier = Modifier.semantics { contentDescription = aiDiffLabel }
                                 )
+                                Text(
+                                    text = GameplayLocalization.ui("aiSkillHint", activeLocale.code),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

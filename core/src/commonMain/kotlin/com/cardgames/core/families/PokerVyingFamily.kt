@@ -1409,7 +1409,19 @@ class PokerVyingAiPlayer(private val tier: Int, private val rng: Random = Random
         }
     }
 
+    private fun lowRank(c: Card, ruleset: Ruleset): Int =
+        if (c.rank == 14 && ruleset.stringRule("rankingSystem", "") == PokerRankingSystem.LOWBALL_A_TO_5.name) 1 else c.rank
+
+    /** How good a lowball hand looks: judged by its fifth-lowest rank, or by the lows it has while cards are still to come. */
+    private fun lowStrength(cards: List<Card>, ruleset: Ruleset): Double {
+        val lows = cards.map { lowRank(it, ruleset) }.distinct().sorted().take(5)
+        val made = lows.size == 5
+        val worst = if (made) lows.last() else lows.count { it <= 8 } + 14 - cards.size.coerceAtMost(5)
+        return if (made) (1.0 - (worst - 5) * 0.11).coerceIn(0.12, 0.95) else ((worst - 9) * 0.16).coerceIn(0.1, 0.8)
+    }
+
     private fun estimateStrength(hole: List<Card>, board: List<Card>, ruleset: Ruleset): Double {
+        if (ruleset.stringRule("rankingSystem", "").startsWith("LOWBALL")) return lowStrength(hole + board, ruleset)
         if (hole.size + board.size >= 5) {
             val eval = PokerVyingEngine.evaluateHand(hole, board, ruleset)
             var base = (eval.category.rankWeight.toDouble() + 1.0) / 10.0
@@ -1452,6 +1464,12 @@ class PokerVyingAiPlayer(private val tier: Int, private val rng: Random = Random
                 }
             }
             return hand.filter { c -> kept.none { it.id == c.id } }.take(maxDiscards)
+        }
+
+        // Lowball: keep one of each low rank and draw to the rest.
+        if (state.ruleset.stringRule("rankingSystem", "").startsWith("LOWBALL")) {
+            val kept = hand.distinctBy { it.rank }.filter { lowRank(it, state.ruleset) <= 8 }
+            return (hand - kept.toSet()).sortedByDescending { lowRank(it, state.ruleset) }.take(maxDiscards)
         }
 
         // Standard 5-Card Draw: stand pat on Straight or better; keep paired/trips/quads cards; otherwise keep Ace/King

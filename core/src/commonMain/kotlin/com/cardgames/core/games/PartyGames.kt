@@ -10,6 +10,7 @@ import kotlin.random.Random
  *  - Csapd le Csacsi: four cards of one suit, with lunges that may be fakes.
  */
 class PassingRaceGame(s: GameSetup, private val suitSet: Boolean, private val word: String) : TableGame(s) {
+    override val collecting get() = true
     private val letters = Lives(s, word.length)
     private val fakes = rule(if (suitSet) "fakeSlaps" else "bluffGrabAllowed", suitSet)
     private val deck = s.deck.toMutableList()
@@ -251,7 +252,8 @@ class KempsGame(s: GameSetup) : TableGame(s) {
         fun count(cs: List<Card>) = cs.groupBy { it.rank }.maxOf { it.value.size }
         return when (p[0]) {
             "KEMPS" -> if (side(seat).any { it != seat && lastSignal[it] == codes[seat % pairs] }) 50.0 else -50.0
-            "STOP" -> if (teams[p[1].toInt()].any { lastSignal[it] >= 0 }) -0.4 + rng.nextDouble() else -50.0
+            // Most gestures are bluffs, and stopping a side for nothing loses the Deal, so only now and then.
+            "STOP" -> if (teams[p[1].toInt()].any { lastSignal[it] >= 0 } && rng.nextInt(40) == 0) 8.0 else -50.0
             "SIGNAL" -> if (quad(seat)) (if (p[1].toInt() == codes[seat % pairs] && lastSignal[seat] != codes[seat % pairs]) 40.0 else -9.0) else -3.0
             "SWAP" -> if (quad(seat)) -20.0 else {
                 val h = hands[seat].first { it.id == p[1].toInt() }

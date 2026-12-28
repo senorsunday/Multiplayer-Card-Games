@@ -295,6 +295,7 @@ class PopeJoanGame(s: GameSetup) : TableGame(s) {
  * Break that order and the rival may call "Stop!", which ends the turn.
  */
 abstract class BankGame(s: GameSetup) : TableGame(s) {
+    override val collecting get() = true
     protected val stock = List(2) { mutableListOf<Card>() }
     protected val waste = List(2) { mutableListOf<Card>() }
     protected val foundations = mutableListOf<MutableList<Card>>()
@@ -526,7 +527,7 @@ class ClockworkGame(s: GameSetup) : TableGame(s) {
     override fun status(viewer: Int) = Msg("clockStatus", SeatRef(turn), up[13], (1..12).joinToString(" ") { "$it:${up[it]}" })
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("pointsNote", points[it])) }
     override fun reveal(seat: Int) = emptyList<Card>() to null
-    override fun value(seat: Int, opt: Opt, rng: Random) = opt.id.substringAfter(':').toInt().let { h -> if (h == 13) -5.0 else up[h].toDouble() }
+    override fun value(seat: Int, opt: Opt, rng: Random) = opt.id.substringAfter(':').toInt().let { h -> if (h == 13) -5.0 else down[h].size.toDouble() }
 }
 
 /** Play or Pay runs one suit at a time around the corner; Snip Snap Snorem collects the four cards of a rank. */

@@ -327,6 +327,7 @@ class KittiGame(s: GameSetup) : TableGame(s) {
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg(if (sets[it].size == 3) "ready" else "stillChoosing")) }
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = sets[seat].flatten() to if (sets[seat].size < 3) null else sets[seat].map { threeName(rank(it)) }.let { Msg("threeSets", it[0], it[1], it[2]) }
     override fun value(seat: Int, opt: Opt, rng: Random) = if (opt.id == "AUTO") 10.0 else 0.0
+    override fun slip(seat: Int, rng: Random): Opt = match(seat, left(seat).shuffled(rng).take(3)).first()
 }
 
 private val threeCardLives = GameRules.lives(3, 2, 3, 5)

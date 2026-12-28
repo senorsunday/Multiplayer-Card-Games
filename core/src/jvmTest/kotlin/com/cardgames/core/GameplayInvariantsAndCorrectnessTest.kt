@@ -401,7 +401,9 @@ class GameplayInvariantsAndCorrectnessTest {
         assertEquals("Cribbage summary must list both seats", setOf(0, 1), summary.rows.map { it.seatIndex }.toSet())
         for (row in summary.rows) {
             assertEquals("Seat ${row.seatIndex} must reveal its four-card show hand", 4, row.revealedCards.size)
-            val expectedShow = LayoutAddingEngine.scoreCribbageHand(row.revealedCards, starter!!, isCrib = false)
+            // The dealer counts the crib as well.
+            val crib = if (row.seatIndex == ctrl.snapshot().dealerSeatIndex) LayoutAddingEngine.scoreCribbageHand(summary.extraCards, starter!!, isCrib = true) else 0
+            val expectedShow = LayoutAddingEngine.scoreCribbageHand(row.revealedCards, starter!!, isCrib = false) + crib
             assertEquals(
                 "Cribbage summary show score for seat ${row.seatIndex}",
                 "Show: $expectedShow pts",

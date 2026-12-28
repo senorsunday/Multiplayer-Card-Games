@@ -312,6 +312,8 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
         }
     }
     private var stuck = 0
+    /** The card the latest play went onto. */
+    private var under: Card = pile.last()
 
     private fun empty(none: Boolean): Boolean {
         if (kind != MatchKind.WHOT || !none && stock.isNotEmpty()) return false
@@ -337,6 +339,9 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
         val held = hands[seat].any { it !in cards && it.suit == before }
         val answered = pending > 0
         take(seat, cards)
+        // Kept now, because a penalty draw further down can turn the pile over into the stock.
+        under = pile.last()
+        val prior = if (cards.size > 1) cards[cards.size - 2] else under
         pile += cards
         stuck = 0
         covering = false
@@ -353,7 +358,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
             if (p.draws(c) > 0 && kind in setOf(MatchKind.SHIFT, MatchKind.BRIDGE)) { val o = nextSeat(seat, dir); val k = draw(o, pending + p.draws(c)); log("picksUp", SeatRef(o), k) }
             if (!p.needsCover(c)) return finish(seat)
         }
-        if (p.wild(c) && !(answered && p.blocks(c, pile[pile.size - 2]))) { naming = c; return }
+        if (p.wild(c) && !(answered && p.blocks(c, prior))) { naming = c; return }
         after(seat, cards)
     }
 
@@ -361,7 +366,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
     private fun after(seat: Int, cards: List<Card>) {
         val c = cards.last()
         val was = pending
-        if (was > 0 && p.blocks(c, pile[pile.size - 1 - cards.size])) { pending = 0; suit = if (kind == MatchKind.KADI) pile.dropLast(cards.size).lastOrNull { !p.free(it) }?.suit else c.suit; log("blocksPenalty", SeatRef(seat)); return advance(seat, 1) }
+        if (was > 0 && p.blocks(c, under)) { pending = 0; suit = if (kind == MatchKind.KADI) pile.dropLast(cards.size).lastOrNull { !p.free(it) }?.suit else c.suit; log("blocksPenalty", SeatRef(seat)); return advance(seat, 1) }
         if (p.needsCover(c)) { covering = true; drew = false; return }
         if (p.demands(c)) { ranking = true; return }
         if (p.swaps(c)) { swapping = true; return }
@@ -479,6 +484,8 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
             else -> 0.0
         }
     }
+    // Even beginners seldom forget what everybody at the table is shouting.
+    override fun slip(seat: Int, rng: Random): Opt = options(seat).firstOrNull { it.id == "SAY" && rng.nextInt(4) > 0 } ?: super.slip(seat, rng)
 }
 
 /**

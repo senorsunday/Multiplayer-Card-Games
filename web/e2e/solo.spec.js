@@ -69,6 +69,22 @@ test('a hint shows when asked for, until it is closed or the player moves', asyn
   await expectGone(page, COACH);
 });
 
+test('the skill chosen for AI players stays for the next table', async ({ page }) => {
+  await openLobby(page, 'Hearts');
+  await expectToSee(page, 'AI skill: 6');
+  await press(page, 'Harder AI');
+  await expectToSee(page, 'AI skill: 7');
+  await press(page, 'Easier AI');
+  await press(page, 'Easier AI');
+  await expectToSee(page, 'AI skill: 5');
+  await startTable(page);
+  await expectToSee(page, PASS);
+
+  await openHome(page);
+  await openLobby(page, 'Hearts');
+  await expectToSee(page, 'AI skill: 5');
+});
+
 test("the buttons over the table don't cover each other on a small phone", async ({ page }) => {
   test.setTimeout(120_000);
   await openLobby(page, 'Blackjack (21)');

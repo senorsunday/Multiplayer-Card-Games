@@ -6,6 +6,7 @@ import com.cardgames.app.data.TableFeltTheme
 import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.games.AiSkill
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.PlayerProfile
 import com.cardgames.core.model.Ruleset
@@ -19,6 +20,7 @@ object WebPrefs {
     private const val RECENTS = "mcg.recents.v1"
     private const val RELAY_URL = "mcg.relayUrl.v1"
     private const val AI_PACE = "mcg.aiPace.v1"
+    private const val AI_SKILL = "mcg.aiSkill.v1"
     private const val SOUND = "mcg.sound.v1"
     private const val TURN_ALERTS = "mcg.turnAlerts.v1"
     private const val BUILT_GAMES = "mcg.builtGames.v1"
@@ -72,6 +74,11 @@ object WebPrefs {
     var aiPaceMs: Long
         get() = Browser.storageGet(AI_PACE)?.toLongOrNull()?.coerceIn(0L, 3000L) ?: 380L
         set(v) = Browser.storageSet(AI_PACE, v.toString())
+
+    /** The skill the player last picked for AI Players; starts where the Android app does. */
+    var aiSkill: Int
+        get() = Browser.storageGet(AI_SKILL)?.toIntOrNull()?.takeIf { it in AiSkill.LEVELS } ?: 6
+        set(v) = Browser.storageSet(AI_SKILL, v.toString())
 
     /** This tab's choice, kept in memory too, so it holds where the browser blocks storage. */
     private var soundChoice: Boolean? = null

@@ -57,7 +57,7 @@ A local device identity consisting of a display name, avatar badge, and persiste
 _Avoid_: Account, user
 
 **AI Player**:
-A computer-controlled participant occupying a Seat in solo, local, or P2P play, assigned a difficulty tier from 1 to 10 (including human-calibrated reaction curves in Real-Time games) and transparently attributed to a runner peer in P2P Lobbies.
+A computer-controlled participant occupying a Seat in solo, local, or P2P play, assigned a skill level from 1 to 10 that sets how often it makes a move without thinking, and transparently attributed to a runner peer in P2P Lobbies.
 _Avoid_: Bot, CPU, NPC
 
 **Seat**:

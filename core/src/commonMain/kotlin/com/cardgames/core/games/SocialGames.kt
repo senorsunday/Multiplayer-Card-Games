@@ -386,10 +386,11 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
         }
         fun chance(c: Card, who: Int): Double = holders(c, seat).let { if (who in it) 1.0 / it.size else 0.0 }
         if (draft != null) {
-            return opts.filter { it.id.startsWith("ASK") }.maxBy {
+            // A set held complete has nothing to ask for: go back and claim it.
+            return opts.filter { it.id.startsWith("ASK") }.maxByOrNull {
                 val p = it.id.split(":")
-                chance(cards.first { c -> c.id == p[1].toInt() }, p[2].toInt()) + rng.nextDouble() * 0.02 * (11 - tier)
-            }
+                chance(cards.first { c -> c.id == p[1].toInt() }, p[2].toInt()) + rng.nextDouble() * 0.02
+            } ?: opts.first()
         }
         val sets = opts.filter { it.id.startsWith("SET") }
         if (sets.isEmpty()) return opts.first()

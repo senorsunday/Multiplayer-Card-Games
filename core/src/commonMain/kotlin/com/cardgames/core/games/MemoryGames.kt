@@ -76,7 +76,8 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
             Step.DRAW -> {
                 if (seat == turn || snappers.isEmpty()) {
                     add(Opt("DRAW", Msg("drawStock"), strong = true))
-                    if (discard.isNotEmpty() && (cat || rule("takeDiscard", true)) && !(cat && power(discard.last()))) add(Opt("TAKE", Msg("takeCard", discard.last())))
+                    // Without cards of one's own there is nowhere to put it.
+                    if (discard.isNotEmpty() && slots(seat).isNotEmpty() && (cat || rule("takeDiscard", true)) && !(cat && power(discard.last()))) add(Opt("TAKE", Msg("takeCard", discard.last())))
                     if (caller < 0) add(Opt("CALL", Msg(if (cat) "callKnock" else "callCambio")))
                 }
             }
@@ -108,6 +109,8 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
         when (p[0]) {
             "CALL" -> {
                 caller = seat
+                // Calling closes one's own cards, so a match in them can't be thrown any more.
+                snappers.remove(seat)
                 lastTurns = n
                 log("callsEnd", SeatRef(seat))
                 endTurn()
@@ -348,6 +351,8 @@ class ConcentrationGame(s: GameSetup) : TableGame(s) {
         val fresh = opts.filter { it.id.substringAfter(':').toInt() !in known }.ifEmpty { opts }
         return fresh[rng.nextInt(fresh.size)]
     }
+    // Forgetting is what a poor memory does here, not turning up cards at random.
+    override fun slip(seat: Int, rng: Random): Opt = choose(seat, AiSkill.LOWEST, rng)
 }
 
 /**
@@ -446,6 +451,7 @@ class TrashGame(s: GameSetup) : TableGame(s) {
 
 /** Dam: ten cards, counter-clockwise; keep drawn cards to grow to twelve and lay down three fours of a kind. */
 class DamGame(s: GameSetup) : TableGame(s) {
+    override val collecting get() = true
     private val stock = s.deck.toMutableList()
     private val discard = mutableListOf<Card>()
     private var drawn = false
@@ -545,6 +551,7 @@ enum class ExchangeKind { WHISKY, FIFTY_ONE, SCHWIMMEN }
  * one more turn. Whisky Poker ranks poker hands, 51 counts one suit, and Schwimmen (31) costs the lowest a life.
  */
 class ExchangeGame(s: GameSetup, private val kind: ExchangeKind) : TableGame(s) {
+    override val collecting get() = true
     private val livesGame = kind == ExchangeKind.SCHWIMMEN
     private val lives = Lives(s, rule("lives", 3) + (if (livesGame) 1 else 0))
     private val stock = s.deck.toMutableList()

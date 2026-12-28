@@ -11,6 +11,7 @@ internal fun low(c: Card) = if (c.rank == 14) 1 else c.rank
 
 /** Everyone plays at once. [turn] only says which AI moves next, so people are never waited for. */
 abstract class RaceGame(s: GameSetup) : TableGame(s) {
+    override val collecting get() = true
     override fun mayAct(seat: Int) = inPlay(seat) && !over
 
     /** Passes the AI clock on after [seat] moved; with no AI left to move it rests on a Player who can. */
@@ -327,6 +328,8 @@ class PacketRaceGame(s: GameSetup) : RaceGame(s) {
         val swaps = opts.filter { it.id.startsWith("SWAP") && it.cards[0].rank != aim }
         return if (swaps.isEmpty()) opts[rng.nextInt(opts.size)] else swaps[rng.nextInt(swaps.size)]
     }
+    // Swapping at random undoes everybody's packets, and the race would never end.
+    override fun slip(seat: Int, rng: Random): Opt = choose(seat, AiSkill.LOWEST, rng)
 }
 
 /** California Speed: cover any of the eight table cards that share a rank; first to run out of cards wins. */

@@ -2233,12 +2233,14 @@ class TableMatchController(
     }
 
     private fun executeAutomatedTurnBody(seatIdx: Int, seat: Seat, preferSafeTimeout: Boolean): Boolean {
-        val tier = seat.aiDifficultyTier
         game?.let { g ->
             if (gamePick?.first == seatIdx) gamePick = null
-            val opt = if (preferSafeTimeout) g.timeoutChoice(seatIdx, dealRng) else g.choose(seatIdx, tier, dealRng)
+            val opt = if (preferSafeTimeout) g.timeoutChoice(seatIdx, dealRng) else g.aiMove(seatIdx, seat.aiDifficultyTier, dealRng)
             return playGameOption(g, seatIdx, opt)
         }
+        // On the older engines a turn played without thinking is one played as the weakest AI would.
+        val slips = AiSkill.slips(seat.aiDifficultyTier, dealRng)
+        val tier = if (slips) AiSkill.LOWEST else seat.aiDifficultyTier
 
         when {
             trickBiddingState != null -> {
@@ -2450,16 +2452,22 @@ class TableMatchController(
             }
             cheatState != null -> {
                 val st = cheatState!!
+                val claim = st.lastClaim?.takeIf { it.claimantSeat != seatIdx }
+                val hand = st.hands.getValue(seatIdx)
+                val deckCopies = 1 + (st.hands.values.flatten() + st.centerPile).maxOf { it.copyIndex }
                 if (st.pendingWinnerSeat != null) {
-                    if (st.lastClaim != null && seatIdx != st.lastClaim.claimantSeat && dealRng.nextFloat() < 0.25f) {
-                        triggerAction(seatIdx, "CHALLENGE")
-                    } else {
-                        triggerAction(seatIdx, "ACCEPT_WIN")
-                    }
+                    // Doubting the last card costs nothing: believing it ends the Deal just the same.
+                    val doubt = if (slips) dealRng.nextFloat() < 0.25f else claim != null
+                    triggerAction(seatIdx, if (claim != null && doubt) "CHALLENGE" else "ACCEPT_WIN")
+                } else if (claim != null && !slips && BluffingAiPlayer(tier).shouldChallenge(claim.actualCards.size, hand.count { it.rank == claim.declaredRank }, deckCopies)) {
+                    triggerAction(seatIdx, "CHALLENGE")
                 } else {
-                    val hand = st.hands.getValue(seatIdx)
                     val matching = hand.filter { it.rank == st.expectedRank }
-                    val chosen = if (matching.isNotEmpty()) matching.take(2) else listOf(hand.first())
+                    val chosen = when {
+                        matching.isEmpty() -> listOf(if (slips) hand.random(dealRng) else hand.maxBy { turnsUntilRank(st, it.rank) })
+                        slips -> matching.take(1)
+                        else -> matching.take(ruleset.intRule("maxCardsPerClaim", 4))
+                    }
                     playSelectedCards(seatIdx, chosen)
                 }
             }
@@ -2500,8 +2508,9 @@ class TableMatchController(
                 if (legal.isNotEmpty()) playSelectedCards(seatIdx, listOf(legal.first())) else triggerAction(seatIdx, "PASS")
             }
             cribbageState != null -> {
-                val legal = CribbageSubEngine.legalPlays(cribbageState!!, seatIdx)
-                if (legal.isNotEmpty()) playSelectedCards(seatIdx, listOf(legal.first())) else triggerAction(seatIdx, "PASS")
+                val st = cribbageState!!
+                val card = if (slips) CribbageSubEngine.legalPlays(st, seatIdx).randomOrNull(dealRng) else CribbageSubEngine.chooseAiCard(st, seatIdx)
+                if (card != null) playSelectedCards(seatIdx, listOf(card)) else triggerAction(seatIdx, "PASS")
             }
             ninetyNineState != null -> {
                 val st = ninetyNineState!!
@@ -2513,11 +2522,17 @@ class TableMatchController(
         return true
     }
 
+    /** How long until [rank] is the one to claim again, so how safely a card of it can be spent on a bluff. */
+    private fun turnsUntilRank(st: CheatDealState, rank: Int): Int =
+        (st.validRanks.indexOf(rank) - st.validRanks.indexOf(st.expectedRank)).mod(st.validRanks.size.coerceAtLeast(1))
+
     /** Records [opt] the way a Player would perform it, so replays reach the same state. */
     private fun playGameOption(g: TableGame, seat: Int, opt: Opt): Boolean {
-        val listed = g.options(seat).any { it.id == opt.id }
-        val ok = if (listed) triggerAction(seat, opt.id) else {
-            playSelectedCards(seat, opt.cards) && (gamePick == null || triggerAction(seat, opt.id))
+        // Many games give every play the same id and tell them apart by their cards, so only a lone id says which one is meant.
+        val sameId = g.options(seat).count { it.id == opt.id }
+        val ok = if (sameId == 1) triggerAction(seat, opt.id) else {
+            playSelectedCards(seat, opt.cards) && (gamePick == null || triggerAction(seat, opt.id)) ||
+                sameId > 1 && triggerAction(seat, opt.id)
         }
         updatePrivacyHandoffIfNeeded()
         return ok

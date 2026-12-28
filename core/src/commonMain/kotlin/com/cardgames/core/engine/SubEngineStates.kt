@@ -500,6 +500,50 @@ object CribbageSubEngine {
         return 0
     }
 
+    /** Points for the last card of [pegPile] when it brings the count to [total]: 15, 31, pairs and runs. */
+    private fun peggingPoints(pegPile: List<Card>, total: Int): Int {
+        val pairs = when (pegPile.asReversed().takeWhile { it.rank == pegPile.last().rank }.size) {
+            2 -> 2
+            3 -> 6
+            4 -> 12
+            else -> 0
+        }
+        return (if (total == 15 || total == 31) 2 else 0) + pairs + peggingRunPoints(pegPile)
+    }
+
+    /** The card an AI plays, or lays away while the crib is being filled. The AI only counts cards it can't see, never where they are. */
+    fun chooseAiCard(state: CribbageDealState, seatIndex: Int): Card? {
+        val legal = legalPlays(state, seatIndex)
+        if (legal.size <= 1) return legal.firstOrNull()
+        val hand = state.hands.getValue(seatIndex)
+        val unseen = state.hands.filterKeys { it != seatIndex }.values.flatten() + state.stock +
+            if (state.stage == CribbageStage.CRIB_DISCARD) state.crib else emptyList()
+        if (state.stage == CribbageStage.CRIB_DISCARD) {
+            val cribSign = if (seatIndex == state.dealerSeat) 1.0 else -1.0
+            fun toCrib(away: List<Card>): Double {
+                val values = away.map { LayoutAddingEngine.cribbageCardVal(it) }
+                val pair = away.size == 2 && away[0].rank == away[1].rank
+                return (if (pair) 2.0 else 0.0) + (if (away.size == 2 && values.sum() == 15) 2.0 else 0.0) + values.count { it == 5 } * 1.5
+            }
+            val away = hand.indices.flatMap { a -> if (hand.size == 5) listOf(listOf(hand[a])) else (a + 1 until hand.size).map { b -> listOf(hand[a], hand[b]) } }
+            return away.maxBy { out ->
+                val keep = hand - out.toSet()
+                unseen.sumOf { LayoutAddingEngine.scoreCribbageHand(keep, it) }.toDouble() / unseen.size + cribSign * toCrib(out)
+            }.first()
+        }
+        return legal.maxBy { card ->
+            val pile = state.pegPile + card
+            val total = state.pegTotal + LayoutAddingEngine.cribbageCardVal(card)
+            // What the next Player could make of it, for each rank they may hold.
+            val risk = if (total == 31) 0.0 else unseen.distinctBy { it.rank }.sumOf { reply ->
+                val next = total + LayoutAddingEngine.cribbageCardVal(reply)
+                if (next > 31) 0.0 else peggingPoints(pile + reply, next) * unseen.count { it.rank == reply.rank } / unseen.size.toDouble()
+            } * state.hands.filterKeys { it != seatIndex }.values.maxOf { it.size }
+            // Small cards are kept to come nearer to 31 with.
+            peggingPoints(pile, total) - risk + LayoutAddingEngine.cribbageCardVal(card) * 0.05
+        }
+    }
+
     fun playOrDiscardCard(state: CribbageDealState, seatIndex: Int, card: Card): CribbageDealState {
         require(!state.isDealComplete && seatIndex == state.activeSeatIndex)
         val hand = state.hands.getValue(seatIndex)
@@ -538,19 +582,7 @@ object CribbageSubEngine {
                 require(state.pegTotal + valPts <= 31) { "Exceeds 31 during pegging" }
                 val nextTotal = state.pegTotal + valPts
                 val nextPile = state.pegPile + card
-                var earned = 0
-                if (nextTotal == 15) earned += 2
-                if (nextTotal == 31) earned += 2
-                // Consecutive rank pairs on peg pile
-                val tailSame = nextPile.reversed().takeWhile { it.rank == card.rank }.size
-                earned += when (tailSame) {
-                    2 -> 2
-                    3 -> 6
-                    4 -> 12
-                    else -> 0
-                }
-                // Pegging runs of length >= 3 (in any order, e.g., 4-6-5 = +3 pts)
-                earned += peggingRunPoints(nextPile)
+                val earned = peggingPoints(nextPile, nextTotal)
 
                 val nextHand = hand - card
                 val nextHands = state.hands + (seatIndex to nextHand)

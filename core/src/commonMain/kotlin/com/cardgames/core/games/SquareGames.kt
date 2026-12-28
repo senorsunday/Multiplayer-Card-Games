@@ -118,6 +118,7 @@ internal fun cribbageShow(four: List<Card>, starter: Card): Int {
 
 /** My Ship Sails: everybody passes one card on at the same time until somebody holds seven of a suit. */
 class ShipGame(s: GameSetup) : TableGame(s) {
+    override val collecting get() = true
     private val passing = arrayOfNulls<Card>(n)
     private var rounds = 0
     private val byCount = rule("shortCardScoring", false)
