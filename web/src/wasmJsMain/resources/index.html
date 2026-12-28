@@ -57,7 +57,9 @@
         zh: ["正在洗牌…", "此浏览器无法运行带垃圾回收的 WebAssembly。请更新到最新版 Chrome、Edge、Firefox 或 Safari（18.2 或更高版本）。", "无法加载游戏。请检查网络连接后重试。", "重试"],
         yue: ["洗緊牌…", "呢個瀏覽器行唔到有垃圾回收嘅 WebAssembly。請更新到最新版 Chrome、Edge、Firefox 或者 Safari（18.2 或以上）。", "載入唔到遊戲。請檢查連線再試過。", "再試"]
       };
-      const parts = (navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
+      let chosen = null;
+      try { chosen = localStorage.getItem('mcg.language.v1'); } catch (e) { /* storage is blocked */ }
+      const parts = (chosen || navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
       const lang = parts[0] === 'fil' ? 'tl' : parts[0] === 'zh' && (parts.includes('hk') || parts.includes('mo')) ? 'yue' : parts[0];
       if (!Object.hasOwn(texts, lang)) return;
       document.documentElement.lang = lang;

@@ -120,7 +120,8 @@ class WebAppState {
         private set
     /** Help shown over the screen; Back closes it first. */
     var help by mutableStateOf<WebHelp?>(null)
-    var languageTag by mutableStateOf(CatalogLocalizationRegistry.SYSTEM_LOCALE_TAG)
+    /** Stored once its texts are here (see [WebApp]). */
+    var languageTag by mutableStateOf(WebPrefs.languageTag)
     var favorites by mutableStateOf(WebPrefs.favorites())
     var recents by mutableStateOf(WebPrefs.recents())
     /** The Player's own games from the Game Builder. */
@@ -562,15 +563,18 @@ fun WebApp() {
     }
     var catalogReady by remember { mutableStateOf(0) }
     var shownLanguage by remember { mutableStateOf(app.languageTag) }
-    LaunchedEffect(locale.code) {
+    LaunchedEffect(app.languageTag) {
         val arrived = CatalogLoader.ensureLocale(locale.code)
-        if (!arrived && app.languageTag != shownLanguage) {
-            // Without its texts the choice would show English, so stay with the language that is here.
-            app.languageTag = shownLanguage
-            app.notice = "That language isn't on this device yet. Connect to the internet and choose it again."
-            return@LaunchedEffect
+        if (app.languageTag != shownLanguage) {
+            if (!arrived) {
+                // Without its texts the choice would show English, so stay with the language that is here.
+                app.languageTag = shownLanguage
+                app.notice = "That language isn't on this device yet. Connect to the internet and choose it again."
+                return@LaunchedEffect
+            }
+            shownLanguage = app.languageTag
+            WebPrefs.languageTag = shownLanguage
         }
-        shownLanguage = app.languageTag
         catalogReady++
     }
     LaunchedEffect(Unit) { OfflineCopy.follow() }

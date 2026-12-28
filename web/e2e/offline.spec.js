@@ -72,11 +72,27 @@ test('a game on the home screen plays without internet, and says what needs it',
   // WebKit also reports the German texts that were meant not to load as page errors. Nothing else may fail.
   expect(problems.filter((text) => text !== 'TypeError: Load failed' && !/\/i18n\/(\w+\/)?de\.json\.$/.test(text))).toEqual([]);
   problems = [];
+  // The next start doesn't try that language again.
+  await page.reload();
+  await expectToSee(page, 'Browse', { timeout: 30_000 });
   await press(page, 'Join');
   await expectToSee(page, /^You're offline\. Room codes and direct invites need internet\./);
   await openLobby(page, 'Hearts');
   await startTable(page);
   await expectToSee(page, 'Hearts');
+});
+
+test('a language chosen before going offline is still there without internet', async ({ page, context }) => {
+  test.setTimeout(180_000);
+  await openFromHomeScreen(page);
+  await press(page, 'English');
+  await press(page, /^Español/);
+  await expectToSee(page, 'Explorar');
+  await fontsKept(page);
+  site.goOffline();
+  await context.setOffline(true);
+  await page.reload();
+  await expectToSee(page, 'Explorar', { timeout: 30_000 });
 });
 
 test('a newer release starts at the push of a button, or by itself the next time', async ({ page }) => {

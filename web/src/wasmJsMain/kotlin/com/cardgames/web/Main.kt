@@ -87,7 +87,7 @@ fun main() {
             async { Browser.fetchBytes(url) }
         }
         val keptFonts = async { loadKeptFonts() }
-        CatalogLoader.ensureLocale(Browser.language())
+        CatalogLoader.ensureLocale(CatalogLocalizationRegistry.resolveEffectiveLocale(WebPrefs.languageTag, Browser.language()).code)
         val (display, body) = fonts.awaitAll()
         if (display != null) {
             WebFonts.display = FontFamily(

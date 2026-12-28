@@ -100,8 +100,8 @@ async function countColors(base64) {
   return new Set(new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer)).size;
 }
 
-async function main() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mcg-smoke-'));
+/** Starts the app with the data in [profile], waits until the game has loaded and runs [use] with it. */
+async function withApp(profile, use) {
   const args = [`--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`];
   // Chromium refuses to run as root with its sandbox on; only containers do that.
   if (process.platform === 'linux' && process.getuid() === 0) args.push('--no-sandbox');
@@ -121,6 +121,18 @@ async function main() {
       alive();
       return evaluate("document.readyState === 'complete' && !document.getElementById('loading')");
     });
+    await use({ send, evaluate, alive });
+    // Closed as a player does it, so that the app can finish writing what it stores.
+    send('Browser.close').catch(() => {});
+    await Promise.race([new Promise((resolve) => (exited ? resolve() : child.on('exit', resolve))), wait(10_000)]);
+  } finally {
+    child.kill();
+  }
+}
+
+async function main() {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mcg-smoke-'));
+  await withApp(profile, async ({ send, evaluate, alive }) => {
     check(true, 'the game loaded');
     // A canvas can exist and stay blank, so look at what the window really shows.
     const image = await until('the game to draw', async () => {
@@ -165,11 +177,16 @@ async function main() {
       }
       check(true, `the letters of ${language} are in the app (${fonts.asked} fonts)`);
     }
-    send('Browser.close').catch(() => {});
-    await Promise.race([new Promise((resolve) => child.on('exit', resolve)), wait(5000)]);
-  } finally {
-    child.kill();
-  }
+    // What the game stores when a player chooses this language (WebPrefs.kt).
+    await answer("localStorage.setItem('mcg.language.v1', 'uk')");
+  });
+  await withApp(profile, async ({ evaluate, alive }) => {
+    await until('the game in the language chosen before', () => {
+      alive();
+      return evaluate("document.documentElement.lang === 'uk' && !document.getElementById('loading')");
+    });
+    check(true, 'a chosen language is still there after a restart');
+  });
 }
 
 main().then(() => process.exit(0), (error) => {

@@ -106,7 +106,9 @@ sudo apt install multiplayer-card-games</code></pre>
 
       // The page is written in English; each other language is a file beside it, with a text for every
       // data-t. The language is chosen as the game does (CatalogLocalizationRegistry).
-      var parts = (navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
+      var chosen = null;
+      try { chosen = localStorage.getItem('mcg.language.v1'); } catch (e) { /* storage is blocked */ }
+      var parts = (chosen || navigator.language || 'en').toLowerCase().replace(/_/g, '-').split('-');
       var lang = parts[0] === 'fil' ? 'tl' : parts[0] === 'zh' && (parts.includes('hk') || parts.includes('mo')) ? 'yue' : parts[0];
       var texts = {};
       var translated = ['ar', 'de', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'tl', 'uk', 'yue', 'zh'].includes(lang)
@@ -143,7 +145,7 @@ sudo apt install multiplayer-card-games</code></pre>
       }).then(function (release) {
         if (!release) return;
         // Browsers know Cantonese dates as Hong Kong Chinese and Tagalog ones as Filipino.
-        var locale = texts.title ? { yue: 'zh-HK', tl: 'fil' }[lang] || navigator.language : undefined;
+        var locale = texts.title ? { yue: 'zh-HK', tl: 'fil' }[lang] || chosen || navigator.language : undefined;
         var published = new Date(release.published_at).toLocaleDateString(locale, { dateStyle: 'long' });
         status.textContent = (texts.released || 'Version {version}, released {date}.')
           .replace('{version}', release.tag_name.replace(/^v/, '')).replace('{date}', published);
