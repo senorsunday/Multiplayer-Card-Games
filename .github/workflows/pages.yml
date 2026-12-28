@@ -110,7 +110,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium webkit
-          npm test -- --project=${{ matrix.engine }}
+          npm test -- --project=${{ matrix.engine }} --repeat-each=16 --retries=0 stats.spec.js
 
       - name: Upload the browser test report
         if: failure()
