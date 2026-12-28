@@ -577,6 +577,11 @@ fun WebApp() {
         }
         catalogReady++
     }
+    // Lessons follow once the game is there. Opening one asks again, in case they didn't arrive the first time.
+    val lessonOpen = app.screen is WebScreen.Tutorial || app.help is WebHelp.Tutorial
+    LaunchedEffect(locale.code, lessonOpen) {
+        if (CatalogLoader.ensureLessons(locale.code)) catalogReady++
+    }
     LaunchedEffect(Unit) { OfflineCopy.follow() }
     KeepFontsFor(locale.code, catalogReady)
     LaunchedEffect(Unit) {

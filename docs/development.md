@@ -95,7 +95,7 @@ Then rewrite the guides and the English catalog bundle (`catalog/i18n/en.json`):
 ./gradlew :core:jvmTest --tests '*GameGuideDocsTest' -PupdateGameGuides
 ```
 
-Without the last option the same test only checks, so CI fails when the guides are out of date. The setup texts in the other 13 languages are translated by hand in the same folder.
+Without the last option the same test only checks, so CI fails when the guides are out of date. The setup texts in the other 13 languages are translated by hand in the same folder. Examples, tips and common mistakes are in `catalog/i18n/lessons/`, one file per language, and the sentences that every lesson shares are the `lesson.` texts of `catalog/i18n/gameplay/`. When you change a lesson's English text, change it in all 13 as well: `LessonLocalizationTest` notices a missing text or a different card, but not a changed rule.
 
 ## Continuous integration
 

@@ -50,8 +50,11 @@ fun TutorialWalkthroughScreen(
         CatalogLocalizationRegistry.resolvePreset(preset.id, loc)
     }
     val localizedPresetName = GameBuilder.gameName(preset, ruleset, activeLocale.code)
-    val session = remember(preset.id, loc) { TutorialSessionController(preset, localeTag = loc) }
-    var currentIndex by remember(session) { mutableStateOf(session.currentStepIndex) }
+    // Another language, or lessons that the browser has only just fetched, rewrites the step that is open.
+    var currentIndex by remember(preset.id) { mutableStateOf(0) }
+    val session = remember(preset.id, loc, LocalCatalogRevision.current) {
+        TutorialSessionController(preset, localeTag = loc).apply { jumpToStep(currentIndex) }
+    }
     var visitedCount by remember(session) { mutableStateOf(session.completedStepsCount) }
     var showGlossary by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }

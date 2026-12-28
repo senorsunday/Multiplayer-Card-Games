@@ -43,7 +43,7 @@ object GameTutorialCatalog {
     fun registeredPresetIds(): Set<String> = blueprints.keys
 
     internal fun setupDetailFor(preset: PresetMetadata): String =
-        (blueprints[preset.id] ?: fallbackBlueprint(preset)).setupDetail
+        (blueprints[preset.id] ?: fallbackBlueprint(preset, "en")).setupDetail
 
     internal fun strategyTipFor(preset: PresetMetadata): String = blueprints[preset.id]?.strategyTip ?: preset.quickRules.objective
 
@@ -65,7 +65,7 @@ object GameTutorialCatalog {
     }
 
     fun forPreset(preset: PresetMetadata, localeTag: String = "en"): GameTutorialWalkthrough {
-        val bp = blueprints[preset.id] ?: fallbackBlueprint(preset)
+        val bp = blueprints[preset.id]?.translated(LessonLocalization.forGame(preset.id, localeTag)) ?: fallbackBlueprint(preset, localeTag)
         val deck = DeckSystems.get(preset.defaultRuleset.deckSystemId)
         val recSeats = preset.recommendedPlayers.firstOrNull() ?: preset.minPlayers
         val fairPlay = preset.fairPlayForSeatCount(recSeats)
@@ -73,6 +73,7 @@ object GameTutorialCatalog {
         val localized = if (localeTag.isNotBlank() && !localeTag.equals("en", ignoreCase = true)) {
             com.cardgames.core.catalog.CatalogLocalizationRegistry.resolvePreset(preset.id, localeTag)
         } else null
+        fun line(key: String, vararg args: Any?) = LessonLocalization.text(key, localeTag, *args)
         val displayName = localized?.displayName?.takeIf { it.isNotBlank() } ?: preset.displayName
         val localizedTitles = localized?.tutorialStepTitles.orEmpty()
         val localizedSummary = localized?.summary?.takeIf { it.isNotBlank() }
@@ -80,65 +81,63 @@ object GameTutorialCatalog {
         val localizedTurnFlow = localized?.turnFlow?.takeIf { it.isNotBlank() } ?: preset.quickRules.turnFlow
         val localizedObjective = localized?.objective?.takeIf { it.isNotBlank() } ?: preset.quickRules.objective
         val localizedScoring = localized?.scoringSummary?.takeIf { it.isNotBlank() } ?: preset.quickRules.scoringSummary
-        val deckOverview = "${deck.displayName} (${deck.singlePackSize} cards/pack) • " +
-            "${preset.minPlayers}–${preset.maxPlayers} players (best with ${preset.recommendedPlayers.sorted().joinToString("/")}) • " +
-            "${fairPlay.shortBadge}"
+        // Numbers go in as text, so that they look like the ones in the lesson's own sentences in every language.
+        val deckOverview = line(
+            "overviewFormat", line("deck_${deck.id}"), "${deck.singlePackSize}", "${preset.minPlayers}", "${preset.maxPlayers}",
+            preset.recommendedPlayers.sorted().joinToString("/"), LessonLocalization.fairPlayBadge(fairPlay, localeTag)
+        )
+
+        fun title(step: Int, otherwise: String) = localizedTitles.getOrNull(step - 1)?.takeIf { it.isNotBlank() } ?: otherwise
 
         val steps = listOf(
             TutorialStep(
                 stepNumber = 1,
-                title = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "Deck & Table Setup",
-                headline = localizedTitles.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
-                    ?: "How $displayName sets up before Turn 1",
+                title = title(1, line("setupTitle")),
+                headline = line("setupHeadlineFormat", displayName),
                 explanation = if (localizedSummary != null) {
                         "$localizedSummary\n\n$deckOverview.\n\n$localizedSetup"
                     } else {
                         "$deckOverview.\n\n$localizedSetup"
                     },
-                exampleScenario = "Fair-Play Mode for $recSeats seats: ${fairPlay.title} — ${fairPlay.plainEnglishExplanation}",
-                coachTip = "Learner Overlays can be toggled anytime to show card points, suit badges, or month tiers while you learn."
+                exampleScenario = LessonLocalization.fairPlay(fairPlay, recSeats, localeTag),
+                coachTip = line("setupCoachTip")
             ),
             TutorialStep(
                 stepNumber = 2,
-                title = localizedTitles.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "Core Turn Flow",
-                headline = localizedTitles.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "What you do on every turn",
+                title = title(2, line("turnTitle")),
+                headline = line("turnHeadline"),
                 explanation = localizedTurnFlow,
                 exampleScenario = bp.turnExample,
-                coachTip = "Legal cards are automatically highlighted in your hand fan—tap a card to select it, then tap Play."
+                coachTip = line("turnCoachTip")
             ),
             TutorialStep(
                 stepNumber = 3,
-                title = localizedTitles.getOrNull(2)?.takeIf { it.isNotBlank() } ?: bp.signatureRuleTitle,
-                headline = localizedTitles.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { "$displayName — $it" }
-                    ?: "The signature rule that defines $displayName",
+                title = title(3, bp.signatureRuleTitle),
+                headline = line("signatureHeadlineFormat", displayName),
                 explanation = if (localized != null && localized.funFact.isNotBlank()) {
                     "${bp.signatureRuleDetail}\n\n${localized.funFact}"
                 } else {
                     bp.signatureRuleDetail
                 },
                 exampleScenario = bp.signatureExample,
-                coachTip = "Watch for this rule first—mastering it separates casual players from strong regulars."
+                coachTip = line("signatureCoachTip")
             ),
             TutorialStep(
                 stepNumber = 4,
-                title = localizedTitles.getOrNull(3)?.takeIf { it.isNotBlank() } ?: "Scoring & Winning",
-                headline = localizedTitles.getOrNull(3)?.takeIf { it.isNotBlank() } ?: "How points add up and how you win",
-                explanation = if (localized != null) {
-                    "$localizedObjective\n\n$localizedScoring"
-                } else {
-                    "Goal: $localizedObjective\n\nScoring: $localizedScoring"
-                },
-                exampleScenario = bp.scoringExample,
-                coachTip = "Open the Rules & History sheet anytime mid-Deal if you want a quick reminder of point values."
+                title = title(4, line("scoringTitle")),
+                headline = line("scoringHeadline"),
+                explanation = "${line("goalFormat", localizedObjective)}\n\n${line("scoringFormat", localizedScoring)}",
+                exampleScenario = bp.scoringExample.ifBlank { localizedScoring },
+                coachTip = line("scoringCoachTip")
             ),
             TutorialStep(
                 stepNumber = 5,
-                title = localizedTitles.getOrNull(4)?.takeIf { it.isNotBlank() } ?: "Strategy & Live Practice",
-                headline = localizedTitles.getOrNull(4)?.takeIf { it.isNotBlank() } ?: "Winning habits & mistakes to avoid",
+                title = title(5, line("strategyTitle")),
+                headline = line("strategyHeadline"),
                 explanation = bp.strategyTip,
-                exampleScenario = "Watch out for:\n" + bp.commonMistakes.joinToString("\n") { "• $it" },
-                coachTip = "Ready to try it live? Launch a Guided Practice Deal against friendly Tier-2 AI with live move-by-move Coach Hints!",
-                practicePrompt = "Tap 'Practice Live with Coach' to play a guided Deal of $displayName right now."
+                exampleScenario = bp.commonMistakes.joinToString("\n", prefix = "${line("watchOutFor")}\n") { "• $it" },
+                coachTip = line("strategyCoachTip"),
+                practicePrompt = line("practicePromptFormat", LessonLocalization.practiceButton(localeTag), displayName)
             )
         )
 
@@ -147,22 +146,31 @@ object GameTutorialCatalog {
             estimatedMinutes = bp.estimatedMinutes,
             difficultyLabel = difficulty,
             deckAndSetupOverview = deckOverview,
-            steps = steps,
+            steps = steps.map {
+                it.copy(
+                    explanation = LessonLocalization.isolateLtr(it.explanation, localeTag),
+                    exampleScenario = LessonLocalization.isolateLtr(it.exampleScenario, localeTag)
+                )
+            },
             commonMistakes = bp.commonMistakes,
             recommendedLearnerOverlay = recommendedOverlayFor(preset)
         )
     }
 
-    private fun fallbackBlueprint(preset: PresetMetadata) = PresetTutorialBlueprint(
-        setupDetail = "Deal cards evenly using ${DeckSystems.get(preset.defaultRuleset.deckSystemId).displayName} according to your active Ruleset.",
-        turnExample = "On your turn, pick any highlighted legal card from your hand fan or tap one of the contextual table actions.",
-        signatureRuleTitle = "House Rules & Customization",
-        signatureRuleDetail = "Use the House-Rule Editor to tune deck rules, scoring targets, and wild cards, then share your Ruleset via an MCG1 code.",
-        signatureExample = "Every connected player automatically syncs the exact same Ruleset before Deal #1 begins.",
-        scoringExample = preset.quickRules.scoringSummary,
-        strategyTip = "Track cards played to the table and pace your strongest cards for decisive late-Deal turns.",
-        commonMistakes = listOf("Forgetting to check active House Rules before your first turn.")
-    )
+    /** The lesson of a game made in the Game Builder. Its scoring example is its scoring rule. */
+    private fun fallbackBlueprint(preset: PresetMetadata, localeTag: String): PresetTutorialBlueprint {
+        fun line(key: String, vararg args: Any?) = LessonLocalization.text(key, localeTag, *args)
+        return PresetTutorialBlueprint(
+            setupDetail = line("builtSetupFormat", line("deck_${preset.defaultRuleset.deckSystemId}")),
+            turnExample = line("builtTurnExample"),
+            signatureRuleTitle = line("builtSignatureTitle"),
+            signatureRuleDetail = line("builtSignatureDetail"),
+            signatureExample = line("builtSignatureExample"),
+            scoringExample = "",
+            strategyTip = line("builtStrategyTip"),
+            commonMistakes = listOf(line("builtMistake"))
+        )
+    }
 }
 
 /**

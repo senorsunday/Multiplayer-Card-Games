@@ -10,6 +10,7 @@ import com.cardgames.core.catalog.CatalogLocalizationRegistry
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.BotIdentityCatalog
 import com.cardgames.core.platform.CoreResources
+import com.cardgames.core.tutorial.LessonLocalization
 import kotlinx.browser.document
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
@@ -31,18 +32,34 @@ object CatalogLoader {
             // English glossary and house-rule text is built into the engine; only translations are files.
             listOf("catalog/i18n/$lang.json", "catalog/i18n/gameplay/$lang.json") +
                 if (lang == "en") emptyList() else listOf("catalog/i18n/glossary/$lang.json", "catalog/i18n/houserules/$lang.json")
-        }.filter { it !in loadedPaths }
-        if (paths.isEmpty()) return true
+        }
+        load(paths)
+        return "catalog/i18n/$code.json" in loadedPaths && "catalog/i18n/gameplay/$code.json" in loadedPaths
+    }
+
+    /**
+     * Loads the lessons in the language of [tag], which are too large to make the start wait for them. True when
+     * they came in now, so what is on the screen has to be written again. English ones are built into the engine.
+     */
+    suspend fun ensureLessons(tag: String): Boolean {
+        val path = LessonLocalization.resourcePath(CatalogLocalizationRegistry.normalizeLocale(tag)) ?: return false
+        return path !in loadedPaths && path in load(listOf(path))
+    }
+
+    /** Fetches those of [paths] that aren't here yet, and answers which of them arrived. */
+    private suspend fun load(paths: List<String>): Set<String> {
+        val arrived = mutableSetOf<String>()
         MainScope().run {
-            paths.map { path -> async { path to Browser.fetchText(path) } }.awaitAll()
+            paths.filter { it !in loadedPaths }.map { path -> async { path to Browser.fetchText(path) } }.awaitAll()
         }.forEach { (path, text) ->
             if (text != null) {
                 CoreResources.register(path, text)
                 loadedPaths += path
+                arrived += path
                 addLetters(text, letters.getOrPut(path.substringAfterLast('/').removeSuffix(".json")) { HashSet() })
             }
         }
-        return "catalog/i18n/$code.json" in loadedPaths && "catalog/i18n/gameplay/$code.json" in loadedPaths
+        return arrived
     }
 
     private fun addLetters(text: String, to: MutableSet<Int>) {

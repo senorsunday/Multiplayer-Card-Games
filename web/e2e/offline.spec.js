@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { find, expectToSee, press, openLobby, startTable } = require('./game');
 const { startSite } = require('./offline-site');
+const spanish = require('../../core/src/commonMain/resources/catalog/i18n/lessons/es.json').games.hearts;
 
 const SAVED = 'Saved. You can now play without internet.';
 const NEWER = 'A new version is ready.';
@@ -93,6 +94,10 @@ test('a language chosen before going offline is still there without internet', a
   await context.setOffline(true);
   await page.reload();
   await expectToSee(page, 'Explorar', { timeout: 30_000 });
+  // Lessons are a file of their own that follows once the game has started.
+  await press(page, 'Iniciar tutorial');
+  await press(page, 'Siguiente paso');
+  await expectToSee(page, spanish.turnExample);
 });
 
 test('a newer release starts at the push of a button, or by itself the next time', async ({ page }) => {
