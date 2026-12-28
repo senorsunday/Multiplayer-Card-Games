@@ -90,9 +90,8 @@ class RollingStoneGame(s: GameSetup) : TrickGame(s) {
     override fun trickNote(x: Int) = Msg("cardCount", hands[x].size)
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val c = opt.cards.singleOrNull() ?: return 0.0
-        val gone = playedCards.size
-        val out = s.deck.count { it.suit == c.suit && it.id in playedCards }
-        return if (trick.isEmpty()) hands[seat].count { it.suit == c.suit } * -0.4 + out * (if (gone > 8) 0.8 else 0.1) - c.rank * 0.05 else c.rank * 0.2
+        // A suit I hold a lot of is one the others soon run out of, and playing from it keeps the short ones to follow with.
+        return if (trick.isEmpty()) hands[seat].count { it.suit == c.suit } * 1.0 + c.rank * 0.05 else c.rank * 0.2
     }
 }
 

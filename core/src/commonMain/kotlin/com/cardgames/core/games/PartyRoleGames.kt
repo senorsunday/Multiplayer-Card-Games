@@ -77,7 +77,7 @@ class RajaMantriGame(s: GameSetup) : TableGame(s) {
         return o.maxBy { a ->
             val x = a.id.substringAfter(':').toInt()
             val c = claims[x]
-            (if (c == null) 0.8 else if (c == Role.CHOR) 0.5 else if (claims.count { it == c } > 1) 1.5 else 0.3) + rng.nextDouble() * (0.6 + (10 - tier) * 0.12)
+            (if (c == null) 0.8 else if (c == Role.CHOR) 0.5 else if (claims.count { it == c } > 1) 1.5 else 0.3) + rng.nextDouble() * 0.6
         }
     }
 }

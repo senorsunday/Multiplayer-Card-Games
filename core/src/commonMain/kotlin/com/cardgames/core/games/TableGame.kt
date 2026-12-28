@@ -149,12 +149,32 @@ abstract class TableGame(val s: GameSetup) {
     /** How the AI rates an option; higher is better. */
     open fun value(seat: Int, opt: Opt, rng: Random): Double = 0.0
 
-    /** The option an AI of [tier] (1..10) picks. */
-    open fun choose(seat: Int, tier: Int, rng: Random): Opt {
+    /** The move an AI of [tier] (1..10) makes: the one it would [choose], unless its attention slips. */
+    fun aiMove(seat: Int, tier: Int, rng: Random): Opt =
+        if (AiSkill.slips(tier, rng)) slip(seat, rng) else choose(seat, tier, rng)
+
+    /**
+     * A Deal only ends once somebody has collected a finished hand or cleared their piles. Random moves would drag it
+     * out for everybody, so a slip here is a poorer pick and not any pick.
+     */
+    protected open val collecting: Boolean get() = false
+
+    /** A move made without thinking. Games that list only a "do it for me" button say here what doing it badly looks like. */
+    protected open fun slip(seat: Int, rng: Random): Opt {
         val opts = options(seat)
-        val noise = (10 - tier).coerceAtLeast(0) * 0.35
-        return opts.maxBy { value(seat, it, rng) + rng.nextDouble() * (0.01 + noise) }
+        fun best(from: List<Opt>, count: Int) =
+            from.map { it to value(seat, it, rng) + rng.nextDouble() * 0.01 }.sortedByDescending { it.second }.take(count).random(rng).first
+        // A beginner is a step out in the bidding, not ten: a wild bid would spoil the Deal for a partner too.
+        if (phase == GamePhase.BIDDING) return best(opts, 3)
+        if (collecting) return best(opts, (opts.size / 3).coerceAtLeast(2))
+        // Beginners mostly play whatever card goes, and only now and then draw, pass or call for no reason.
+        val cards = opts.filter { it.cards.isNotEmpty() }
+        return (if (cards.isEmpty() || rng.nextInt(4) == 0) opts else cards).random(rng)
     }
+
+    /** The option an AI of [tier] (1..10) picks when it pays attention. */
+    open fun choose(seat: Int, tier: Int, rng: Random): Opt =
+        options(seat).maxBy { value(seat, it, rng) + rng.nextDouble() * 0.01 }
 
     /** The option taken when a Player's turn timer runs out. */
     open fun timeoutChoice(seat: Int, rng: Random): Opt = choose(seat, 10, rng)

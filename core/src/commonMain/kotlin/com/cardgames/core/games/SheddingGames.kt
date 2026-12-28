@@ -80,8 +80,15 @@ class LeadShedGame(s: GameSetup, private val pageOne: Boolean) : TableGame(s) {
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         if (opt.id == "SAY") return if (rng.nextInt(30) == 0) -5.0 else 50.0
         val c = opt.cards.firstOrNull() ?: return 0.0
-        return if (joker(c)) -3.0 else hands[seat].count { it.suit == c.suit } * 0.4 + (if (pageOne) c.rank * 0.1 else pips(c) * 0.15)
+        if (joker(c)) return -3.0
+        val length = hands[seat].count { it.suit == c.suit } * 0.4
+        if (pageOne) return length + c.rank * 0.1
+        // Every suit still held saves drawing for it, and high cards are worth more led than thrown on somebody's trick.
+        val suits = (hands[seat] - c).map { it.suit }.distinct().size
+        return suits * 2.0 + length + (if (trick.isEmpty()) c.rank * 0.05 else if (c.suit == lead?.suit) c.rank * -0.1 else 0.0)
     }
+    // Even beginners seldom forget what everybody at the table is shouting.
+    override fun slip(seat: Int, rng: Random): Opt = options(seat).firstOrNull { it.id == "SAY" && rng.nextInt(4) > 0 } ?: super.slip(seat, rng)
 }
 
 /**
@@ -221,6 +228,8 @@ class MaoGame(s: GameSetup) : TableGame(s) {
         val good = o.filter { it.cards.isNotEmpty() && fits(it.cards[0]) }
         return good.minByOrNull { (if (wild(it.cards[0])) 5 else 0) + rng.nextDouble() } ?: o.last()
     }
+    // Skill here is noticing the laws. Random cards and needless words cost a card each, and the Deal would never end.
+    override fun slip(seat: Int, rng: Random): Opt = choose(seat, AiSkill.LOWEST, rng)
 }
 
 /**

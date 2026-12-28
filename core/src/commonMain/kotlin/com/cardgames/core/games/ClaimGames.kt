@@ -210,13 +210,15 @@ class PileBluffGame(s: GameSetup, private val oneCardTest: Boolean) : TableGame(
 
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val held = hands[seat].count { it.rank == rank }
+        // With one card turned up a lie often passes, so judging has to look good before it beats playing on.
+        val risk = if (oneCardTest) 1.0 else 0.0
         return when (opt.id) {
             "DOUBT" -> when {
                 last.size + held > 4 -> 20.0
                 hands[lastSeat].isEmpty() -> 8.0
-                else -> last.size * 0.5 + held * 0.6 - 1.0 - pile.size * 0.05
+                else -> last.size * 0.5 + held * 0.6 - 1.0 - pile.size * 0.05 - risk
             }
-            "TRUST" -> 0.4 - last.size * 0.2 - held * 0.5
+            "TRUST" -> 0.4 - last.size * 0.2 - held * 0.5 - risk
             else -> {
                 val r = opt.id.substringAfter(':').toInt()
                 val lies = opt.cards.count { it.rank != r }
@@ -357,7 +359,7 @@ class LiarsPokerGame(s: GameSetup) : TableGame(s) {
         val doubt = claim?.let { 1 - likelihood(it, seat, rng) } ?: 0.0
         if (claim != null && (!beats(top) || doubt > 0.55 + rng.nextDouble() * 0.3)) return options(seat).first()
         val pool = KINDS.indices.flatMap { all(it) }.take(60).shuffled(rng).take(14)
-        val pick = pool.maxByOrNull { likelihood(it, seat, rng) * 10 - it.kind * 0.4 + rng.nextDouble() * (11 - tier) * 0.2 }
+        val pick = pool.maxByOrNull { likelihood(it, seat, rng) * 10 - it.kind * 0.4 + rng.nextDouble() * 0.2 }
             ?: return options(seat).first()
         return Opt("KIND:${pick.kind}", Msg(KINDS[pick.kind])).takeIf { draftKind < 0 } ?: draftStep(seat, rng)
     }

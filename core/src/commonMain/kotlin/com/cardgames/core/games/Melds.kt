@@ -179,6 +179,7 @@ class MeldRules(
 
 /** Shared stock, discard and table of a rummy game. */
 abstract class RummyBase(s: GameSetup) : TableGame(s) {
+    override val collecting get() = true
     protected val stock = s.deck.toMutableList()
     protected val discard = mutableListOf<Card>()
     protected var drawn = false

@@ -93,6 +93,7 @@ import com.cardgames.app.ui.AdaptiveTableScreen
 import com.cardgames.app.ui.QrCodeView
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.games.AiSkill
 import com.cardgames.core.model.BotIdentityCatalog
 import com.cardgames.core.model.InviteLinkCodec
 import com.cardgames.core.model.PlayMode
@@ -286,6 +287,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
         val start = maxOf(screen.seats ?: preset.recommendedPlayers.minOrNull() ?: preset.minPlayers, firstGuestSeat)
         mutableStateOf(start.coerceIn(preset.minPlayers, preset.maxPlayers))
     }
+    var aiSkill by remember { mutableStateOf(WebPrefs.aiSkill) }
     val seats = remember { mutableStateListOf<LobbySeat>() }
     while (seats.size < seatCount) {
         val i = seats.size
@@ -366,7 +368,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                         app.profile = app.profile.copy(displayName = BotIdentityCatalog.sanitizeHumanName(me.name, "Player"))
                         WebPrefs.saveProfile(app.profile)
                     }
-                    startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) })
+                    startHub(app, screen.copy(ruleset = ruleset), seats.mapIndexed { i, s -> Triple(i, s, connections[i]) }, aiSkill)
                 }
             )
         }
@@ -403,6 +405,17 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
                 decreaseLabel = GameplayLocalization.ui("fewerPlayers", localeCode),
                 increaseLabel = GameplayLocalization.ui("morePlayers", localeCode)
             )
+            if (seats.any { it.isAi }) {
+                NumberStepper(
+                    label = GameplayLocalization.ui("aiSkillLabel", localeCode),
+                    value = aiSkill,
+                    range = AiSkill.LEVELS,
+                    onChange = { aiSkill = it; WebPrefs.aiSkill = it },
+                    decreaseLabel = GameplayLocalization.ui("aiEasier", localeCode),
+                    increaseLabel = GameplayLocalization.ui("aiHarder", localeCode),
+                    description = GameplayLocalization.ui("aiSkillHint", localeCode)
+                )
+            }
             seats.forEachIndexed { index, seat ->
                 SeatRosterRow(
                     seatIndex = index,
@@ -453,7 +466,7 @@ fun LobbyScreen(app: WebAppState, screen: WebScreen.Lobby, localeCode: String) {
     }
 }
 
-private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Triple<Int, LobbySeat, ConnectionKind?>>) {
+private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Triple<Int, LobbySeat, ConnectionKind?>>, aiSkill: Int) {
     val me = app.profile.publicKeyHex
     val built = seats.map { (i, s, kind) ->
         Seat(
@@ -461,6 +474,8 @@ private fun startHub(app: WebAppState, screen: WebScreen.Lobby, seats: List<Trip
             peerId = if (i == 0 && kind?.isLocal == true) me else "seat-$i",
             displayName = if (s.isAi) s.name else BotIdentityCatalog.sanitizeHumanName(s.name, "Player ${i + 1}"),
             isAi = s.isAi,
+            // Also for people's Seats: a Bot plays on there when somebody leaves.
+            aiDifficultyTier = aiSkill,
             aiRunnerPeerId = if (s.isAi) me else null,
             playChips = screen.ruleset.startingPlayChips
         )
