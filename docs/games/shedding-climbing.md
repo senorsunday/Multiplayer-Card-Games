@@ -825,7 +825,7 @@ Also known as Throwing Eggs, Guandan.
 
 **Wild Level-Rank Hearts & Bomb Hierarchy.** The two HEART cards of your current Level rank act as WILD CARDS to complete huge Bombs or Straight Flushes! Bomb order: 4-of-a-kind &lt; 5-of-a-kind &lt; 5-card Straight Flush &lt; 6+ of-a-kind &lt; 4-Joker 'Heavenly King'!
 
-> At Level 4, your two 4♥ cards substitute into 8♠-9♠-10♠-J♠-4♥ to form an explosive Straight-Flush Bomb!
+> At Level 4, one of your two 4♥ cards stands in for the missing Queen in 8♠-9♠-10♠-J♠ and forms an explosive Straight-Flush Bomb!
 
 **Scoring.** 1st+2nd finish jumps +3 levels; 1st+3rd jumps +2; 1st+4th jumps +1.
 
@@ -1430,7 +1430,7 @@ Also known as Makao, Polish Mau Mau.
 
 > Opponent drops K♥ (+5 cards!). You counter with K♠—deflecting +10 cards BACKWARD to the player who just attacked you!
 
-**War Kings (K♥ +5 / K♠ -5), Jack Demands & 'Makao!'.** 2=+2, 3=+3, K♥=+5 forward, K♠=+5 backward (all stackable on matching rank/suit!), 4=skip turn, Jack=demand any rank 5–10 for a full orbit, Ace=change suit!
+**War Kings (K♥ next +5 / K♠ previous +5), Jack Demands & 'Makao!'.** 2=+2, 3=+3, K♥=+5 forward, K♠=+5 backward (all stackable on matching rank/suit!), 4=skip turn, Jack=demand any rank 5–10 for a full orbit, Ace=change suit!
 
 > You drop J♣ and demand 'Sevens!'—every player around the table must play a 7 (or another Jack to override!) or draw 1 card!
 

@@ -1771,7 +1771,7 @@ object PokerVyingFamily : GameFamilyEngine {
             deckId = DeckSystemIds.FRENCH_52, minP = 2, maxP = 12, rec = setOf(4, 6, 8), region = "North America",
             houseRules = mapOf("holeCardsPerSeat" to "2", "ante" to "5"),
             objective = "Call the spread right and double up when the 3rd card falls between your two post cards!",
-            turnFlow = "Two posts are dealt face-up; raise up to 2× on narrow spreads (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3).",
+            turnFlow = "Two posts are dealt face-up; you may double your bet before the 3rd card falls (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3, 1:1 for wider ones).",
             scoring = "Consecutive posts push; matching posts pay 11:1 on a triple; landing outside loses the wager.",
             related = setOf("blackjack", "baccarat-punto-banco")
         ),

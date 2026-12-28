@@ -606,11 +606,11 @@ Lively 5-card Commerce cousin of Thirty-One: trade 1 card—or your ENTIRE 5-car
 
 **Your turn.** Deal 5 cards each + 5-card face-down Widow (dealer peeks/swaps first, flipping the Widow face-up!); each turn swap 1 card, swap ALL 5 cards, Pass, or Knock!
 
-> The open Widow holds A♥-K♥-8♣-5♦-2♠ and you hold Q♥-J♥-10♥-4♣-3♦! On consecutive turns you trade 4♣ for A♥ and 3♦ for K♥—locking in a Royal Flush and Knocking immediately!
+> The open Widow holds A♥-K♥-8♣-5♦-2♠ and you hold Q♥-J♥-10♥-4♣-3♦! On consecutive turns you trade 4♣ for A♥ and 3♦ for K♥—locking in a Royal Flush—and Knock on the turn after that!
 
 **Swap 1 Card, Swap ALL 5 Cards, or Knock for One Final Lap.** Once the 5-card Widow sits face-up, each turn choose one action: (1) Swap 1 card from hand with 1 Widow card, (2) Swap your ENTIRE 5-card hand with the Widow, (3) Pass, or (4) Knock to give every other seat 1 final turn before showdown!
 
-> Seat 2 swaps their whole hand for the Widow, leaving three Jacks face-up—you immediately scoop a Jack to complete Quads and Knock!
+> You hold three Jacks when Seat 2 swaps their whole hand for the Widow, leaving the fourth Jack face-up—you scoop it to complete Quads and Knock on your next turn!
 
 **Scoring.** Everyone gets 1 last turn after a Knock; highest 5-card Poker hand sweeps the Deal pot!
 
@@ -846,7 +846,7 @@ Also known as Poker Patience, Poker Solitaire, Poker Square.
 
 **Scoring.** Royal flush 100, straight flush 75, four of a kind 50, full house 25, flush 20, straight 15, three of a kind 10, two pairs 5, one pair 2. A house rule switches to the English values.
 
-> A flush, two pairs and three single pairs: 20, 10 and 6 make 36 points with the American values.
+> One line with a flush, two lines with two pairs and three lines with a single pair: 20, 10 and 6 make 36 points with the American values.
 
 **Tip.** Collect one suit in each row and equal ranks in the columns. Then most cards have a natural place.
 

@@ -278,7 +278,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Les cartes qui raflent tout (valets et 7♦) et les Basras à +10/+20",
+        "Les cartes qui raflent tout (valets et 7♦) et les Basras à 10 points",
         "Décompte et victoire",
         "Stratégie et entraînement"
       ]
@@ -390,7 +390,7 @@
       "summary": "Le grand classique des plis en équipes à 54 cartes, avec un chien de 6 cartes et des annonces Uptown (as fort), Downtown (as faible) et Sans atout.",
       "objective": "Gagnez l'enchère (de 4 à 7 plis), prenez le chien de 6 cartes, annoncez Uptown, Downtown ou Sans atout, et arrivez les premiers à +7 !",
       "turnFlow": "Grand Joker > Petit Joker > couleur d'atout ; les annonces à Sans atout comptent double.",
-      "scoringSummary": "Une annonce réussie rapporte ses points (×2 à Sans atout) ; une annonce chutée les fait perdre.",
+      "scoringSummary": "Une annonce réussie rapporte 1 point par pli au-delà de 6 ; une annonce chutée est déduite (×2 dans les deux cas à Sans atout).",
       "history": "Le Bid Whist est issu du Whist anglais classique, devenu aux États-Unis un jeu d'équipe vivant et expressif, avec un chien (kitty) de 6 cartes, des Jokers et des enchères « Uptown » (as fort) ou « Downtown » (as faible). C'est une véritable institution culturelle dans les clubs afro-américains, les universités historiquement noires (HBCU) et les réunions de famille de tout le pays.",
       "funFact": "Tout au long du XXe siècle, le Bid Whist a été un pilier des clubs afro-américains, des grandes réunions de famille et des campus des universités historiquement noires (HBCU).",
       "setupDetail": "Jeu de 54 cartes (avec Grand et Petit Joker), 12 cartes distribuées à chacun des 4 joueurs en 2 équipes, en laissant un chien (Kitty) de 6 cartes au centre.",
@@ -614,7 +614,7 @@
       "scoringSummary": "Canastra propre = +200, canastra sale = +100, sortir = +100, Morto non pris = -100.",
       "history": "Né en Uruguay et au Brésil dans les années 1940, le Buraco est un cousin simplifié de la Canasta qui mise autant sur les suites de même couleur que sur les brelans. Il a traversé l'Atlantique dans les années 1980 pour gagner l'Italie (sous le nom de Burraco), où il est devenu l'un des plus grands jeux de cartes de tournoi, avec sa propre fédération nationale (la FIBur).",
       "funFact": "Son originalité, c'est le « Morto » (« Pozzetto » en Italie) : deux réserves de 11 cartes face cachée. On ne peut pas gagner la donne avant d'avoir vidé sa première main, pris un Morto, formé une Canastra de 7 cartes, puis vidé aussi cette main-là !",
-      "setupDetail": "Double jeu de 108 cartes (avec 4 Jokers + 2 libres), 11 cartes distribuées à chacun de 2 ou 4 joueurs PLUS deux réserves secrètes « Morto » de 11 cartes sur la table !",
+      "setupDetail": "Double jeu de 108 cartes (avec 4 Jokers + les 2 comme jokers), 11 cartes distribuées à chacun de 2 ou 4 joueurs PLUS deux réserves secrètes « Morto » de 11 cartes sur la table !",
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Déroulement d'un tour",
@@ -713,7 +713,7 @@
       "summary": "Le petit chef-d'œuvre de Trinité et de Nouvelle-Angleterre, à 4 jeux (208 cartes !) et deux équipes de deux : CHAQUE joueur a sa PROPRE couleur d'atout et construit des Calypsos complètes de 13 cartes, du 2 à l'as !",
       "objective": "En 4 donnes de 52 cartes tirées d'un sabot géant de 208 cartes, capturez toutes les cartes (2–A) de VOTRE couleur d'atout pour compléter des Calypsos aux primes croissantes !",
       "turnFlow": "Chaque joueur possède l'une des 4 couleurs comme atout PERSONNEL (si plusieurs atouts s'affrontent, le plus fort gagne, et le PREMIER joué en cas d'égalité ; l'atout d'un joueur bat aussi les autres couleurs !).",
-      "scoringSummary": "1re Calypso = +500, 2e = +750, 3e = +1 000, 4e = +1 000, plus +20 par carte supplémentaire de votre couleur et +10 par pli gagné !",
+      "scoringSummary": "1re Calypso = +500, 2e = +750, 3e = +1 000, 4e = +1 000, plus +20 par carte d'une Calypso inachevée et +10 pour chaque autre carte gagnée !",
       "history": "Le Calypso a été inventé à Trinité en 1954 par R. W. Willis et défendu dans le monde entier par la star britannique du bridge Kenneth Konstam. C'est un jeu éblouissant à deux contre deux avec 4 jeux de cartes (208 cartes), où CHAQUE joueur a sa propre couleur d'atout, toujours la même !",
       "funFact": "Comme on mélange quatre jeux de 52 cartes identiques, les égalités sont constantes ; quand deux cartes de même rang et de même couleur tombent dans un pli, c'est la PREMIÈRE jouée qui l'emporte !",
       "setupDetail": "Quatre jeux de 52 cartes mélangés ensemble (208 cartes !) pour 4 joueurs en équipes 2 contre 2. Distribuez 13 cartes chacun (4 donnes par manche) ; CHAQUE joueur possède sa PROPRE couleur d'atout personnelle permanente !",
@@ -831,8 +831,8 @@
       "displayName": "Cassino",
       "summary": "Une variante très tactique du Casino à 52 cartes, où CHAQUE pique capturé rapporte +1 point (13 points de piques !), dans une course aux 61 points !",
       "objective": "Marquez vos points en cours de donne (comme au Cribbage !) et dépassez 61 le premier en chassant les 13 piques, le Grand et le Petit Casino !",
-      "turnFlow": "On prend et on construit comme au Casino ordinaire, mais chaque pique capturé rapporte aussitôt +1 (l'A♠ et le 2♠ comptent 2 points chacun !).",
-      "scoringSummary": "24 points de base par donne : 13 piques + Grand Casino (10♦ = 2) + Petit Casino (2♠ = 1 de plus) + 4 as + le plus de cartes (3) + les balayages !",
+      "turnFlow": "On prend et on construit comme au Casino ordinaire, mais chaque pique capturé rapporte aussitôt +1 (A♠, J♠ et 2♠ comptent 2 points chacun !).",
+      "scoringSummary": "24 points de base par donne : 13 piques + Grand Casino (10♦ = 2) + Petit Casino (2♠ = 1 de plus) + J♠ (1 de plus) + 4 as + le plus de cartes (3) + les balayages !",
       "history": "Le Spade Cassino transforme le Casino classique à 11 points en une course continue jusqu'à 61, comptée sur une planche de Cribbage : CHAQUE pique vaut 1 point (soit 13 points de piques !) et les points se marquent dès que la carte est prise.",
       "funFact": "Comme les points se marquent en cours de jeu, un joueur à 59 points peut gagner toute la partie en pleine donne, à l'instant où il ramasse le Grand Casino (10♦) !",
       "setupDetail": "Jeu de 52 cartes, 4 cartes distribuées par vague à chacun de 2 à 4 joueurs, avec 4 cartes de départ face visible sur la table.",
@@ -1444,7 +1444,7 @@
       "summary": "Le duel de plis et de combinaisons des clubs ukrainiens, appelé Deberts à Kharkiv et à Kyiv, Klabor à Odessa : 32 cartes, atouts Jass et Menel, suites Terz et Poltina, Bela, Posled (+10), et de lourdes pénalités, la « Morsure » et les 3 Bolts !",
       "objective": "Atteignez 301, 501 ou 1 001 points avant les autres, en évitant la redoutable « Morsure » de Kharkiv (toute la donne est perdue !) et la pénalité des 3 Bolts (-100) !",
       "turnFlow": "On distribue 6 cartes et on retourne une carte qui propose l'atout (2 tours d'annonces, puis on complète à 9 cartes à 2 joueurs ou à 8 à 4 joueurs) ; il est obligatoire de fournir, de couper et de surcouper. Annoncez Terz (suite de 3, +20), Poltina/Bertz (suite de 4, +50) et Bela (K+Q d'atout, +20) !",
-      "scoringSummary": "162 points de cartes (à l'atout J = 20, 9 = 14 ; A = 11, 10 = 10, K = 4, Q = 3, J = 2) + 10 pour le dernier pli (« Posled ») ; si celui qui a choisi l'atout ne dépasse pas le score du défenseur, c'est la « Morsure » (le défenseur marque TOUS les points !), et ne faire aucun pli vaut un « Bolt » (3 Bolts = -100) !",
+      "scoringSummary": "162 points de cartes (à l'atout J = 20, 9 = 14 ; A = 11, 10 = 10, K = 4, Q = 3, J = 2), dont 10 pour le dernier pli (« Posled ») ; si celui qui a choisi l'atout ne dépasse pas le score du défenseur, c'est la « Morsure » (le défenseur marque TOUS les points !), et ne faire aucun pli vaut un « Bolt » (3 Bolts = -100) !",
       "history": "Le Deberts (Деберць) à Kharkiv et à Kyiv, ou Klabor (Клабор) à Odessa et dans les ports ukrainiens de la mer Noire, est la version urbaine et bien vivante que l'Ukraine a donnée à la famille du Klaberjass et du Kalabrias. Depuis plus d'un siècle, on le retrouve dans les résidences universitaires de Kharkiv, les cours d'immeuble d'Odessa et les tournois des clubs ukrainiens.",
       "funFact": "Kharkiv passe pour la capitale officieuse du Deberts ukrainien : ses tournois ont leur propre étiquette, et l'on y marque les points à la craie ou au crayon avec des symboles géométriques particuliers, appelés « boulons » et « morsures » !",
       "setupDetail": "Jeu de 32 cartes (7–A) pour 2, 3 ou 4 joueurs (équipes 2 contre 2) : distribuez 6 cartes chacun + 1 carte candidate d'atout face visible. Après 2 tours d'enchères (« Jouer » ou « Passer »), complétez les mains à 9 cartes (à 2) ou 8 cartes (à 4) — avec annonces de tierce de 3 cartes (+20) et Poltina/Bertz de 4 cartes (+50) !",
@@ -1665,7 +1665,7 @@
       "summary": "Le grand jeu d'enchères d'Égypte et du monde arabe, à quatre avec 52 cartes : l'annonce « Dash » (aucun pli), un total d'annonces qui ne peut jamais faire 13, et des primes de risque !",
       "objective": "Gagnez l'enchère d'atout (4 plis ou plus, dans une couleur ou en Sans atout), faites exactement les plis annoncés au fil des 18 donnes et dépassez tous vos adversaires !",
       "turnFlow": "Le plus offrant choisit l'atout ; les autres annoncent un nombre exact de plis (le total des annonces NE PEUT PAS faire 13 : il y aura forcément trop ou trop peu de plis demandés !).",
-      "scoringSummary": "Votre annonce compte si vous la faites exactement ; le preneur, ceux qui ont annoncé autant que lui et le dernier annonceur en situation de risque touchent 10 à 40 de plus. Une annonce ratée coûte l'écart plus une amende. Le Dash vaut de 23 à 33, en gain ou en perte, et les annonces de huit ou plus comptent double.",
+      "scoringSummary": "Une annonce faite exactement rapporte sa valeur plus 10 ; le preneur, ceux qui ont annoncé autant que lui et le dernier annonceur en situation de risque touchent 20 à 40 au lieu de ces 10. Une annonce ratée coûte l'écart, et ces joueurs paient en plus une amende. Le Dash vaut de 23 à 33, en gain ou en perte, et les annonces de huit ou plus comptent double.",
       "history": "L'Estimation est le jeu de plis à 4 joueurs par excellence des universités et des cafés d'Égypte. Il associe des enchères pour l'atout, des prédictions de plis à respecter exactement, un total d'annonces qui ne doit jamais faire 13 et les « Dash » (0 pli) à gros enjeux !",
       "funFact": "La somme des annonces des quatre joueurs ne peut JAMAIS être égale à 13 : chaque donne est donc forcément soit une bataille « Over » (trop de plis annoncés), soit un piège « Under » (pas assez de plis annoncés) !",
       "setupDetail": "Jeu de 52 cartes, 13 cartes distribuées à chacun des 4 joueurs solo sur 18 donnes. Les joueurs enchérissent pour l'atout (minimum 4 plis, ou Sans-Atout), puis chacun prédit son nombre exact de plis !",
@@ -1808,7 +1808,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Les dames toujours jokers, et le rang visible qui suit la dernière dame !",
+        "Les dames sont jokers, et le rang visible qui suit la dernière dame !",
         "Décompte et victoire",
         "Stratégie et entraînement"
       ]
@@ -2420,7 +2420,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Enchères et atout",
-        "Fournir et couper",
+        "Tous les plis : la marche",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -2862,7 +2862,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Enchères et atout",
-        "Fournir et couper",
+        "Ceux qui n'ont rien pris encaissent",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -2879,7 +2879,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Déroulement d'un tour",
-        "Rois de guerre (K♥ +5 / K♠ -5), demandes du valet et « Makao ! »",
+        "Rois de guerre (K♥ +5 au suivant / K♠ +5 au précédent), demandes du valet et « Makao ! »",
         "Décompte et victoire",
         "Stratégie et entraînement"
       ]
@@ -3517,11 +3517,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Un classique de la déduction façon méthode scientifique, pour 3 à 6 joueurs : le donneur invente une loi secrète sur la suite des cartes, et les Scientifiques testent leurs hypothèses pour vider leur main !",
       "objective": "Devinez la loi secrète du donneur grâce à des essais bien choisis et videz votre main le premier !",
-      "turnFlow": "Jouez une carte sur la ligne principale : le donneur la déclare acceptée (elle y reste) ou refusée (elle part sur le côté, et vous piochez 1 carte de pénalité) ; déclarez-vous Prophète quand vous avez percé la loi !",
+      "turnFlow": "Jouez une carte sur la ligne principale : le donneur la déclare acceptée (elle y reste) ou refusée (elle part sur le côté, et vous piochez 2 cartes de pénalité) ; déclarez-vous Prophète quand vous avez percé la loi !",
       "scoringSummary": "Le premier Scientifique à vider sa main marque des points de prime ; le donneur marque le plus quand sa loi n'est ni trop facile ni impossible !",
       "history": "Inspiré du célèbre jeu de raisonnement inductif créé par Robert Abbott en 1956 (et présenté par Martin Gardner dans Scientific American en 1959 et en 1977), Pattern Prophet fait d'un simple jeu de 52 cartes un modèle ludique de la méthode scientifique !",
       "funFact": "Inspirés d'« Eleusis », le célèbre jeu de logique inductive créé par Robert Abbott en 1956 (que Martin Gardner a mis en lumière dans Scientific American !), les jeux de cartes à règle secrète sont devenus cultes chez les scientifiques et les mathématiciens.",
-      "setupDetail": "Jeu de 52 cartes pour 3 à 6 joueurs. Un joueur joue « Nature » (Donneur) et note secrètement une règle de suite (ex. « Alterner Rouge & Noir » ou « Même couleur OU rang supérieur »), distribue 12 cartes à chaque Scientifique et pose 1 carte de départ sur la ligne principale.",
+      "setupDetail": "Deux jeux de 52 cartes pour 3 à 6 joueurs. Un joueur joue « Nature » (Donneur) et note secrètement une règle de suite (ex. « Alterner Rouge & Noir » ou « Même couleur OU rang supérieur »), distribue 14 cartes à chaque Scientifique et pose 1 carte de départ sur la ligne principale.",
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Déroulement d'un tour",
@@ -3993,7 +3993,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Un classique des paris vif, pour 2 à 12 joueurs avec jetons : la 3e carte tombera-t-elle strictement entre vos deux bornes visibles ?",
       "objective": "Évaluez bien l'écart et doublez votre mise quand la 3e carte tombe entre vos deux bornes !",
-      "turnFlow": "On distribue deux bornes face visible ; relancez jusqu'à 2× sur les petits écarts (5:1 pour un écart de 1 carte, 4:1 pour 2, 2:1 pour 3).",
+      "turnFlow": "On distribue deux bornes face visible ; vous pouvez doubler votre mise avant la 3e carte (5:1 pour un écart de 1 carte, 4:1 pour 2, 2:1 pour 3, 1:1 au-delà).",
       "scoringSummary": "Si les bornes se suivent, la mise est rendue ; si elles sont identiques, un brelan paie 11:1 ; en dehors des bornes, la mise est perdue.",
       "history": "Aussi appelé Acey-Deucey, In-Between ou Yablon, le Red Dog a connu un immense succès comme jeu de groupe rapide à bord des navires de l'US Navy pendant la Seconde Guerre mondiale. Il est ensuite entré dans les casinos, avec des gains fixés selon l'écart entre les cartes.",
       "funFact": "Quand les deux bornes visibles ne sont séparées que par 1 rang (comme un 7 et un 9), tomber exactement sur le 8 entre les deux paie 5 contre 1 ; et si les deux bornes forment une paire, une troisième carte identique paie 11 contre 1 !",
@@ -4103,7 +4103,7 @@
       "tutorialStepTitles": [
         "Paquet et mise en place",
         "Enchères et atout",
-        "Fournir et couper",
+        "Tout prendre",
         "Décompte des points",
         "Conseils tactiques"
       ]
@@ -4332,7 +4332,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Une variante animée de la Scopa italienne à 40 cartes latines (« Asso Piglia Tutto », l'as prend tout), où n'importe quel as rafle toute la table !",
-      "objective": "Atteignez 11 points le premier avec les cartes, les deniers, le Settebello (7♦), la Primiera et les Scopas, en vous servant des as pour rafler la table !",
+      "objective": "Atteignez 11 points le premier avec les cartes, les deniers, le Settebello (7 de deniers), la Primiera et les Scopas, en vous servant des as pour rafler la table !",
       "turnFlow": "Prenez une carte de même rang ou une somme exacte ; un as rafle TOUTES les cartes de la table (sans compter comme Scopa, sauf s'il prend un autre as resté seul).",
       "scoringSummary": "1 point chacun pour le plus de cartes, le plus de deniers, le 7 de deniers et la Primiera, plus +1 par Scopa faite sans as.",
       "history": "La Scopa d'Assi, affectueusement surnommée « Asso Piglia Tutto » (« l'as prend tout »), est la variante la plus exubérante de la Scopa classique du XVIIIe siècle : chaque as y a le pouvoir spectaculaire de balayer toute la table d'un seul coup.",
@@ -4555,7 +4555,7 @@
       "summary": "Le jeu de plis à niveaux épique de Chine, à deux jeux (108 cartes) et deux équipes de deux, avec des paires, des Tracteurs (paires qui se suivent) et un rang d'atout qui change.",
       "objective": "Faites monter le niveau d'atout de votre équipe du 2 jusqu'à l'as en capturant les 5, les 10 et les rois.",
       "turnFlow": "Entamez avec des cartes seules, des paires ou des Tracteurs, ces paires qui se suivent ; les Jokers et le rang de niveau en cours sont toujours atouts.",
-      "scoringSummary": "5 = 5 points, 10/K = 10 points (200 en tout) ; avec 80 points ou plus, les attaquants prennent la donne et montent de niveau.",
+      "scoringSummary": "5 = 5 points, 10/K = 10 points (200 en tout) ; avec 80 points ou plus, les attaquants prennent la donne, et à partir de 120 ils montent aussi de niveau.",
       "history": "Le Sheng Ji (« monter de niveau », aussi appelé le Tracteur, Tuolaji, ou les 80 points, Bashi Fen) a connu un immense succès dans toute la Chine dans la seconde moitié du XXe siècle. Il a fait du Baifen, à un seul paquet, un jeu par équipes à deux paquets (108 cartes), où l'on peut entamer de plusieurs cartes à la fois avec un « tracteur ».",
       "funFact": "Le Sheng Ji, littéralement « monter de niveau » (ou « tracteur », Tuolaji, dans le nord de la Chine), a connu un immense succès chez les étudiants et les familles chinoises à la fin du XXe siècle.",
       "setupDetail": "Mélangez DEUX jeux de 54 cartes (108 cartes) pour 4 joueurs en 2 équipes. Distribuez 25 cartes chacun plus un chien de 8 cartes (« Di Pai »).",

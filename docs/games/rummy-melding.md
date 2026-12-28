@@ -161,7 +161,7 @@ Also known as Tunk, Knock Rummy 5 Card.
 
 **Avoid these mistakes:**
 
-- Dropping when somebody has not drawn a high card for several turns.
+- Dropping when a rival has thrown away high cards for several turns: their hand may be lower than yours.
 - Laying down a spread that lets others get rid of cards.
 
 <details>
@@ -332,7 +332,7 @@ Also known as Shanghai Rummy, Liverpool Rummy, Combination Rummy, Zioncheck, Pro
 
 **7 Escalating Round Contracts.** Every Deal raises the bar: Deal 1 = 2 Sets → Deal 2 = 1 Set + 1 Run → Deal 3 = 2 Runs → Deal 4 = 3 Sets → Deal 5 = 2 Sets + 1 Run → Deal 6 = 1 Set + 2 Runs → Deal 7 = 3 Runs!
 
-> On Deal 5 (2 Sets + 1 Run), you lay down 777 + QQQ + 4♠5♠6♠7♠, leaving just 1 card to discard and win!
+> On Deal 5 (2 Sets + 1 Run), you lay down 777 + QQQ + 4♠5♠6♠7♠, add a fourth Queen and 8♠ to them, and have just 1 card left to discard and win!
 
 **Scoring.** Cards left in hand score penalty points when a player goes out.
 
@@ -680,7 +680,7 @@ Also known as Michigan, Boodle, Newmarket, Stops Pot.
 
 > Going out against hands of 2, 3 and 4 cards brings 9 chips and the kitty.
 
-**Tip.** Lead suits in which you hold high Hearts' neighbours, so that the run comes back to you.
+**Tip.** Lead a suit in which you also hold the next cards, so that the run stays in your hand.
 
 **Avoid these mistakes:**
 
@@ -1309,9 +1309,9 @@ Nepal & North India's legendary 156-card triple-deck 21-card Rummy featuring dyn
 
 > You lay down THREE pure sequences (e.g., 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) to 'Go Seen!'—now you peek the Tiplu (say 8♦), revealing all 8♦s, 9♦s (Poplu), and 7♦s (Jhiplu) as wild Maal treasures!
 
-**Going 'Seen' (3 Pure Runs), Secret Tiplu Wildcards & Maal Treasures.** Until you meld 3 pure natural sequences (or 8 tunnels/dublee pairs), you are 'Unseen' and CANNOT see the Tiplu wildcard! Once Seen, Tiplu, Poplu (+1), Jhiplu (-1), and Alter cards act as wildcards and score massive Maal points!
+**Going 'Seen' (3 Pure Runs), Secret Tiplu Wildcards & Maal Treasures.** Until you meld 3 pure natural sequences (or show 7 dublees, pairs of identical cards), you are 'Unseen' and CANNOT see the Tiplu wildcard! Once Seen, Tiplu, Poplu (+1), Jhiplu (-1), and Alter cards act as wildcards and score massive Maal points!
 
-> You hold Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) together—a royal 'Marriage' worth 100 Maal points on top of finishing all 21 cards!
+> You hold Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) together—a royal 'Marriage' worth 10 Maal points on top of finishing all 21 cards!
 
 **Scoring.** Winner collects Maal points + 3/10-point game fees from Seen/Unseen opponents!
 
@@ -1492,7 +1492,7 @@ Also known as Cacheta, Pife, Pif Paf, Pontinho.
 **Avoid these mistakes:**
 
 - Forgetting which two cards are Wild from the current Deal's Vira indicator!
-- Trying to form a 4-card set + 5-card run without noticing all 9 cards must fit cleanly into valid 3+ melds.
+- Trying to go out with a 4-card set + 5-card run: the 9 cards must form three melds of 3!
 
 <details>
 <summary>House rules</summary>
@@ -1936,9 +1936,9 @@ Greece & Cyprus's cherished 108-card 2v2 Buraco classic featuring two 11-card 'B
 
 **Scoring.** Going out 100, a clean biriba 200, a mixed one 100 and a full thirteen-card run 500, all doubled in the Kozi suit. A side that never took its Biribaki loses 100. 3,050 points win.
 
-> Clean Biriba = +200 (+400 in Kózi suit!), Dirty Biriba = +100, 13-card Full Biriba = +500, Going Out = +100, plus melded card points!
+> Clean Biriba = +200, Dirty Biriba = +100, 13-card Full Biriba = +500 (all doubled in the Kózi suit!), Going Out = +100, plus melded card points!
 
-**Tip.** Prioritize keeping your Kózi-suit run 100% PURE (no wild 2s or Jokers!)—converting a +100 Dirty Biriba into a +400 Clean Kózi Biriba is a massive +300-point swing!
+**Tip.** Prioritize keeping your Kózi-suit run 100% PURE (no wild 2s or Jokers!)—a Clean Kózi Biriba is worth +400, a Dirty one only +200!
 
 **Avoid these mistakes:**
 

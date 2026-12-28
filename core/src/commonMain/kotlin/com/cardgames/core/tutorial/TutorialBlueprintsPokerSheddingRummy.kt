@@ -37,7 +37,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "You receive 4 more streets (3 face-up, 1 final 7th-Street down card) with betting after every card. Highest visible board leads each betting street!",
         signatureRuleTitle = "Exposed Up-Cards & Dead-Card Tracking",
         signatureRuleDetail = "With ZERO shared board cards, up to 4 of every player's 7 cards sit face-up on the table—letting attentive players deduce exact outs and hidden pairs!",
-        signatureExample = "You hold a Flush draw in Hearts, but three opponents already folded 5 visible Hearts on 3rd Street—your draw is nearly dead, so fold early!",
+        signatureExample = "You hold a Flush draw in Hearts, but by 4th Street your three opponents already show 5 Hearts among their up-cards—your draw is nearly dead, so fold early!",
         scoringExample = "Best 5-card Poker hand out of your 7 personal cards wins the pot.",
         strategyTip = "Start with 'live' cards—a concealed pair of Queens whose remaining two Queens haven't been seen in anyone's up-cards is gold.",
         commonMistakes = listOf("Ignoring folded players' visible up-cards when counting your outs.", "Chasing low pairs into a table full of visible Aces and Kings.")
@@ -56,7 +56,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "52-card pack for 2–12 players. Everyone posts an Ante ('Boot') and receives 3 face-down cards—don't peek immediately if you want to play Blind!",
         turnExample = "You bet 10 chips Blind; the next player looks at their cards ('Seen') and must pay AT LEAST double (20 chips) to stay in!",
         signatureRuleTitle = "Blind vs. Seen Betting & 3-Card Hand Order",
-        signatureRuleDetail = "Blind players bet half as much as Seen players and can request a 'Sideshow' compromise with the prior Seen player. Hand order: Trail (3-of-a-kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card!",
+        signatureRuleDetail = "Blind players bet half as much as Seen players. Once everybody left has looked at their cards, you may ask the player before you for a 'Sideshow', a private comparison. Hand order: Trail (3-of-a-kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card!",
         signatureExample = "A-2-3 is the 2nd-highest Sequence right behind A-K-Q—and beats K-Q-J!",
         scoringExample = "Last remaining player—or strongest 3-card hand at 2-player Showdown—sweeps the entire Boot pot.",
         strategyTip = "Playing the first 1–2 rounds Blind keeps your cost low and puts massive pressure on Seen players holding mediocre Pairs.",
@@ -174,7 +174,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "deuce-to-seven-triple-draw" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–6 players. Deal 5 private cards each; play 4 Fixed-Limit betting streets separated by 3 discard-and-draw rounds.",
-        turnExample = "You hold 7♠ 5♥ 4♣ 2♦ K♠. Discard K♠ on Draw 1 hoping for a 3 (offsuit!) or 8—never an Ace or 6!",
+        turnExample = "You hold 7♠ 5♥ 4♣ 2♦ K♠. Discard K♠ on Draw 1 hoping for a 3, a 6 or an 8—never an Ace or a card that pairs you!",
         signatureRuleTitle = "Aces Are HIGH & Straights/Flushes HURT!",
         signatureRuleDetail = "Exact opposite of regular Poker: the WORST high-hand wins! Aces are strictly 14 (high), and hitting 2-3-4-5-6 makes a disastrous Straight!",
         signatureExample = "7♠ 5♥ 4♣ 3♦ 2♠ ('Number One') is unbeatable! Even 8-6-5-3-2 crushes A-2-3-4-5 (which is only Ace-high here!).",
@@ -349,7 +349,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "Lead Singles, Pairs, Triples, Full Houses, 5-card Straights, Tube Pairs (33-44-55), or Steel Plates (777-888)!",
         signatureRuleTitle = "Wild Level-Rank Hearts & Bomb Hierarchy",
         signatureRuleDetail = "The two HEART cards of your current Level rank act as WILD CARDS to complete huge Bombs or Straight Flushes! Bomb order: 4-of-a-kind < 5-of-a-kind < 5-card Straight Flush < 6+ of-a-kind < 4-Joker 'Heavenly King'!",
-        signatureExample = "At Level 4, your two 4♥ cards substitute into 8♠-9♠-10♠-J♠-4♥ to form an explosive Straight-Flush Bomb!",
+        signatureExample = "At Level 4, one of your two 4♥ cards stands in for the missing Queen in 8♠-9♠-10♠-J♠ and forms an explosive Straight-Flush Bomb!",
         scoringExample = "Finishing 1st & 2nd jumps your team +3 levels; 1st & 3rd jumps +2; 1st & 4th jumps +1. Win at Level Ace to take the Match!",
         strategyTip = "Always use your two wild Level-Hearts to upgrade a 4-card Bomb into a 5-card Bomb or Straight Flush—never waste them as plain singles!",
         commonMistakes = listOf("Forgetting that ALL 8 cards of the current level rank outrank Aces (below only Jokers!).", "Playing selfishly instead of passing control to your Partner.")
@@ -424,7 +424,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureExample = "Your last two cards fit two spreads on the table: lay both off and you have no card left to throw. Tonk.",
         scoringExample = "Three opponents and a tonk: 2 stakes from each, 6 in all.",
         strategyTip = "Adding a card to a rival's spread delays their next drop. Use it when they look close.",
-        commonMistakes = listOf("Dropping when somebody has not drawn a high card for several turns.", "Laying down a spread that lets others get rid of cards.")
+        commonMistakes = listOf("Dropping when a rival has thrown away high cards for several turns: their hand may be lower than yours.", "Laying down a spread that lets others get rid of cards.")
     ),
     "canasta" to PresetTutorialBlueprint(
         setupDetail = "TWO 54-card packs combined (108 cards: 4 Jokers + 8 wild Twos!) dealt 11 cards each to 4 players in 2 teams.",
@@ -451,7 +451,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "Deal 1 requires 2 Sets of 3. Draw 1, lay down both Sets once ready, tack extra cards onto any table melds, and discard 1!",
         signatureRuleTitle = "7 Escalating Round Contracts",
         signatureRuleDetail = "Every Deal raises the bar: Deal 1 = 2 Sets → Deal 2 = 1 Set + 1 Run → Deal 3 = 2 Runs → Deal 4 = 3 Sets → Deal 5 = 2 Sets + 1 Run → Deal 6 = 1 Set + 2 Runs → Deal 7 = 3 Runs!",
-        signatureExample = "On Deal 5 (2 Sets + 1 Run), you lay down 777 + QQQ + 4♠5♠6♠7♠, leaving just 1 card to discard and win!",
+        signatureExample = "On Deal 5 (2 Sets + 1 Run), you lay down 777 + QQQ + 4♠5♠6♠7♠, add a fourth Queen and 8♠ to them, and have just 1 card left to discard and win!",
         scoringExample = "Winner scores 0; leftover cards add penalty points (Joker=25, A=15, 10 and Face=10, others=5). Lowest total after Deal 7 wins!",
         strategyTip = "Save Jokers specifically for the hardest late-Deal Runs (Deals 6 & 7) where missing a single middle card can stall your whole hand.",
         commonMistakes = listOf("Laying down melds piecemeal before completing the FULL round contract.", "Forgetting you cannot lay off onto other players' melds until you've laid down your own contract.")
@@ -513,7 +513,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleDetail = "The same cards serve three times. A hand full of low cards is hopeless in the poker round but may be out first in the runs, and pots nobody wins stay for the next Deal.",
         signatureExample = "You fold in the poker round with a pair of 3s and then win the kitty because you have no high cards stuck behind a stop.",
         scoringExample = "Going out against hands of 2, 3 and 4 cards brings 9 chips and the kitty.",
-        strategyTip = "Lead suits in which you hold high Hearts' neighbours, so that the run comes back to you.",
+        strategyTip = "Lead a suit in which you also hold the next cards, so that the run stays in your hand.",
         commonMistakes = listOf("Leading the same suit again after a stop: it has to be another one.", "Keeping a bad hand as dealer when nobody else can take the spare one.")
     ),
     "scala-40" to PresetTutorialBlueprint(
@@ -658,7 +658,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "island-stud" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–7 players vs. a Dealer hand. Post your Ante, receive 5 private cards, and inspect the Dealer's 1 face-up card.",
-        turnExample = "Dealer shows 7♦. You look down at Pair of Jacks (J♠-J♥-9♣-5♦-2♠)—Raise 2× immediately! Dealer flips A-K-8-4-3 (qualifies!) and your Jacks win both Ante and Raise!",
+        turnExample = "Dealer shows 7♦. You look down at Pair of Jacks (J♠-J♥-9♣-5♦-2♠)—Raise 2× immediately! Dealer flips A-K-8-7-4 (qualifies!) and your Jacks win both Ante and Raise!",
         signatureRuleTitle = "Single-Decision Fold/Raise 2× & Dealer Ace-King Qualification",
         signatureRuleDetail = "No drawing or bluffing: peek your 5 cards and either Fold (losing Ante) or Raise 2× Ante. Dealer MUST hold Ace-King or better to qualify—if Dealer doesn't qualify, Ante pays 1:1 and Raise pushes!",
         signatureExample = "You hit a Full House and Dealer qualifies with a Pair of 4s: Ante pays 1:1 AND your 2× Raise pays a juicy 7:1 bonus!",
@@ -709,7 +709,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     "macau-polish" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 5 cards each to 2–6 players; flip 1 non-action starter card face-up to begin the discard pile.",
         turnExample = "Opponent drops K♥ (+5 cards!). You counter with K♠—deflecting +10 cards BACKWARD to the player who just attacked you!",
-        signatureRuleTitle = "War Kings (K♥ +5 / K♠ -5), Jack Demands & 'Makao!'",
+        signatureRuleTitle = "War Kings (K♥ next +5 / K♠ previous +5), Jack Demands & 'Makao!'",
         signatureRuleDetail = "2=+2, 3=+3, K♥=+5 forward, K♠=+5 backward (all stackable on matching rank/suit!), 4=skip turn, Jack=demand any rank 5–10 for a full orbit, Ace=change suit!",
         signatureExample = "You drop J♣ and demand 'Sevens!'—every player around the table must play a 7 (or another Jack to override!) or draw 1 card!",
         scoringExample = "Shout 'Makao!' with 1 card left; first player to 0 cards wins the Deal (missed 'Makao!' costs +5 penalty cards!).",
@@ -758,7 +758,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "andar-bahar" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–10 players. Dealer flips 1 center target card ('Joker' / Middle Card) face-up, then everyone places Play-Chips wagers on Andar (Inside) or Bahar (Outside).",
-        turnExample = "Center card flips as 8♥. Players place chips on Andar or Bahar; Dealer deals alternating cards left and right—on the 9th card, 8♣ lands on Andar and every Andar bet wins!",
+        turnExample = "Center card flips as 8♥. Players place chips on Andar or Bahar; a red card starts with Bahar, and Dealer deals alternating cards left and right—on the 10th card, 8♣ lands on Andar and every Andar bet wins!",
         signatureRuleTitle = "Pure 50/50 Alternating Match Suspense (Andar vs. Bahar)",
         signatureRuleDetail = "No hand-ranking tables to memorize! Once wagers lock, cards flip alternating onto Andar and Bahar until ANY suit of the center card's rank appears—paying winners immediately!",
         signatureExample = "Center card is K♠ (black → Andar deals first!). Four cards deal quickly and K♦ hits Bahar—Bahar backers collect 1:1 payouts!",
@@ -820,8 +820,8 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "Triple 52-card pack (156 cards!) dealt 21 cards each to 2–5 players. One secret 'Tiplu' card is placed face-down—nobody can peek it until they 'Go Seen'!",
         turnExample = "You lay down THREE pure sequences (e.g., 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) to 'Go Seen!'—now you peek the Tiplu (say 8♦), revealing all 8♦s, 9♦s (Poplu), and 7♦s (Jhiplu) as wild Maal treasures!",
         signatureRuleTitle = "Going 'Seen' (3 Pure Runs), Secret Tiplu Wildcards & Maal Treasures",
-        signatureRuleDetail = "Until you meld 3 pure natural sequences (or 8 tunnels/dublee pairs), you are 'Unseen' and CANNOT see the Tiplu wildcard! Once Seen, Tiplu, Poplu (+1), Jhiplu (-1), and Alter cards act as wildcards and score massive Maal points!",
-        signatureExample = "You hold Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) together—a royal 'Marriage' worth 100 Maal points on top of finishing all 21 cards!",
+        signatureRuleDetail = "Until you meld 3 pure natural sequences (or show 7 dublees, pairs of identical cards), you are 'Unseen' and CANNOT see the Tiplu wildcard! Once Seen, Tiplu, Poplu (+1), Jhiplu (-1), and Alter cards act as wildcards and score massive Maal points!",
+        signatureExample = "You hold Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) together—a royal 'Marriage' worth 10 Maal points on top of finishing all 21 cards!",
         scoringExample = "Winner collects everyone's Maal differential PLUS 3 points from each Seen rival and 10 points from every Unseen rival!",
         strategyTip = "Race to form 3 pure sequences FIRST so you unlock the Tiplu wildcard early—staying Unseen while a rival finishes costs a painful 10-point fee AND hides your Maal cards!",
         commonMistakes = listOf("Using a wildcard inside your first 3 opening sequences (they MUST be 100% pure natural same-suit runs!).", "Forgetting to check for 'Tunnela' (3 identical cards of exact same rank AND suit across the 3 decks!).")
@@ -854,7 +854,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureExample = "On Turn 4 you draw the 7♠ you needed, complete your 3rd trio, and call 'Bati!'—every other seat loses 1 life token!",
         scoringExample = "Every non-winner loses 1 life token (last player with life tokens remaining wins the pot!).",
         strategyTip = "Because Deals end in 3–6 turns, grab ANY helpful discard immediately and never split a completed 3-card meld unless it wins on that exact turn!",
-        commonMistakes = listOf("Forgetting which two cards are Wild from the current Deal's Vira indicator!", "Trying to form a 4-card set + 5-card run without noticing all 9 cards must fit cleanly into valid 3+ melds.")
+        commonMistakes = listOf("Forgetting which two cards are Wild from the current Deal's Vira indicator!", "Trying to go out with a 4-card set + 5-card run: the 9 cards must form three melds of 3!")
     ),
     "manila-holdem" to PresetTutorialBlueprint(
         setupDetail = "32-card stripped deck (7, 8, 9, 10, J, Q, K, A only!) for 2–8 players. Deal 2 private hole cards each + 1 face-up center card!",
@@ -881,7 +881,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "After passing 3 left, passing 2 left, and passing 1 left, you hold a hidden Full House! You bury 2 junk cards, order your 5 cards so the pair flips first, and slow-play opponents across 4 betting streets!",
         signatureRuleTitle = "Pass 3 → Pass 2 → Pass 1 & Roll-Your-Own Card Reveals!",
         signatureRuleDetail = "Bet, pass 3 unwanted cards left; bet, pass 2 left; bet, pass 1 left; discard 2 down to 5 cards! Then lock your 5 cards' reveal order—flipping 1 card face-up per betting round until showdown!",
-        signatureExample = "You reveal K♠, then Q♠, then J♠—looking like a Flush draw—before flipping K♥ and K♦ on Streets 4 & 5 for a crushing Full House!",
+        signatureExample = "You reveal K♠, then Q♠—looking like a Flush draw—before flipping Q♥, K♥ and K♦ for a crushing Full House!",
         scoringExample = "Best 5-card Poker hand (or High-Low split by house rule!) wins the massive multi-street pot!",
         strategyTip = "NEVER pass 3 cards of the same suit or connected ranks to your left neighbor—break up potential Flushes and Straights in the cards you pass!",
         commonMistakes = listOf("Passing three matching Hearts left and handing your neighbor an effortless Flush!", "Showing your strongest pair on Flip #1 and scaring every opponent into folding immediately.")
@@ -958,7 +958,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     ),
     "sviten-special" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–6 players. Deal 5 private hole cards each, bet Pre-Flop, then flip a 3-card Flop followed by a post-flop Draw round!",
-        turnExample = "You hold K♠-K♥-Q♠-J♠-9♦ on a Q♥-10♠-2♣ Flop. You keep K-K-Q-J and draw 1 card—the dealer flips it FACE UP as A♠! You accept A♠, locking in BOTH a Pair-of-Kings/Ace-high Draw hand AND a nut Royal/Flush Omaha draw!",
+        turnExample = "You hold K♠-K♥-Q♠-J♠-9♦ on a Q♥-10♠-2♣ Flop. You keep K-K-Q-J and draw 1 card—the dealer flips it FACE UP as A♠! You accept A♠, locking in BOTH a Pair of Kings with an Ace for the Draw half AND a draw to the highest Straight for the Omaha half!",
         signatureRuleTitle = "5-Card Draw + 5-Card Omaha Split Pot & Face-Up Single-Card Draw!",
         signatureRuleDetail = "After Flop betting, each player discards 0–5 hole cards and draws replacements (if drawing exactly 1 card, it's dealt FACE UP—keep it or decline it for a blind card!). After Turn & River, the pot splits 50/50: Half to Best 5-Card Draw hand (hole cards ONLY!), Half to Best Omaha hand (EXACTLY 2 hole + 3 board cards!).",
         signatureExample = "Your 5 hole cards make a pat Flush (winning the Draw half) while two of those cards pair the River for a Full House (winning the Omaha half—TOTAL SCOOP!)!",
@@ -969,12 +969,12 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
     "follow-the-queen" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–7 players, dealt classic 7-Card Stud style: 2 face-down + 1 face-up on 3rd Street, then 3 more face-up streets and 1 final face-down River card!",
         turnExample = "On 4th Street, Seat 2 catches Q♥ and Seat 3 receives 6♣ right after—instantly making Queens AND 6s WILD! On 6th Street, Seat 4 catches Q♠ followed by J♦—now 6s lose their magic and Jacks take over as wild!",
-        signatureRuleTitle = "Queens Are Always Wild — Plus Whatever Face-Up Rank Follows the Latest Queen!",
-        signatureRuleDetail = "Every Queen is always wild. Whenever ANY face-up Queen is dealt, the VERY NEXT face-up card dealt sets the table's active second wild rank! Every subsequent face-up Queen overwrites the previous wild rank immediately!",
-        signatureExample = "Holding a pair of Jacks in the hole, a late 6th-Street Queen followed by a Jack suddenly gives you FOUR wild Jacks and a monster Five-of-a-Kind!",
+        signatureRuleTitle = "Queens Are Wild — Plus Whatever Face-Up Rank Follows the Latest Queen!",
+        signatureRuleDetail = "Queens are wild. Whenever ANY face-up Queen is dealt, the VERY NEXT face-up card dealt sets the table's active second wild rank! Every subsequent face-up Queen overwrites the previous wild rank immediately, and a Queen that comes last of all switches every wild card off!",
+        signatureExample = "You hold a pair of Jacks in the hole when a late 6th-Street Queen is followed by a Jack, dealt to you: suddenly you have THREE wild Jacks, and with any pair a monster Five-of-a-Kind!",
         scoringExample = "Standard Poker showdown (including Five-of-a-Kind above Straight Flush!) sweeps the pot!",
         strategyTip = "Never fall completely in love with a temporary wild rank on 4th Street—if 3 Queens are still unseen in the deck, another Queen can flip the whole board on 5th or 6th Street!",
-        commonMistakes = listOf("Thinking a Queen dealt face-DOWN changes the wild card (ONLY face-up Queens shift the wild rank!).", "Forgetting that if the very last face-up card of the Deal is a Queen, ONLY Queens are wild!")
+        commonMistakes = listOf("Thinking a Queen dealt face-DOWN changes the wild card (ONLY face-up Queens shift the wild rank!).", "Forgetting that if the very last face-up card of the Deal is a Queen, NOTHING is wild, not even the Queens!")
     ),
     "baseball-poker" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–7 players, dealt classic 7-Card Stud style (2 down, 4 up, 1 down) with two permanent wild ranks: 3s ('3 strikes') and 9s ('9 innings')!",
@@ -991,7 +991,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "The Cross reveals A♥ (North), K♦ (West), Q♥ (Center), 10♥ (East), 7♥ (South). You pair your J♥-9♥ with the Horizontal row (K♦-Q♥-10♥) for a clean Straight—or use Vertical (A♥-Q♥-7♥) for an Ace-high Flush!",
         signatureRuleTitle = "Pick Horizontal OR Vertical Cross Line (Sharing the Center Pivot!)",
         signatureRuleDetail = "Reveal the 4 outer arms across betting rounds and flip the Center pivot card last! At showdown, build your best 5-card hand using your hole cards plus EITHER the 3-card Horizontal row OR the 3-card Vertical column—never mixing both!",
-        signatureExample = "Everyone chases the Vertical Flush, but when the Center flips 8♣ it pairs your pocket 8s along the Horizontal line for surprise Quads!",
+        signatureExample = "Everyone chases the Vertical Flush, but when the Center flips 8♣ it joins your pocket 8s and the 8 already on the Horizontal line for surprise Quads!",
         scoringExample = "Highest legal 5-card Poker hand using one cross line sweeps the pot!",
         strategyTip = "Hold hands that connect with BOTH the Horizontal and Vertical arms—so no matter what the Center pivot flips on the River, you've got live outs on two fronts!",
         commonMistakes = listOf("Trying to combine the North card and East card in the same hand (you MUST stay strictly on EITHER the Horizontal row OR the Vertical column!).", "Over-betting before the Center card flips—that single pivot transforms both lines at once!")
@@ -1062,8 +1062,8 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleTitle = "11-Card 'Biribakia' Reserves & Double-Value 'Kózi' Bonus Suit Biribas!",
         signatureRuleDetail = "Draw 1 from Stock OR scoop the ENTIRE discard pile! Empty your first 11 cards to claim your team's 11-card Biribaki reserve. To close the Deal, your team MUST have picked up a Biribaki AND completed at least one 7+ card Biriba!",
         signatureExample = "You stretch your 7-card Biriba all the way from A♣ to K♣ (13 cards!) for a legendary +500 Full Biriba and close out the 3,050-point Match!",
-        scoringExample = "Clean Biriba = +200 (+400 in Kózi suit!), Dirty Biriba = +100, 13-card Full Biriba = +500, Going Out = +100, plus melded card points!",
-        strategyTip = "Prioritize keeping your Kózi-suit run 100% PURE (no wild 2s or Jokers!)—converting a +100 Dirty Biriba into a +400 Clean Kózi Biriba is a massive +300-point swing!",
+        scoringExample = "Clean Biriba = +200, Dirty Biriba = +100, 13-card Full Biriba = +500 (all doubled in the Kózi suit!), Going Out = +100, plus melded card points!",
+        strategyTip = "Prioritize keeping your Kózi-suit run 100% PURE (no wild 2s or Jokers!)—a Clean Kózi Biriba is worth +400, a Dirty one only +200!",
         commonMistakes = listOf("Trying to end the Deal before claiming a Biribaki and finishing at least one 7-card Biriba!", "Putting a wild 2 into your Kózi-suit sequence when you're only 1 natural card away from a +400 Clean Kózi Biriba!")
     ),
     "le-truc" to PresetTutorialBlueprint(

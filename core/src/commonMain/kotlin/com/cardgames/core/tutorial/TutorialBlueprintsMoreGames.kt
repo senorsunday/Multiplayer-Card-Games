@@ -38,7 +38,7 @@ internal fun moreGamesTutorialBlueprints(): Map<String, PresetTutorialBlueprint>
         signatureRuleTitle = "Placed Is Placed",
         signatureRuleDetail = "A card can never be moved again, and every card belongs to one row and one column at the same time.",
         signatureExample = "Four Hearts stand in a row. The fifth place waits for a Heart, but the column needs an Eight. The 8 of Hearts would be perfect.",
-        scoringExample = "A flush, two pairs and three single pairs: 20, 10 and 6 make 36 points with the American values.",
+        scoringExample = "One line with a flush, two lines with two pairs and three lines with a single pair: 20, 10 and 6 make 36 points with the American values.",
         strategyTip = "Collect one suit in each row and equal ranks in the columns. Then most cards have a natural place.",
         commonMistakes = listOf("Spreading cards evenly over the square and ending with ten half-finished hands.", "Waiting for one perfect card in too many places.")
     ),
@@ -159,7 +159,7 @@ internal fun moreGamesTutorialBlueprints(): Map<String, PresetTutorialBlueprint>
         signatureRuleDetail = "Matching the card just played by the player before you is a porrazo. If the next player has that rank too, they strike back: your points are gone and theirs count triple.",
         signatureExample = "You hit a King for 4 points. Your opponent plays the third King: you lose the 4 and they get 12.",
         scoringExample = "You clear the table with a Queen for 3 and win 30 cards against 22: 8 more points.",
-        strategyTip = "Play a card of which two have already gone. Nobody can strike it.",
+        strategyTip = "Play a card of which the other three have already gone. Nobody can strike it.",
         commonMistakes = listOf("Laying down a rank you have never seen while your opponent still has three cards.", "Passing up an Ace on an empty table: as the first card it scores a point.")
     ),
     "kitti" to PresetTutorialBlueprint(
@@ -168,7 +168,7 @@ internal fun moreGamesTutorialBlueprints(): Map<String, PresetTutorialBlueprint>
         signatureRuleTitle = "Two Out of Three",
         signatureRuleDetail = "Only the number of sets won counts. The winner of two sets takes the deal, and if three players win one each, nobody does.",
         signatureExample = "You lost the first set. Your second beats everybody, so the third decides the whole deal.",
-        scoringExample = "The last two deals were undecided, so this one is worth 3. You win all three sets: 6 points.",
+        scoringExample = "The last two deals were undecided, so this one is worth 3. You win all three sets, which doubles it: 6 points.",
         strategyTip = "Two good sets are better than one great one. Break up a straight flush if it leaves you with nothing else.",
         commonMistakes = listOf("Putting all strength into the first set.", "Overlooking a run of Ace, 2 and 3, the second-best run.")
     ),

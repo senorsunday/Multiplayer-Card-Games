@@ -63,7 +63,7 @@
       "scoringExample": "Du holst 28 der 52 Karten, zwei Asse und eine Basra: 30 + 2 + 10 = 42 Punkte.",
       "strategyTip": "Ist der Tisch leer, leg eine Dame oder einen König ab oder einen Rang, den du noch einmal auf der Hand hast – schenk dem Gegner nie eine leichte Basra per Summe!",
       "commonMistakes": [
-        "Vergessen, dass die Karo-7 genauso wirkt wie ein Bube!",
+        "Vergessen, dass die Karo-7 den Tisch genauso abräumt wie ein Bube – und sogar eine Basra bringen kann, was ein Bube nicht kann!",
         "Einen Buben für 1 einzelne Tischkarte verschwenden, statt ihn für einen Stapel von 6 Karten aufzuheben."
       ]
     },
@@ -204,7 +204,7 @@
       "signatureRuleDetail": "Jede Karte, die du in die Mitte legst, bringt +1 Punkt; jede Karte, die am Ende noch in deinem Blitzstapel mit 10 Karten liegt, -2 Punkte!",
       "signatureExample": "Du legst in zwei Sekunden Smaragd 1 → 2 → 3 direkt aus deinem Blitzstapel und rufst BLITZ!",
       "scoringExample": "Wer über mehrere schnelle Runden zuerst 75 Punkte erreicht, gewinnt!",
-      "strategyTip": "Räum immer zuerst deine 3 Post-Karten aus dem Blitzstapel weg, damit er schnell gegen null geht!",
+      "strategyTip": "Spiel zuerst deine 3 Post-Karten: Jeder leere Platz wird aus deinem Blitzstapel aufgefüllt, und so geht der Stapel schnell gegen null!",
       "commonMistakes": [
         "Gleiche Zahlen aufeinanderlegen, statt in DERSELBEN Farbe aufsteigend von 1→10.",
         "Vergessen, auf BLITZ zu tippen, sobald dein 10-Karten-Stapel leer ist!"
@@ -279,7 +279,7 @@
     "royal-courier": {
       "turnExample": "Zieh 1 Karte (jetzt hast du 2), spiel 1 davon offen und nutz ihren Effekt (z. B. rät der Kundschafter, Nr. 1, die Karte eines Gegners!), und behalt 1!",
       "signatureRuleDetail": "1 Kundschafter (5×): eine Karte raten (nicht die 1), bei einem Treffer scheidet der Gegner aus; 2 Seherin: eine Hand ansehen; 3 Duellant: Hände vergleichen; 4 Schild: 1 Zug lang geschützt; 5 Gesandter: Abwurf erzwingen; 6 Regent: Hände tauschen; 7 Kanzler: muss gespielt werden, wenn du auch 5/6 hast; 8 Krone: höchste Karte, wer sie abwirft, scheidet aus!",
-      "signatureExample": "Du hast Kanzler (7) + Regent (6) – du MUSST den Kanzler spielen und verrätst aufmerksamen Gegnern damit, dass du eine 5, 6 oder 8 hältst!",
+      "signatureExample": "Du hast Kanzler (7) + Regent (6) – du MUSST den Kanzler spielen und verrätst aufmerksamen Gegnern damit, dass du eine 5 oder 6 hältst!",
       "scoringExample": "Wer als Letzter noch im Spiel ist – oder die höchste Karte hat, wenn das Deck leer ist –, bekommt 1 Siegel. Wer zuerst 4 Siegel hat, gewinnt (5 zu dritt, 7 zu zweit)!",
       "strategyTip": "Merk dir genau, welche der 16 Karten schon weg sind – bei den letzten 3 Karten kannst du oft exakt erschließen, was dein Gegner verdeckt hält!",
       "commonMistakes": [
@@ -488,7 +488,7 @@
     "russian-bank-crapette": {
       "turnExample": "Leg Asse auf die Grundstapel in der Mitte, bau absteigende Reihen in wechselnder Kartenfarbe und lad Karten derselben Farbe mit ±1 direkt auf der Ablage oder Reserve deines GEGNERS ab!",
       "signatureRuleDetail": "Das Besondere: Du darfst eigene Karten AUF die offene Reserve oder Ablage deines Gegners legen (±1, gleiche Farbe) und ihn so ausbremsen! Übersiehst du einen Pflichtzug auf die Grundstapel, ruft er „CRAPETTE!“, und dein Zug ist zu Ende!",
-      "signatureExample": "Die Reserve des Gegners zeigt 8♥; du legst 9♥ und 7♥ direkt aus der Hand darauf – seine 8♥ ist blockiert, und du bist 2 Karten los!",
+      "signatureExample": "Die Reserve des Gegners zeigt 8♥; du legst 9♥ und dann 10♥ aus deiner Reserve und vom Tableau darauf – seine 8♥ ist blockiert, und du bist 2 Karten los!",
       "scoringExample": "Wer zuerst Reserve, Stapel und Ablage leer hat, gewinnt (30 Bonuspunkte + 2 pro Karte in der gegnerischen Reserve + 1 pro Karte in Stapel und Ablage).",
       "strategyTip": "Prüf immer ALLE 8 Grundstapel in der Mitte, BEVOR du etwas in der Auslage bewegst – sonst erwischt dich dein Gegner mit „Crapette!“",
       "commonMistakes": [
@@ -563,9 +563,9 @@
       ]
     },
     "scopa-d-assi": {
-      "turnExample": "Auf dem Tisch liegen 7♦, 5♦, 3♣ und 9♠. Spiel ein beliebiges Ass – „Asso Piglia Tutto!“ – und nimm ALLE VIER Karten auf einmal!",
+      "turnExample": "Auf dem Tisch liegen die 7 und die 5 der Münzen, die 3 der Kelche und der Ritter der Schwerter. Spiel ein beliebiges Ass – „Asso Piglia Tutto!“ – und nimm ALLE VIER Karten auf einmal!",
       "signatureRuleDetail": "Für 2 bis König gelten die normalen Scopa-Regeln mit Rang und Summe, aber ein Ass nimmt automatisch alle Karten vom Tisch (eine Scopa zählt das NUR, wenn dort ein einzelnes anderes Ass lag)!",
-      "signatureExample": "Du räumst 7♦ + 6♦ + 4♣ mit einem Ass ab: So sicherst du dir auf einmal das Settebello (+1), viele Münzen für die Mehrheit (+1) und Karten für die Mehrheit (+1)!",
+      "signatureExample": "Du räumst die 7 und die 6 der Münzen und die 4 der Kelche mit einem Ass ab: So sicherst du dir auf einmal das Settebello (+1), viele Münzen für die Mehrheit (+1) und Karten für die Mehrheit (+1)!",
       "scoringExample": "Jede Runde bringt je 1 Punkt für meiste Karten, meiste Münzen, Münz-7 (Settebello) und Primiera, dazu +1 pro Scopa ohne Ass; wer zuerst 11 hat, gewinnt!",
       "strategyTip": "Verschwende kein Ass für 1 einzelne Tischkarte – warte, bis 3–4 Karten (vor allem Münzen und 7en!) daliegen, oder heb dir ein Ass auf, um am Ende noch einmal abzuräumen!",
       "commonMistakes": [
@@ -674,9 +674,9 @@
     },
     "cassino-build": {
       "turnExample": "Du fängst in einem Zug 10♦ (Großes Casino = +2), A♠ (+2: Ass + Pik!) und 5♠ (+1 für Pik!) – das sind sofort +5 Punkte auf dem Weg zu 61!",
-      "signatureRuleDetail": "Anders als beim normalen Casino mit 11 Punkten bringt JEDES gefangene Pik sofort +1 Punkt. A♠ und 2♠ (Kleines Casino) zählen also je 2 Punkte, und du kannst die Partie mitten in der Runde gewinnen, sobald du 61 erreichst!",
+      "signatureRuleDetail": "Anders als beim normalen Casino mit 11 Punkten bringt JEDES gefangene Pik sofort +1 Punkt. A♠, J♠ und 2♠ (Kleines Casino) zählen sogar je 2 Punkte, und du kannst die Partie mitten in der Runde gewinnen, sobald du 61 erreichst!",
       "signatureExample": "Bei 58 Punkten fängst du 2♠ (+2) und 8♠ (+1) → 61 Punkte! Du gewinnst die Partie auf der Stelle, die Runde wird gar nicht mehr zu Ende gespielt!",
-      "scoringExample": "24 Grundpunkte pro Runde: 13 Pik + 4 Asse + Großes Casino (2) + Kleines Casino (1 extra) + meiste Karten (3) + leer geräumte Tische (je +1)!",
+      "scoringExample": "24 Grundpunkte pro Runde: 13 Pik + 4 Asse + Großes Casino (2) + Kleines Casino (1 extra) + Pik-Bube (1 extra) + meiste Karten (3) + leer geräumte Tische (je +1)!",
       "strategyTip": "Leg nie ein Pik auf dem Tisch ab, wenn du etwas anderes hast – jedes verschenkte Pik ist ein sicherer Punkt für den Gegner!",
       "commonMistakes": [
         "Niedrige Pik (wie 3♠ oder 4♠) ablegen, weil du sie für wertlos hältst – JEDES Pik ist einen ganzen Punkt wert!",
@@ -719,7 +719,7 @@
     "beggar-my-neighbor": {
       "turnExample": "Du deckst Q♠ auf! Dein Gegner muss 2 Tributkarten zahlen: Er deckt 6♣ auf, dann K♦ – STOPP! Sein König verlangt jetzt 3 Karten Tribut von DIR!",
       "signatureRuleDetail": "Deckt zügig eure obersten Karten auf den Stapel in der Mitte auf. Jedes Bild und jedes Ass verlangt Tribut vom nächsten Spieler (B = 1, D = 2, K = 3, A = 4). Deckt er nur Zahlenkarten auf, nimmst du den ganzen Stapel; deckt er selbst eine TRIBUTKARTE auf, musst du zahlen!",
-      "signatureExample": "Dein Gegner deckt A♥ auf (4 Tribut!). Du deckst 9♠, 4♦, 2♣ und mit der allerletzten Chance J♣ auf – das Blatt wendet sich, und du gewinnst den ganzen Stapel mit 14 Karten!",
+      "signatureExample": "Dein Gegner deckt A♥ auf (4 Tribut!). Du deckst 9♠, 4♦, 2♣ und mit der allerletzten Chance J♣ auf – das Blatt wendet sich! Jetzt schuldet dein Gegner 1 Karte, und ist es eine Zahlenkarte, gehört der ganze Stapel dir!",
       "scoringExample": "Gewonnene Karten kommen unter deinen Stapel; wer am Ende alle 52 Karten hat, gewinnt!",
       "strategyTip": "Spielt ihr zu zweit am geteilten Tisch, deckt in ruhigem Takt auf und merk dir, wie viele Asse und Könige im Stapel stecken – ein Tributkampf um 20 Karten kann das ganze Duell drehen!",
       "commonMistakes": [
@@ -739,8 +739,8 @@
       ]
     },
     "pattern-prophet": {
-      "turnExample": "Die Hauptreihe zeigt 4♥ → 7♠ → 9♦. Du testest 3♣: Die Natur sagt ANGENOMMEN (sie bleibt in der Hauptreihe!). Der Nächste testet 8♦: ABGELEHNT (Nebenreihe + 1 Strafkarte ziehen!).",
-      "signatureRuleDetail": "Jede angenommene Karte macht deine Hand kleiner; jede abgelehnte bleibt als Hinweis offen in der Nebenreihe liegen und kostet dich +1 Karte! Hast du das geheime Gesetz geknackt, ruf dich zum Propheten aus und leite den Rest der Runde!",
+      "turnExample": "Die Hauptreihe zeigt 4♥ → 7♠ → 9♦. Du testest 8♦: Die Natur sagt ABGELEHNT (Nebenreihe + 2 Strafkarten ziehen!). Der Nächste testet 3♣: ANGENOMMEN (sie bleibt in der Hauptreihe!).",
+      "signatureRuleDetail": "Jede angenommene Karte macht deine Hand kleiner; jede abgelehnte bleibt als Hinweis offen in der Nebenreihe liegen und kostet dich 2 Karten! Hast du das geheime Gesetz geknackt, ruf dich zum Propheten aus und leite den Rest der Runde!",
       "signatureExample": "Aus der angenommenen Hauptreihe (4♥→7♠→9♦→3♣) und der abgelehnten Karte (8♦ nach 9♦) schließt du auf „Abwechselnd Rot & Schwarz!“ und spielst deine Hand ohne einen einzigen Fehler leer!",
       "scoringExample": "Forscher punkten nach möglichst wenigen Restkarten (dazu Bonus für den Ersten ohne Karten und für einen richtigen Propheten); die Natur punktet am besten, wenn mindestens ein Forscher das Gesetz knackt, aber nicht alle sofort!",
       "strategyTip": "Spiel nicht nur sichere Karten – mach früh ein gezieltes Gegenexperiment, um falsche Vermutungen schnell auszuschließen!",
@@ -776,9 +776,9 @@
       "signatureRuleDetail": "Jeder König besetzt einen Platz in der Mitte und beendet den Zug. Erscheint der vierte, ist die Runde sofort vorbei, egal wie viele Karten noch verdeckt liegen.",
       "signatureExample": "Drei Könige sind draußen, und du deckst eine lange Kette von neun Karten auf. Die zehnte ist der letzte König: Du behältst neun Punkte, und die Runde ist zu Ende.",
       "scoringExample": "Sieben Karten und darunter die vierte 9: 7 + 5 = 12 Punkte.",
-      "strategyTip": "Beginn bei Stunden, von denen schon drei Karten offen liegen: Dort ist die Chance auf den Bonus am größten.",
+      "strategyTip": "Beginn bei der Stunde mit den meisten verdeckten Karten: Eine Kette endet, wenn sie zu einer Stunde kommt, die keine mehr hat.",
       "commonMistakes": [
-        "Ohne Not in der Mitte beginnen: Ein König kommt am ehesten dort, wo noch nichts aufgedeckt ist.",
+        "Auf eine lange Kette zählen: Jeder König beendet deinen Zug, nicht erst der vierte.",
         "Bei einer Stunde mit nur einer verdeckten Karte beginnen, denn dort kann die Kette schnell enden."
       ]
     },
@@ -838,7 +838,7 @@
       ]
     },
     "satte-pe-satta": {
-      "turnExample": "7♥ liegt! Der Nächste eröffnet mit 7♠ oder legt 6♥ oder 8♥ an Herz an. Du hast 9♥ und K♥ – spiel 8♥ sofort, damit der Weg für deine Herzen frei wird, bevor die Gegner dich einsperren!",
+      "turnExample": "7♥ liegt! Der Nächste eröffnet mit 7♠ oder legt 6♥ oder 8♥ an Herz an. Du hast 8♥ und K♥ – spiel 8♥ sofort, damit der Weg für deinen König frei wird, bevor die Gegner dich einsperren!",
       "signatureRuleDetail": "Es beginnt mit 7♥, jede andere Farbe öffnest du mit ihrer 7 und legst nach außen an (8→K aufwärts, 6→A abwärts). Hast du keine passende Karte, musst du passen – mit 6en und 8en sperrst du also die Gegner aus!",
       "signatureExample": "Du hast 6♦ und KEINE niedrigeren Karos – halt 6♦ 3 Züge lang zurück und spiel Kreuz und Pik, dann müssen Gegner mit A♦–5♦ immer wieder passen!",
       "scoringExample": "Wer zuerst seine Hand leer hat, gewinnt die Runde (bei der Wertung über mehrere Runden zählen die Ränge der Restkarten als Strafpunkte).",
@@ -915,9 +915,9 @@
       ]
     },
     "whisky-poker": {
-      "turnExample": "Die offene Witwe zeigt A♥-K♥-8♣-5♦-2♠, und du hast Q♥-J♥-10♥-4♣-3♦! In zwei Zügen tauschst du 4♣ gegen A♥ und 3♦ gegen K♥ – ein Royal Flush! Klopf danach sofort!",
+      "turnExample": "Die offene Witwe zeigt A♥-K♥-8♣-5♦-2♠, und du hast Q♥-J♥-10♥-4♣-3♦! In zwei Zügen tauschst du 4♣ gegen A♥ und 3♦ gegen K♥ – ein Royal Flush! Im nächsten Zug klopfst du!",
       "signatureRuleDetail": "Liegt die Witwe aus 5 Karten offen, wählst du in jedem Zug eine Aktion: (1) 1 Handkarte gegen 1 Karte der Witwe tauschen, (2) deine GANZE Hand aus 5 Karten gegen die Witwe tauschen, (3) passen oder (4) klopfen – dann hat jeder andere noch 1 letzten Zug bis zum Aufdecken!",
-      "signatureExample": "Platz 2 tauscht seine ganze Hand gegen die Witwe, und jetzt liegen drei Buben offen – du holst dir sofort einen Buben, hast deinen Vierling und klopfst!",
+      "signatureExample": "Du hast drei Buben, als Platz 2 seine ganze Hand gegen die Witwe tauscht und der vierte Bube offen liegt – du holst ihn dir, hast deinen Vierling und klopfst im nächsten Zug!",
       "scoringExample": "Nach dem Klopfen folgt noch 1 letzter Umlauf, dann gewinnt das höchste normale Pokerblatt aus 5 Karten den Pot der Runde!",
       "strategyTip": "Klopf früh, wenn du zwei Paare oder einen Drilling hast und die Witwe nach nichts aussieht – wartest du auf ein Full House, bauen sich die Gegner in Ruhe Flushes aus deinen abgelegten Karten!",
       "commonMistakes": [
@@ -982,7 +982,7 @@
     },
     "bismarck-swedish": {
       "turnExample": "Du bist Geber zu dritt und gewinnst ohne Trumpf 10 Stiche: Das sind 2 über deinem Soll von 8, also 2 Punkte.",
-      "signatureRuleDetail": "Jeder Geber spielt je einmal ohne Trumpf, Misère, Pik als Trumpf und einen Trumpf nach Wahl. Zu viert gibt der Geber vier Karten weiter: Drei gehen an den Partner, zwei davon weiter an einen Gegner und eine davon an den anderen, und statt Pik bestimmt die aufgedeckte Karte den Trumpf.",
+      "signatureRuleDetail": "Jeder Geber spielt je einmal ohne Trumpf, Misère, Pik als Trumpf und einen Trumpf nach Wahl. Zu viert gibt der Geber drei Karten an den Partner weiter, zwei davon gehen weiter an einen Gegner und eine davon an den anderen, und statt Pik bestimmt die aufgedeckte Karte den Trumpf.",
       "signatureExample": "Bei Misère willst du unter dem Soll von 4 bleiben: Ein Geber, der nur einen Stich macht, bekommt 3 Punkte.",
       "scoringExample": "Geber 9 Stiche, die anderen 4 und 3: Das ergibt +1, 0 und -1.",
       "strategyTip": "Wirf lieber eine ganze kurze Farbe ab als vier verstreute niedrige Karten, dann kannst du früh stechen.",
@@ -1087,7 +1087,7 @@
       "strategyTip": "Beobachte die Gesichter deiner GEGNER genauso aufmerksam wie das deines Partners – fängst du ein Zeichen ab, kannst du deine Luette für den entscheidenden Stich aufheben!",
       "commonMistakes": [
         "Glauben, du müsstest Farbe bedienen (bei Aluette darfst du in JEDEM Stich JEDE Karte spielen!).",
-        "Vergessen, dass die Dreien und Zweien („Luettes“) Könige, Ritter und Asse schlagen!"
+        "Vergessen, dass die Dreien und Zweien in Münzen und Kelchen (die vier „Luettes“) Könige, Ritter und Asse schlagen!"
       ]
     },
     "elewenjewe": {
@@ -1115,7 +1115,7 @@
     "devyatka-ukrainian-nine": {
       "turnExample": "9♦ liegt; du legst 8♦ links daneben (oder 10♦ rechts, oder du beginnst mit 9♠ eine neue Reihe!). Später hast du 10♣ und dazu K♣ und A♣: Leg 10♣ früh, damit du deine hohen Kreuz loswirst!",
       "signatureRuleDetail": "Jede Farbe bildet eine Reihe rund um ihre 9, abwärts (8→7→6) und aufwärts (10→B→D→K→A). Hast du KEINE passende Nachbarkarte (und keine ungespielte 9), musst du 1 Chip in den Pot in der Mitte zahlen und passen!",
-      "signatureExample": "Du hast 8♠ und 6♠ (7♠ fehlt), dazu J♥ und Q♥: Spiel zuerst J♥ und halt 8♠ zurück, damit Gegner, die auf 6en und 7en in Pik sitzen, passen und Chips zahlen müssen!",
+      "signatureExample": "Du hast 8♠ und 6♠ (7♠ fehlt), dazu J♥ und Q♥: Spiel zuerst J♥ und halt 8♠ zurück, damit der Gegner, der auf der Pik-7 sitzt, passen und Chips zahlen muss!",
       "scoringExample": "Wer zuerst seine Hand leer hat, gewinnt den ganzen Pot aus Spielchips (wahlweise dazu +1 Chip für jede Karte, die die Gegner noch haben)!",
       "strategyTip": "Öffne Farben, in denen du die Endkarten hast (6en, Könige, Asse), so schnell wie möglich, und verzögere Farben, in denen du die 8 oder 10, aber keine äußeren Karten hast!",
       "commonMistakes": [
@@ -1128,10 +1128,10 @@
       "signatureRuleDetail": "Alle decken gleichzeitig ihre oberste Karte auf: Der höchste Rang (A > K > D > B > 10 > 9 > 8 > 7 > 6) nimmt alle aufgedeckten Karten – AUSSER wenn eine 6 auf ein Ass trifft, dann SCHLÄGT die 6 das Ass! Bei Gleichstand der höchsten Karten gibt es „Spir“ (Krieg): 1 Karte verdeckt, 1 Karte offen, und es geht um den ganzen Stapel!",
       "signatureExample": "10♥ trifft auf 10♣: Beide legen 1 Karte verdeckt und decken eine 3. Karte auf – deine Q♠ schlägt 9♦ und gewinnt alle 6 Karten auf einmal!",
       "scoringExample": "Sammle alle 36 Karten (oder sei der Letzte, der noch Karten hat) und gewinn die Partie!",
-      "strategyTip": "Hast du mehrere Karten gewonnen, ordne sie bewusst, bevor sie unter dein Deck kommen (6en und hohe Könige getrennt von Assen) – das hilft gegen endlose Wiederholungen!",
+      "strategyTip": "Gewonnene Karten kommen in zufälliger Reihenfolge unter dein Deck, du brauchst sie also nicht zu ordnen – achte lieber darauf, wie viele Asse und 6en deine Gegner noch haben!",
       "commonMistakes": [
         "Glauben, das Ass schlägt die 6 – hier schlägt die 6 IMMER das Ass (verliert aber gegen 7 bis König)!",
-        "Zu dritt oder zu viert vergessen zu klären, ob die 6 das Ass nur im direkten Duell schlägt, wenn Ass, 6 UND König zusammen aufgedeckt werden!"
+        "Vergessen, dass die 6 zu dritt oder zu viert gewinnt, sobald ein Ass aufgedeckt ist, sogar gegen einen König!"
       ]
     },
     "kein-stich": {
@@ -1304,7 +1304,7 @@
       "signatureRuleDetail": "Triffst du die Karte, die der Spieler vor dir gerade gespielt hat, ist das ein Porrazo. Hat der Nächste diesen Rang auch, schlägt er zurück: Deine Punkte sind weg, und seine zählen dreifach.",
       "signatureExample": "Du triffst einen König für 4 Punkte. Dein Gegner spielt den dritten König: Du verlierst die 4, und er bekommt 12.",
       "scoringExample": "Du räumst den Tisch mit einer Dame leer (3) und gewinnst 30 Karten gegen 22: noch 8 Punkte.",
-      "strategyTip": "Spiel eine Karte, von der schon zwei weg sind. Die kann niemand treffen.",
+      "strategyTip": "Spiel eine Karte, von der die anderen drei schon weg sind. Die kann niemand treffen.",
       "commonMistakes": [
         "Einen Rang ablegen, von dem du noch keine Karte gesehen hast, während dein Gegner noch drei Karten hat.",
         "Ein Ass auf dem leeren Tisch auslassen: Als erste Karte bringt es einen Punkt."
@@ -1314,7 +1314,7 @@
       "turnExample": "Du hast drei Siebenen, eine Folge und einen schwachen Rest. Zeig zuerst die Siebenen, dann die Folge und den Rest zuletzt.",
       "signatureRuleDetail": "Es zählt nur, wie viele Sätze du gewinnst. Wer zwei Sätze gewinnt, holt die Runde, und gewinnen drei Spieler je einen, bekommt sie niemand.",
       "signatureExample": "Du hast den ersten Satz verloren. Dein zweiter schlägt alle, also entscheidet der dritte über die ganze Runde.",
-      "scoringExample": "Die letzten zwei Runden blieben offen, also zählt diese 3. Du gewinnst alle drei Sätze: 6 Punkte.",
+      "scoringExample": "Die letzten zwei Runden blieben offen, also zählt diese 3. Du gewinnst alle drei Sätze, und das verdoppelt: 6 Punkte.",
       "strategyTip": "Zwei gute Sätze sind besser als ein überragender. Löse eine Folge in einer Farbe auf, wenn dir sonst nichts bleibt.",
       "commonMistakes": [
         "Alle Stärke in den ersten Satz stecken.",
@@ -1379,7 +1379,7 @@
     "seven-card-stud": {
       "turnExample": "Du bekommst noch 4 Karten (3 offen, 1 letzte verdeckt auf der 7th Street), und nach jeder wird gesetzt. Die höchsten sichtbaren Karten eröffnen jede Setzrunde!",
       "signatureRuleDetail": "Es gibt KEINE Gemeinschaftskarten, und bis zu 4 der 7 Karten jedes Spielers liegen offen auf dem Tisch – wer aufpasst, erkennt genau, welche Karten noch helfen und wo Paare versteckt sind!",
-      "signatureExample": "Dir fehlt noch ein Herz zum Flush, aber drei Gegner haben auf der 3rd Street schon 5 offene Herzen weggelegt – deine Chance ist fast tot, also steig früh aus!",
+      "signatureExample": "Dir fehlt noch ein Herz zum Flush, aber auf der 4th Street zeigen deine drei Gegner schon 5 Herzen unter ihren offenen Karten – deine Chance ist fast tot, also steig früh aus!",
       "scoringExample": "Das beste Pokerblatt aus 5 deiner 7 eigenen Karten gewinnt den Pot.",
       "strategyTip": "Beginn mit „lebenden“ Karten – ein verdecktes Paar Damen ist Gold wert, wenn die anderen zwei Damen noch bei niemandem offen lagen.",
       "commonMistakes": [
@@ -1400,7 +1400,7 @@
     },
     "teen-patti": {
       "turnExample": "Du setzt blind 10 Chips; der Nächste sieht seine Karten an („seen“) und muss MINDESTENS das Doppelte (20 Chips) zahlen, um dabeizubleiben!",
-      "signatureRuleDetail": "Blinde Spieler setzen halb so viel wie Spieler, die nachgesehen haben („seen“), und können mit dem vorigen Seen-Spieler einen „Sideshow“-Vergleich verlangen. Rangfolge: Trail (Drilling) > Pure Sequence (Straight Flush) > Sequence (Straße) > Color (Flush) > Paar > höchste Karte!",
+      "signatureRuleDetail": "Blinde Spieler setzen halb so viel wie Spieler, die nachgesehen haben („seen“). Haben alle verbliebenen Spieler nachgesehen, kannst du vom Spieler vor dir einen „Sideshow“ verlangen, einen privaten Vergleich. Rangfolge: Trail (Drilling) > Pure Sequence (Straight Flush) > Sequence (Straße) > Color (Flush) > Paar > höchste Karte!",
       "signatureExample": "A-2-3 ist die 2.-höchste Sequenz direkt hinter A-K-D – und schlägt K-D-B!",
       "scoringExample": "Wer als Letzter übrig bleibt – oder beim Showdown zu zweit das stärkste Blatt aus 3 Karten hat –, gewinnt den ganzen Boot-Pot.",
       "strategyTip": "Spiel die ersten 1–2 Runden blind, das hält deine Kosten niedrig und setzt Seen-Spieler mit mittelmäßigen Paaren stark unter Druck.",
@@ -1531,7 +1531,7 @@
       ]
     },
     "deuce-to-seven-triple-draw": {
-      "turnExample": "Du hast 7♠ 5♥ 4♣ 2♦ K♠. Wirf beim 1. Tausch K♠ ab und hoff auf eine 3 (in einer anderen Farbe!) oder 8 – nie auf ein Ass oder eine 6!",
+      "turnExample": "Du hast 7♠ 5♥ 4♣ 2♦ K♠. Wirf beim 1. Tausch K♠ ab und hoff auf eine 3, 6 oder 8 – nie auf ein Ass oder eine Karte, die ein Paar macht!",
       "signatureRuleDetail": "Genau umgekehrt wie beim normalen Poker: Das SCHLECHTESTE Blatt gewinnt! Asse zählen immer 14 (hoch), und 2-3-4-5-6 ist eine fatale Straße!",
       "signatureExample": "7♠ 5♥ 4♣ 3♦ 2♠ („Number One“) ist unschlagbar! Sogar 8-6-5-3-2 schlägt A-2-3-4-5 (das hier nur Ass hoch ist!).",
       "scoringExample": "Beim Showdown gewinnt die niedrigste Kategorie (höchste Karte < Paar < ... < Straße < Flush) und darin die niedrigste höchste Karte.",
@@ -1720,7 +1720,7 @@
     "guan-dan": {
       "turnExample": "Spiel Einzelkarten, Paare, Drillinge, Full Houses, Straßen aus 5 Karten, drei Paare in Folge (33-44-55) oder zwei Drillinge in Folge (777-888) aus!",
       "signatureRuleDetail": "Die beiden HERZKARTEN deines aktuellen Stufenrangs sind WILD und ergänzen große Bomben oder Straight Flushes! Rangfolge der Bomben: 4 Gleiche < 5 Gleiche < Straight Flush aus 5 Karten < 6 und mehr Gleiche < 4 Joker („Himmelskönig“)!",
-      "signatureExample": "Auf Stufe 4 vertritt eine deiner beiden 4♥ die fehlende Karte in 8♠-9♠-10♠-J♠-4♥ – das ergibt eine gewaltige Straight-Flush-Bombe!",
+      "signatureExample": "Auf Stufe 4 vertritt eine deiner beiden 4♥ die fehlende Dame in 8♠-9♠-10♠-J♠ – das ergibt eine gewaltige Straight-Flush-Bombe!",
       "scoringExample": "1. und 2. Platz bringen deinem Team +3 Stufen, 1. und 3. +2, 1. und 4. +1. Wer auf Stufe Ass gewinnt, holt die Partie!",
       "strategyTip": "Mach mit deinen beiden wilden Herzkarten aus einer Bombe mit 4 Karten eine mit 5 Karten oder einen Straight Flush – verschwende sie nie als Einzelkarten!",
       "commonMistakes": [
@@ -1801,7 +1801,7 @@
       "scoringExample": "Drei Gegner und ein Tonk: 2 Einsätze von jedem, zusammen 6.",
       "strategyTip": "Legst du eine Karte an die Meldung eines Gegners an, darf er sein Blatt erst später ablegen. Mach das, wenn er kurz davor zu sein scheint.",
       "commonMistakes": [
-        "Dein Blatt ablegen, obwohl jemand seit mehreren Zügen keine hohe Karte gezogen hat.",
+        "Dein Blatt ablegen, obwohl ein Gegner seit mehreren Zügen hohe Karten abwirft: Seine Hand kann niedriger sein als deine.",
         "Eine Meldung auslegen, an der andere ihre Karten loswerden."
       ]
     },
@@ -1830,7 +1830,7 @@
     "contract-rummy": {
       "turnExample": "Runde 1 verlangt 2 Sätze aus je 3 Karten. Zieh 1, leg beide Sätze aus, sobald du sie hast, leg weitere Karten an beliebige Meldungen auf dem Tisch an und wirf 1 ab!",
       "signatureRuleDetail": "Jede Runde wird schwerer: Runde 1 = 2 Sätze → Runde 2 = 1 Satz + 1 Straße → Runde 3 = 2 Straßen → Runde 4 = 3 Sätze → Runde 5 = 2 Sätze + 1 Straße → Runde 6 = 1 Satz + 2 Straßen → Runde 7 = 3 Straßen!",
-      "signatureExample": "In Runde 5 (2 Sätze + 1 Straße) legst du 777 + DDD + 4♠5♠6♠7♠ aus, hast nur noch 1 Karte zum Abwerfen und gewinnst!",
+      "signatureExample": "In Runde 5 (2 Sätze + 1 Straße) legst du 777 + DDD + 4♠5♠6♠7♠ aus, legst die vierte Dame und 8♠ an, hast nur noch 1 Karte zum Abwerfen und gewinnst!",
       "scoringExample": "Der Sieger bekommt 0; Restkarten sind Strafpunkte (Joker = 25, A = 15, 10 und Bilder = 10, andere = 5). Die niedrigste Summe nach Runde 7 gewinnt!",
       "strategyTip": "Heb Joker für die schweren Straßen in den späten Runden (6 & 7) auf, wo eine einzige fehlende Karte in der Mitte dein ganzes Blatt aufhalten kann.",
       "commonMistakes": [
@@ -1898,7 +1898,7 @@
       "signatureRuleDetail": "Dieselben Karten zählen dreimal. Ein Blatt voller niedriger Karten ist in der Pokerrunde hoffnungslos, kann beim Ausspielen aber als Erstes fertig sein, und Töpfe, die niemand gewinnt, bleiben für die nächste Runde stehen.",
       "signatureExample": "Du steigst in der Pokerrunde mit einem Paar 3en aus und gewinnst danach den Kitty, weil bei dir keine hohen Karten hinter einem Stopp festsitzen.",
       "scoringExample": "Machst du aus, während die anderen 2, 3 und 4 Karten haben, bekommst du 9 Chips und den Kitty.",
-      "strategyTip": "Spiel Farben aus, in denen du die Nachbarn der hohen Herzen hast, damit die Reihe zu dir zurückkommt.",
+      "strategyTip": "Spiel eine Farbe aus, in der du auch die nächsthöheren Karten hast, damit die Reihe bei dir bleibt.",
       "commonMistakes": [
         "Nach einem Stopp noch einmal dieselbe Farbe ausspielen: Es muss eine andere sein.",
         "Als Geber ein schlechtes Blatt behalten, obwohl niemand sonst das übrige nehmen kann."
@@ -2059,7 +2059,7 @@
       ]
     },
     "island-stud": {
-      "turnExample": "Der Geber zeigt 7♦. Du hast ein Paar Buben (J♠-J♥-9♣-5♦-2♠) – erhöh sofort 2×! Der Geber deckt A-K-8-4-3 auf (qualifiziert!), und deine Buben gewinnen Ante und Erhöhung!",
+      "turnExample": "Der Geber zeigt 7♦. Du hast ein Paar Buben (J♠-J♥-9♣-5♦-2♠) – erhöh sofort 2×! Der Geber deckt A-K-8-7-4 auf (qualifiziert!), und deine Buben gewinnen Ante und Erhöhung!",
       "signatureRuleDetail": "Kein Tauschen, kein Bluffen: Sieh dir deine 5 Karten an und steig aus (Ante verloren) oder erhöh um 2× die Ante. Der Geber MUSS mindestens Ass-König haben – sonst zahlt die Ante 1:1, und die Erhöhung geht an dich zurück!",
       "signatureExample": "Du hast ein Full House, und der Geber ist mit einem Paar 4en qualifiziert: Die Ante zahlt 1:1 UND deine 2×-Erhöhung satte 7:1!",
       "scoringExample": "Bonustabelle für die Erhöhung: Paar 1:1, zwei Paare 2:1, Drilling 3:1, Straße 4:1, Flush 5:1, Full House 7:1, Vierling 20:1, Straight Flush 50:1, Royal Flush 100:1!",
@@ -2169,7 +2169,7 @@
       ]
     },
     "andar-bahar": {
-      "turnExample": "In der Mitte liegt 8♥. Die Spieler setzen Chips auf Andar oder Bahar; der Geber teilt abwechselnd links und rechts aus – als 9. Karte fällt 8♣ auf Andar, und alle Wetten auf Andar gewinnen!",
+      "turnExample": "In der Mitte liegt 8♥. Die Spieler setzen Chips auf Andar oder Bahar; bei einer roten Karte beginnt Bahar, und der Geber teilt abwechselnd links und rechts aus – als 10. Karte fällt 8♣ auf Andar, und alle Wetten auf Andar gewinnen!",
       "signatureRuleDetail": "Keine Ranglisten zum Auswendiglernen! Stehen die Einsätze, werden Karten abwechselnd auf Andar und Bahar aufgedeckt, bis der Rang der Mittelkarte in IRGENDEINER Farbe erscheint – die Sieger werden sofort ausbezahlt!",
       "signatureExample": "In der Mitte liegt K♠ (schwarz → Andar beginnt!). Vier Karten fallen schnell, und K♦ landet auf Bahar – wer auf Bahar gesetzt hat, bekommt 1:1!",
       "scoringExample": "Ein richtiger Tipp gewinnt 1:1 in Spielchips (oder 0,9:1 für die Seite, die zuerst bekommt, nach ausgeglichenen Hausregeln); spielt viele schnelle Runden hintereinander!",
@@ -2236,8 +2236,8 @@
     },
     "marriage-nepali": {
       "turnExample": "Du legst DREI reine Straßen aus (z. B. 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) und bist damit „Seen“ – jetzt darfst du die Tiplu ansehen (sagen wir 8♦), und alle 8♦, 9♦ (Poplu) und 7♦ (Jhiplu) sind wilde Maal-Schätze!",
-      "signatureRuleDetail": "Solange du keine 3 reinen Straßen (oder 8 Tunnel/Dublee-Paare) gemeldet hast, bist du „Unseen“ und darfst die Tiplu NICHT sehen! Danach sind Tiplu, Poplu (+1), Jhiplu (-1) und Alter-Karten Wildcards und bringen massenhaft Maal-Punkte!",
-      "signatureExample": "Du hast Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) zusammen – eine königliche „Marriage“ für 100 Maal-Punkte, zusätzlich zum Sieg mit allen 21 Karten!",
+      "signatureRuleDetail": "Solange du keine 3 reinen Straßen (oder 7 Dublee, Paare gleicher Karten) gemeldet hast, bist du „Unseen“ und darfst die Tiplu NICHT sehen! Danach sind Tiplu, Poplu (+1), Jhiplu (-1) und Alter-Karten Wildcards und bringen massenhaft Maal-Punkte!",
+      "signatureExample": "Du hast Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) zusammen – eine königliche „Marriage“ für 10 Maal-Punkte, zusätzlich zum Sieg mit allen 21 Karten!",
       "scoringExample": "Der Sieger kassiert von allen die Maal-Differenz PLUS 3 Punkte von jedem Gegner, der „Seen“ ist, und 10 Punkte von jedem, der „Unseen“ ist!",
       "strategyTip": "Bilde ZUERST 3 reine Straßen, damit du die Tiplu früh kennst – bist du noch „Unseen“, wenn ein Gegner fertig wird, kostet das schmerzhafte 10 Punkte UND deine Maal-Karten bleiben unerkannt!",
       "commonMistakes": [
@@ -2275,7 +2275,7 @@
       "strategyTip": "Die Runden enden nach 3–6 Zügen, also nimm JEDEN nützlichen Abwurf sofort und reiß nie eine fertige Meldung aus 3 Karten auseinander, außer du gewinnst genau in diesem Zug!",
       "commonMistakes": [
         "Vergessen, welche zwei Karten durch die Vira dieser Runde wild sind!",
-        "Einen Satz aus 4 und eine Straße aus 5 Karten sammeln und nicht prüfen, ob alle 9 Karten sauber in gültige Meldungen ab 3 Karten passen."
+        "Mit einem Satz aus 4 und einer Straße aus 5 Karten ausmachen wollen: Die 9 Karten müssen drei Meldungen zu je 3 bilden!"
       ]
     },
     "manila-holdem": {
@@ -2303,7 +2303,7 @@
     "anaconda-poker": {
       "turnExample": "Nachdem du 3, dann 2 und dann 1 Karte nach links gegeben hast, hältst du ein verstecktes Full House! Du wirfst 2 unnütze Karten ab, ordnest deine 5 so, dass zuerst das Paar erscheint, und wiegst die Gegner 4 Setzrunden lang in Sicherheit!",
       "signatureRuleDetail": "Setzen, 3 unerwünschte Karten nach links; setzen, 2 nach links; setzen, 1 nach links; dann 2 abwerfen, bis du 5 hast! Leg danach die Reihenfolge deiner 5 Karten fest – pro Setzrunde wird 1 aufgedeckt, bis zum Showdown!",
-      "signatureExample": "Du deckst K♠, dann Q♠, dann J♠ auf – das sieht nach einem Flush aus –, und als 4. und 5. Karte folgen K♥ und K♦: ein vernichtendes Full House!",
+      "signatureExample": "Du deckst K♠, dann Q♠ auf – das sieht nach einem Flush aus –, und dann folgen Q♥, K♥ und K♦: ein vernichtendes Full House!",
       "scoringExample": "Das beste Pokerblatt aus 5 Karten (oder High-Low-Split nach Hausregel!) gewinnt den großen Pot aus allen Setzrunden!",
       "strategyTip": "Gib deinem linken Nachbarn NIE 3 Karten derselben Farbe oder aufeinanderfolgende Ränge – misch die Karten, die du weggibst, damit keine Flushes und Straßen entstehen!",
       "commonMistakes": [
@@ -2389,7 +2389,7 @@
       ]
     },
     "sviten-special": {
-      "turnExample": "Du hast K♠-K♥-Q♠-J♠-9♦, der Flop ist Q♥-10♠-2♣. Du behältst K-K-D-B und tauschst 1 Karte – der Geber deckt sie OFFEN auf: A♠! Du nimmst sie und hast SOWOHL ein Paar Könige mit Ass für die Draw-Hälfte ALS AUCH die Chance auf den Royal Flush oder höchsten Flush für die Omaha-Hälfte!",
+      "turnExample": "Du hast K♠-K♥-Q♠-J♠-9♦, der Flop ist Q♥-10♠-2♣. Du behältst K-K-D-B und tauschst 1 Karte – der Geber deckt sie OFFEN auf: A♠! Du nimmst sie und hast SOWOHL ein Paar Könige mit Ass für die Draw-Hälfte ALS AUCH die Chance auf die höchste Straße für die Omaha-Hälfte!",
       "signatureRuleDetail": "Nach dem Setzen am Flop wirft jeder 0–5 Handkarten ab und zieht neue (ziehst du genau 1, kommt sie OFFEN – behalt sie oder lehn sie ab und nimm eine verdeckte!). Nach Turn & River wird der Pot 50/50 geteilt: eine Hälfte für das beste 5-Card-Draw-Blatt (NUR Handkarten!), eine für das beste Omaha-Blatt (GENAU 2 Handkarten + 3 vom Board!).",
       "signatureExample": "Deine 5 Handkarten sind ein fertiger Flush (Draw-Hälfte gewonnen), und zwei davon ergeben mit dem River ein Full House (Omaha-Hälfte gewonnen – ALLES FÜR DICH!)!",
       "scoringExample": "50 % des Pots für das beste 5-Card-Draw-Blatt + 50 % für das beste Omaha-Blatt (2 Handkarten + 3 vom Board); wer beides gewinnt, holt 100 %!",
@@ -2401,13 +2401,13 @@
     },
     "follow-the-queen": {
       "turnExample": "Auf der 4th Street bekommt Platz 2 Q♥ und Platz 3 gleich danach 6♣ – sofort sind Damen UND 6en WILD! Auf der 6th Street bekommt Platz 4 Q♠, danach kommt J♦ – jetzt verlieren die 6en ihren Zauber, und die Buben sind wild!",
-      "signatureRuleDetail": "Jede Dame ist immer wild. Wird IRGENDEINE Dame offen ausgeteilt, bestimmt die DIREKT NÄCHSTE offene Karte den zweiten wilden Rang für den Tisch! Jede weitere offene Dame löst den vorigen wilden Rang sofort ab!",
-      "signatureExample": "Du hast verdeckt ein Paar Buben, und spät auf der 6th Street folgt auf eine Dame ein Bube – plötzlich sind alle VIER Buben wild, und du hast einen gewaltigen Fünfling!",
+      "signatureRuleDetail": "Damen sind wild. Wird IRGENDEINE Dame offen ausgeteilt, bestimmt die DIREKT NÄCHSTE offene Karte den zweiten wilden Rang für den Tisch! Jede weitere offene Dame löst den vorigen wilden Rang sofort ab, und kommt ganz zuletzt eine Dame, ist gar keine Karte mehr wild!",
+      "signatureExample": "Du hast verdeckt ein Paar Buben, und spät auf der 6th Street folgt auf eine Dame ein Bube, der an dich geht – plötzlich hast du DREI wilde Buben und mit irgendeinem Paar dazu einen gewaltigen Fünfling!",
       "scoringExample": "Beim normalen Poker-Showdown (auch mit Fünflingen, die über dem Straight Flush stehen!) gewinnt das beste Blatt den Pot!",
       "strategyTip": "Verlieb dich auf der 4th Street nie zu sehr in einen wilden Rang – sind noch 3 Damen im Deck, kann die nächste auf der 5th oder 6th Street alles umwerfen!",
       "commonMistakes": [
         "Glauben, eine VERDECKT ausgeteilte Dame ändere die Wildkarte (NUR offene Damen ändern den wilden Rang!).",
-        "Vergessen, dass NUR die Damen wild sind, wenn die allerletzte offene Karte der Runde eine Dame ist!"
+        "Vergessen, dass GAR NICHTS wild ist, nicht einmal die Damen, wenn die allerletzte offene Karte der Runde eine Dame ist!"
       ]
     },
     "baseball-poker": {
@@ -2424,7 +2424,7 @@
     "iron-cross-poker": {
       "turnExample": "Das Kreuz zeigt A♥ (Norden), K♦ (Westen), Q♥ (Mitte), 10♥ (Osten), 7♥ (Süden). Deine J♥-9♥ ergeben mit der waagerechten Reihe (K♦-Q♥-10♥) eine Straße – oder senkrecht (A♥-Q♥-7♥) einen Flush mit Ass!",
       "signatureRuleDetail": "Erst werden mit Setzrunden die 4 äußeren Karten aufgedeckt, zuletzt die mittlere! Beim Showdown bildest du dein bestes Blatt aus deinen Handkarten plus ENTWEDER der waagerechten ODER der senkrechten Reihe aus je 3 Karten – nie aus beiden!",
-      "signatureExample": "Alle jagen dem senkrechten Flush nach, doch in der Mitte erscheint 8♣ und macht aus deinem Paar 8en in der waagerechten Reihe überraschend einen Vierling!",
+      "signatureExample": "Alle jagen dem senkrechten Flush nach, doch in der Mitte erscheint 8♣ und macht mit deinem Paar 8en und der 8, die schon in der waagerechten Reihe liegt, überraschend einen Vierling!",
       "scoringExample": "Das höchste gültige Pokerblatt aus 5 Karten mit nur einer Reihe des Kreuzes gewinnt den Pot!",
       "strategyTip": "Behalt Hände, die zu BEIDEN Reihen passen, waagerecht UND senkrecht – egal, was am Ende in der Mitte erscheint, du hast dann zwei Chancen!",
       "commonMistakes": [
@@ -2502,8 +2502,8 @@
       "turnExample": "Herz ist die Bonusfarbe „Kózi“ der Runde! Dein Team vollendet eine reine Straße aus 7 Herzen (4♥–10♥) ganz ohne Wildcards – eine reine Kózi-Biriba für gewaltige +400!",
       "signatureRuleDetail": "Zieh 1 vom Stapel ODER nimm den GANZEN Ablagestapel! Spiel deine ersten 11 Karten leer, um das Biribaki mit 11 Karten für dein Team zu holen. Um die Runde zu beenden, MUSS dein Team ein Biribaki genommen UND mindestens eine Biriba aus 7 oder mehr Karten fertig haben!",
       "signatureExample": "Du verlängerst deine Biriba aus 7 Karten von A♣ bis K♣ (13 Karten!) zur legendären vollen Biriba (+500) und gewinnst die Partie mit 3.050 Punkten!",
-      "scoringExample": "Reine Biriba = +200 (+400 in der Kózi-Farbe!), gemischte Biriba = +100, volle Biriba aus 13 Karten = +500, Ausmachen = +100, dazu die Punkte der gemeldeten Karten!",
-      "strategyTip": "Halt deine Straße in der Kózi-Farbe zu 100 % REIN (keine wilden 2en oder Joker!) – statt +100 für eine gemischte gibt es +400 für eine reine Kózi-Biriba, satte 300 Punkte mehr!",
+      "scoringExample": "Reine Biriba = +200, gemischte Biriba = +100, volle Biriba aus 13 Karten = +500 (alles doppelt in der Kózi-Farbe!), Ausmachen = +100, dazu die Punkte der gemeldeten Karten!",
+      "strategyTip": "Halt deine Straße in der Kózi-Farbe zu 100 % REIN (keine wilden 2en oder Joker!) – eine reine Kózi-Biriba bringt +400, eine gemischte nur +200!",
       "commonMistakes": [
         "Die Runde beenden wollen, bevor ihr ein Biribaki genommen und mindestens eine Biriba aus 7 Karten fertig habt!",
         "Eine wilde 2 in deine Kózi-Straße legen, obwohl dir nur noch 1 echte Karte zur reinen Kózi-Biriba (+400) fehlt!"
@@ -2755,7 +2755,7 @@
       "turnExample": "Du hast 3 angesagt und schon 3 Stiche. Nimm ruhig weitere mit, wenn sie nichts kosten, aber jeder ist nur ein Zehntel wert.",
       "signatureRuleDetail": "Auf Papier schreibt man eine Ansage von 4 mit einem Stich mehr als 4,1. Der Tisch zeigt dasselbe in Zehnteln, also 41, damit beim Runden nichts verloren geht.",
       "signatureExample": "Du sagst 5 an und gewinnst 7: 52. Ein Gegner sagt 5 an und gewinnt 4: -50.",
-      "scoringExample": "Ansagen von 4, 3, 5 und 2, alle genau erfüllt, bringen 40, 30, 50 und 20.",
+      "scoringExample": "Ansagen von 4, 3, 4 und 2, alle genau erfüllt, bringen 40, 30, 40 und 20.",
       "strategyTip": "Zähl Ass und König jeder Nebenfarbe und deine Pik ab dem vierten. Das ist eine sichere Ansage.",
       "commonMistakes": [
         "Jeden König als Stich ansagen: Oft wird das Ass genau für ihn zurückgehalten.",
@@ -2831,7 +2831,7 @@
     "doppelkopf": {
       "turnExample": "Du hast eine Q♣ und spielst sie im 3. Stich – sofort weiß der Spieler mit der anderen Q♣, dass du sein Re-Partner bist!",
       "signatureRuleDetail": "Trümpfe sind 10♥ (Dulle) > alle Damen > alle Buben > alle Karos! Bei zwei gleichen Karten gewinnt die ZUERST gespielte. Fängst du das Karo-Ass („Fuchs“) eines Gegners, gibt es einen Sonderpunkt!",
-      "signatureExample": "Ein Stich mit zwei Assen, einer Zehn und einem König zählt 42 Augen – ein seltener „Doppelkopf“ (+1 Sonderpunkt) für den Gewinner!",
+      "signatureExample": "Ein Stich mit zwei Assen und zwei Zehnen zählt 42 Augen – ein seltener „Doppelkopf“ (+1 Sonderpunkt) für den Gewinner!",
       "scoringExample": "Insgesamt 240 Augen; Re braucht 121 zum Sieg (Kontra gewinnt mit 120). Früh „Re“ oder „Kontra“ anzusagen verdoppelt den Spielwert.",
       "strategyTip": "Achte darauf, wer in welche Stiche „schmiert“ (10en und Asse hineingibt) – das verrät die geheimen Parteien oft schon, bevor die zweite Q♣ fällt!",
       "commonMistakes": [
@@ -2887,7 +2887,7 @@
       "turnExample": "Gewinn die Reizung mit „5 Uptown“, nimm die Kitty mit 6 Karten auf, wirf 6 Karten ab und mach Pik zu Trumpf!",
       "signatureRuleDetail": "Sag „Uptown“ (Ass hoch), „Downtown“ (Ass und 2 niedrig – dann werden 2en, 3en und 4en zu Stichmonstern!) oder „Ohne Trumpf“ (zählt DOPPELT!) an. Großer Joker > Kleiner Joker > Trumpffarbe.",
       "signatureExample": "Du bietest 5 Downtown Ohne Trumpf mit niedrigen Karten in allen vier Farben – 11 Stiche (5 über 6) bringen 5 × 2 = +10 Punkte!",
-      "scoringExample": "Die Stiche über 6 bringen den Wert deines Gebots (×2 bei Ohne Trumpf); das Team, das zuerst +7 hat (oder die Gegner auf -7 drückt), gewinnt!",
+      "scoringExample": "Ein erfülltes Gebot bringt 1 Punkt für jeden Stich über 6; ein verfehltes wird abgezogen (beides ×2 bei Ohne Trumpf). Das Team, das zuerst +7 hat (oder die Gegner auf -7 drückt), gewinnt!",
       "strategyTip": "Achte auf Hände für Downtown – Neulinge passen oft mit fantastisch niedrigen Karten, die Downtown haushoch gewinnen würden!",
       "commonMistakes": [
         "Vergessen, dass Joker bei Ohne Trumpf nicht mitspielen oder nichts wert sind (Hausregel prüfen!).",
@@ -3053,7 +3053,7 @@
       "signatureRuleDetail": "Die Zehn („Manille“) ist in JEDER Farbe die höchste Karte (5 Punkte), dann folgen Ass (4), König (3), Dame (2) und Bube (1) – das ergibt bei 32 Karten genau 60 Punkte.",
       "signatureExample": "Dein Team holt in einer Trumpfrunde 42 der 60 Punkte: 42 − 30 = +12 Partiepunkte (oder +24 bei Ohne Trumpf!).",
       "scoringExample": "Für das Partieziel zählen nur Punkte ÜBER 30 (100 Punkte, wenn ihr nichts anderes einstellt); Ohne Trumpf zählt doppelt.",
-      "strategyTip": "Schütz deine Zehnen in den Nebenfarben mit einer kleinen 7/8/9, damit ein gegnerisches Ass keine blanke Zehn herauszwingt, und heb die Trumpf-Manille auf, um ein Ass der Gegner zu schlagen!",
+      "strategyTip": "Spiel deine Zehnen in den Nebenfarben aus, bevor einem Gegner die Farbe ausgeht (dort schlägt nur ein Trumpf eine Zehn), und heb die Trumpf-Manille auf, um das Trumpf-Ass der Gegner zu schlagen!",
       "commonMistakes": [
         "Ein Ass spielen und glauben, es schlage die Zehn (bei Manille ist die Zehn IMMER die Nr. 1!).",
         "Vergessen, dass du die führende Karte eines Gegners schlagen musst, wenn du in der angespielten Farbe höher bist."
@@ -3089,7 +3089,7 @@
       "strategyTip": "Verschwende den Mighty nie auf einen Stich mit 0 Punkten – heb ihn auf, um den Joker des Gegners zu schlagen oder einen großen Stich mit 4 Punkten zu retten!",
       "commonMistakes": [
         "Den Joker in Stich 1 oder Stich 10 ausspielen (im ersten und letzten Stich ist er machtlos!).",
-        "Vergessen, dass bei Pik als Trumpf A♦ der Mighty und 3♠ die Joker-Ruf-Karte ist."
+        "Vergessen, dass bei Pik als Trumpf A♦ der Mighty ist und bei Kreuz als Trumpf 3♠ statt 3♣ die Joker-Ruf-Karte."
       ]
     },
     "sixty-six": {
@@ -3105,7 +3105,7 @@
     },
     "ecarte": {
       "turnExample": "Du hast K♥ (Trumpf!), Q♥, J♠, 10♠, 8♣ – du verzichtest auf das Propose, sagst den König an (+1!) und machst alle 5 Stiche für eine Vole mit 2 Punkten!",
-      "signatureRuleDetail": "Vor dem 1. Stich darf der Nichtgeber mit „Propose“ vorschlagen, schwache Karten gegen neue zu tauschen. Lehnt der Geber den Tausch ab und verliert dann die Runde, zählt sie doppelt: 2 Punkte!",
+      "signatureRuleDetail": "Vor dem 1. Stich darf der Nichtgeber mit „Propose“ vorschlagen, schwache Karten gegen neue zu tauschen. Wer den ersten Tausch verhindert – der Geber durch Ablehnen, der Nichtgeber durch Spielen ohne Vorschlag – und dann die Runde verliert, überlässt dem Gegner 2 Punkte statt 1!",
       "signatureExample": "Du hast K♠ (Trumpf), A♠, 9♦, 8♦, 7♣. Denk daran, dass A♠ NIEDRIGER ist als J♠ – schlag also einen Tausch vor, um bessere Karten zu bekommen!",
       "scoringExample": "Wer zuerst 5 Partiepunkte hat, gewinnt: 3–4 Stiche = +1 (+2, wenn der Geber den Tausch abgelehnt hat), 5 Stiche (Vole) = +2, Trumpfkönig = +1!",
       "strategyTip": "Lern die klassischen „Jeux de Règle“ (Blätter, die stark genug sind, um ohne Tausch zu spielen, z. B. 3 Trümpfe oder 2 Trümpfe + 2 Könige) – wer leichtfertig ablehnt, riskiert 2 Punkte!",
@@ -3119,7 +3119,7 @@
       "signatureRuleDetail": "Egal, welche Farbe Trumpf ist: Spadille (A♠) ist IMMER Trumpf Nr. 1, Manille (die 2 bei schwarzem, die 7 bei rotem Trumpf) ist Nr. 2 und Basto (A♣) Nr. 3! Matadore müssen einen niedrigeren ausgespielten Trumpf nicht einmal bedienen!",
       "signatureExample": "El Hombre gewinnt gegen die zwei Verteidiger 5 der 9 Stiche und bekommt den ganzen Pool aus Spielchips!",
       "scoringExample": "Mit mindestens 5 Stichen (oder 4-3-2) gewinnst du den Pool; bei 4-4-1 („Puesta“) oder einer Niederlage („Codille“) zahlst du ein!",
-      "strategyTip": "Denk daran, dass die Zahlen der roten Farben bei Ombre UMGEKEHRT zählen (7 am höchsten bis hinunter zum Ass/Punto!), während die schwarzen Farben K-D-B-7-6-5-4-3-2 laufen!",
+      "strategyTip": "Denk daran, dass die Zahlen der roten Farben bei Ombre UMGEKEHRT zählen (Ass am höchsten bis hinunter zur 7, nur ist die 7 der roten Trumpffarbe die Manille!), während die schwarzen Farben K-D-B-7-6-5-4-3-2 laufen!",
       "commonMistakes": [
         "Vergessen, dass A♠ und A♣ IMMER Trumpf sind, egal welche Farbe genannt wurde!",
         "Von einer schwachen Farbe ausspielen, bevor du den Verteidigern die Matadore herausgezogen hast."
@@ -3326,7 +3326,7 @@
     "tute-cabrero": {
       "turnExample": "Mitten in der Runde hat Platz 1 schon 75 Punkte gesammelt – du schwenkst sofort um, wirfst deine übrigen Asse in seine Stiche, bleibst mit der NIEDRIGSTEN Punktzahl (12 Punkte) ganz unten und kommst davon!",
       "signatureRuleDetail": "Gespielt wird streng nach Tute (die ausgespielte Karte überbieten oder trumpfen, wenn du nicht bedienen kannst), dazu Cantes für 20/40 (König+Reiter). Am Ende der Runde sind NUR die höchste und die niedrigste Punktzahl sicher – alle in der Mitte bekommen einen Strafpunkt!",
-      "signatureExample": "Endstand: Platz 1 = 68 (ganz oben: sicher!), Platz 2 = 28 (Mitte: Strafpunkt!), Platz 3 = 18 (Mitte: Strafpunkt!), Platz 4 = 6 (ganz unten: sicher!)!",
+      "signatureExample": "Endstand: Platz 1 = 78 (ganz oben: sicher!), Platz 2 = 28 (Mitte: Strafpunkt!), Platz 3 = 18 (Mitte: Strafpunkt!), Platz 4 = 6 (ganz unten: sicher!)!",
       "scoringExample": "Macht jemand 0 Stiche, gewinnen NUR die Spieler ohne Stich; sonst sind der Höchste und der Niedrigste sicher, und die in der Mitte bekommen Strafpunkte!",
       "strategyTip": "Entscheide dich früh, ENTWEDER voll auf hoch zu gehen (mit Cantes für 40/20!) ODER ganz niedrig zu bleiben – mit 30–40 Punkten in der Mitte zu landen ist fatal!",
       "commonMistakes": [
@@ -3414,7 +3414,7 @@
     "spades-with-jokers": {
       "turnExample": "Platz 1 spielt A♠ aus und hält es für unschlagbar – du lächelst, schlägst es mit der Karo-2 (dem dritthöchsten Trumpf im Deck!) und sicherst das Gebot deines Teams!",
       "signatureRuleDetail": "Die vier Größten im Deck sind Großer Joker (Nr. 1), Kleiner Joker (Nr. 2), 2♦ (Nr. 3) und 2♠ (Nr. 4) – alle zählen als Pik! Bediene streng die Farbe, spiel Pik erst aus, wenn es angebrochen ist, und hüte dich vor der Strafe für 10 Säcke (-100)!",
-      "signatureExample": "Dein Team sagt 7 Stiche an (mit Großem Joker + 2♦ + A♠), macht genau 7 (+70 Punkte, 0 Säcke!) und lässt die Gegner mit ihrer Ansage von 6 scheitern (-60 Punkte)!",
+      "signatureExample": "Dein Team sagt 7 Stiche an (mit Großem Joker + 2♦ + A♠), macht genau 7 (+70 Punkte, 0 Säcke!) und lässt die Gegner mit ihrer Ansage von 7 scheitern (-70 Punkte)!",
       "scoringExample": "10 Punkte pro angesagtem Stich + 1 pro Sack (-100 bei 10 Säcken); Nil = +100/-100; das Team, das zuerst 500 hat, gewinnt!",
       "strategyTip": "Denk daran, dass 2♦ hier ein PIK ist – hast du sonst kein Karo und Karo wird ausgespielt, vergiss nicht, dass deine 2♦ ein Trumpf ist und kein Karo!",
       "commonMistakes": [
@@ -3501,13 +3501,13 @@
     },
     "calypso": {
       "turnExample": "Dein eigener Trumpf ist Pik, der deines Partners Herz. Karo wird ausgespielt, und du stichst mit 9♠ – K♠ und 7♠ aus dem Stich wandern direkt in deine eigene Pik-Calypso von A bis K!",
-      "signatureRuleDetail": "Bediene die Farbe, wenn du kannst; wenn nicht, spiel deinen EIGENEN Trumpf! Stechen zwei Spieler mit verschiedenen eigenen Trümpfen, gewinnt der ZUERST gespielte; auch bei zwei gleichen Karten gewinnt die ERSTE! Jede gewonnene Karte in DEINER Trumpffarbe bringt dich einer vollständigen „Calypso“ von A bis K näher!",
+      "signatureRuleDetail": "Bediene die Farbe, wenn du kannst; wenn nicht, spiel deinen EIGENEN Trumpf! Stechen zwei Spieler mit verschiedenen eigenen Trümpfen, gewinnt der HÖCHSTE; bei gleich hohen Trümpfen und gleichen Karten gewinnt die ZUERST gespielte! Jede gewonnene Karte in DEINER Trumpffarbe bringt dich einer vollständigen „Calypso“ von A bis K näher!",
       "signatureExample": "In Runde 3 vollendest du deine 2. volle Pik-Calypso von A bis K (+750 Punkte!) und gibst deinem Partner noch 4 Herzen für seine!",
-      "scoringExample": "1. Calypso = +500, 2. = +750, 3. = +1.000, +20 pro überzähliger Karte im eigenen Trumpf, +10 pro gewöhnlicher Stichkarte!",
+      "scoringExample": "1. Calypso = +500, 2. = +750, 3. und 4. = je +1.000, +20 pro Karte in einer unfertigen Calypso, +10 für jede andere gewonnene Karte!",
       "strategyTip": "Wirf Karten in der Trumpffarbe deines PARTNERS in Stiche, die er schon gewinnt – mit fehlenden Rängen kommt er schneller zu seiner Calypso für +500/+750!",
       "commonMistakes": [
         "Eine Karte spielen, die im Stich schon liegt, und glauben, sie zu schlagen (bei Calypso mit 4 Decks gewinnt von zwei gleichen IMMER die ERSTE!).",
-        "Mit deinem eigenen Trumpf übertrumpfen wollen, nachdem ein anderer schon SEINEN gespielt hat (der erste eigene Trumpf geht vor, außer er wird von einer höheren Karte DERSELBEN Farbe geschlagen!)."
+        "Erwarten, dass dein eigener Trumpf jeden Stich gewinnt: Der HÖHERE eigene Trumpf eines anderen schlägt ihn, und ein gleich hoher, der zuerst gespielt wurde, auch!"
       ]
     },
     "cucumber-agurk": {
@@ -3533,7 +3533,7 @@
       ]
     },
     "polish-bezique": {
-      "turnExample": "Du gewinnst den 3. Stich mit A♥ (und fängst die 10♥ deines Gegners!), zeigst die früher gewonnenen Q♠ + J♦ aus deinem Stichstapel und meldest Bézique (+40 Punkte!) direkt aus deinen Stichen!",
+      "turnExample": "J♦ liegt schon in deinem Stichstapel. Du gewinnst den 3. Stich mit A♠ (und fängst die Q♠ deines Gegners!) und meldest Bézique (+40 Punkte!) direkt aus deinen Stichen!",
       "signatureRuleDetail": "Anders als bei normaler Bézique, wo du aus der Hand meldest, darfst du bei der polnischen Bézique Hochzeiten (20/40), Sequenzen (250), Vierlinge (40–100) und Bézique (40/500) NUR mit Karten melden, die du IN STICHEN GEWONNEN hast! Zieh nach jedem Stich 1 Karte, bis der Stapel leer ist, dann gilt strenger Farbzwang!",
       "signatureExample": "Du gewinnst beide Pik-Damen und beide Karo-Buben in Stichen, meldest Doppelte Bézique (+500 Punkte!) und ziehst locker an 1.500 vorbei!",
       "scoringExample": "Königshochzeit = 40, einfache Hochzeit = 20, Trumpfsequenz (A-10-K-D-B) = 250, Bézique = 40, Doppelte Bézique = 500, vier Asse = 100; Brisques (Asse/10en) = je 10 Punkte!",
@@ -3545,7 +3545,7 @@
     },
     "rubicon-bezique": {
       "turnExample": "Du gewinnst den 4. Stich und legst K♥-Q♥ aus: Königshochzeit (+40), UND Herz ist jetzt Trumpf – dazu hast du drei Q♠ und drei J♦ für eine gewaltige dreifache Bézique!",
-      "signatureRuleDetail": "Gewinn einen Stich, um Kombinationen zu melden (dreifache Bézique = 1.500, vierfache Bézique = 4.500, Backdoor/Sequenz = 250, Carte Blanche = 50 für kein einziges Bild!). Gespielt wird eine einzige große Runde mit 128 Karten – bleibt der Verlierer unter 1.000 Punkten, hat er den „Rubikon“ verpasst: Seine Punkte kommen ZUM Sieger, und der bekommt noch +1.000!",
+      "signatureRuleDetail": "Gewinn einen Stich, um Kombinationen zu melden (dreifache Bézique = 1.500, vierfache Bézique = 4.500, Trumpfsequenz = 250, andere Sequenz = 150, Carte Blanche = 50 für kein einziges Bild!). Gespielt wird eine einzige große Runde mit 128 Karten – bleibt der Verlierer unter 1.000 Punkten, hat er den „Rubikon“ verpasst: Seine Punkte kommen ZUM Sieger, und der bekommt noch +1.000!",
       "signatureExample": "Kurz vor dem Ende des Stapels stehst du 850 zu 1.400 zurück, meldest schnell noch vier Könige (+80), holst 12 Brisques (+120) und kommst mit 1.050 noch ÜBER den Rubikon!",
       "scoringExample": "Es zählt eine Runde: Der Sieger bekommt die Differenz + 500 Spielbonus (oder, wenn der Verlierer unter 1.000 bleibt, BEIDE Punktzahlen + 1.000 Rubikon-Bonus!); Brisques zählen nur bei Gleichstand oder um den Rubikon zu schaffen!",
       "strategyTip": "Zähl jede gespielte Q♠ und jeden J♦ mit – auch wenn du selbst die vierfache Bézique für 4.500 nicht schaffst: Fängst du nur EINE Q♠ oder EINEN J♦ in einem Stich, ist der Traum deines Gegners geplatzt!",
@@ -3610,7 +3610,7 @@
       ]
     },
     "tysiacha-lviv": {
-      "turnExample": "Du gewinnst das Gebot mit 120, nimmst den Prykup mit 3 Karten auf (jetzt hast du 10), schenkst jedem Gegner 1 Karte, spielst Q♥ aus, sagst die Herz-Hochzeit für 100 Punkte an (♥ ist jetzt Trumpf!) und erfüllst deinen Kontrakt!",
+      "turnExample": "Du gewinnst das Gebot mit 120, nimmst den Prykup mit 3 Karten auf (jetzt hast du 10), schenkst jedem Gegner 1 Karte, gewinnst den 1. Stich mit einem Ass, spielst dann Q♥ aus, sagst die Herz-Hochzeit für 100 Punkte an (♥ ist jetzt Trumpf!) und erfüllst deinen Kontrakt!",
       "signatureRuleDetail": "Es gibt keinen Trumpf, bis ein Spieler mit K+D einer Farbe eine der beiden Karten ausspielt und die Hochzeit ansagt (♥ = 100, ♦ = 80, ♣ = 60, ♠ = 40) – sofort wird diese Farbe Trumpf! Nach Lwiwer Regeln bist du ab 900 beliebig lange „auf dem Fass“ (auch mehrere Spieler zugleich!); dort bringen Hochzeiten KEINE Punkte – du brauchst mindestens 100 reine Kartenpunkte, um über 1.000 zu kommen!",
       "signatureExample": "Du sitzt mit 900 auf dem Lwiwer Fass und hast K♥+Q♥ – weil Hochzeiten dort 0 zählen, bietest du vorsichtig 100 und setzt auf Asse und Zehnen in den Stichen!",
       "scoringExample": "120 Kartenpunkte (A = 11, 10 = 10, K = 4, D = 3, B = 2) + Hochzeiten. Ein erfülltes Gebot wird dir gutgeschrieben, ein verfehltes ganz abgezogen! Wer zuerst über 1.000 kommt, gewinnt!",

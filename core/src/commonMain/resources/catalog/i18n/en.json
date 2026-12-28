@@ -161,7 +161,7 @@
       "history": "Basra (also called Al-Kom or Ash-Shaib) is Egypt and the Arab world's fastest, most electrifying 52-card fishing game—sharing ancestry with Turkish Pişti and Italian Scopa while elevating single-card sweeps into massive +10/+20 point swings.",
       "funFact": "Basra (also spelled 'Bastra' in Egypt and 'Ashra' in parts of the Levant) is one of the most iconic coffeehouse card games of Egypt, Lebanon, and the Arab world.",
       "setupDetail": "52-card pack dealt 4 cards each to 2–4 players + 4 face-up table cards (never starting with a Jack on the table).",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Universal Sweepers (Jacks & 7♦) + +10/+20 Basras", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Universal Sweepers (Jacks & 7♦) + 10-Point Basras", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "batak-turkish": {
       "displayName": "Batak (Turkish Spades Bidding)",
@@ -234,7 +234,7 @@
       "summary": "Iconic 54-card partnership trick-taking classic with 6-card Kitty, Uptown (Ace-high), Downtown (Ace-low), and No-Trump bids.",
       "objective": "Win the auction (4–7 books), claim the 6-card Kitty, call Uptown/Downtown/No-Trump, and reach +7 first!",
       "turnFlow": "Big Joker > Little Joker > Trump suit; No-Trump bids score double.",
-      "scoringSummary": "Making your bid scores bid points (×2 for No-Trump); getting set deducts the bid.",
+      "scoringSummary": "Making your bid scores 1 point for each book above 6; getting set deducts the bid (both ×2 for No-Trump).",
       "history": "Bid Whist evolved from classic English Whist into a vibrant, expressive American partnership game featuring a 6-card Kitty, Jokers, and Uptown (Ace-high) vs. Downtown (Ace-low) bids. It became a cherished cultural institution in African-American social clubs, HBCUs, and family gatherings across the United States.",
       "funFact": "Bid Whist became a cherished pillar of African American social clubs, family reunions, and HBCU campuses throughout the 20th century.",
       "setupDetail": "54-card pack (with Big & Little Joker) dealt 12 cards each to 4 players in 2 teams, leaving a 6-card Kitty in the center.",
@@ -443,7 +443,7 @@
       "summary": "Trinidad & New England's dazzling 4-deck (208-card!) 2v2 masterpiece where EVERY player has their OWN personal trump suit and builds complete 13-card A–K Calypsos!",
       "objective": "Across 4 full 52-card Deals from a giant 208-card shoe, capture every card (2–A) of YOUR personal trump suit to complete escalating Calypso bonuses!",
       "turnFlow": "Each seat owns 1 of the 4 suits as their PERSONAL trump (if multiple trumps clash, the FIRST-played highest trump wins—or the player's own trump beats off-suits!).",
-      "scoringSummary": "1st Calypso = +500, 2nd = +750, 3rd = +1,000, 4th = +1,000, plus +20 per extra card in your suit and +10 per captured trick!",
+      "scoringSummary": "1st Calypso = +500, 2nd = +750, 3rd = +1,000, 4th = +1,000, plus +20 per card in an unfinished Calypso and +10 for every other card you win!",
       "history": "Calypso was invented in Trinidad in 1954 by R. W. Willis and championed internationally by British Bridge star Kenneth Konstam—creating a dazzling 4-deck (208-card) 2v2 partnership game where EVERY player has their own permanent personal trump suit!",
       "funFact": "Because four identical 52-card decks are shuffled together, ties happen constantly—and when two cards of the exact same rank and suit hit a trick, the FIRST one played wins!",
       "setupDetail": "Four 52-card decks shuffled together (208 cards!) for 4 players in 2v2 partnerships. Deal 13 cards each (4 Deals per Match); EVERY player has their OWN permanent personal trump suit!",
@@ -519,8 +519,8 @@
       "displayName": "Spade Cassino (61-Point Race)",
       "summary": "Razor-sharp 52-card Casino variant where EVERY single Spade captured scores +1 point (13 Spade points!) in a 61-point pegging race!",
       "objective": "Score points live mid-Deal (cribbage-style!) and cross 61 points first by hunting all 13 Spades plus Big/Little Casino!",
-      "turnFlow": "Standard Casino capturing & building—except every Spade captured scores +1 immediately (A♠ & 2♠ count 2 pts each!).",
-      "scoringSummary": "24 base points per Deal: 13 Spades + Big Casino (10♦=2) + Little Casino (2♠=1 extra) + 4 Aces + Most Cards (3) + Sweeps!",
+      "turnFlow": "Standard Casino capturing & building—except every Spade captured scores +1 immediately (A♠, J♠ & 2♠ count 2 pts each!).",
+      "scoringSummary": "24 base points per Deal: 13 Spades + Big Casino (10♦=2) + Little Casino (2♠=1 extra) + J♠ (1 extra) + 4 Aces + Most Cards (3) + Sweeps!",
       "history": "Spade Cassino turns classic 11-point Casino into a continuous 61-point cribbage-board race by making EVERY single Spade worth 1 point (13 Spade points!) and scoring points live the moment each card is captured.",
       "funFact": "Because points are pegged live during play, a player at 59 points can win the entire Match mid-Deal the instant they scoop Big Casino (10♦)!",
       "setupDetail": "52-card pack dealt 4 cards each per wave to 2–4 players, placing 4 starter cards face-up on the table.",
@@ -916,7 +916,7 @@
       "summary": "Ukraine's iconic city-club trick-and-meld duel—called Deberts in Kharkiv & Kyiv and Klabor in Odesa—with 32-card Jass/Menel trumps, Terz & Poltina runs, Bela, Posled (+10), and ruthless 'Bite' & 3-Bolt penalties!",
       "objective": "Outsmart your table to 301, 501, or 1,001 points while dodging the dreaded Kharkiv 'Bite' (forfeiting the whole Deal!) and 3-Bolt (-100) penalty!",
       "turnFlow": "Deal 6 cards + flipped trump proposal (2 rounds of calling, then deal to 9 in 2P or 8 in 4P); mandatory follow-suit, mandatory trump, and mandatory overtrumping—declare Terz (3-run, +20), Poltina/Bertz (4-run, +50), and Bela (Trump K+Q, +20)!",
-      "scoringSummary": "162 card pts (J=20, 9=14 in trump; A=11, 10=10, K=4, Q=3, J=2) + 10 for Last Trick ('Posled'); if the Trump caller fails to beat the defender's score, they take a 'Bite' (defender scores EVERY point!) and winning zero tricks marks a 'Bolt' (3 Bolts = -100)!",
+      "scoringSummary": "162 card pts in all (J=20, 9=14 in trump; A=11, 10=10, K=4, Q=3, J=2, and 10 for Last Trick, 'Posled'); if the Trump caller fails to beat the defender's score, they take a 'Bite' (defender scores EVERY point!) and winning zero tricks marks a 'Bolt' (3 Bolts = -100)!",
       "history": "Deberts (Деберць) in Kharkiv and Kyiv—and Klabor (Клабор) in Odesa and Ukraine's Black Sea ports—represents Ukraine's vibrant urban evolution of the Klaberjass/Kalabrias family. For over a century it has been a fixture of Kharkiv university dorms, Odesa courtyards, and competitive Ukrainian club tournaments.",
       "funFact": "Kharkiv is widely celebrated as the unofficial capital of Ukrainian Deberts, with distinct local tournament etiquette and specialized geometric chalk/pencil scorekeeping symbols called 'bolts' and 'bites'!",
       "setupDetail": "32-card pack (7–A) for 2, 3, or 4 players (2v2 teams): deal 6 cards each + 1 face-up trump candidate. After 2 rounds of bidding ('Play' or 'Pass'), complete hands to 9 (2P) or 8 (4P)—with 3-card Terz (+20) and 4-card Poltina/Bertz (+50) declarations!",
@@ -1059,7 +1059,7 @@
       "summary": "Egypt & the Arab World's premier 52-card 4-player bidding classic featuring the 'Dash' (zero-trick) call, non-13 bid restrictions, and Risk bonuses!",
       "objective": "Win the trump auction (4+ tricks or Sans/No-Trump), hit your exact trick bid across 18 Deals, and outscore every opponent!",
       "turnFlow": "Highest bidder names Trump; others bid exact tricks (total bids CANNOT equal 13, forcing Over or Under pressure!).",
-      "scoringSummary": "Your bid counts when you hit it, and the caller, anyone level with the caller and the last bidder at risk get 10 to 40 on top. A miss costs the difference and a fine. Dash is worth 23 to 33 either way, bids of eight or more count double.",
+      "scoringSummary": "An exact bid scores the bid plus 10; the caller, anyone level with the caller and the last bidder at risk get 20 to 40 instead of the 10. A miss costs the difference, and those Players pay a fine too. Dash is worth 23 to 33 either way, bids of eight or more count double.",
       "history": "Estimation is Egypt's quintessential university and café 4-player trick-taking game, combining a trump auction with strict exact-trick predictions, non-13 bid ceilings, and high-stakes 'Dash' (0-trick) calls!",
       "funFact": "The sum of all four players' bids can NEVER equal 13—meaning every Deal is guaranteed to be either an 'Over' battle (too many tricks bid) or an 'Under' trap (too few tricks bid)!",
       "setupDetail": "52-card pack dealt 13 cards each to 4 solo players across 18 Deals. Players bid for Trump (minimum 4 tricks, or Sans/No-Trump), then everyone predicts their exact trick count!",
@@ -1151,7 +1151,7 @@
       "history": "Follow the Queen is arguably America's most famous wild-card 7-Card Stud game—featured across Pagat.com and classic Hoyle rulebooks—where Queens are always wild AND every new face-up Queen shifts the extra wild rank to the very next face-up card dealt!",
       "funFact": "Follow the Queen is one of the most iconic 'Dealer's Choice' wild-card games of 20th-century American kitchen-table poker nights.",
       "setupDetail": "52-card pack for 2–7 players, dealt classic 7-Card Stud style: 2 face-down + 1 face-up on 3rd Street, then 3 more face-up streets and 1 final face-down River card!",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Queens Are Always Wild — Plus Whatever Face-Up Rank Follows the Latest Queen!", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Queens Are Wild — Plus Whatever Face-Up Rank Follows the Latest Queen!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "forty-five": {
       "displayName": "Forty-Five (45s / Irish Trump)",
@@ -1844,7 +1844,7 @@
       "history": "Makao is Poland's beloved everyday action-shedding game—a turbo-charged relative of German Mau-Mau—known for its dramatic 'War Kings' (K♥ sends +5 forward, K♠ sends +5 BACKWARD!) and Jack rank demands.",
       "funFact": "Named after the historic port of Macau, Polish Makao became Poland's #1 family and youth shedding game in the 20th century—played on school trips, beaches, and family holidays nationwide.",
       "setupDetail": "52-card pack dealt 5 cards each to 2–6 players; flip 1 non-action starter card face-up to begin the discard pile.",
-      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "War Kings (K♥ +5 / K♠ -5), Jack Demands & 'Makao!'", "Scoring & Winning", "Strategy & Live Practice"]
+      "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "War Kings (K♥ next +5 / K♠ previous +5), Jack Demands & 'Makao!'", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "machiavelli-rummy": {
       "displayName": "Machiavelli (Italian Table-Split Rummy)",
@@ -2257,11 +2257,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Classic 3–6 player scientific-method card deduction game where one Dealer invents a secret sequence law and Scientists test hypotheses to shed their Hands!",
       "objective": "Deduce the Dealer's secret sequence rule through clever test plays and empty your Hand first!",
-      "turnFlow": "Play a card onto the Mainline: Dealer marks it Accepted (stays on Mainline) or Rejected (sideline + draw 1 penalty); declare Prophet when you crack the rule!",
+      "turnFlow": "Play a card onto the Mainline: Dealer marks it Accepted (stays on Mainline) or Rejected (sideline + draw 2 penalty cards); declare Prophet when you crack the rule!",
       "scoringSummary": "First Scientist to empty their Hand scores bonus points; Dealer scores best when the rule is neither too easy nor impossible!",
       "history": "Inspired by Robert Abbott's celebrated 1956 inductive-reasoning card game (featured by Martin Gardner in Scientific American in 1959 and 1977), Pattern Prophet turns a standard 52-card deck into a playful model of the scientific method!",
       "funFact": "Inspired by Robert Abbott's celebrated 1956 inductive-logic card game 'Eleusis' (which Martin Gardner famously spotlighted in Scientific American!), secret-rule card games became a cult classic among scientists and mathematicians.",
-      "setupDetail": "52-card pack for 3–6 players. One player acts as 'Nature' (Dealer) and secretly writes a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'), dealing 12 cards to each Scientist and 1 starter card on the Mainline.",
+      "setupDetail": "Two 52-card packs for 3–6 players. One player acts as 'Nature' (Dealer) and secretly chooses a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'); each Scientist gets 14 cards, and 1 starter card opens the Mainline.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Scientific-Method Hypothesis Testing & Declaring Prophet", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "peep-nap": {
@@ -2565,7 +2565,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Crisp 2–12 player Play-Chips spread-betting classic wagering whether the 3rd card lands strictly between your two revealed posts!",
       "objective": "Call the spread right and double up when the 3rd card falls between your two post cards!",
-      "turnFlow": "Two posts are dealt face-up; raise up to 2× on narrow spreads (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3).",
+      "turnFlow": "Two posts are dealt face-up; you may double your bet before the 3rd card falls (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3, 1:1 for wider ones).",
       "scoringSummary": "Consecutive posts push; matching posts pay 11:1 on a triple; landing outside loses the wager.",
       "history": "Also known as Acey-Deucey, In-Between, or Yablon, Red Dog became a hugely popular quick-fire group game aboard U.S. Navy ships during World War II and later entered casinos with fixed spread-payout tables.",
       "funFact": "When two face-up posts are separated by only 1 rank (like a 7 and a 9), hitting the exact 8 between them pays 5-to-1—while hitting a matching third card on a pair pays 11-to-1!",
@@ -2751,7 +2751,7 @@
     "schnapsen": {
       "displayName": "Schnapsen / 66",
       "summary": "Austria & Central Europe's razor-sharp 2-player 20/24-card point-trick duel with K+Q marriages and closing the stock.",
-      "objective": "Be first to reach 66 card + marriage points to win 1–3 Match points (first to 7 wins the Bumper).",
+      "objective": "Be first to reach 66 card + marriage points to win 1–3 Match points (first to 7 wins the Bummerl).",
       "turnFlow": "Free-play while stock is open; once stock empties or is closed, strict follow-suit & overtrump apply!",
       "scoringSummary": "A=11, 10=10, K=4, Q=3, J=2; Trump Marriage=40, Plain Marriage=20.",
       "history": "Schnapsen (20 cards) and its close German cousin Sixty-Six / Sechsundsechzig (24 cards) belong to the historic Marriage family of Ace-Ten trick-and-meld games, thriving in Austrian coffee houses and taverns since the 19th century.",
@@ -2784,7 +2784,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Italy's lively 40-card Latin-deck Scopa variant ('Asso Piglia Tutto') where playing any Ace sweeps the entire table!",
-      "objective": "Reach 11 points first via Cards, Coins, Settebello (7♦), Primera, and Scopas—using Aces as dramatic table sweepers!",
+      "objective": "Reach 11 points first via Cards, Coins, Settebello (7 of Coins), Primera, and Scopas—using Aces as dramatic table sweepers!",
       "turnFlow": "Capture matching ranks or exact sums; dropping an Ace sweeps EVERY card on the table (without scoring a bonus Scopa unless another Ace was alone).",
       "scoringSummary": "1 pt each for Most Cards, Most Coins, 7 of Coins, Primera, plus +1 per non-Ace Scopa sweep.",
       "history": "Scopa d'Assi—fondly nicknamed 'Asso Piglia Tutto' ('Ace Takes All')—is Italy's most exuberant variant of classic 18th-century Scopa, granting every Ace the dramatic power to sweep the entire table in one stroke.",
@@ -2929,7 +2929,7 @@
       "summary": "China's epic double-deck 108-card 2v2 upgrading trick-taking game with pairs, consecutive Tractors, and rotating trump ranks.",
       "objective": "Level your team's trump rank from 2 all the way up to Ace by capturing 5s, 10s, and Kings.",
       "turnFlow": "Lead singles, pairs, or consecutive-pair Tractors; Jokers and current level rank are permanent trumps.",
-      "scoringSummary": "5=5 pts, 10/K=10 pts (200 total); attackers scoring 80+ take over the deck and level up.",
+      "scoringSummary": "5=5 pts, 10/K=10 pts (200 total); attackers scoring 80+ take over the deck, and from 120 they also level up.",
       "history": "Sheng Ji ('Leveling Up', also known as Tractor / Tuolaji or 80 Points / Bashi Fen) rose to immense popularity across China in the latter half of the 20th century, expanding single-deck Baifen into a double-deck 108-card partnership game with multi-card 'Tractor' leads.",
       "funFact": "Literally meaning 'Leveling Up' (or 'Tractor' / Tuolaji in northern China), Sheng Ji rose to immense popularity among Chinese university students and families in the late 20th century.",
       "setupDetail": "Shuffle TWO 54-card decks together (108 cards) for 4 players in 2 teams. Deal 25 cards each plus an 8-card Kitty ('Di Pai').",

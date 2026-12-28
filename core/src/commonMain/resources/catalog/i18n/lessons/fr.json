@@ -63,7 +63,7 @@
       "scoringExample": "Vous prenez 28 des 52 cartes, deux as et une Basra : 30 + 2 + 10 = 42 points.",
       "strategyTip": "Quand la table est vide, posez une figure (Q/K) ou un rang dont vous avez déjà le double en main : n'offrez jamais une Basra facile à l'adversaire !",
       "commonMistakes": [
-        "Oublier que le 7 de carreau agit exactement comme un valet !",
+        "Oublier que le 7 de carreau rafle la table comme un valet, et qu'il peut même marquer une Basra, ce qu'un valet ne peut pas !",
         "Gâcher un valet pour une seule carte sur la table au lieu de le garder pour en ramasser 6."
       ]
     },
@@ -204,7 +204,7 @@
       "signatureRuleDetail": "Chaque carte posée au centre = +1 pt ; chaque carte restée dans votre pile Blitz de 10 cartes quand quelqu'un finit = -2 pts !",
       "signatureExample": "Vous posez 1 → 2 → 3 émeraude en deux secondes, directement depuis votre pile Blitz, et vous criez BLITZ !",
       "scoringExample": "Le premier à cumuler 75 points au fil de manches rapides gagne !",
-      "strategyTip": "Libérez toujours vos 3 cartes Poste avec des cartes de votre pile Blitz, pour la faire descendre vers zéro !",
+      "strategyTip": "Jouez d'abord vos 3 cartes Poste : chaque poste vide est regarni avec une carte de votre pile Blitz, qui descend ainsi vers zéro !",
       "commonMistakes": [
         "Empiler des chiffres identiques au lieu de monter de 1→10 dans la MÊME couleur.",
         "Oublier de toucher BLITZ dès que votre pile de 10 cartes est vide !"
@@ -279,7 +279,7 @@
     "royal-courier": {
       "turnExample": "Piochez 1 carte (vous en avez 2), jouez-en 1 face visible pour déclencher son effet (par ex. l'Éclaireur n°1 devine la carte d'un adversaire !) et gardez l'autre !",
       "signatureRuleDetail": "1-Éclaireur (5×) : devinez une carte autre que 1 pour éliminer ; 2-Voyante : regardez une main ; 3-Duelliste : comparez les mains ; 4-Bouclier : protection pendant 1 tour ; 5-Émissaire : faites défausser ; 6-Régent : échangez les mains ; 7-Chancelier : à jouer obligatoirement avec 5/6 ; 8-Couronne : carte la plus forte, mais vous êtes éliminé si vous la défaussez !",
-      "signatureExample": "Vous avez le Chancelier (7) + le Régent (6) : vous DEVEZ jouer le Chancelier, ce qui apprend aux plus malins que vous tenez un 5, un 6 ou un 8 !",
+      "signatureExample": "Vous avez le Chancelier (7) + le Régent (6) : vous DEVEZ jouer le Chancelier, ce qui apprend aux plus malins que vous tenez un 5 ou un 6 !",
       "scoringExample": "Le dernier joueur en lice, ou la carte la plus forte quand la pioche est vide, gagne 1 sceau. Le premier à 4 sceaux gagne (5 à trois joueurs, 7 à deux) !",
       "strategyTip": "Suivez bien les 16 cartes : quand il n'en reste que 3, la déduction révèle souvent la carte cachée exacte de l'adversaire !",
       "commonMistakes": [
@@ -488,7 +488,7 @@
     "russian-bank-crapette": {
       "turnExample": "Montez les as sur les fondations du centre, construisez des rangées descendantes en alternant rouge et noir, et chargez des cartes de même couleur à ±1 sur la Défausse ou la Réserve de votre ADVERSAIRE !",
       "signatureRuleDetail": "La particularité du jeu : vous pouvez poser vos propres cartes SUR la Réserve ou la Défausse visible de l'adversaire (±1, même couleur) pour enterrer son jeu ! Si vous manquez un coup obligatoire sur une fondation, il crie « CRAPETTE ! » et votre tour s'arrête !",
-      "signatureExample": "La Réserve adverse montre 8♥ ; vous y posez 9♥ et 7♥ de votre main : son 8♥ est bloqué et vous avez 2 cartes de moins !",
+      "signatureExample": "La Réserve adverse montre 8♥ ; vous y posez 9♥ puis 10♥, venus de votre Réserve et du tableau : son 8♥ est bloqué et vous avez 2 cartes de moins !",
       "scoringExample": "Le premier à vider sa Réserve, sa Pioche et sa Défausse gagne (prime de 30 + 2 par carte de la Réserve adverse + 1 par carte de sa Pioche ou de sa Défausse).",
       "strategyTip": "Regardez toujours les 8 fondations du centre AVANT de toucher à votre tableau, sinon l'adversaire vous arrêtera d'un « Crapette ! »",
       "commonMistakes": [
@@ -563,9 +563,9 @@
       ]
     },
     "scopa-d-assi": {
-      "turnExample": "Il y a 7♦, 5♦, 3♣ et 9♠ sur la table. Posez n'importe quel as, « Asso Piglia Tutto ! », et raflez les QUATRE cartes d'un seul coup !",
+      "turnExample": "Il y a le 7 et le 5 de deniers, le 3 de coupes et le cavalier d'épées sur la table. Posez n'importe quel as, « Asso Piglia Tutto ! », et raflez les QUATRE cartes d'un seul coup !",
       "signatureRuleDetail": "Du 2 au roi, on prend comme à la Scopa classique, par rang ou par somme ; mais un as prend d'office toutes les cartes de la table (il ne rapporte une Scopa QUE s'il n'y avait qu'un autre as, seul sur la table) !",
-      "signatureExample": "Avec un as, vous raflez 7♦ + 6♦ + 4♣ : vous assurez d'un coup le Settebello (+1), une belle avance en deniers (+1) et en cartes (+1) !",
+      "signatureExample": "Avec un as, vous raflez le 7 et le 6 de deniers et le 4 de coupes : vous assurez d'un coup le Settebello (+1), une belle avance en deniers (+1) et en cartes (+1) !",
       "scoringExample": "À chaque donne, 1 pt chacun pour le plus de cartes, le plus de deniers, le 7 de deniers (Settebello) et la Primiera, plus +1 par Scopa faite sans as ; le premier à 11 gagne !",
       "strategyTip": "Ne gâchez pas un as pour 1 seule carte : attendez qu'il y en ait 3 ou 4 (surtout des deniers et des 7 !), ou gardez-en un pour la dernière rafle !",
       "commonMistakes": [
@@ -674,9 +674,9 @@
     },
     "cassino-build": {
       "turnExample": "Vous prenez 10♦ (Grand Casino = +2), A♠ (+2 : as + pique !) et 5♠ (+1 pour le pique !) dans le même tour : +5 points marqués aussitôt sur la route des 61 !",
-      "signatureRuleDetail": "Contrairement au Casino classique à 11 points, CHAQUE pique pris rapporte aussitôt +1 point. L'A♠ et le 2♠ (Petit Casino) valent donc 2 points chacun, et vous pouvez gagner la partie en pleine donne dès que vous atteignez 61 !",
+      "signatureRuleDetail": "Contrairement au Casino classique à 11 points, CHAQUE pique pris rapporte aussitôt +1 point. A♠, J♠ et 2♠ (Petit Casino) valent même 2 points chacun, et vous pouvez gagner la partie en pleine donne dès que vous atteignez 61 !",
       "signatureExample": "À 58 points, vous prenez 2♠ (+2) et 8♠ (+1) → 61 points ! Vous gagnez la partie sur-le-champ, sans même finir la donne !",
-      "scoringExample": "24 points de base par donne : 13 piques + 4 as + Grand Casino (2) + Petit Casino (1 de plus) + le plus de cartes (3) + les balayages (+1 chacun) !",
+      "scoringExample": "24 points de base par donne : 13 piques + 4 as + Grand Casino (2) + Petit Casino (1 de plus) + valet de pique (1 de plus) + le plus de cartes (3) + les balayages (+1 chacun) !",
       "strategyTip": "Ne laissez jamais un pique sur la table si vous pouvez poser autre chose : c'est un point garanti offert à l'adversaire !",
       "commonMistakes": [
         "Poser de petits piques (comme 3♠ ou 4♠) en les croyant sans valeur : CHAQUE pique vaut un point entier !",
@@ -719,7 +719,7 @@
     "beggar-my-neighbor": {
       "turnExample": "Vous retournez Q♠ ! L'adversaire doit payer 2 cartes : il retourne 6♣, puis K♦... STOP ! Avec son roi, c'est maintenant à VOUS de payer un tribut de 3 cartes !",
       "signatureRuleDetail": "Retournez vite vos cartes sur la pile centrale. Chaque tête exige un tribut du joueur suivant (J = 1, Q = 2, K = 3, A = 4). S'il ne retourne que des cartes chiffrées, vous raflez toute la pile ; s'il retourne UNE tête, le tribut change aussitôt de sens !",
-      "signatureExample": "L'adversaire retourne A♥ (4 cartes de tribut !). Vous retournez 9♠, 4♦, 2♣ et, à la toute dernière chance, J♣ : la situation se renverse et vous gagnez toute la pile de 14 cartes !",
+      "signatureExample": "L'adversaire retourne A♥ (4 cartes de tribut !). Vous retournez 9♠, 4♦, 2♣ et, à la toute dernière chance, J♣ : la situation se renverse ! L'adversaire doit maintenant 1 carte, et si c'est une carte numérale, toute la pile est à vous !",
       "scoringExample": "Glissez les cartes gagnées sous votre paquet ; le dernier joueur à avoir les 52 cartes gagne !",
       "strategyTip": "En mode table partagée à 2 joueurs, gardez un rythme régulier et retenez combien d'as et de rois sont dans la pile en cours : gagner une bataille de 20 cartes renverse tout le duel !",
       "commonMistakes": [
@@ -739,8 +739,8 @@
       ]
     },
     "pattern-prophet": {
-      "turnExample": "La ligne principale montre 4♥ → 7♠ → 9♦. Vous essayez 3♣ : Nature la déclare ACCEPTÉE (elle reste sur la ligne !). Le joueur suivant essaie 8♦ : REFUSÉE (elle part sur le côté + 1 carte de pénalité !).",
-      "signatureRuleDetail": "Chaque carte acceptée réduit votre main ; chaque carte refusée vous fait piocher +1 carte mais reste visible sur le côté comme indice ! Percez la loi secrète pour vous déclarer Prophète et guider la fin de la manche !",
+      "turnExample": "La ligne principale montre 4♥ → 7♠ → 9♦. Vous essayez 8♦ : Nature la déclare REFUSÉE (elle part sur le côté + 2 cartes de pénalité !). Le joueur suivant essaie 3♣ : ACCEPTÉE (elle reste sur la ligne !).",
+      "signatureRuleDetail": "Chaque carte acceptée réduit votre main ; chaque carte refusée vous fait piocher 2 cartes mais reste visible sur le côté comme indice ! Percez la loi secrète pour vous déclarer Prophète et guider la fin de la manche !",
       "signatureExample": "D'après la ligne acceptée (4♥→7♠→9♦→3♣) et la carte refusée (8♦ après 9♦), vous déduisez « Alterner rouge et noir ! » et videz votre main sans une seule erreur !",
       "scoringExample": "Les Scientifiques marquent selon le peu de cartes qui leur restent (+ une prime pour le premier sorti ou un Prophète exact) ; Nature marque le plus quand au moins un Scientifique perce la loi, mais pas tout le monde aussitôt !",
       "strategyTip": "Ne jouez pas que des cartes sûres : au début, tentez exprès une carte qui peut être refusée, pour écarter vite les fausses hypothèses !",
@@ -776,9 +776,9 @@
       "signatureRuleDetail": "Chaque roi occupe pour de bon une place au centre et passe le tour au suivant. Au quatrième, la donne s'arrête aussitôt, quel que soit le nombre de cartes encore cachées.",
       "signatureExample": "Trois rois sont sortis et vous retournez une longue chaîne de neuf cartes. La dixième est le dernier roi : vous gardez neuf points et la donne se termine.",
       "scoringExample": "Sept cartes, dont le quatrième 9 : 7 + 5 = 12 points.",
-      "strategyTip": "Commencez par les heures où trois cartes sont déjà visibles : c'est là que la prime est la plus probable.",
+      "strategyTip": "Commencez par l'heure qui a le plus de cartes face cachée : une chaîne s'arrête quand elle arrive à une heure qui n'en a plus.",
       "commonMistakes": [
-        "Commencer par le centre sans nécessité : un roi est le plus probable là où rien n'a encore bougé.",
+        "Compter sur une longue chaîne : chaque roi met fin à votre tour, pas seulement le quatrième.",
         "Commencer par une heure qui n'a plus qu'une carte cachée : la chaîne risque de finir vite."
       ]
     },
@@ -838,7 +838,7 @@
       ]
     },
     "satte-pe-satta": {
-      "turnExample": "Le 7♥ est posé ! Le joueur suivant ouvre 7♠ ou prolonge les cœurs avec 6♥ ou 8♥. Si vous avez 9♥ et K♥, jouez 8♥ tout de suite pour débloquer vos cœurs avant que vos rivaux ne vous enferment !",
+      "turnExample": "Le 7♥ est posé ! Le joueur suivant ouvre 7♠ ou prolonge les cœurs avec 6♥ ou 8♥. Si vous avez 8♥ et K♥, jouez 8♥ tout de suite pour ouvrir la voie à votre roi avant que vos rivaux ne vous enferment !",
       "signatureRuleDetail": "On commence par le 7♥, puis on ouvre les autres couleurs avec leur 7 et on les prolonge (8→K vers le haut, 6→A vers le bas). Sans carte jouable, vous devez passer : tenir les 6 et les 8 bloque donc vos adversaires !",
       "signatureExample": "Vous avez 6♦ et AUCUN carreau plus petit : gardez 6♦ pendant 3 tours en jouant trèfle et pique, et les rivaux coincés avec A♦–5♦ devront passer encore et encore !",
       "scoringExample": "Le premier à vider sa main gagne la donne (en option, les cartes restantes comptent comme pénalités cumulées).",
@@ -915,9 +915,9 @@
       ]
     },
     "whisky-poker": {
-      "turnExample": "La Veuve ouverte montre A♥-K♥-8♣-5♦-2♠ et vous avez Q♥-J♥-10♥-4♣-3♦ ! En deux tours, vous échangez 4♣ contre A♥, puis 3♦ contre K♥ : quinte flush royale, et vous frappez dès que possible !",
+      "turnExample": "La Veuve ouverte montre A♥-K♥-8♣-5♦-2♠ et vous avez Q♥-J♥-10♥-4♣-3♦ ! En deux tours, vous échangez 4♣ contre A♥, puis 3♦ contre K♥ : quinte flush royale, et vous frappez au tour suivant !",
       "signatureRuleDetail": "Une fois la Veuve de 5 cartes face visible, choisissez à chaque tour une action : (1) échanger 1 carte avec la Veuve, (2) échanger TOUTE votre main de 5 cartes contre la Veuve, (3) passer, ou (4) frapper pour laisser à chacun 1 dernier tour avant l'abattage !",
-      "signatureExample": "Le joueur 2 échange toute sa main contre la Veuve et laisse trois valets visibles : vous prenez aussitôt un valet pour compléter un carré, puis vous frappez !",
+      "signatureExample": "Vous avez trois valets quand le joueur 2 échange toute sa main contre la Veuve et laisse le quatrième valet visible : vous le prenez, complétez un carré et frappez au tour suivant !",
       "scoringExample": "Après 1 dernier tour suivant la frappe, la meilleure main de poker de 5 cartes rafle le pot de la donne !",
       "strategyTip": "Frappez tôt dès que vous tenez deux paires ou un brelan et que la Veuve semble dépareillée : attendre un full laisse aux adversaires le temps de faire une couleur avec vos cartes !",
       "commonMistakes": [
@@ -982,7 +982,7 @@
     },
     "bismarck-swedish": {
       "turnExample": "Vous êtes donneur à trois joueurs et gagnez 10 plis à Sans atout : c'est 2 de plus que votre quota de 8, vous marquez donc 2.",
-      "signatureRuleDetail": "Chaque donneur joue une fois Sans atout, Misère, atout pique et atout au choix. À quatre joueurs, le donneur fait passer quatre cartes : trois au partenaire, dont deux continuent vers un adversaire, puis une de celles-ci vers l'autre ; et c'est la carte retournée qui fixe l'atout au lieu du pique.",
+      "signatureRuleDetail": "Chaque donneur joue une fois Sans atout, Misère, atout pique et atout au choix. À quatre joueurs, le donneur fait passer trois cartes au partenaire, dont deux continuent vers un adversaire, puis une de celles-ci vers l'autre ; et c'est la carte retournée qui fixe l'atout au lieu du pique.",
       "signatureExample": "En Misère, il faut rester sous le quota de 4 : un donneur qui ne gagne qu'un pli marque 3.",
       "scoringExample": "Le donneur fait 9 plis, les autres 4 et 3 : les scores sont +1, 0 et -1.",
       "strategyTip": "Écartez toute une couleur courte plutôt que quatre petites cartes éparpillées, pour pouvoir couper tôt.",
@@ -1087,7 +1087,7 @@
       "strategyTip": "Observez le visage de vos ADVERSAIRES autant que celui de votre partenaire : surprendre un signe adverse vous permet de garder votre Luette pour le pli décisif !",
       "commonMistakes": [
         "Croire qu'il faut fournir à la couleur (à l'Aluette, vous pouvez jouer N'IMPORTE QUELLE carte à CHAQUE pli !).",
-        "Oublier que les 3 et les 2 (« Luettes ») battent les rois, les cavaliers et les as !"
+        "Oublier que les 3 et les 2 de deniers et de coupes (les quatre « Luettes ») battent les rois, les cavaliers et les as !"
       ]
     },
     "elewenjewe": {
@@ -1115,7 +1115,7 @@
     "devyatka-ukrainian-nine": {
       "turnExample": "9♦ est posé ; vous jouez 8♦ à sa gauche (ou 10♦ à sa droite, ou vous ouvrez une nouvelle rangée avec 9♠ !). Plus tard, si vous avez 10♣ mais aussi K♣ et A♣, posez 10♣ tôt pour écouler vos hauts trèfles !",
       "signatureRuleDetail": "Chaque couleur forme une rangée à partir de son 9, vers le bas (8→7→6) et vers le haut (10→J→Q→K→A). Si vous n'avez NI carte voisine jouable NI 9 à poser, vous devez payer 1 jeton au pot central et passer !",
-      "signatureExample": "Vous avez 8♠ et 6♠ (il manque 7♠), ainsi que J♥ et Q♥ : jouez d'abord J♥ et retenez 8♠, pour que les adversaires coincés avec de petits piques paient des jetons !",
+      "signatureExample": "Vous avez 8♠ et 6♠ (il manque 7♠), ainsi que J♥ et Q♥ : jouez d'abord J♥ et retenez 8♠, pour que celui qui est coincé avec le 7 de pique paie des jetons !",
       "scoringExample": "Le premier à vider sa main rafle tout le pot de jetons (plus, en option, +1 jeton par carte restant aux adversaires) !",
       "strategyTip": "Ouvrez au plus vite les couleurs où vous avez les cartes extrêmes (6, rois, as), et retardez celles où vous avez le 8 ou le 10 sans carte au-delà !",
       "commonMistakes": [
@@ -1128,10 +1128,10 @@
       "signatureRuleDetail": "Tous retournent leur carte du dessus en même temps : le rang le plus haut (A > K > Q > J > 10 > 9 > 8 > 7 > 6) prend toutes les cartes, SAUF quand un 6 rencontre un as : le 6 BAT l'as ! Si les plus hautes sont à égalité, c'est le « Spir » (bataille) : 1 carte cachée, 1 carte visible, pour toute la pile !",
       "signatureExample": "10♥ contre 10♣, égalité : chacun pose 1 carte face cachée et en retourne une 3e. Votre Q♠ bat son 9♦ et gagne les 6 cartes d'un coup !",
       "scoringExample": "Réunissez les 36 cartes (ou soyez le dernier à en avoir) pour gagner la partie !",
-      "strategyTip": "Quand vous gagnez plusieurs cartes, rangez-les avec soin sous votre paquet (les 6 et les rois séparés des as) : cela évite de tourner en rond !",
+      "strategyTip": "Les cartes gagnées vont sous votre paquet dans un ordre aléatoire : inutile de vouloir les ranger, comptez plutôt combien d'as et de 6 restent chez vos adversaires !",
       "commonMistakes": [
         "Croire que l'as bat le 6 : à la Pianytsia ukrainienne, le 6 bat TOUJOURS l'as (mais perd contre tout, du 7 au roi) !",
-        "À 3 ou 4 joueurs, si un as, un 6 ET un roi tombent ensemble, oublier de préciser si le 6 ne bat l'as qu'en duel direct !"
+        "Oublier qu'à 3 ou 4 joueurs, le 6 gagne dès qu'un as est retourné, même face à un roi !"
       ]
     },
     "kein-stich": {
@@ -1171,7 +1171,7 @@
       "turnExample": "On appelle le 9 de cœur. Vous avez deux cœurs dans la deuxième ligne et un neuf dans la quatrième colonne : la place où elles se croisent aide les deux.",
       "signatureRuleDetail": "Une carte posée ne bouge plus jamais, et chaque carte appartient à la fois à une ligne et à une colonne.",
       "signatureExample": "Une ligne compte quatre cœurs. La cinquième place attend un cœur, mais la colonne a besoin d'un huit. Le 8 de cœur serait parfait.",
-      "scoringExample": "Une couleur, deux paires et trois paires simples : 20, 10 et 6 font 36 points avec les valeurs américaines.",
+      "scoringExample": "Une ligne en couleur, deux lignes à deux paires et trois lignes à une seule paire : 20, 10 et 6 font 36 points avec les valeurs américaines.",
       "strategyTip": "Réunissez une couleur par ligne et les mêmes rangs dans les colonnes : la plupart des cartes trouvent alors leur place d'elles-mêmes.",
       "commonMistakes": [
         "Répartir les cartes partout et finir avec dix mains à moitié faites.",
@@ -1304,7 +1304,7 @@
       "signatureRuleDetail": "Égaler la carte que le joueur précédent vient de jouer est un porrazo. Si le joueur suivant a aussi ce rang, il riposte : vos points disparaissent et les siens comptent triple.",
       "signatureExample": "Vous frappez sur un roi pour 4 points. L'adversaire joue le troisième roi : vous perdez les 4 et il en marque 12.",
       "scoringExample": "Vous videz la table avec une dame pour 3, et vous gagnez 30 cartes contre 22 : 8 points de plus.",
-      "strategyTip": "Jouez une carte dont deux exemplaires sont déjà partis : personne ne pourra frapper dessus.",
+      "strategyTip": "Jouez une carte dont les trois autres exemplaires sont déjà partis : personne ne pourra frapper dessus.",
       "commonMistakes": [
         "Poser un rang encore jamais vu alors que l'adversaire a encore trois cartes.",
         "Négliger un as sur une table vide : comme première carte, il rapporte un point."
@@ -1314,7 +1314,7 @@
       "turnExample": "Vous avez trois sept, une suite et un reste médiocre. Montrez d'abord les sept, puis la suite, et le reste en dernier.",
       "signatureRuleDetail": "Seul compte le nombre de groupes gagnés. Celui qui en gagne deux prend la donne ; si trois joueurs en gagnent un chacun, personne ne la gagne.",
       "signatureExample": "Vous avez perdu le premier groupe. Votre deuxième bat tout le monde : le troisième décide donc de toute la donne.",
-      "scoringExample": "Les deux dernières donnes n'ont pas eu de gagnant : celle-ci vaut donc 3. Vous gagnez les trois groupes : 6 points.",
+      "scoringExample": "Les deux dernières donnes n'ont pas eu de gagnant : celle-ci vaut donc 3. Vous gagnez les trois groupes, ce qui double la mise : 6 points.",
       "strategyTip": "Deux bons groupes valent mieux qu'un groupe exceptionnel. Cassez une suite dans la couleur si elle ne vous laisse rien d'autre.",
       "commonMistakes": [
         "Mettre toute sa force dans le premier groupe.",
@@ -1379,7 +1379,7 @@
     "seven-card-stud": {
       "turnExample": "Vous recevez encore 4 cartes (3 visibles, puis la 7e cachée), avec des mises après chacune. Le jeu visible le plus fort parle en premier à chaque tour !",
       "signatureRuleDetail": "Sans AUCUNE carte commune, jusqu'à 4 des 7 cartes de chaque joueur sont visibles : un joueur attentif peut en déduire les cartes encore disponibles et les paires cachées !",
-      "signatureExample": "Vous tirez à la couleur à cœur, mais trois adversaires ont déjà couché 5 cœurs visibles à la 3e carte : votre tirage est presque mort, couchez-vous tôt !",
+      "signatureExample": "Vous tirez à la couleur à cœur, mais dès la 4e carte vos trois adversaires montrent déjà 5 cœurs parmi leurs cartes visibles : votre tirage est presque mort, couchez-vous tôt !",
       "scoringExample": "La meilleure main de poker de 5 cartes parmi vos 7 cartes gagne le pot.",
       "strategyTip": "Partez avec des cartes « vivantes » : une paire de dames cachée dont les deux autres dames n'apparaissent chez personne vaut de l'or.",
       "commonMistakes": [
@@ -1400,7 +1400,7 @@
     },
     "teen-patti": {
       "turnExample": "Vous misez 10 jetons sans voir ; le joueur suivant regarde ses cartes (« Seen ») et doit payer AU MOINS le double (20 jetons) pour rester !",
-      "signatureRuleDetail": "Qui joue sans voir mise la moitié de ce que paient ceux qui ont vu ; il peut aussi demander un « Sideshow » au joueur précédent qui a vu ses cartes. Ordre des mains : Trail (brelan) > Pure Sequence (suite dans la couleur) > Sequence (suite) > Color (couleur) > paire > carte haute !",
+      "signatureRuleDetail": "Qui joue sans voir mise la moitié de ce que paient ceux qui ont vu. Quand tous les joueurs restants ont vu leurs cartes, vous pouvez demander au joueur précédent un « Sideshow », une comparaison privée. Ordre des mains : Trail (brelan) > Pure Sequence (suite dans la couleur) > Sequence (suite) > Color (couleur) > paire > carte haute !",
       "signatureExample": "A-2-3 est la 2e meilleure suite, juste derrière A-K-Q, et elle bat K-Q-J !",
       "scoringExample": "Le dernier en lice, ou la meilleure main de 3 cartes à l'abattage entre 2 joueurs, rafle tout le pot, le Boot.",
       "strategyTip": "Jouer les 1 ou 2 premiers tours sans voir limite vos frais et met une forte pression sur ceux qui ont vu une paire médiocre.",
@@ -1531,7 +1531,7 @@
       ]
     },
     "deuce-to-seven-triple-draw": {
-      "turnExample": "Vous avez 7♠ 5♥ 4♣ 2♦ K♠. Écartez K♠ au 1er tirage en espérant un 3 (d'une autre couleur !) ou un 8, jamais un as ni un 6 !",
+      "turnExample": "Vous avez 7♠ 5♥ 4♣ 2♦ K♠. Écartez K♠ au 1er tirage en espérant un 3, un 6 ou un 8, jamais un as ni une carte qui fait une paire !",
       "signatureRuleDetail": "Tout le contraire du poker habituel : la PIRE main haute gagne ! L'as vaut toujours 14 (haut), et 2-3-4-5-6 est une quinte, donc un désastre !",
       "signatureExample": "7♠ 5♥ 4♣ 3♦ 2♠ (« Number One ») est imbattable ! Même 8-6-5-3-2 écrase A-2-3-4-5 (qui n'est ici qu'une main à l'as !).",
       "scoringExample": "La catégorie la plus basse (carte haute < paire < ... < quinte < couleur) et la plus petite carte haute gagnent à l'abattage.",
@@ -1720,7 +1720,7 @@
     "guan-dan": {
       "turnExample": "Entamez avec une carte seule, une paire, un brelan, un full, une quinte de 5 cartes, une suite de paires (33-44-55) ou deux brelans qui se suivent (777-888) !",
       "signatureRuleDetail": "Les deux cartes de CŒUR de votre rang de niveau servent de JOKERS pour compléter d'énormes bombes ou des quintes flush ! Ordre des bombes : 4 cartes identiques < 5 identiques < quinte flush de 5 cartes < 6 identiques ou plus < les 4 Jokers, le « Roi céleste » !",
-      "signatureExample": "Au niveau 4, vos deux 4♥ remplacent la carte qui manque : 8♠-9♠-10♠-J♠-4♥ devient une bombe explosive en quinte flush !",
+      "signatureExample": "Au niveau 4, l'un de vos deux 4♥ remplace la dame qui manque à 8♠-9♠-10♠-J♠ : c'est une bombe explosive en quinte flush !",
       "scoringExample": "Finir 1er et 2e fait monter votre équipe de +3 niveaux ; 1er et 3e de +2 ; 1er et 4e de +1. Gagnez au niveau As pour remporter la partie !",
       "strategyTip": "Utilisez toujours vos deux cœurs jokers pour changer une bombe de 4 cartes en bombe de 5 ou en quinte flush : ne les gâchez jamais comme cartes seules !",
       "commonMistakes": [
@@ -1801,7 +1801,7 @@
       "scoringExample": "Trois adversaires et un tonk : 2 mises de chacun, 6 en tout.",
       "strategyTip": "Ajouter une carte à la combinaison d'un rival retarde son prochain abattage. Servez-vous-en quand il semble près du but.",
       "commonMistakes": [
-        "Abattre alors qu'un joueur n'a plus pioché de haute carte depuis plusieurs tours.",
+        "Abattre alors qu'un adversaire jette de hautes cartes depuis plusieurs tours : sa main est peut-être plus basse que la vôtre.",
         "Poser une combinaison qui permet aux autres de se débarrasser de cartes."
       ]
     },
@@ -1830,7 +1830,7 @@
     "contract-rummy": {
       "turnExample": "La 1re donne demande 2 brelans. Piochez 1 carte, posez les deux brelans quand ils sont prêts, complétez les combinaisons de la table avec vos autres cartes et défaussez 1 carte !",
       "signatureRuleDetail": "Le contrat se corse à chaque donne : donne 1 = 2 brelans → donne 2 = 1 brelan + 1 suite → donne 3 = 2 suites → donne 4 = 3 brelans → donne 5 = 2 brelans + 1 suite → donne 6 = 1 brelan + 2 suites → donne 7 = 3 suites !",
-      "signatureExample": "À la donne 5 (2 brelans + 1 suite), vous posez 777 + QQQ + 4♠5♠6♠7♠ : il ne reste qu'une carte à défausser et vous gagnez !",
+      "signatureExample": "À la donne 5 (2 brelans + 1 suite), vous posez 777 + QQQ + 4♠5♠6♠7♠, vous y ajoutez la quatrième dame et 8♠ : il ne reste qu'une carte à défausser et vous gagnez !",
       "scoringExample": "Le gagnant marque 0 ; les cartes restantes ajoutent des pénalités (Joker = 25, A = 15, 10 et figures = 10, les autres = 5). Le total le plus bas après la donne 7 gagne !",
       "strategyTip": "Réservez vos Jokers aux suites difficiles des dernières donnes (6 et 7), où une seule carte manquante au milieu peut bloquer toute votre main.",
       "commonMistakes": [
@@ -1898,7 +1898,7 @@
       "signatureRuleDetail": "Les mêmes cartes servent trois fois. Une main pleine de petites cartes est sans espoir au poker mais peut sortir la première dans les suites, et les pots que personne ne gagne restent pour la donne suivante.",
       "signatureExample": "Vous vous couchez au poker avec une paire de 3, puis vous gagnez la cagnotte parce que vous n'avez pas de hautes cartes bloquées derrière un arrêt.",
       "scoringExample": "Sortir contre des mains de 2, 3 et 4 cartes rapporte 9 jetons et la cagnotte.",
-      "strategyTip": "Entamez les couleurs où vous avez les voisines des hauts cœurs, pour que la suite revienne à vous.",
+      "strategyTip": "Entamez une couleur dont vous avez aussi les cartes suivantes, pour que la suite reste chez vous.",
       "commonMistakes": [
         "Entamer de nouveau la même couleur après un arrêt : il faut en choisir une autre.",
         "Garder une mauvaise main quand vous donnez, alors que vous seul pouvez prendre la main en plus."
@@ -2059,7 +2059,7 @@
       ]
     },
     "island-stud": {
-      "turnExample": "Le croupier montre 7♦. Vous découvrez une paire de valets (J♠-J♥-9♣-5♦-2♠) : relancez aussitôt à 2× ! Le croupier retourne A-K-8-4-3 (qualifié !) et vos valets gagnent l'ante ET la relance !",
+      "turnExample": "Le croupier montre 7♦. Vous découvrez une paire de valets (J♠-J♥-9♣-5♦-2♠) : relancez aussitôt à 2× ! Le croupier retourne A-K-8-7-4 (qualifié !) et vos valets gagnent l'ante ET la relance !",
       "signatureRuleDetail": "Ni tirage ni bluff : regardez vos 5 cartes, puis couchez-vous (et perdez l'ante) ou relancez à 2× l'ante. Le croupier DOIT avoir as-roi ou mieux pour se qualifier ; sinon, l'ante paie 1:1 et la relance est rendue !",
       "signatureExample": "Vous touchez un full et le croupier se qualifie avec une paire de 4 : l'ante paie 1:1 ET votre relance à 2× une belle prime de 7:1 !",
       "scoringExample": "Primes de relance si le croupier se qualifie : paire 1:1, deux paires 2:1, brelan 3:1, quinte 4:1, couleur 5:1, full 7:1, carré 20:1, quinte flush 50:1, royale 100:1 !",
@@ -2169,7 +2169,7 @@
       ]
     },
     "andar-bahar": {
-      "turnExample": "La carte du centre est 8♥. Chacun mise ses jetons sur Andar ou Bahar ; le donneur distribue tour à tour à gauche et à droite. À la 9e carte, 8♣ tombe sur Andar : toutes les mises sur Andar gagnent !",
+      "turnExample": "La carte du centre est 8♥. Chacun mise ses jetons sur Andar ou Bahar ; comme elle est rouge, on commence par Bahar, et le donneur distribue tour à tour à gauche et à droite. À la 10e carte, 8♣ tombe sur Andar : toutes les mises sur Andar gagnent !",
       "signatureRuleDetail": "Aucun tableau de mains à retenir ! Une fois les mises faites, on retourne les cartes tour à tour sur Andar et Bahar jusqu'à ce qu'une carte du même rang que celle du centre apparaisse, dans N'IMPORTE QUELLE couleur : les gagnants sont payés aussitôt !",
       "signatureExample": "La carte du centre est K♠ (noire → on commence par Andar !). Quatre cartes sortent vite et K♦ tombe sur Bahar : ceux qui ont misé sur Bahar sont payés 1:1 !",
       "scoringExample": "Une bonne prédiction paie 1:1 en jetons (ou 0,9:1 du côté servi en premier, avec les règles maison équilibrées) ; enchaînez les manches rapides !",
@@ -2236,8 +2236,8 @@
     },
     "marriage-nepali": {
       "turnExample": "Vous posez TROIS suites pures (par ex. 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) pour devenir « Seen » ! Vous regardez alors le Tiplu (disons 8♦) : tous les 8♦, 9♦ (Poplu) et 7♦ (Jhiplu) sont des jokers et des trésors Maal !",
-      "signatureRuleDetail": "Tant que vous n'avez pas posé 3 suites naturelles pures (ou 8 Tunnelas ou paires « dublee »), vous êtes « Unseen » et ne pouvez PAS voir le Tiplu ! Une fois « Seen », le Tiplu, le Poplu (+1), le Jhiplu (-1) et les cartes Alter servent de jokers et rapportent énormément de points Maal !",
-      "signatureExample": "Vous avez à la fois Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) : un « Marriage » royal à 100 points Maal, en plus de placer vos 21 cartes !",
+      "signatureRuleDetail": "Tant que vous n'avez pas posé 3 suites naturelles pures (ou montré 7 paires « dublee » de cartes identiques), vous êtes « Unseen » et ne pouvez PAS voir le Tiplu ! Une fois « Seen », le Tiplu, le Poplu (+1), le Jhiplu (-1) et les cartes Alter servent de jokers et rapportent énormément de points Maal !",
+      "signatureExample": "Vous avez à la fois Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦) : un « Marriage » royal à 10 points Maal, en plus de placer vos 21 cartes !",
       "scoringExample": "Le gagnant touche la différence de Maal de chacun PLUS 3 points de chaque rival « Seen » et 10 de chaque rival « Unseen » !",
       "strategyTip": "Formez D'ABORD vos 3 suites pures pour connaître tôt le Tiplu : rester « Unseen » quand un rival finit coûte 10 points ET vos cartes Maal ne comptent pas !",
       "commonMistakes": [
@@ -2275,7 +2275,7 @@
       "strategyTip": "Une donne dure de 3 à 6 tours : prenez aussitôt TOUTE défausse utile et ne cassez jamais une combinaison de 3 cartes complète, sauf si cela vous fait gagner dans le même tour !",
       "commonMistakes": [
         "Oublier quelles sont les deux cartes jokers d'après la Vira de la donne !",
-        "Vouloir faire un groupe de 4 + une suite de 5 sans vérifier que vos 9 cartes entrent toutes dans des combinaisons valables d'au moins 3 cartes."
+        "Vouloir finir avec un groupe de 4 + une suite de 5 : les 9 cartes doivent former trois combinaisons de 3 !"
       ]
     },
     "manila-holdem": {
@@ -2303,7 +2303,7 @@
     "anaconda-poker": {
       "turnExample": "Après avoir passé 3, puis 2, puis 1 carte à gauche, vous avez un full caché ! Vous écartez 2 cartes inutiles, rangez vos 5 cartes pour montrer d'abord la paire, et endormez vos adversaires pendant 4 tours de mises !",
       "signatureRuleDetail": "Misez, passez 3 cartes inutiles à gauche ; misez, passez-en 2 à gauche ; misez, passez-en 1 à gauche ; écartez-en 2 pour en garder 5 ! Fixez ensuite l'ordre de vos 5 cartes : on en retourne 1 par tour de mises jusqu'à l'abattage !",
-      "signatureExample": "Vous dévoilez K♠, puis Q♠, puis J♠ : on dirait un tirage à la couleur. Puis viennent K♥ et K♦ aux 4e et 5e tours, et c'est un full écrasant !",
+      "signatureExample": "Vous dévoilez K♠, puis Q♠ : on dirait un tirage à la couleur. Puis viennent Q♥, K♥ et K♦, et c'est un full écrasant !",
       "scoringExample": "La meilleure main de poker de 5 cartes (ou un partage haut-bas selon la règle maison !) gagne l'énorme pot des nombreux tours de mises !",
       "strategyTip": "Ne passez JAMAIS à votre voisin de gauche 3 cartes de même couleur ou qui se suivent : cassez les couleurs et les quintes possibles dans ce que vous donnez !",
       "commonMistakes": [
@@ -2389,7 +2389,7 @@
       ]
     },
     "sviten-special": {
-      "turnExample": "Vous avez K♠-K♥-Q♠-J♠-9♦ sur un flop Q♥-10♠-2♣. Vous gardez K-K-Q-J et tirez 1 carte : le donneur la retourne FACE VISIBLE, c'est A♠ ! Vous l'acceptez : vous avez À LA FOIS une paire de rois avec un as pour le poker fermé ET un tirage à la quinte royale ou à la meilleure couleur pour l'Omaha !",
+      "turnExample": "Vous avez K♠-K♥-Q♠-J♠-9♦ sur un flop Q♥-10♠-2♣. Vous gardez K-K-Q-J et tirez 1 carte : le donneur la retourne FACE VISIBLE, c'est A♠ ! Vous l'acceptez : vous avez À LA FOIS une paire de rois avec un as pour le poker fermé ET un tirage à la plus haute suite pour l'Omaha !",
       "signatureRuleDetail": "Après les mises du flop, chacun écarte 0–5 cartes privatives et en tire d'autres (si vous n'en tirez qu'1, elle est donnée FACE VISIBLE : gardez-la ou refusez-la pour une carte cachée !). Après le turn et la river, le pot se partage à 50/50 : une moitié à la meilleure main de poker fermé (cartes privatives SEULEMENT !), l'autre à la meilleure main d'Omaha (EXACTEMENT 2 privatives + 3 du tableau !).",
       "signatureExample": "Vos 5 cartes privatives font une couleur (vous gagnez la moitié poker fermé), et deux d'entre elles font un full avec la river (vous gagnez la moitié Omaha) : TOUT LE POT EST À VOUS !",
       "scoringExample": "Le pot se partage : 50 % à la meilleure main fermée de 5 cartes + 50 % à la meilleure main d'Omaha (2 privatives + 3 du tableau) ; gagner les deux rapporte 100 % !",
@@ -2401,13 +2401,13 @@
     },
     "follow-the-queen": {
       "turnExample": "À la 4e carte, le joueur 2 reçoit Q♥ et le joueur 3 6♣ juste après : les dames ET les 6 deviennent aussitôt JOKERS ! À la 6e, le joueur 4 reçoit Q♠, suivie de J♦ : les 6 perdent leur pouvoir et les valets deviennent jokers à leur place !",
-      "signatureRuleDetail": "Les dames sont toujours jokers. Dès qu'une dame est distribuée face visible, la carte visible JUSTE APRÈS fixe le second rang joker de la table ! Chaque nouvelle dame visible remplace aussitôt le rang précédent !",
-      "signatureExample": "Vous avez une paire de valets cachée. À la 6e carte, une dame suivie d'un valet vous donne d'un coup QUATRE valets jokers et cinq cartes identiques !",
+      "signatureRuleDetail": "Les dames sont jokers. Dès qu'une dame est distribuée face visible, la carte visible JUSTE APRÈS fixe le second rang joker de la table ! Chaque nouvelle dame visible remplace aussitôt le rang précédent, et une dame qui arrive en toute dernière carte visible supprime tous les jokers !",
+      "signatureExample": "Vous avez une paire de valets cachée. À la 6e carte, une dame est suivie d'un valet qui vous revient : vous voilà d'un coup avec TROIS valets jokers et, avec n'importe quelle paire, cinq cartes identiques !",
       "scoringExample": "L'ordre habituel du poker (cinq cartes identiques au-dessus de la quinte flush !) désigne qui rafle le pot !",
       "strategyTip": "Ne vous attachez pas trop à un rang joker provisoire à la 4e carte : si 3 dames n'ont pas encore été vues, une autre peut tout renverser à la 5e ou à la 6e !",
       "commonMistakes": [
         "Croire qu'une dame distribuée face CACHÉE change le joker (SEULES les dames visibles changent le rang !).",
-        "Oublier que si la toute dernière carte visible de la donne est une dame, SEULES les dames sont jokers !"
+        "Oublier que si la toute dernière carte visible de la donne est une dame, RIEN n'est joker, pas même les dames !"
       ]
     },
     "baseball-poker": {
@@ -2424,7 +2424,7 @@
     "iron-cross-poker": {
       "turnExample": "La croix montre A♥ (nord), K♦ (ouest), Q♥ (centre), 10♥ (est) et 7♥ (sud). Vos J♥-9♥ font une quinte avec la ligne horizontale (K♦-Q♥-10♥), ou, avec la verticale (A♥-Q♥-7♥), une couleur à l'as !",
       "signatureRuleDetail": "On dévoile les 4 branches au fil des tours de mises, puis la carte du centre en dernier ! À l'abattage, formez votre meilleure main de 5 cartes avec vos cartes privatives et SOIT les 3 cartes de la ligne horizontale, SOIT les 3 de la verticale, sans jamais mélanger les deux !",
-      "signatureExample": "Tout le monde vise la couleur à la verticale, mais le centre est 8♣ : avec votre paire de 8 cachée, la ligne horizontale vous donne un carré surprise !",
+      "signatureExample": "Tout le monde vise la couleur à la verticale, mais le centre est 8♣ : avec votre paire de 8 cachée et le 8 déjà posé sur la ligne horizontale, vous avez un carré surprise !",
       "scoringExample": "La meilleure main valable de 5 cartes formée avec une seule ligne de la croix rafle le pot !",
       "strategyTip": "Gardez des mains qui vont avec la ligne horizontale ET la verticale : quelle que soit la carte du centre, vous aurez des chances des deux côtés !",
       "commonMistakes": [
@@ -2502,8 +2502,8 @@
       "turnExample": "On a retourné un cœur : c'est la couleur bonus « Kózi » de la donne ! Votre équipe pose une suite naturelle de 7 cœurs (4♥–10♥) sans aucun joker : une Biriba pure en Kózi, +400 points !",
       "signatureRuleDetail": "Piochez 1 carte au talon OU ramassez TOUTE la défausse ! Videz vos 11 premières cartes pour prendre le Biribaki de 11 cartes de votre équipe. Pour finir la donne, votre équipe DOIT avoir pris un Biribaki ET complété au moins une Biriba de 7 cartes ou plus !",
       "signatureExample": "Vous prolongez votre Biriba de 7 cartes de A♣ jusqu'à K♣ (13 cartes !) : une légendaire Biriba complète à +500, et vous bouclez la partie en 3 050 points !",
-      "scoringExample": "Biriba pure = +200 (+400 en couleur Kózi !), Biriba mixte = +100, Biriba complète de 13 cartes = +500, sortir = +100, plus la valeur des cartes posées !",
-      "strategyTip": "Gardez avant tout votre suite en couleur Kózi 100 % PURE (ni 2 joker ni Joker !) : passer d'une Biriba mixte à +100 à une Biriba pure en Kózi à +400 fait +300 points de différence !",
+      "scoringExample": "Biriba pure = +200, Biriba mixte = +100, Biriba complète de 13 cartes = +500 (le tout doublé en couleur Kózi !), sortir = +100, plus la valeur des cartes posées !",
+      "strategyTip": "Gardez avant tout votre suite en couleur Kózi 100 % PURE (ni 2 joker ni Joker !) : une Biriba pure en Kózi vaut +400, une mixte seulement +200 !",
       "commonMistakes": [
         "Vouloir finir la donne sans avoir pris un Biribaki ni complété au moins une Biriba de 7 cartes !",
         "Mettre un 2 joker dans votre suite Kózi alors qu'il ne manque qu'une carte naturelle pour la Biriba pure à +400 !"
@@ -2755,7 +2755,7 @@
       "turnExample": "Vous avez annoncé 3 et avez déjà 3 plis. Prenez-en d'autres s'ils ne coûtent rien, mais chacun ne vaut qu'un dixième.",
       "signatureRuleDetail": "Sur le papier, une annonce de 4 avec un pli de plus s'écrit 4,1. La table affiche le même score en dixièmes, 41, pour que rien ne se perde dans les arrondis.",
       "signatureExample": "Vous annoncez 5 et en gagnez 7 : 52. Un rival annonce 5 et en gagne 4 : -50.",
-      "scoringExample": "Des annonces de 4, 3, 5 et 2, toutes réussies exactement, ajoutent 40, 30, 50 et 20.",
+      "scoringExample": "Des annonces de 4, 3, 4 et 2, toutes réussies exactement, ajoutent 40, 30, 40 et 20.",
       "strategyTip": "Comptez l'as et le roi de chaque autre couleur, et vos piques à partir du quatrième. C'est une annonce sûre.",
       "commonMistakes": [
         "Compter chaque roi pour un pli : on garde souvent l'as pour le prendre.",
@@ -2831,7 +2831,7 @@
     "doppelkopf": {
       "turnExample": "Vous avez une Q♣ et la jouez au 3e pli : l'autre joueur qui en a une sait aussitôt que vous êtes son partenaire Re !",
       "signatureRuleDetail": "Atouts : 10♥ (Dulle) > toutes les dames > tous les valets > tous les carreaux ! À égalité, la PREMIÈRE carte jouée gagne. Prendre l'as de carreau d'un adversaire (le « Renard ») rapporte un point de prime !",
-      "signatureExample": "Un pli avec deux as, un dix et un roi fait 42 points : un rare « Doppelkopf » (prime de +1) pour le gagnant !",
+      "signatureExample": "Un pli avec deux as et deux dix fait 42 points : un rare « Doppelkopf » (prime de +1) pour le gagnant !",
       "scoringExample": "240 points de cartes en tout ; Re doit faire 121 ou plus pour gagner (Kontra gagne à 120). Annoncer tôt « Re » ou « Kontra » double l'enjeu.",
       "strategyTip": "Regardez qui donne des 10 et des as dans quels plis : cela révèle souvent les partenaires cachés avant même la seconde Q♣ !",
       "commonMistakes": [
@@ -2887,7 +2887,7 @@
       "turnExample": "Gagnez les enchères à « 5 Uptown », prenez les 6 cartes du chien, écartez-en 6 et choisissez pique comme atout !",
       "signatureRuleDetail": "Annoncez « Uptown » (l'as en haut), « Downtown » (l'as et le deux en tête : les 2, 3 et 4 deviennent redoutables !) ou Sans atout (compte DOUBLE !). Grand Joker > Petit Joker > couleur d'atout.",
       "signatureExample": "Vous annoncez 5 Downtown à Sans atout avec de petites cartes dans les quatre couleurs : gagner 11 plis (5 au-delà de 6) rapporte 5 × 2 = +10 points !",
-      "scoringExample": "Une annonce réussie rapporte sa valeur en plis au-delà de 6 (×2 à Sans atout) ; la première équipe à +7 (ou qui fait tomber l'autre à -7) gagne !",
+      "scoringExample": "Une annonce réussie rapporte 1 point par pli au-delà de 6 ; une annonce chutée est déduite (×2 dans les deux cas à Sans atout). La première équipe à +7 (ou qui fait tomber l'autre à -7) gagne !",
       "strategyTip": "Pensez aux mains Downtown : les débutants passent souvent d'excellentes mains basses qui écraseraient tout dans ce contrat !",
       "commonMistakes": [
         "Oublier que les Jokers sont exclus ou sans pouvoir à Sans atout (vérifiez les règles maison !).",
@@ -3053,7 +3053,7 @@
       "signatureRuleDetail": "Le dix (la « manille ») est la plus forte carte de CHAQUE couleur (5 pts), devant l'as (4), le roi (3), la dame (2) et le valet (1) : exactement 60 points dans les 32 cartes.",
       "signatureExample": "Votre équipe prend 42 des 60 points dans une donne à l'atout : 42 − 30 = +12 points de partie (ou +24 sans atout !).",
       "scoringExample": "Seuls les points AU-DELÀ de 30 comptent pour la partie (en 100 points, sauf si vous changez l'objectif) ; sans atout, le score est doublé.",
-      "strategyTip": "Gardez un petit 7/8/9 avec vos dix hors atout pour qu'un as adverse ne prenne pas un dix isolé, et réservez la manille d'atout pour écraser un as !",
+      "strategyTip": "Jouez vos dix hors atout avant qu'un adversaire n'ait plus de cette couleur (seul un atout peut y battre un dix), et réservez la manille d'atout pour écraser l'as d'atout adverse !",
       "commonMistakes": [
         "Jouer un as en croyant qu'il bat le dix (à la Manille, le dix est TOUJOURS le n°1 !).",
         "Oublier qu'il faut battre la carte gagnante d'un adversaire si vous avez plus fort dans la couleur demandée."
@@ -3089,7 +3089,7 @@
       "strategyTip": "Ne gâchez jamais le Mighty sur un pli à 0 point : gardez-le pour écraser le Joker adverse ou sauver un gros pli à 4 points !",
       "commonMistakes": [
         "Entamer le Joker au 1er ou au 10e pli (il n'a aucun pouvoir au premier ni au dernier pli !).",
-        "Oublier que si l'atout est pique, le Mighty devient l'A♦ et la carte d'appel du Joker le 3♠."
+        "Oublier que si l'atout est pique, le Mighty devient l'A♦, et que si l'atout est trèfle, la carte d'appel du Joker passe du 3♣ au 3♠."
       ]
     },
     "sixty-six": {
@@ -3105,7 +3105,7 @@
     },
     "ecarte": {
       "turnExample": "Vous avez K♥ (atout !), Q♥, J♠, 10♠, 8♣ : vous jouez sans proposer, annoncez « Je marque le roi (+1) ! » et faites les 5 plis pour une vole à 2 points !",
-      "signatureRuleDetail": "Avant le 1er pli, le non-donneur peut « proposer » d'écarter ses cartes faibles pour en prendre d'autres. Si le donneur refuse, ou accepte et échoue, l'enjeu passe à 2 points quand celui qui a refusé perd la donne !",
+      "signatureRuleDetail": "Avant le 1er pli, le non-donneur peut « proposer » d'écarter ses cartes faibles pour en prendre d'autres. Celui qui écarte le premier échange (le donneur en le refusant, l'autre en jouant sans proposer) et perd ensuite la donne laisse 2 points au lieu de 1 à l'adversaire !",
       "signatureExample": "Vous avez K♠ (atout), A♠, 9♦, 8♦, 7♣. L'A♠ est plus FAIBLE que le J♠ : proposez donc un échange pour chercher de meilleures cartes !",
       "scoringExample": "Le premier à 5 points gagne la partie : 3 ou 4 plis = +1 (+2 si le donneur a refusé l'échange), 5 plis (la vole) = +2, roi d'atout = +1 !",
       "strategyTip": "Apprenez les « jeux de règle » classiques (les mains assez fortes pour jouer sans proposer, comme 3 atouts, ou 2 atouts + 2 rois) : refuser à la légère peut coûter 2 points !",
@@ -3119,7 +3119,7 @@
       "signatureRuleDetail": "Quel que soit l'atout, Spadille (A♠) est TOUJOURS l'atout n°1, Manille (le 2 d'un atout noir ou le 7 d'un atout rouge) le n°2, et Basto (A♣) le n°3 ! Un Matador n'est même pas obligé de suivre l'entame d'un atout plus faible !",
       "signatureExample": "L'Hombre gagne 5 des 9 plis contre les deux défenseurs et rafle tout le pot de jetons !",
       "scoringExample": "Gagnez 5 plis ou plus (ou 4-3-2) pour prendre le pot ; à égalité 4-4-1 (« Puesta ») ou en cas de défaite (« Codille »), vous payez au pot !",
-      "strategyTip": "À l'Ombre, les petites cartes rouges sont classées À L'ENVERS (du 7, le plus fort, jusqu'à l'as, Punto !), et les couleurs noires dans l'ordre K-Q-J-7-6-5-4-3-2 !",
+      "strategyTip": "À l'Ombre, les petites cartes rouges sont classées À L'ENVERS (de l'as, le plus fort, jusqu'au 7, sauf que le 7 de l'atout rouge est la Manille !), et les couleurs noires dans l'ordre K-Q-J-7-6-5-4-3-2 !",
       "commonMistakes": [
         "Oublier que l'A♠ et l'A♣ sont TOUJOURS atouts, quelle que soit la couleur choisie !",
         "Entamer une couleur faible avant d'avoir fait tomber les Matadors des défenseurs."
@@ -3326,7 +3326,7 @@
     "tute-cabrero": {
       "turnExample": "Au milieu de la donne, le joueur 1 a déjà 75 points : changez aussitôt de cap et donnez-lui vos as restants, pour finir avec le score LE PLUS BAS (12 pts) et vous en tirer !",
       "signatureRuleDetail": "On joue au Tute strict (battre la carte entamée, ou couper si l'on n'a pas la couleur) avec des Cantes à 20/40 (roi + cavalier). À la fin de la donne, SEULS le plus haut et le plus bas score s'en tirent : tous ceux du milieu prennent une faute !",
-      "signatureExample": "Scores finaux : joueur 1 = 68 (en haut : sauvé !), joueur 2 = 28 (au milieu : -1, une faute !), joueur 3 = 18 (au milieu : -1, une faute !), joueur 4 = 6 (en bas : sauvé !).",
+      "signatureExample": "Scores finaux : joueur 1 = 78 (en haut : sauvé !), joueur 2 = 28 (au milieu : -1, une faute !), joueur 3 = 18 (au milieu : -1, une faute !), joueur 4 = 6 (en bas : sauvé !).",
       "scoringExample": "Si quelqu'un fait 0 pli, SEULS les joueurs à 0 pli gagnent ; sinon, le plus haut et le plus bas s'en tirent et ceux du milieu prennent une faute !",
       "strategyTip": "Décidez tôt : SOIT tout en haut (annoncez vos Cantes à 40/20 !), SOIT tout en bas. Rester au milieu avec 30 à 40 points est fatal !",
       "commonMistakes": [
@@ -3414,7 +3414,7 @@
     "spades-with-jokers": {
       "turnExample": "Le joueur 1 entame A♠ en le croyant imbattable : vous l'écrasez avec le 2 de carreau (le 3e atout du jeu !) et assurez l'annonce de votre équipe !",
       "signatureRuleDetail": "Les quatre rois du jeu sont le Grand Joker (n°1), le Petit Joker (n°2), 2♦ (n°3) et 2♠ (n°4), et tous comptent comme des piques ! Fournissez toujours, n'entamez pas pique avant qu'il ait été cassé, et gare à la pénalité de -100 à 10 sacs !",
-      "signatureExample": "Votre équipe annonce 7 plis (avec Grand Joker + 2♦ + A♠), en fait 7 pile (+70 pts, 0 sac !) et fait chuter les adversaires sur leur annonce de 6 (-60 pts) !",
+      "signatureExample": "Votre équipe annonce 7 plis (avec Grand Joker + 2♦ + A♠), en fait 7 pile (+70 pts, 0 sac !) et fait chuter les adversaires sur leur annonce de 7 (-70 pts) !",
       "scoringExample": "10 pts par pli annoncé + 1 par pli de trop, un sac (-100 à 10 sacs) ; Nil = +100/-100 ; la première équipe à 500 gagne !",
       "strategyTip": "Dans cette variante, le 2♦ est un PIQUE : si l'on entame carreau et que vous n'en avez pas, n'oubliez pas que votre 2♦ est un atout, pas un carreau !",
       "commonMistakes": [
@@ -3501,13 +3501,13 @@
     },
     "calypso": {
       "turnExample": "Votre atout personnel est pique et celui de votre partenaire cœur. Vous coupez une entame à carreau avec 9♠ et gagnez dans ce pli K♠ et 7♠, qui vont directement dans votre Calypso de piques, de l'A au K !",
-      "signatureRuleDetail": "Fournissez si vous le pouvez ; sinon, jouez votre atout PERSONNEL ! Quand deux joueurs coupent avec des atouts personnels différents, le PREMIER joué gagne ; entre deux cartes identiques aussi, c'est la PREMIÈRE jouée ! Chaque carte gagnée dans VOTRE couleur d'atout sert à compléter une « Calypso » de l'A au K !",
+      "signatureRuleDetail": "Fournissez si vous le pouvez ; sinon, jouez votre atout PERSONNEL ! Quand deux joueurs coupent avec des atouts personnels différents, le PLUS FORT gagne ; entre atouts égaux ou cartes identiques, c'est la PREMIÈRE jouée ! Chaque carte gagnée dans VOTRE couleur d'atout sert à compléter une « Calypso » de l'A au K !",
       "signatureExample": "À la 3e donne, vous complétez votre 2e Calypso de piques, de l'A au K (+750 pts !), en donnant 4 cœurs à votre partenaire pour la sienne !",
-      "scoringExample": "1re Calypso = +500, 2e = +750, 3e = +1 000, +20 par carte supplémentaire de votre couleur d'atout, +10 par carte ordinaire des plis !",
+      "scoringExample": "1re Calypso = +500, 2e = +750, 3e et 4e = +1 000 chacune, +20 par carte d'une Calypso inachevée, +10 pour chaque autre carte gagnée !",
       "strategyTip": "Donnez les cartes de la couleur d'atout de votre PARTENAIRE dans les plis qu'il gagne déjà : vous lui apportez les rangs qui manquent à sa Calypso à +500/+750 !",
       "commonMistakes": [
         "Jouer une copie d'une carte déjà dans le pli en espérant la battre (avec 4 jeux, c'est TOUJOURS la PREMIÈRE des cartes identiques qui gagne !).",
-        "Surcouper avec votre atout personnel après qu'un autre a déjà joué le SIEN (le premier atout personnel joué l'emporte, sauf s'il est battu par une carte plus forte de CETTE couleur !)."
+        "Croire que votre atout personnel gagne à coup sûr : l'atout personnel PLUS FORT d'un autre le bat, tout comme un atout égal joué avant lui !"
       ]
     },
     "cucumber-agurk": {
@@ -3533,7 +3533,7 @@
       ]
     },
     "polish-bezique": {
-      "turnExample": "Vous gagnez le 3e pli avec A♥ (et prenez le 10♥ adverse !), vous montrez dans vos plis Q♠ + J♦ gagnés plus tôt, et vous annoncez Bézique (+40 pts !) avec vos seules cartes prises !",
+      "turnExample": "Le J♦ est déjà dans vos plis. Vous gagnez le 3e pli avec A♠ (et prenez la Q♠ adverse !), et vous annoncez Bézique (+40 pts !) avec vos seules cartes prises !",
       "signatureRuleDetail": "Au Bézique ordinaire, on annonce avec les cartes de sa main ; au Bézique polonais, vous ne pouvez annoncer mariages (20/40), suites (250), carrés (40–100) et Bézique (40/500) QU'AVEC des cartes GAGNÉES DANS LES PLIS ! Piochez 1 carte après chaque pli jusqu'à épuisement du talon ; ensuite, il faut fournir à la couleur !",
       "signatureExample": "En gagnant dans des plis les deux dames de pique et les deux valets de carreau, vous annoncez un double Bézique (+500 points !) et dépassez tranquillement les 1 500 !",
       "scoringExample": "Mariage royal = 40, mariage simple = 20, suite à l'atout (A-10-K-Q-J) = 250, Bézique = 40, double Bézique = 500, quatre as = 100 ; brisques (as et 10) = 10 pts chacune !",
@@ -3545,7 +3545,7 @@
     },
     "rubicon-bezique": {
       "turnExample": "Vous gagnez le 4e pli et posez K♥-Q♥ : un mariage royal (+40) ET cœur fixé comme atout, alors que vous avez trois Q♠ et trois J♦ en vue d'un énorme triple Bézique !",
-      "signatureRuleDetail": "Gagnez un pli pour annoncer une combinaison (triple Bézique = 1 500, quadruple Bézique = 4 500, suite ou « Backdoor » = 250, carte blanche = 50 sans aucune figure !). On joue une seule grande donne de 128 cartes : si le perdant finit sous 1 000 points, il est « Rubicon », et son score S'AJOUTE à celui du gagnant, plus +1 000 !",
+      "signatureRuleDetail": "Gagnez un pli pour annoncer une combinaison (triple Bézique = 1 500, quadruple Bézique = 4 500, suite d'atout = 250, autre suite = 150, carte blanche = 50 sans aucune figure !). On joue une seule grande donne de 128 cartes : si le perdant finit sous 1 000 points, il est « Rubicon », et son score S'AJOUTE à celui du gagnant, plus +1 000 !",
       "signatureExample": "Mené 850 à 1 400 en fin de talon, vous complétez d'urgence quatre rois (+80) et prenez 12 brisques (+120) : à 1 050, vous ÉCHAPPEZ au Rubicon !",
       "scoringExample": "Une seule donne : le gagnant marque la différence + 500 de prime (ou, si le perdant est sous 1 000, les DEUX scores + 1 000 de prime de Rubicon !) ; les brisques ne comptent que pour départager une égalité ou échapper au Rubicon !",
       "strategyTip": "Suivez chaque Q♠ et chaque J♦ joués : même si le quadruple Bézique à 4 500 vous échappe, prendre UNE SEULE Q♠ ou UN SEUL J♦ dans un pli ruine le rêve de l'adversaire !",
@@ -3610,7 +3610,7 @@
       ]
     },
     "tysiacha-lviv": {
-      "turnExample": "Vous gagnez les enchères à 120, prenez les 3 cartes du Prykup (vous en avez 10), en donnez 1 à chaque adversaire, entamez Q♥ en annonçant le mariage de cœur à 100 points (♥ devient atout !) et réussissez votre contrat !",
+      "turnExample": "Vous gagnez les enchères à 120, prenez les 3 cartes du Prykup (vous en avez 10), en donnez 1 à chaque adversaire, gagnez le 1er pli avec un as, puis entamez Q♥ en annonçant le mariage de cœur à 100 points (♥ devient atout !) et réussissez votre contrat !",
       "signatureRuleDetail": "Il n'y a pas d'atout tant qu'un joueur qui a K+Q d'une couleur n'entame pas l'une des deux en annonçant un mariage (♥ = 100, ♦ = 80, ♣ = 60, ♠ = 40) : l'atout passe aussitôt à cette couleur ! Selon les règles de Lviv, à 900 vous êtes « sur le Tonneau » sans limite de temps (plusieurs joueurs peuvent y être à la fois !), et les mariages n'y rapportent RIEN : il faut 100 points de cartes ou plus pour passer 1 000 !",
       "signatureExample": "À 900, sur le Tonneau de Lviv, vous avez K♥+Q♥. Comme les mariages y valent 0, vous annoncez prudemment 100 et comptez sur les as et les dix gagnés dans les plis !",
       "scoringExample": "120 pts de cartes (A = 11, 10 = 10, K = 4, Q = 3, J = 2) + mariages. Une annonce réussie s'ajoute ; une annonce manquée se retire entièrement ! Le premier à dépasser 1 000 gagne !",

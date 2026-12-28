@@ -874,7 +874,7 @@ Also known as Callbreak, Lakdi, Lakadi, Ghochi.
 
 **Scoring.** A made call scores ten for each trick called and one for each trick more. A failed call loses ten for each trick called.
 
-> Calls of 4, 3, 5 and 2, all made exactly, add 40, 30, 50 and 20.
+> Calls of 4, 3, 4 and 2, all made exactly, add 40, 30, 40 and 20.
 
 **Tip.** Count the Ace and King of each side suit and your Spades beyond the third. That is a safe call.
 
@@ -1044,7 +1044,7 @@ Also known as Tractor, 80 Points, Upgrade, Finding Friends, Tuolaji, Shuang Kou.
 
 > At Level 5, both Big Jokers > Small Jokers > 5s of trump suit > off-suit 5s > trump Ace... Winning the final trick multiplies points buried in the 8-card Kitty!
 
-**Scoring.** 5=5 pts, 10/K=10 pts (200 total); attackers scoring 80+ take over the deck and level up.
+**Scoring.** 5=5 pts, 10/K=10 pts (200 total); attackers scoring 80+ take over the deck, and from 120 they also level up.
 
 > Attackers need 80+ of 200 points to take over the deck (120+ levels up; &lt;40 lets defenders jump +2 levels!).
 
@@ -1149,7 +1149,7 @@ Austria & Central Europe's razor-sharp 2-player 20/24-card point-trick duel with
 
 Also known as 66, Sixty Six, Mariage, Snapszer.
 
-**Goal.** Be first to reach 66 card + marriage points to win 1–3 Match points (first to 7 wins the Bumper).
+**Goal.** Be first to reach 66 card + marriage points to win 1–3 Match points (first to 7 wins the Bummerl).
 
 **Setup.** 20/24-card Stripped pack for 2 players. Deal 5 cards each, flip 1 trump card face-up under the stock.
 
@@ -1163,7 +1163,7 @@ Also known as 66, Sixty Six, Mariage, Snapszer.
 
 **Scoring.** A=11, 10=10, K=4, Q=3, J=2; Trump Marriage=40, Plain Marriage=20.
 
-> A=11, 10=10, K=4, Q=3, J=2. First to 66 wins the Deal; first to 7 Match points wins the Bumper!
+> A=11, 10=10, K=4, Q=3, J=2. First to 66 wins the Deal; first to 7 Match points wins the Bummerl!
 
 **Tip.** Swap the lowest trump (Jack) for the face-up trump card before closing the stock, and count every Ace and Ten played.
 
@@ -1274,7 +1274,7 @@ Also known as Doko, Double Head.
 
 **Hidden Teams + Dulle (10♥) & Fox Capture.** Trumps are 10♥ (Dulle) > all Queens > all Jacks > all Diamonds! Ties go to the FIRST card played. Capturing an opponent's Ace of Diamonds ('Fox') earns a bonus point!
 
-> A trick containing two Aces, a Ten, and a King totals 42 points—scoring a rare 'Doppelkopf' (+1 bonus) for the winner!
+> A trick containing two Aces and two Tens totals 42 points—scoring a rare 'Doppelkopf' (+1 bonus) for the winner!
 
 **Scoring.** A=11, 10=10, K=4, Q=3, J=2; special bonuses for Fox capture, Karlchen, and Doppelkopf (40+ trick).
 
@@ -1567,9 +1567,9 @@ Also known as Uptown Downtown Whist.
 
 > You bid 5 Downtown No-Trump with low cards across all four suits—winning 11 tricks (5 books above 6) scores 5 × 2 = +10 points!
 
-**Scoring.** Making your bid scores bid points (×2 for No-Trump); getting set deducts the bid.
+**Scoring.** Making your bid scores 1 point for each book above 6; getting set deducts the bid (both ×2 for No-Trump).
 
-> Each book above 6 scores your bid value (×2 in No-Trump); first team to +7 (or setting opponents to -7) wins!
+> Make your bid and each book above 6 scores 1 point; miss it and your bid is deducted (both ×2 in No-Trump). First team to +7 (or setting opponents to -7) wins!
 
 **Tip.** Keep an eye out for Downtown hands—newcomers often pass incredible low hands that could crush a Downtown contract!
 
@@ -2455,7 +2455,7 @@ Classic 19th-century Franco-Belgian 32-card partnership game where Tens (Manille
 
 > Only points ABOVE 30 score toward the Match target (100 points unless you change it); No-Trump doubles the score.
 
-**Tip.** Guard your off-suit Tens with a small 7/8/9 so an enemy Ace doesn't trap your bare Ten, and save your trump Manille to crush an opponent's Ace!
+**Tip.** Lead your off-suit Tens before an opponent runs out of that suit—only a trump can beat a Ten there—and save your trump Manille to crush an opponent's Ace of trumps!
 
 **Avoid these mistakes:**
 
@@ -2631,7 +2631,7 @@ South Korea's strategic 5-player 53-card trick-taking hit featuring the unbeatab
 **Avoid these mistakes:**
 
 - Leading the Joker on Trick 1 or Trick 10 (it has zero power on the opening and final tricks!).
-- Forgetting that if Spades are trump, Mighty shifts to A♦ and Joker-Call shifts to 3♠.
+- Forgetting that if Spades are trump, Mighty shifts to A♦, and if Clubs are trump, Joker-Call shifts from 3♣ to 3♠.
 
 <details>
 <summary>House rules</summary>
@@ -2731,7 +2731,7 @@ Sources: [The Oxford Guide to Card Games / A History of Card Games](https://www.
 
 > You hold K♥ (trump!), Q♥, J♠, 10♠, 8♣—you refuse to Propose, declare 'I mark the King (+1)!', and sweep all 5 tricks for a 2-point Vole!
 
-**King-High Order (K-Q-J-A-10-9-8-7) & The Propose Exchange.** Before Trick 1, Non-Dealer may 'Propose' discarding weak cards to draw replacements. If Dealer refuses—or accepts and fails—stakes double to 2 points if the refuser loses the Deal!
+**King-High Order (K-Q-J-A-10-9-8-7) & The Propose Exchange.** Before Trick 1, Non-Dealer may 'Propose' discarding weak cards to draw replacements. Whoever turns the first exchange down—Dealer by refusing it, or Non-Dealer by playing on without proposing—gives the opponent 2 points instead of 1 by losing the Deal!
 
 > You hold K♠ (trump), A♠, 9♦, 8♦, 7♣. Remember A♠ is LOWER than J♠—so propose an exchange to hunt stronger cards!
 
@@ -2795,7 +2795,7 @@ Sources: [The Oxford Guide to Card Games / A History of Card Games](https://www.
 
 > Win 5+ tricks (or 4-3-2) to claim the pool; tie 4-4-1 ('Puesta') or lose ('Codille') and pay into the pool!
 
-**Tip.** Remember red pip suits rank INVERSELY in Ombre (7 highest down to Ace/Punto!), whereas black suits rank K-Q-J-7-6-5-4-3-2!
+**Tip.** Remember low cards rank INVERSELY in red suits (Ace highest down to 7, except that the 7 of a red trump suit is Manille!), whereas black suits rank K-Q-J-7-6-5-4-3-2!
 
 **Avoid these mistakes:**
 
@@ -3538,7 +3538,7 @@ Egypt & the Arab World's premier 52-card 4-player bidding classic featuring the 
 
 > You bid 4 and win exactly 4 tricks → 10 + 4 = +14 pts! Winning 5 tricks (1 over) costs 1 pt, and 10 more if you named trump!
 
-**Scoring.** Your bid counts when you hit it, and the caller, anyone level with the caller and the last bidder at risk get 10 to 40 on top. A miss costs the difference and a fine. Dash is worth 23 to 33 either way, bids of eight or more count double.
+**Scoring.** An exact bid scores the bid plus 10; the caller, anyone level with the caller and the last bidder at risk get 20 to 40 instead of the 10. A miss costs the difference, and those Players pay a fine too. Dash is worth 23 to 33 either way, bids of eight or more count double.
 
 > Exact bid = 10 + bid (+10 solo-winner bonus if you're the ONLY player to make your bid!); highest total after 18 Deals wins!
 
@@ -3870,7 +3870,7 @@ Argentina, Uruguay & Spain's diabolical 40-card 3–5 player Tute where ONLY the
 
 **Survive ONLY at the Very Top or Very Bottom — Middle Loses.** Play strict Tute (must beat the led card, or trump when void) plus 20/40 Cantes (King+Knight). At Deal end, ONLY the highest score and lowest score survive—every middle player takes a penalty point!
 
-> Scores finish: Seat 1 = 68 (Top: safe!), Seat 2 = 28 (Middle: -1 strike!), Seat 3 = 18 (Middle: -1 strike!), Seat 4 = 6 (Bottom: safe!)!
+> Scores finish: Seat 1 = 78 (Top: safe!), Seat 2 = 28 (Middle: -1 strike!), Seat 3 = 18 (Middle: -1 strike!), Seat 4 = 6 (Bottom: safe!)!
 
 **Scoring.** If 1+ players win 0 tricks, they win; otherwise ONLY the single highest and single lowest scores escape—all middle players take a strike!
 
@@ -4321,7 +4321,7 @@ America's beloved tournament & house-party Spades configuration where Big Joker,
 
 **Joker-Joker-Deuce-Deuce — The 4 Supreme Trumps Above A♠.** The four kings of the deck are Big Joker (#1), Little Joker (#2), 2♦ (#3), and 2♠ (#4)—all counting as Spades! Follow suit strictly, break Spades before leading them, and watch out for 10-bag (-100) penalties!
 
-> Your team bids 7 books (holding Big Joker + 2♦ + A♠), takes 7 cleanly (+70 pts, 0 bags!) while setting opponents on their 6-bid (-60 pts)!
+> Your team bids 7 books (holding Big Joker + 2♦ + A♠), takes 7 cleanly (+70 pts, 0 bags!) while setting opponents on their 7-bid (-70 pts)!
 
 **Scoring.** 10 pts per bid book + 1 per bag (-100 at 10 bags); Big/Little Jokers count as top Spades!
 
@@ -4773,20 +4773,20 @@ Trinidad & New England's dazzling 4-deck (208-card!) 2v2 masterpiece where EVERY
 
 > Your personal trump is Spades and your partner's is Hearts. You ruff a Diamond lead with 9♠—capturing K♠ and 7♠ from the trick directly into your personal A–K Spades Calypso stack!
 
-**Personal Trump Suits, First-Card-Wins Ties & 13-Card Calypsos.** Follow suit if able; if void, play your PERSONAL trump! When two players ruff with different personal trumps, the FIRST trump played wins; identical cards also go to the FIRST card played! Every won card in YOUR trump suit builds toward a complete A–K 'Calypso'!
+**Personal Trump Suits, First-Card-Wins Ties & 13-Card Calypsos.** Follow suit if able; if void, play your PERSONAL trump! When two players ruff with different personal trumps, the HIGHEST trump wins; equal trumps and identical cards go to the FIRST one played! Every won card in YOUR trump suit builds toward a complete A–K 'Calypso'!
 
 > On Deal 3 you complete your 2nd full A–K Spades Calypso (+750 pts!) while feeding 4 Hearts to your partner's Calypso!
 
-**Scoring.** 1st Calypso = +500, 2nd = +750, 3rd = +1,000, 4th = +1,000, plus +20 per extra card in your suit and +10 per captured trick!
+**Scoring.** 1st Calypso = +500, 2nd = +750, 3rd = +1,000, 4th = +1,000, plus +20 per card in an unfinished Calypso and +10 for every other card you win!
 
-> 1st Calypso = +500, 2nd = +750, 3rd = +1,000, +20 per extra personal-trump card, +10 per ordinary trick card!
+> 1st Calypso = +500, 2nd = +750, 3rd and 4th = +1,000 each, +20 per card in an unfinished Calypso, +10 for every other card you win!
 
 **Tip.** Slough your PARTNER'S trump suit onto tricks your partner is already winning—feeding them missing ranks speeds up their +500/+750 Calypso!
 
 **Avoid these mistakes:**
 
 - Playing an identical copy of a card already on the trick expecting to beat it (in 4-deck Calypso, the FIRST identical card played ALWAYS wins!).
-- Over-ruffing with your personal trump after another seat already played THEIR personal trump (the first personal trump played takes precedence unless beaten by a higher card of THAT same suit!).
+- Expecting your personal trump to win every trick: another seat's HIGHER personal trump beats it, and so does an equal one that was played first!
 
 <details>
 <summary>House rules</summary>
@@ -4941,7 +4941,7 @@ Sid Sackson's favorite Bézique twist from Card Games Around the World: you CANN
 
 **Your turn.** Play 2-deck Bézique (A-10-K-Q-J-9-8-7), leaving won tricks face-up; after winning a trick you may declare up to 2 melds using the 2 newly captured cards plus earlier captures—even after the Stock closes!
 
-> You win Trick 3 with A♥ (capturing opponent's 10♥!), flip your trick pile to reveal Q♠ + J♦ already won earlier, and declare Bézique (+40 pts!) right from your captured tricks!
+> J♦ already lies in your trick pile. You win Trick 3 with A♠—capturing your opponent's Q♠!—and declare Bézique (+40 pts!) right from your captured tricks!
 
 **Capture FIRST, Meld SECOND—Only Won Trick Cards Can Meld.** Unlike standard Bézique where you meld cards straight from your hand, in Polish Bézique you may ONLY declare Marriages (20/40), Sequences (250), Four-of-a-Kind (40–100), and Bézique (40/500) using cards you have WON IN TRICKS! Draw 1 card after each trick until the Stock empties, then strict follow-suit kicks in!
 
@@ -5001,7 +5001,7 @@ Winston Churchill's legendary 128-card (4-deck!) Bézique duel featuring 9-card 
 
 > On Trick 4 you win the trick and lay down K♥-Q♥ to score a Royal Marriage (+40) AND lock Hearts as Trump—while holding three Q♠s and three J♦s toward a massive Triple Bézique!
 
-**4-Deck Quadruple Bézique (4,500 pts!) & The Brutal 1,000-Point Rubicon.** Win a trick to declare combos (Triple Bézique = 1,500, Quadruple Bézique = 4,500, Backdoor/Sequence = 250, Carte Blanche = 50 for zero court cards!). Play a single epic 128-card Deal—if the loser finishes under 1,000 points, they are 'Rubiconed' and their score ADDS to the winner's total plus +1,000!
+**4-Deck Quadruple Bézique (4,500 pts!) & The Brutal 1,000-Point Rubicon.** Win a trick to declare combos (Triple Bézique = 1,500, Quadruple Bézique = 4,500, Trump Sequence = 250, plain Sequence = 150, Carte Blanche = 50 for zero court cards!). Play a single epic 128-card Deal—if the loser finishes under 1,000 points, they are 'Rubiconed' and their score ADDS to the winner's total plus +1,000!
 
 > Down 850 to 1,400 late in the Stock, you urgently complete Four Kings (+80) and capture 12 Brisques (+120) to cross 1,050 and ESCAPE being Rubiconed!
 
@@ -5176,7 +5176,7 @@ Ukraine's iconic city-club trick-and-meld duel—called Deberts in Kharkiv & Kyi
 
 > At 81–81 ('Hanging Bite' / Visiachyi Bait), the Trump caller's points freeze on the board until the NEXT Deal's winner sweeps both!
 
-**Scoring.** 162 card pts (J=20, 9=14 in trump; A=11, 10=10, K=4, Q=3, J=2) + 10 for Last Trick ('Posled'); if the Trump caller fails to beat the defender's score, they take a 'Bite' (defender scores EVERY point!) and winning zero tricks marks a 'Bolt' (3 Bolts = -100)!
+**Scoring.** 162 card pts in all (J=20, 9=14 in trump; A=11, 10=10, K=4, Q=3, J=2, and 10 for Last Trick, 'Posled'); if the Trump caller fails to beat the defender's score, they take a 'Bite' (defender scores EVERY point!) and winning zero tricks marks a 'Bolt' (3 Bolts = -100)!
 
 > 162 card pts (J=20, 9=14 in trump; A=11, 10=10, K=4, Q=3, plain J=2, Last Trick Posled=10) + Terz (20), Poltina (50), Bela (20). First to 301, 501, or 1,001 wins!
 
@@ -5339,7 +5339,7 @@ Western Ukraine's celebrated Lviv ruleset for 3-player 24-card Tysiacha (1000): 
 
 **Your turn.** 24-card pack (9–A): deal 7 each + 3 face-down Prykup. Bid from 100 upward; winner absorbs the Prykup, gifts 1 card to each rival, and leads tricks—leading K or Q of a Marriage switches Trump live!
 
-> You win the auction at 120, pick up the 3-card Prykup (giving you 10 cards), gift 1 card to each opponent, lead Q♥ declaring the 100-point Heart Marriage (setting ♥ as Trump!), and claim your contract!
+> You win the auction at 120, pick up the 3-card Prykup (giving you 10 cards), gift 1 card to each opponent, win Trick 1 with an Ace, then lead Q♥ declaring the 100-point Heart Marriage (setting ♥ as Trump!), and claim your contract!
 
 **Mid-Deal Trump-Switching Marriages & Lviv's Indefinite 900-Point Barrel.** No trump exists until a player holding K+Q of a suit leads either card and declares a Marriage (♥=100, ♦=80, ♣=60, ♠=40)—immediately switching Trump to that suit! In Lviv rules, reaching 900 puts you 'On the Barrel' indefinitely (multiple players may sit on it at once!), where Marriages give ZERO bonus—you must earn 100+ raw card points to break 1,000!
 

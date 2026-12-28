@@ -63,7 +63,7 @@
       "scoringExample": "Nakuha mo ang 28 sa 52 baraha, dalawang Alas at isang Basra: 30 + 2 + 10 = 42 puntos.",
       "strategyTip": "Kapag walang laman ang mesa, maglapag ng pigura (Q/K) o ng ranggong may kapares ka pa sa kamay. Huwag bigyan ang kalaban ng madaling Basra sa suma!",
       "commonMistakes": [
-        "Paglimot na parang Jack din ang 7 ng Diyamante!",
+        "Paglimot na nililimas din ng 7 ng Diyamante ang mesa gaya ng Jack, at puwede pa itong maka-Basra, na hindi kaya ng Jack!",
         "Pagsayang ng Jack sa mesang 1 lang ang baraha, kahit puwede mo itong itabi para humakot ng 6 na baraha."
       ]
     },
@@ -204,7 +204,7 @@
       "signatureRuleDetail": "Bawat barahang nailagay sa gitna = +1 puntos; bawat barahang natira sa 10-barahang tumpok mong Blitz kapag may natapos = -2 puntos!",
       "signatureExample": "Naitira mo ang Berdeng Esmeralda 1 → 2 → 3 sa loob ng dalawang segundo mula mismo sa tumpok mong Blitz at sumigaw ka ng BLITZ!",
       "scoringExample": "Panalo ang unang makaipon ng 75 puntos sa mabibilis na round!",
-      "strategyTip": "Punuin lagi ang 3 baraha mo sa poste mula sa tumpok na Blitz para mabilis itong maubos!",
+      "strategyTip": "Unahing itira ang 3 baraha mo sa poste: bawat nabakanteng poste ay pinupunan mula sa tumpok na Blitz, kaya mabilis itong nauubos!",
       "commonMistakes": [
         "Pagpapatong ng magkakaparehong numero sa halip na pataas na 1→10 ng IISANG kulay.",
         "Paglimot na pindutin ang BLITZ sa sandaling maubos ang 10-barahang tumpok mo!"
@@ -279,7 +279,7 @@
     "royal-courier": {
       "turnExample": "Bumunot ng 1 baraha (2 na ang hawak mo), itira ang 1 nang nakatihaya para gumana ang bisa nito (hal. huhulaan ng Scout #1 ang baraha ng kalaban!), at itago ang 1!",
       "signatureRuleDetail": "1-Scout (5×): hulaan ang barahang hindi 1 para magtanggal; 2-Seer: sumilip sa isang kamay; 3-Duelist: magkumpara ng kamay; 4-Shield: ligtas nang 1 turno; 5-Envoy: magpatapon ng baraha; 6-Regent: magpalit ng kamay; 7-Chancellor: dapat itira kung may 5/6 ka; 8-Crown: pinakamataas, tanggal ka kapag itinapon mo!",
-      "signatureExample": "Hawak mo ang Chancellor (7) + Regent (6), kaya DAPAT mong itira ang Chancellor. Mahuhulaan tuloy ng matatalas na kalaban na 5, 6 o 8 ang natira sa iyo!",
+      "signatureExample": "Hawak mo ang Chancellor (7) + Regent (6), kaya DAPAT mong itira ang Chancellor. Mahuhulaan tuloy ng matatalas na kalaban na 5 o 6 ang natira sa iyo!",
       "scoringExample": "1 selyo ang makukuha ng huling natira, o ng may pinakamataas na baraha kapag naubos ang deck. Panalo ang unang makaipon ng 4 na selyo (5 kapag tatlo ang manlalaro, 7 kapag dalawa)!",
       "strategyTip": "Subaybayan ang lahat ng 16 na baraha. Pagdating sa huling 3 baraha, madalas mahinuha mo na ang eksaktong nakatagong baraha ng kalaban!",
       "commonMistakes": [
@@ -488,7 +488,7 @@
     "russian-bank-crapette": {
       "turnExample": "Ilipat ang mga Alas sa mga foundation sa gitna, bumuo ng mga hilerang pababa at salitan ang kulay, at magpatong ng ±1 na kasuit nang diretso sa Waste o Reserve ng KALABAN!",
       "signatureRuleDetail": "Kakaiba rito, puwede mong ipatong ang sarili mong baraha SA nakabukas na Reserve o Waste ng kalaban (±1, parehong suit) para matabunan siya! Kapag nakaligtaan mo ang sapilitang tira sa foundation, sisigaw ang kalaban ng 'CRAPETTE!' at tapos ang turno mo!",
-      "signatureExample": "8♥ ang nasa Reserve ng kalaban; ipinatong mo roon ang 9♥ at 7♥ mula sa kamay. Naharangan ang 8♥ niya at nabawasan ka ng 2 baraha!",
+      "signatureExample": "8♥ ang nasa Reserve ng kalaban; ipinatong mo roon ang 9♥ at saka 10♥ mula sa Reserve mo at sa mesa. Naharangan ang 8♥ niya at nabawasan ka ng 2 baraha!",
       "scoringExample": "Panalo ang unang makaubos ng Reserve, Stock at Waste (30 bonus + 2 bawat baraha sa Reserve ng kalaban + 1 bawat nasa Stock/Waste).",
       "strategyTip": "Laging tingnan ang LAHAT ng 8 foundation sa gitna BAGO galawin ang tableau. Kung hindi, pahihintuin ka ng kalaban sa 'Crapette!'",
       "commonMistakes": [
@@ -563,9 +563,9 @@
       ]
     },
     "scopa-d-assi": {
-      "turnExample": "Nasa mesa ang 7♦, 5♦, 3♣ at 9♠. Itira ang kahit anong Alas, 'Asso Piglia Tutto!', at limasin ang LAHAT NG APAT na baraha papunta sa tumpok mo sa iisang galaw!",
+      "turnExample": "Nasa mesa ang 7 at 5 ng Barya, 3 ng Kopa at Kabayo ng Sable. Itira ang kahit anong Alas, 'Asso Piglia Tutto!', at limasin ang LAHAT NG APAT na baraha papunta sa tumpok mo sa iisang galaw!",
       "signatureRuleDetail": "Karaniwang pagkuha ng Scopa sa ranggo o suma ang sinusunod ng 2 hanggang Hari, pero kinukuha ng anumang Alas ang bawat baraha sa mesa (may bonus na Scopa LANG kung nag-iisang Alas ang nandoon)!",
-      "signatureExample": "Nilimas mo ang 7♦ + 6♦ + 4♣ gamit ang Alas: sabay na nasisiguro ang Settebello (+1), malaking lamang sa Barya (+1) at sa dami ng baraha (+1)!",
+      "signatureExample": "Nilimas mo ang 7 at 6 ng Barya at ang 4 ng Kopa gamit ang Alas: sabay na nasisiguro ang Settebello (+1), malaking lamang sa Barya (+1) at sa dami ng baraha (+1)!",
       "scoringExample": "Bawat deal, tig-1 puntos ang pinakamaraming baraha, pinakamaraming Barya, 7 ng Barya (Settebello) at Primiera, at +1 bawat Scopa na hindi gamit ang Alas. Panalo ang unang umabot sa 11!",
       "strategyTip": "Huwag sayangin ang Alas sa mesang 1 lang ang baraha. Hintaying maging 3–4 (lalo na ang mga Barya at 7!), o magtabi ng Alas para sa huling paglimas!",
       "commonMistakes": [
@@ -674,9 +674,9 @@
     },
     "cassino-build": {
       "turnExample": "Nakuha mo sa isang turno ang 10♦ (Big Casino = +2), A♠ (+2: Alas + Espada!) at 5♠ (+1 Espada!): +5 puntos agad patungong 61!",
-      "signatureRuleDetail": "Hindi tulad ng karaniwang Casino na may 11 puntos, +1 agad ang BAWAT Espadang makuha. Kaya tig-2 puntos ang A♠ at 2♠ (Little Casino), at puwede kang manalo sa laban sa gitna ng deal sa sandaling umabot ka sa 61!",
+      "signatureRuleDetail": "Hindi tulad ng karaniwang Casino na may 11 puntos, +1 agad ang BAWAT Espadang makuha. Tig-2 puntos pa nga ang A♠, J♠ at 2♠ (Little Casino), at puwede kang manalo sa laban sa gitna ng deal sa sandaling umabot ka sa 61!",
       "signatureExample": "Nasa 58 puntos ka at nakuha mo ang 2♠ (+2) at 8♠ (+1) → 61 puntos! Panalo ka na agad sa laban kahit hindi pa tapos ang deal!",
-      "scoringExample": "24 na pangunahing puntos bawat deal: 13 Espada + 4 na Alas + Big Casino (2) + Little Casino (dagdag na 1) + pinakamaraming baraha (3) + mga paglimas (+1 bawat isa)!",
+      "scoringExample": "24 na pangunahing puntos bawat deal: 13 Espada + 4 na Alas + Big Casino (2) + Little Casino (dagdag na 1) + Jack ng Espada (dagdag na 1) + pinakamaraming baraha (3) + mga paglimas (+1 bawat isa)!",
       "strategyTip": "Huwag maglapag ng Espada sa mesa kung may iba kang mailalapag. Bawat libreng Espada para sa kalaban ay siguradong puntos niya!",
       "commonMistakes": [
         "Paglapag ng mabababang Espada (tulad ng 3♠ o 4♠) sa pag-aakalang wala itong halaga. Isang buong puntos ang BAWAT Espada!",
@@ -719,7 +719,7 @@
     "beggar-my-neighbor": {
       "turnExample": "Nagbukas ka ng Q♠! Dapat magbayad ang kalaban ng 2 baraha: 6♣ ang una, tapos K♦. HINTO! Dahil sa Hari niya, IKAW naman ang sisingilin ng 3 baraha!",
       "signatureRuleDetail": "Mabilis na buksan ang mga ibabaw na baraha sa tumpok sa gitna. Naniningil ang bawat mataas na baraha sa susunod na manlalaro (J=1, Q=2, K=3, A=4). Kung puro numero ang nabuksan niya, sa iyo ang buong tumpok; kung may lumabas na mataas na baraha, baligtad agad ang singilan!",
-      "signatureExample": "A♥ ang binuksan ng kalaban (4 ang singil!). Nagbukas ka ng 9♠, 4♦, 2♣, at sa pinakahuling pagkakataon, J♣! Bumaligtad ang laban at nakuha mo ang buong tumpok na 14 na baraha!",
+      "signatureExample": "A♥ ang binuksan ng kalaban (4 ang singil!). Nagbukas ka ng 9♠, 4♦, 2♣, at sa pinakahuling pagkakataon, J♣! Bumaligtad ang laban! 1 baraha na ang singil sa kalaban, at kung may numero ito, iyo ang buong tumpok!",
       "scoringExample": "Ilagay sa ilalim ng bunton mo ang mga nakuhang baraha; panalo ang huling may hawak ng lahat ng 52 baraha!",
       "strategyTip": "Sa Split-Table Mode para sa 2 manlalaro, panatilihin ang ritmo at bilangin ang mga Alas at Haring nakabaon sa tumpok. Ang isang singilang may 20 baraha ay kayang magpabaligtad ng buong laban!",
       "commonMistakes": [
@@ -739,8 +739,8 @@
       ]
     },
     "pattern-prophet": {
-      "turnExample": "4♥ → 7♠ → 9♦ ang nasa pangunahing linya. Sinubukan mo ang 3♣ at sabi ng Nature ay TANGGAP (mananatili sa linya!). Sinubukan ng susunod ang 8♦: TANGGI (sa gilid + bunot ng 1 parusa!).",
-      "signatureRuleDetail": "Bawat tanggap na baraha ay bawas sa kamay mo; bawat tanggi ay nananatiling nakikita sa gilid bilang palatandaan, pero may +1 bunot ka! Tuklasin ang lihim na tuntunin para makapagdeklarang Propeta at gabayan ang natitirang round!",
+      "turnExample": "4♥ → 7♠ → 9♦ ang nasa pangunahing linya. Sinubukan mo ang 8♦ at sabi ng Nature ay TANGGI (sa gilid + bunot ng 2 parusa!). Sinubukan ng susunod ang 3♣: TANGGAP (mananatili sa linya!).",
+      "signatureRuleDetail": "Bawat tanggap na baraha ay bawas sa kamay mo; bawat tanggi ay nananatiling nakikita sa gilid bilang palatandaan, pero 2 baraha ang bubunutin mo! Tuklasin ang lihim na tuntunin para makapagdeklarang Propeta at gabayan ang natitirang round!",
       "signatureExample": "Mula sa mga tanggap (4♥→7♠→9♦→3♣) at sa tanggi sa gilid (8♦ pagkatapos ng 9♦), nahinuha mong 'Salitang Pula at Itim!' ang tuntunin, at naubos mo ang kamay mo nang walang mali!",
       "scoringExample": "Ayon sa pinakakaunting natirang baraha ang puntos ng mga Scientist (+bonus sa unang makaubos o sa tamang Propeta); pinakamataas ang Nature kapag may kahit isang Scientist na nakatuklas ng tuntunin pero hindi agad ang lahat!",
       "strategyTip": "Huwag puro ligtas na baraha ang itira. Sa simula, sadyang magsagawa ng 'eksperimentong pampabulaan' para mabilis na maalis ang mga maling hinuha!",
@@ -776,9 +776,9 @@
       "signatureRuleDetail": "Bawat Hari ay sumasakop ng isang puwesto sa gitna at nagpapasa ng turno. Kapag lumabas ang ikaapat, tapos agad ang deal, gaano man karami ang nakataob pa.",
       "signatureExample": "Tatlong Hari na ang lumabas at nakabukas ka ng siyam na sunod-sunod na baraha. Huling Hari ang ikasampu: sa iyo ang siyam na puntos at tapos ang deal.",
       "scoringExample": "Pitong baraha, at kasama roon ang ikaapat na 9: 7 + 5 = 12 puntos.",
-      "strategyTip": "Magsimula sa mga oras na tatlong baraha na ang nakabukas: doon pinakamalaki ang tsansa sa bonus.",
+      "strategyTip": "Magsimula sa oras na may pinakamaraming nakataob na baraha: natatapos ang kadena kapag umabot sa oras na wala nang natitirang nakataob.",
       "commonMistakes": [
-        "Pagsisimula sa gitna nang hindi kailangan: pinakamalamang ang Hari kung saan wala pang napupunta.",
+        "Pag-asa sa mahabang kadena: bawat Hari ang tumatapos sa turno mo, hindi lang ang ikaapat.",
         "Pagsisimula sa oras na iisa na lang ang nakataob na baraha, na puwedeng maagang tumapos sa sunuran."
       ]
     },
@@ -838,7 +838,7 @@
       ]
     },
     "satte-pe-satta": {
-      "turnExample": "Nakalatag na ang 7♥! Puwedeng buksan ng susunod ang 7♠ o dugtungan ang Puso ng 6♥ o 8♥. Hawak mo ang 9♥ at K♥, kaya itira agad ang 8♥ para mabuksan ang daan ng mga Puso mo bago ka maipit!",
+      "turnExample": "Nakalatag na ang 7♥! Puwedeng buksan ng susunod ang 7♠ o dugtungan ang Puso ng 6♥ o 8♥. Hawak mo ang 8♥ at K♥, kaya itira agad ang 8♥ para mabuksan ang daan ng Hari mo bago ka maipit!",
       "signatureRuleDetail": "Magsimula sa 7♥, saka buksan ang ibang suit gamit ang 7 nito at dugtungan palabas (8→K pataas, 6→A pababa). Kapag wala kang legal na baraha, dapat kang mag-Pass. Kaya naiipit ang mga kalaban kapag kontrolado mo ang mga 6 at 8!",
       "signatureExample": "May 6♦ ka at WALANG mas mababang Diyamante. Itago ang 6♦ nang 3 turno habang nagtitira ng Trebol at Espada, para paulit-ulit na mag-Pass ang mga kalabang may A♦–5♦!",
       "scoringExample": "Panalo sa deal ang unang makaubos ng kamay (kung naiipon ang iskor, parusa ang mga ranggo ng natirang baraha).",
@@ -915,9 +915,9 @@
       ]
     },
     "whisky-poker": {
-      "turnExample": "A♥-K♥-8♣-5♦-2♠ ang nakabukas na Widow at hawak mo ang Q♥-J♥-10♥-4♣-3♦! Sa magkasunod na turno, ipinalit mo ang 4♣ sa A♥ at ang 3♦ sa K♥: Royal Flush, kaya kumatok ka na!",
+      "turnExample": "A♥-K♥-8♣-5♦-2♠ ang nakabukas na Widow at hawak mo ang Q♥-J♥-10♥-4♣-3♦! Sa magkasunod na turno, ipinalit mo ang 4♣ sa A♥ at ang 3♦ sa K♥: Royal Flush! Sa susunod mong turno, kumatok ka na!",
       "signatureRuleDetail": "Kapag nakatihaya na ang 5-barahang Widow, pumili ng isang aksyon bawat turno: (1) Magpalit ng 1 baraha sa Widow, (2) Ipalit ang BUONG 5-barahang kamay mo sa Widow, (3) Pumasa, o (4) Kumatok para magkaroon ng 1 huling turno ang bawat isa bago ang showdown!",
-      "signatureExample": "Ipinalit ng Upuan 2 ang buong kamay niya sa Widow at naiwang nakatihaya ang tatlong Jack. Kumuha ka agad ng Jack para mabuo ang Quads mo, saka kumatok!",
+      "signatureExample": "May tatlong Jack ka nang ipalit ng Upuan 2 ang buong kamay niya sa Widow at maiwang nakatihaya ang ikaapat na Jack. Kinuha mo ito para mabuo ang Quads, at kumatok sa susunod mong turno!",
       "scoringExample": "Pagkatapos ng 1 huling ikot kasunod ng katok, kinukuha ng pinakamataas na karaniwang 5-barahang kamay sa Poker ang pot ng deal!",
       "strategyTip": "Kumatok nang maaga kapag may Two Pair o Trips ka at kalat-kalat pa ang Widow. Kung hihintayin mo ang Full House, may libreng turno ang mga kalaban para bumuo ng Flush mula sa mga itinapon mo!",
       "commonMistakes": [
@@ -982,7 +982,7 @@
     },
     "bismarck-swedish": {
       "turnExample": "Ikaw ang dealer sa tatlong manlalaro at nanalo ka ng 10 trick sa Walang Trump: 2 ang lampas sa quota mong 8, kaya 2 puntos.",
-      "signatureRuleDetail": "Bawat dealer ay maglalaro nang tig-isa ng Walang Trump, Misère, Espada ang trumpo, at Trumpong siya ang pumili. Sa apat na manlalaro, apat na baraha ang ipinapasa ng dealer: tatlo sa kasosyo, dalawa roon ang mapupunta sa isang kalaban at isa sa mga iyon sa ikalawang kalaban; at ang binuksang baraha ang nagtatakda ng trumpo sa halip na Espada.",
+      "signatureRuleDetail": "Bawat dealer ay maglalaro nang tig-isa ng Walang Trump, Misère, Espada ang trumpo, at Trumpong siya ang pumili. Sa apat na manlalaro, tatlong baraha ang ipinapasa ng dealer sa kasosyo, dalawa roon ang mapupunta sa isang kalaban at isa sa mga iyon sa ikalawang kalaban; at ang binuksang baraha ang nagtatakda ng trumpo sa halip na Espada.",
       "signatureExample": "Sa Misère, gusto mong manatiling mababa sa quota na 4: 3 puntos ang dealer na isang trick lang ang napanalunan.",
       "scoringExample": "9 na trick ang dealer, 4 at 3 ang sa iba: +1, 0 at -1 ang puntos.",
       "strategyTip": "Itapon ang isang buong maikling suit sa halip na apat na kalat na mababang baraha, para makapag-trumpo ka nang maaga.",
@@ -1087,7 +1087,7 @@
       "strategyTip": "Bantayan ang mukha ng mga KALABAN gaya ng pagbabantay mo sa kasosyo. Kapag nabasa mo ang senyas nila, maitatabi mo ang Luette mo para sa mahalagang trick!",
       "commonMistakes": [
         "Pag-aakalang dapat sumunod sa suit (sa Aluette, puwedeng itira ang KAHIT ANONG baraha sa KAHIT ANONG trick!).",
-        "Paglimot na mas mataas ang mga 3 at 2 ('Luette') kaysa Hari, Kabalyero at Alas!"
+        "Paglimot na mas mataas ang mga 3 at 2 ng Barya at Kopa (ang apat na 'Luette') kaysa Hari, Kabalyero at Alas!"
       ]
     },
     "elewenjewe": {
@@ -1115,7 +1115,7 @@
     "devyatka-ukrainian-nine": {
       "turnExample": "Nakalatag na ang 9♦. Itira ang 8♦ sa kaliwa nito (o 10♦ sa kanan, o magbukas ng bagong hilera gamit ang 9♠!). Kung hawak mo ang 10♣ pati K♣ at A♣, itira nang maaga ang 10♣ para makalabas ang matataas mong Trebol!",
       "signatureRuleDetail": "Isang pahalang na hilera ang bawat suit mula sa 9 nito, pababa (8→7→6) at pataas (10→J→Q→K→A). Kapag WALA kang legal na karugtong (o 9 na hindi pa naitira), dapat kang magbayad ng 1 chip sa pot at mag-Pass!",
-      "signatureExample": "Hawak mo ang 8♠ at 6♠ (wala ang 7♠), pati J♥ at Q♥. Unahin ang J♥ at itago ang 8♠ para magbayad ng chip ang mga kalabang naiipit sa 6 at 7 ng Espada!",
+      "signatureExample": "Hawak mo ang 8♠ at 6♠ (wala ang 7♠), pati J♥ at Q♥. Unahin ang J♥ at itago ang 8♠ para magbayad ng chip ang kalabang naiipit sa 7 ng Espada!",
       "scoringExample": "Kinukuha ng unang makaubos ng kamay ang buong pot ng Play-Chips (at kung napagkasunduan, +1 chip sa bawat barahang natira sa mga kalaban)!",
       "strategyTip": "Buksan agad ang mga suit na hawak mo ang mga dulo (6, Hari, Alas), at patagalin ang mga suit na 8 o 10 lang ang hawak mo at walang mga baraha sa labas nito!",
       "commonMistakes": [
@@ -1128,10 +1128,10 @@
       "signatureRuleDetail": "Sabay-sabay binubuksan ng lahat ang ibabaw na baraha: kinukuha ng pinakamataas (A > K > Q > J > 10 > 9 > 8 > 7 > 6) ang lahat ng nabuksan, MALIBAN kapag nagtapat ang 6 at Alas, dahil TINATALO ng 6 ang Alas! Kapag tabla ang pinakamataas, may 'Spir' (digmaan): 1 nakataob at 1 nakatihaya para sa buong tumpok!",
       "signatureExample": "Tabla ang 10♥ at 10♣: naglapag ang bawat isa ng 1 nakataob at nagbukas ng ika-3 baraha. Tinalo ng Q♠ mo ang 9♦ niya at nakuha mo ang lahat ng 6 na baraha!",
       "scoringExample": "Makuha ang lahat ng 36 na baraha (o maging huling may natitirang baraha) para manalo sa laban!",
-      "strategyTip": "Kapag marami kang nakuha, ayusin ang mga ito sa ilalim ng deck mo nang hiwalay ang mga 6 at Hari sa mga Alas, para maputol ang paulit-ulit na ikot!",
+      "strategyTip": "Napupunta ang mga nakuhang baraha sa ilalim ng deck mo nang walang tiyak na ayos, kaya huwag nang subukang ayusin: bantayan na lang kung ilang Alas at 6 pa ang nasa mga kalaban!",
       "commonMistakes": [
         "Pag-aakalang talo ng Alas ang 6. Sa Pianytsia ng Ukraine, LAGING tinatalo ng 6 ang Alas (pero talo ito ng 7 hanggang Hari)!",
-        "Hindi paglilinaw, kapag 3 o 4 ang manlalaro at sabay lumabas ang Alas, 6 AT Hari, kung tinatalo lang ng 6 ang Alas kapag silang dalawa lang ang nagtapat!"
+        "Paglimot na kapag 3 o 4 ang manlalaro, panalo ang 6 basta may Alas sa mesa, kahit may Hari pa!"
       ]
     },
     "kein-stich": {
@@ -1304,7 +1304,7 @@
       "signatureRuleDetail": "Porrazo kapag tinugma mo ang barahang kakatira lang ng nauna sa iyo. Kung may ganoong ranggo rin ang susunod, gaganti siya: mawawala ang puntos mo at triple ang sa kanya.",
       "signatureExample": "Tinugma mo ang isang Hari para sa 4 na puntos. Itinira ng kalaban ang ikatlong Hari: mawawala ang 4 mo at 12 ang sa kanya.",
       "scoringExample": "Nalinis mo ang mesa gamit ang Reyna para sa 3 at 30 baraha ang nakuha mo laban sa 22: 8 puntos pa.",
-      "strategyTip": "Tumira ng barahang dalawa na ang lumabas. Walang makakatugma rito.",
+      "strategyTip": "Tumira ng barahang lumabas na ang tatlong iba pa. Walang makakatugma rito.",
       "commonMistakes": [
         "Paglapag ng ranggong hindi mo pa nakitang lumabas habang tatlo pa ang baraha ng kalaban.",
         "Hindi pagtira ng Alas sa mesang walang laman: isang puntos ito bilang unang baraha."
@@ -1314,7 +1314,7 @@
       "turnExample": "May tatlong 7 ka, isang sunod-sunod at mahinang natira. Ipakita muna ang mga 7, ikalawa ang sunod-sunod at huli ang natira.",
       "signatureRuleDetail": "Dami lang ng napanalunang set ang mahalaga. Sa nanalo ng dalawang set ang deal, at kapag tig-isa ang tatlong manlalaro, walang panalo.",
       "signatureExample": "Talo ka sa unang set. Tinalo ng ikalawa mo ang lahat, kaya ang ikatlo ang magpapasya sa buong deal.",
-      "scoringExample": "Walang nanalo sa huling dalawang deal, kaya 3 ang halaga nito. Panalo ka sa lahat ng tatlong set: 6 na puntos.",
+      "scoringExample": "Walang nanalo sa huling dalawang deal, kaya 3 ang halaga nito. Panalo ka sa lahat ng tatlong set, kaya doble: 6 na puntos.",
       "strategyTip": "Mas mabuti ang dalawang magandang set kaysa isang napakaganda. Hatiin ang straight flush kung walang matitirang maayos sa iba.",
       "commonMistakes": [
         "Pagbuhos ng lahat ng lakas sa unang set.",
@@ -1379,7 +1379,7 @@
     "seven-card-stud": {
       "turnExample": "Tatanggap ka ng 4 pang baraha (3 nakatihaya at 1 huling nakataob na ika-7), at may tayaan pagkatapos ng bawat isa. Ang may pinakamataas na nakikitang baraha ang nauuna sa bawat tayaan!",
       "signatureRuleDetail": "WALANG pinaghahatiang baraha sa board, kaya hanggang 4 sa 7 baraha ng bawat manlalaro ang nakatihaya sa mesa. Mahihinuha ng mapagmasid kung ano pa ang puwedeng lumabas at kung sino ang may nakatagong pares!",
-      "signatureExample": "Kulang ka na lang ng Puso para sa Flush, pero 5 nakikitang Puso na ang nai-fold ng tatlong kalaban sa 3rd Street. Halos wala nang pag-asa, kaya mag-fold nang maaga!",
+      "signatureExample": "Kulang ka na lang ng Puso para sa Flush, pero sa 4th Street ay 5 Puso na ang nakikita sa mga nakabukas na baraha ng tatlong kalaban mo. Halos wala nang pag-asa, kaya mag-fold nang maaga!",
       "scoringExample": "Panalo sa pot ang pinakamagandang 5-barahang kamay mula sa 7 sarili mong baraha.",
       "strategyTip": "Magsimula sa mga 'buhay' na baraha: ginto ang nakatagong pares ng Reyna kung hindi pa nakikita ang dalawa pang Reyna sa mga nakabukas na baraha ng iba.",
       "commonMistakes": [
@@ -1400,7 +1400,7 @@
     },
     "teen-patti": {
       "turnExample": "Tumaya ka ng 10 chip nang Blind. Tiningnan ng susunod ang baraha niya ('Seen'), kaya HINDI BABABA sa doble (20 chip) ang dapat niyang ibayad para manatili!",
-      "signatureRuleDetail": "Kalahati lang ng taya ng Seen ang taya ng Blind. Puwede ring humingi ng 'Sideshow' sa naunang Seen na manlalaro para magkumpara ng kamay. Ayos ng mga kamay: Trail (tatlong magkakapareho) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pares > High Card!",
+      "signatureRuleDetail": "Kalahati lang ng taya ng Seen ang taya ng Blind. Kapag Seen na ang lahat ng natitira, puwede kang humingi ng 'Sideshow' sa manlalarong nauna sa iyo para palihim na magkumpara ng kamay. Ayos ng mga kamay: Trail (tatlong magkakapareho) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pares > High Card!",
       "signatureExample": "A-2-3 ang ika-2 pinakamataas na Sequence, kasunod ng A-K-Q, at tinatalo nito ang K-Q-J!",
       "scoringExample": "Kinukuha ng huling natitira, o ng pinakamalakas na 3-barahang kamay sa showdown ng 2 manlalaro, ang buong Boot pot.",
       "strategyTip": "Kapag Blind ka sa unang 1–2 round, mura ang gastos mo at nadidiin ang mga Seen na katamtamang pares lang ang hawak.",
@@ -1531,7 +1531,7 @@
       ]
     },
     "deuce-to-seven-triple-draw": {
-      "turnExample": "Hawak mo ang 7♠ 5♥ 4♣ 2♦ K♠. Itapon ang K♠ sa Draw 1, sa pag-asang 3 (ibang suit!) o 8 ang dumating. Huwag sanang Alas o 6!",
+      "turnExample": "Hawak mo ang 7♠ 5♥ 4♣ 2♦ K♠. Itapon ang K♠ sa Draw 1, sa pag-asang 3, 6 o 8 ang dumating. Huwag sanang Alas o barahang magpapares!",
       "signatureRuleDetail": "Baligtad ito ng karaniwang Poker: ang PINAKAMAHINANG kamay ang panalo! Laging 14 (mataas) ang Alas, at masamang Straight ang 2-3-4-5-6!",
       "signatureExample": "Hindi matatalo ang 7♠ 5♥ 4♣ 3♦ 2♠ ('Number One')! Kahit ang 8-6-5-3-2 ay tinatalo ang A-2-3-4-5 (na mataas na Alas lang dito!).",
       "scoringExample": "Sa showdown, panalo ang pinakamababang uri (High Card < Pares < ... < Straight < Flush) at pinakamababang pangunahing baraha.",
@@ -1720,7 +1720,7 @@
     "guan-dan": {
       "turnExample": "Manguna ng solo, pares, tatluhan, Full House, 5-barahang straight, sunod-sunod na pares (33-44-55), o sunod-sunod na tatluhan (777-888)!",
       "signatureRuleDetail": "Ang dalawang PUSO na nasa ranggo ng kasalukuyang antas ninyo ay WILD na pangkumpleto ng malalaking bomba o Straight Flush! Ayos ng mga bomba: 4 na magkakapareho < 5 na magkakapareho < 5-barahang Straight Flush < 6+ na magkakapareho < 'Heavenly King' na 4 na Joker!",
-      "signatureExample": "Sa Level 4, pumapalit ang dalawang 4♥ mo, gaya sa 8♠-9♠-10♠-J♠-4♥, para mabuo ang isang malakas na bombang Straight Flush!",
+      "signatureExample": "Sa Level 4, isa sa dalawang 4♥ mo ang pumapalit sa kulang na Reyna ng 8♠-9♠-10♠-J♠ para mabuo ang isang malakas na bombang Straight Flush!",
       "scoringExample": "+3 antas ang koponan mo kapag ika-1 at ika-2 kayo; +2 kapag ika-1 at ika-3; +1 kapag ika-1 at ika-4. Manalo sa Level Alas para makuha ang laban!",
       "strategyTip": "Laging gamitin ang dalawang wild na Puso para gawing 5-baraha o Straight Flush ang 4-barahang bomba. Huwag sayangin bilang karaniwang solo!",
       "commonMistakes": [
@@ -1801,7 +1801,7 @@
       "scoringExample": "Tatlong kalaban at isang tonk: 2 pusta mula sa bawat isa, 6 lahat.",
       "strategyTip": "Naaantala ang susunod na drop ng kalaban kapag nagsapaw ka sa meld niya. Gamitin ito kapag mukhang malapit na siya.",
       "commonMistakes": [
-        "Pag-drop kahit ilang turno nang walang nabubunot na mataas na baraha ang isang manlalaro.",
+        "Pag-drop kahit ilang turno nang nagtatapon ng matataas na baraha ang isang kalaban: baka mas mababa ang kamay niya kaysa sa iyo.",
         "Pagbaba ng meld na mapagsasapawan ng iba."
       ]
     },
@@ -1830,7 +1830,7 @@
     "contract-rummy": {
       "turnExample": "2 set na tig-3 ang hinihingi ng Deal 1. Bumunot ng 1, ibaba ang dalawang set kapag handa na, magsapaw ng sobrang baraha sa mga meld sa mesa, at magtapon ng 1!",
       "signatureRuleDetail": "Pahirap nang pahirap ang bawat deal: Deal 1 = 2 set → Deal 2 = 1 set + 1 run → Deal 3 = 2 run → Deal 4 = 3 set → Deal 5 = 2 set + 1 run → Deal 6 = 1 set + 2 run → Deal 7 = 3 run!",
-      "signatureExample": "Sa Deal 5 (2 set + 1 run), ibinaba mo ang 777 + QQQ + 4♠5♠6♠7♠, at 1 baraha na lang ang itatapon para manalo!",
+      "signatureExample": "Sa Deal 5 (2 set + 1 run), ibinaba mo ang 777 + QQQ + 4♠5♠6♠7♠, idinagdag ang ikaapat na Reyna at 8♠, at 1 baraha na lang ang itatapon para manalo!",
       "scoringExample": "0 ang nanalo; puntos ng parusa ang mga natirang baraha (Joker=25, A=15, 10 at pigura=10, iba pa=5). Panalo ang pinakamababang kabuuan pagkatapos ng Deal 7!",
       "strategyTip": "Itabi ang mga Joker para sa pinakamahihirap na run sa dulo (Deal 6 at 7), kung saan isang kulang na baraha lang sa gitna ay kayang pumigil sa buong kamay mo.",
       "commonMistakes": [
@@ -1898,7 +1898,7 @@
       "signatureRuleDetail": "Tatlong beses nagagamit ang parehong baraha. Walang pag-asa sa poker ang kamay na puno ng mababa, pero baka ito ang maunang maubos sa mga sunuran, at naiiwan para sa susunod na deal ang mga pot na walang nanalo.",
       "signatureExample": "Nag-fold ka sa poker na may pares ng 3, tapos nakuha mo ang kitty dahil wala kang matataas na barahang naipit sa likod ng hinto.",
       "scoringExample": "9 na chip at ang kitty ang makukuha mo kapag nakaubos ka habang 2, 3 at 4 na baraha ang hawak ng iba.",
-      "strategyTip": "Ilabas ang mga suit na hawak mo ang mga katabi ng matataas na Puso, para bumalik sa iyo ang sunuran.",
+      "strategyTip": "Ilabas ang suit na hawak mo rin ang mga kasunod na baraha, para manatili sa iyo ang sunuran.",
       "commonMistakes": [
         "Paglabas ulit ng parehong suit pagkatapos ng hinto: dapat ibang suit na.",
         "Pagtatabi ng masamang kamay bilang dealer kahit walang ibang makakakuha sa ekstrang kamay."
@@ -2059,7 +2059,7 @@
       ]
     },
     "island-stud": {
-      "turnExample": "7♦ ang nakabukas sa dealer. Pares ng Jack ang hawak mo (J♠-J♥-9♣-5♦-2♠): magtaas agad ng 2×! A-K-8-4-3 ang ibinukas ng dealer (pasok!), at panalo ang mga Jack mo sa ante at sa taas!",
+      "turnExample": "7♦ ang nakabukas sa dealer. Pares ng Jack ang hawak mo (J♠-J♥-9♣-5♦-2♠): magtaas agad ng 2×! A-K-8-7-4 ang ibinukas ng dealer (pasok!), at panalo ang mga Jack mo sa ante at sa taas!",
       "signatureRuleDetail": "Walang bunutan at walang bolahan: tingnan ang 5 baraha mo at mag-fold (talo ang ante) o magtaas ng 2× ng ante. DAPAT Alas-Hari o mas mataas ang dealer para pumasok. Kung hindi, 1:1 ang bayad sa ante at ibinabalik ang taas!",
       "signatureExample": "Naka-Full House ka at pumasok ang dealer sa pares ng 4: 1:1 ang bayad sa ante AT 7:1 na bonus ang sa taas mong 2×!",
       "scoringExample": "Talaan ng bonus sa taas kapag pasok ang dealer: Pares 1:1, Two Pair 2:1, Trips 3:1, Straight 4:1, Flush 5:1, Full House 7:1, Quads 20:1, Straight Flush 50:1, Royal 100:1!",
@@ -2169,7 +2169,7 @@
       ]
     },
     "andar-bahar": {
-      "turnExample": "8♥ ang nabuksan sa gitna. Tumaya ang mga manlalaro sa Andar o Bahar, at salitang nagbigay ang dealer sa kaliwa at kanan. Sa ika-9 na baraha, bumagsak ang 8♣ sa Andar at panalo ang lahat ng taya sa Andar!",
+      "turnExample": "8♥ ang nabuksan sa gitna. Tumaya ang mga manlalaro sa Andar o Bahar; pula ang baraha kaya sa Bahar nagsimula, at salitang nagbigay ang dealer sa kaliwa at kanan. Sa ika-10 na baraha, bumagsak ang 8♣ sa Andar at panalo ang lahat ng taya sa Andar!",
       "signatureRuleDetail": "Walang ayos ng kamay na kakabisaduhin! Kapag sarado na ang tayaan, salitang binubuksan ang baraha sa Andar at Bahar hanggang lumabas ang ranggo ng nasa gitna, KAHIT ANONG suit, at binabayaran agad ang mga nanalo!",
       "signatureExample": "K♠ ang nasa gitna (itim → una ang Andar!). Mabilis na naibigay ang apat na baraha at lumabas ang K♦ sa Bahar: 1:1 ang bayad sa mga tumaya sa Bahar!",
       "scoringExample": "1:1 na Play-Chips ang tamang hula (o 0.9:1 sa unang binigyang panig sa balanseng house rules); maglaro ng mabibilis na sunod-sunod na round!",
@@ -2236,8 +2236,8 @@
     },
     "marriage-nepali": {
       "turnExample": "Naglatag ka ng TATLONG purong run (hal. 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) para sa 'Go Seen!' Puwede mo nang silipin ang Tiplu (halimbawa 8♦), at wild at yamang Maal na ang lahat ng 8♦, 9♦ (Poplu) at 7♦ (Jhiplu)!",
-      "signatureRuleDetail": "Hangga't hindi ka nakakapag-meld ng 3 purong natural na run (o 8 pares na tunnel/dublee), 'Unseen' ka at HINDI mo makikita ang wild na Tiplu! Kapag Seen ka na, wild at may malaking puntos ng Maal ang Tiplu, Poplu (+1), Jhiplu (-1) at mga Alter!",
-      "signatureExample": "Magkakasama sa kamay mo ang Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): isang 'Marriage' na 100 puntos ng Maal, bukod pa sa pagtatapos ng lahat ng 21 baraha!",
+      "signatureRuleDetail": "Hangga't hindi ka nakakapag-meld ng 3 purong natural na run (o 7 dublee, pares ng magkaparehong baraha), 'Unseen' ka at HINDI mo makikita ang wild na Tiplu! Kapag Seen ka na, wild at may malaking puntos ng Maal ang Tiplu, Poplu (+1), Jhiplu (-1) at mga Alter!",
+      "signatureExample": "Magkakasama sa kamay mo ang Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): isang 'Marriage' na 10 puntos ng Maal, bukod pa sa pagtatapos ng lahat ng 21 baraha!",
       "scoringExample": "Nakukuha ng nanalo ang diperensiya ng Maal ng lahat DAGDAG ang 3 puntos mula sa bawat Seen na kalaban at 10 puntos mula sa bawat Unseen!",
       "strategyTip": "UNAHIN ang 3 purong run para malaman mo agad ang Tiplu. Kapag Unseen ka pa nang may makatapos, 10 puntos ang bayad mo AT hindi mo pa alam ang mga Maal mo!",
       "commonMistakes": [
@@ -2275,7 +2275,7 @@
       "strategyTip": "3–6 na turno lang ang bawat deal, kaya kunin agad ang ANUMANG tapong makakatulong, at huwag hatiin ang buong meld na 3 baraha maliban kung mananalo ka sa mismong turnong iyon!",
       "commonMistakes": [
         "Paglimot kung aling dalawang baraha ang wild ayon sa Vira ng kasalukuyang deal!",
-        "Pagbuo ng set na 4 + run na 5 nang hindi napapansing dapat magkasya ang lahat ng 9 na baraha sa tamang mga meld na 3+."
+        "Pagtatangkang tapusin ang laro gamit ang set na 4 + run na 5: dapat tatlong meld na tig-3 ang mabuo ng 9 na baraha!"
       ]
     },
     "manila-holdem": {
@@ -2303,7 +2303,7 @@
     "anaconda-poker": {
       "turnExample": "Pagkatapos magpasa ng 3, 2 at 1 sa kaliwa, may nakatagong Full House ka! Itinapon mo ang 2 patapon, inayos ang 5 baraha para unang lumabas ang pares, at dahan-dahang hinila ang mga kalaban sa 4 na round ng tayaan!",
       "signatureRuleDetail": "Tumaya, magpasa ng 3 ayaw na baraha sa kaliwa; tumaya, magpasa ng 2 sa kaliwa; tumaya, magpasa ng 1 sa kaliwa; magtapon ng 2 para 5 na lang ang matira! Saka itakda ang ayos ng pagbubukas ng 5 baraha mo: 1 ang binubuksan bawat round ng tayaan hanggang showdown!",
-      "signatureExample": "Binuksan mo ang K♠, tapos Q♠, tapos J♠, na parang Flush ang hinahabol, saka lumabas ang K♥ at K♦ sa Street 4 at 5 para sa nakakadurog na Full House!",
+      "signatureExample": "Binuksan mo ang K♠, tapos Q♠, na parang Flush ang hinahabol, saka lumabas ang Q♥, K♥ at K♦ para sa nakakadurog na Full House!",
       "scoringExample": "Panalo sa malaking pot ang pinakamagandang 5-barahang kamay sa Poker (o hati ang High at Low ayon sa house rule!).",
       "strategyTip": "HUWAG magpasa ng 3 barahang magkakasuit o magkakasunod sa katabi mo sa kaliwa. Paghiwa-hiwalayin ang mga posibleng Flush at Straight sa ipinapasa mo!",
       "commonMistakes": [
@@ -2389,7 +2389,7 @@
       ]
     },
     "sviten-special": {
-      "turnExample": "Hawak mo ang K♠-K♥-Q♠-J♠-9♦ at Q♥-10♠-2♣ ang Flop. Itinabi mo ang K-K-Q-J at bumunot ng 1, na BINUKSAN ng dealer: A♠! Tinanggap mo ito, kaya may pares ka ng Hari na may Alas para sa Draw AT malakas na habol sa Royal/Flush sa Omaha!",
+      "turnExample": "Hawak mo ang K♠-K♥-Q♠-J♠-9♦ at Q♥-10♠-2♣ ang Flop. Itinabi mo ang K-K-Q-J at bumunot ng 1, na BINUKSAN ng dealer: A♠! Tinanggap mo ito, kaya may pares ka ng Hari na may Alas para sa Draw AT habol sa pinakamataas na Straight sa Omaha!",
       "signatureRuleDetail": "Pagkatapos ng tayaan sa Flop, magtatapon ang bawat isa ng 0–5 hole card at bubunot ng kapalit (kapag eksaktong 1, NAKABUKAS itong ibibigay: tanggapin o tanggihan kapalit ng isang nakataob!). Pagkatapos ng Turn at River, hati nang 50/50 ang pot: kalahati sa pinakamagandang 5-Card Draw (hole card LANG!), kalahati sa pinakamagandang Omaha (EKSAKTONG 2 hole card + 3 sa board!).",
       "signatureExample": "Buo nang Flush ang 5 hole card mo (panalo sa kalahating Draw), at dalawa sa mga ito ang nagkapares sa River para sa Full House (panalo sa kalahating Omaha: BUONG SCOOP!)!",
       "scoringExample": "Hati ang pot: 50% sa pinakamagandang 5-Card Draw + 50% sa pinakamagandang Omaha (2 hole card + 3 sa board); 100% kapag panalo sa dalawa!",
@@ -2401,13 +2401,13 @@
     },
     "follow-the-queen": {
       "turnExample": "Sa 4th Street, Q♥ ang nakuha ng Upuan 2 at 6♣ ang kasunod sa Upuan 3: WILD agad ang mga Reyna AT 6! Sa 6th Street, Q♠ ang sa Upuan 4 na sinundan ng J♦: hindi na wild ang mga 6, at mga Jack na ang pumalit!",
-      "signatureRuleDetail": "Laging wild ang bawat Reyna. Tuwing may Reynang ibinigay nang NAKABUKAS, ang MISMONG KASUNOD na nakabukas na baraha ang nagtatakda ng ikalawang ranggong wild! Agad itong pinapalitan ng bawat susunod na nakabukas na Reyna!",
-      "signatureExample": "May nakatago kang pares ng Jack. Nang lumabas ang Reyna sa 6th Street at sinundan ng Jack, APAT na wild na Jack na ang mayroon ka at napakalakas na limang magkakapareho!",
+      "signatureRuleDetail": "Wild ang mga Reyna. Tuwing may Reynang ibinigay nang NAKABUKAS, ang MISMONG KASUNOD na nakabukas na baraha ang nagtatakda ng ikalawang ranggong wild! Agad itong pinapalitan ng bawat susunod na nakabukas na Reyna, at kapag Reyna ang pinakahuling nakabukas, wala nang wild!",
+      "signatureExample": "May nakatago kang pares ng Jack. Nang lumabas ang Reyna sa 6th Street at sinundan ng Jack na napunta sa iyo, TATLONG wild na Jack na ang hawak mo, at sa kahit anong pares ay napakalakas na limang magkakapareho!",
       "scoringExample": "Karaniwang showdown ng Poker (kasama ang limang magkakapareho na mas mataas sa Straight Flush!) ang panalo sa pot!",
       "strategyTip": "Huwag masyadong umasa sa pansamantalang wild sa 4th Street. Kung may 3 Reyna pang hindi lumalabas, puwedeng magbago ang lahat sa 5th o 6th Street!",
       "commonMistakes": [
         "Pag-aakalang nagpapalit ng wild ang Reynang NAKATAOB (mga nakabukas na Reyna LANG ang nagpapalit!).",
-        "Paglimot na kapag Reyna ang pinakahuling nakabukas na baraha ng deal, mga Reyna LANG ang wild!"
+        "Paglimot na kapag Reyna ang pinakahuling nakabukas na baraha ng deal, WALANG wild, pati ang mga Reyna!"
       ]
     },
     "baseball-poker": {
@@ -2424,7 +2424,7 @@
     "iron-cross-poker": {
       "turnExample": "Nabuksan sa krus ang A♥ (Hilaga), K♦ (Kanluran), Q♥ (Gitna), 10♥ (Silangan), 7♥ (Timog). Isama ang J♥-9♥ mo sa pahalang (K♦-Q♥-10♥) para sa Straight, o sa patayo (A♥-Q♥-7♥) para sa Flush na Alas ang pinakamataas!",
       "signatureRuleDetail": "Binubuksan ang 4 na dulo habang may mga round ng tayaan, at huli ang gitna! Sa showdown, buuin ang pinakamagandang 5-barahang kamay mula sa mga hole card mo at sa 3 baraha ng pahalang O sa 3 baraha ng patayo. Huwag kailanman paghaluin ang dalawa!",
-      "signatureExample": "Flush sa patayo ang habol ng lahat, pero 8♣ ang lumabas sa gitna at tumugma sa pares mong 8 sa pahalang na linya: biglang Quads!",
+      "signatureExample": "Flush sa patayo ang habol ng lahat, pero 8♣ ang lumabas sa gitna at tumugma sa pares mong 8 at sa 8 na nasa pahalang na linya na: biglang Quads!",
       "scoringExample": "Sa pinakamataas na legal na 5-barahang kamay sa Poker mula sa isang linya ng krus ang pot!",
       "strategyTip": "Magtabi ng kamay na bagay sa PAREHONG pahalang at patayo. Anuman ang lumabas sa gitna, may pag-asa ka sa dalawang linya!",
       "commonMistakes": [
@@ -2502,8 +2502,8 @@
       "turnExample": "Puso ang nabuksang bonus na suit na 'Kózi' ng deal! Nakumpleto ng koponan mo ang natural na run na 7 Puso (4♥–10♥) na walang wild: isang napakalaking +400 na Malinis na Biriba sa Kózi!",
       "signatureRuleDetail": "Bumunot ng 1 sa stock O kunin ang BUONG tapunan! Ubusin ang unang 11 baraha para makuha ang 11-barahang reserbang Biribaki ng koponan mo. Para maisara ang deal, DAPAT nakakuha na ng Biribaki ang koponan mo AT may kahit isang Biriba na 7+ baraha!",
       "signatureExample": "Pinahaba mo ang 7-barahang Biriba mula A♣ hanggang K♣ (13 baraha!): maalamat na buong Biriba na +500, at tapos na ang labang 3,050 puntos!",
-      "scoringExample": "Malinis na Biriba = +200 (+400 sa suit na Kózi!), Maruming Biriba = +100, buong Biriba na 13 baraha = +500, pag-ubos ng baraha = +100, dagdag ang puntos ng mga na-meld!",
-      "strategyTip": "Panatilihing 100% PURO ang run mo sa suit na Kózi (walang wild na 2 o Joker!). Kapag naging Malinis na Biriba sa Kózi na +400 ang Maruming +100, +300 puntos ang agwat!",
+      "scoringExample": "Malinis na Biriba = +200, Maruming Biriba = +100, buong Biriba na 13 baraha = +500 (doble lahat sa suit na Kózi!), pag-ubos ng baraha = +100, dagdag ang puntos ng mga na-meld!",
+      "strategyTip": "Panatilihing 100% PURO ang run mo sa suit na Kózi (walang wild na 2 o Joker!). +400 ang Malinis na Biriba sa Kózi, +200 lang ang Marumi!",
       "commonMistakes": [
         "Pagtatangkang tapusin ang deal bago makakuha ng Biribaki at makabuo ng kahit isang 7-barahang Biriba!",
         "Paglalagay ng wild na 2 sa sunuran sa suit na Kózi kahit 1 natural na baraha na lang ang kulang para sa Malinis na Biriba sa Kózi na +400!"
@@ -2755,7 +2755,7 @@
       "turnExample": "3 ang tinawag mo at may 3 trick ka na. Kumuha pa kung libre, pero ikasampu lang ang halaga ng bawat isa.",
       "signatureRuleDetail": "Sa papel, 4.1 ang isinusulat sa tawag na 4 na may isang sobrang trick. Ipinapakita ito ng mesa sa mga ikasampu, bilang 41, para walang mawala sa pag-round off.",
       "signatureExample": "Tumawag ka ng 5 at nanalo ng 7: 52. Tumawag ng 5 ang kalaban at nanalo ng 4: -50.",
-      "scoringExample": "40, 30, 50 at 20 ang dagdag ng mga tawag na 4, 3, 5 at 2 na eksaktong natupad.",
+      "scoringExample": "40, 30, 40 at 20 ang dagdag ng mga tawag na 4, 3, 4 at 2 na eksaktong natupad.",
       "strategyTip": "Bilangin ang Alas at Hari ng bawat ibang suit at ang mga Espada mong lampas sa ikatlo. Ligtas na tawag iyon.",
       "commonMistakes": [
         "Pagbilang sa bawat Hari bilang trick: madalas itinatabi ang Alas para rito.",
@@ -2810,7 +2810,7 @@
       "turnExample": "Habang bukas ang stock, itira ang KAHIT ANONG baraha (hindi kailangang sumunod sa suit!) at bumunot ulit hanggang 5 baraha pagkatapos ng bawat trick.",
       "signatureRuleDetail": "Kapag naubos ang stock, o maagang 'isinara' ito ng isang manlalaro, MAHIGPIT nang sundan ang suit at higitan ang trumpo! Kapag ikaw ang maglalabas, magdeklara ng K+Q ng trumpo para sa 40 puntos o karaniwang K+Q para sa 20.",
       "signatureExample": "Umabot ka sa 66 na puntos habang 24 pa lang ang kalaban: 2 puntos ng laban ang sa iyo (3 kapag 0 ang trick niya!).",
-      "scoringExample": "A=11, 10=10, K=4, Q=3, J=2. Panalo sa deal ang unang umabot sa 66; panalo sa buong laban (Bumper) ang unang may 7 puntos ng laban!",
+      "scoringExample": "A=11, 10=10, K=4, Q=3, J=2. Panalo sa deal ang unang umabot sa 66; panalo sa buong laban (Bummerl) ang unang may 7 puntos ng laban!",
       "strategyTip": "Ipalit ang pinakamababang trumpo (Jack) sa nakabukas na trumpo bago isara ang stock, at bilangin ang bawat Alas at 10 na naitira.",
       "commonMistakes": [
         "Paglimot na mahigpit nang sumunod sa suit at higitan ang trumpo pagkabunot ng huling baraha ng stock!",
@@ -2831,7 +2831,7 @@
     "doppelkopf": {
       "turnExample": "May isang Q♣ ka at itinira mo ito sa Ikatlong Trick. Nalaman agad ng isa pang may hawak ng Q♣ na ikaw ang kasosyo niya sa Re!",
       "signatureRuleDetail": "Mga trumpo: 10♥ (Dulle) > lahat ng Reyna > lahat ng Jack > lahat ng Diyamante! Kapag tabla, panalo ang UNANG itinira. May bonus na puntos ang paghuli sa Alas ng Diyamante ('Fox') ng kalaban!",
-      "signatureExample": "Umabot sa 42 puntos ang trick na may dalawang Alas, isang 10 at isang Hari: pambihirang 'Doppelkopf' (+1 bonus) para sa nanalo!",
+      "signatureExample": "Umabot sa 42 puntos ang trick na may dalawang Alas at dalawang 10: pambihirang 'Doppelkopf' (+1 bonus) para sa nanalo!",
       "scoringExample": "240 ang kabuuang puntos ng baraha; 121+ ang kailangan ng Re para manalo (120 sa Kontra). Doble ang pusta kapag maagang inanunsiyo ang 'Re' o 'Kontra'.",
       "strategyTip": "Bantayan kung sino ang nagbibigay ng mga 10 at Alas sa aling trick. Madalas nitong ibinubunyag ang magkasosyo bago pa lumabas ang ikalawang Q♣!",
       "commonMistakes": [
@@ -2887,7 +2887,7 @@
       "turnExample": "Manalo sa subasta sa '5 Uptown', kunin ang 6-barahang Kitty sa kamay, magtapon ng 6 na baraha, at gawing trumpo ang Espada!",
       "signatureRuleDetail": "Tumawag ng 'Uptown' (mataas ang Alas), 'Downtown' (mababa ang Alas/2, kaya mga 2, 3 at 4 ang malalakas!) o Walang Trumpo (DOBLE ang puntos!). Malaking Joker > Maliit na Joker > suit ng trumpo.",
       "signatureExample": "Tumawad ka ng 5 Downtown na Walang Trumpo na may mabababang baraha sa apat na suit. 11 trick (5 lampas sa 6) ay 5 × 2 = +10 puntos!",
-      "scoringExample": "Ang bawat trick na lampas sa 6 ang bumubuo sa halaga ng tawad mo (×2 sa Walang Trumpo); panalo ang unang koponang umabot sa +7 (o kapag bumagsak sa -7 ang kalaban)!",
+      "scoringExample": "Kapag naabot ang tawad, 1 puntos ang bawat trick na lampas sa 6; kapag nabigo, ibinabawas ang tawad (parehong ×2 sa Walang Trumpo). Panalo ang unang koponang umabot sa +7 (o kapag bumagsak sa -7 ang kalaban)!",
       "strategyTip": "Abangan ang mga kamay na pang-Downtown. Madalas pumasa ang mga baguhan kahit napakagandang mababang kamay ang hawak nila!",
       "commonMistakes": [
         "Paglimot na hindi kasali o walang lakas ang mga Joker sa tawad na Walang Trumpo (tingnan ang house rules!).",
@@ -3053,7 +3053,7 @@
       "signatureRuleDetail": "10 ('Manille') ang pinakamataas sa BAWAT suit (5 puntos), kasunod ang Alas (4), Hari (3), Reyna (2) at Jack (1). Eksaktong 60 puntos lahat sa 32-barahang deck.",
       "signatureExample": "Nakakuha ang koponan mo ng 42 sa 60 puntos sa deal na may trumpo: 42 − 30 = +12 puntos ng laban (o +24 kapag Walang Trump!).",
       "scoringExample": "Mga puntos lang na LAMPAS sa 30 ang binibilang patungo sa target ng laban (100 puntos maliban kung baguhin mo); doble kapag Walang Trump.",
-      "strategyTip": "Samahan ng maliit na 7/8/9 ang mga 10 mo sa ibang suit para hindi mahuli ng Alas ng kalaban ang 10 na nag-iisa, at itabi ang Manille ng trumpo para talunin ang Alas nila!",
+      "strategyTip": "Ilabas ang mga 10 mo sa ibang suit bago maubusan ng suit na iyon ang kalaban (trumpo lang ang tatalo sa 10 doon), at itabi ang Manille ng trumpo para talunin ang Alas ng trumpo nila!",
       "commonMistakes": [
         "Pagtira ng Alas sa pag-aakalang tinatalo nito ang 10 (LAGING #1 ang 10 sa Manille!).",
         "Paglimot na dapat mong talunin ang nananalong baraha ng kalaban kung may mas mataas ka sa suit na inilabas."
@@ -3089,7 +3089,7 @@
       "strategyTip": "Huwag sayangin ang Mighty sa trick na 0 puntos. Itabi ito para talunin ang Joker ng kalaban o masagip ang malaking trick na 4 na puntos!",
       "commonMistakes": [
         "Paglabas ng Joker sa ika-1 o ika-10 trick (wala itong lakas sa una at huling trick!).",
-        "Paglimot na kapag Espada ang trumpo, A♦ ang Mighty at 3♠ ang pantawag sa Joker."
+        "Paglimot na kapag Espada ang trumpo, A♦ ang Mighty, at kapag Trebol ang trumpo, 3♠ sa halip na 3♣ ang pantawag sa Joker."
       ]
     },
     "sixty-six": {
@@ -3105,7 +3105,7 @@
     },
     "ecarte": {
       "turnExample": "Hawak mo ang K♥ (trumpo!), Q♥, J♠, 10♠, 8♣. Hindi ka nag-Propose, idineklara mo ang Hari ng trumpo (+1!), at nakuha mo ang lahat ng 5 trick para sa Vole na 2 puntos!",
-      "signatureRuleDetail": "Bago ang Unang Trick, puwedeng mag-'Propose' ang hindi dealer na itapon ang mahihinang baraha at bumunot ng kapalit. Kapag tumanggi ang dealer, 2 puntos ang nakataya kung siya ang matalo sa deal!",
+      "signatureRuleDetail": "Bago ang Unang Trick, puwedeng mag-'Propose' ang hindi dealer na itapon ang mahihinang baraha at bumunot ng kapalit. Kung sino ang humarang sa unang palitan (ang dealer sa pagtanggi, o ang kalaban sa paglalaro nang hindi nag-Propose) at natalo sa deal, 2 puntos sa halip na 1 ang makukuha ng kabila!",
       "signatureExample": "Hawak mo ang K♠ (trumpo), A♠, 9♦, 8♦, 7♣. Tandaang MAS MABABA ang A♠ sa J♠, kaya mag-Propose ng palitan para humanap ng mas malakas!",
       "scoringExample": "Panalo ang unang umabot sa 5 puntos ng laban: 3–4 na trick = +1 (+2 kung tumanggi sa palitan ang dealer), 5 trick (Vole) = +2, Hari ng trumpo = +1!",
       "strategyTip": "Alamin ang klasikong 'Jeux de Règle' (mga kamay na sapat ang lakas para hindi na mag-Propose, gaya ng 3 trumpo, o 2 trumpo + 2 Hari). Kapag padalos-dalos kang tumanggi, 2 puntos ang puwedeng mawala!",
@@ -3119,7 +3119,7 @@
       "signatureRuleDetail": "Anumang suit ang trumpo, LAGING #1 ang Spadille (A♠), #2 ang Manille (2 ng itim na trumpo o 7 ng pulang trumpo), at #3 ang Basto (A♣)! Hindi pa nga kailangang isunod ang mga Matador kapag mas mababang trumpo ang inilabas!",
       "signatureExample": "Nanalo si El Hombre ng 5 sa 9 na trick laban sa dalawang tagadepensa at nakuha ang buong pool ng Play-Chips!",
       "scoringExample": "Manalo ng 5+ trick (o 4-3-2) para makuha ang pool; kapag tablang 4-4-1 ('Puesta') o talo ('Codille'), magbabayad ka sa pool!",
-      "strategyTip": "Tandaang BALIGTAD ang ayos ng mga numero sa pulang suit sa Ombre (7 ang pinakamataas pababa hanggang Alas/Punto!), habang K-Q-J-7-6-5-4-3-2 ang sa itim!",
+      "strategyTip": "Tandaang BALIGTAD ang ayos ng mga numero sa pulang suit sa Ombre (Alas ang pinakamataas pababa hanggang 7, maliban na Manille ang 7 ng pulang trumpo!), habang K-Q-J-7-6-5-4-3-2 ang sa itim!",
       "commonMistakes": [
         "Paglimot na LAGING trumpo ang A♠ at A♣ anumang suit ang napili!",
         "Paglabas mula sa mahinang suit bago mapalabas ang mga Matador ng tagadepensa."
@@ -3326,7 +3326,7 @@
     "tute-cabrero": {
       "turnExample": "Sa kalagitnaan ng deal, 75 puntos na ang Upuan 1. Nagbago ka agad ng plano at itinapon sa kanya ang mga natitirang Alas mo para IKAW ang matapos na nag-iisang PINAKAMABABA (12 puntos) at makaligtas!",
       "signatureRuleDetail": "Mahigpit na Tute ang laro (dapat talunin ang inilabas, o mag-trumpo kapag wala ng suit) at may mga Cante na 20/40 (Hari+Kabalyero). Sa dulo ng deal, ang pinakamataas at pinakamababang iskor LANG ang ligtas, at may puntos na parusa ang bawat nasa gitna!",
-      "signatureExample": "Natapos sa ganito: Upuan 1 = 68 (tuktok: ligtas!), Upuan 2 = 28 (gitna: -1 marka!), Upuan 3 = 18 (gitna: -1 marka!), Upuan 4 = 6 (ilalim: ligtas!)!",
+      "signatureExample": "Natapos sa ganito: Upuan 1 = 78 (tuktok: ligtas!), Upuan 2 = 28 (gitna: -1 marka!), Upuan 3 = 18 (gitna: -1 marka!), Upuan 4 = 6 (ilalim: ligtas!)!",
       "scoringExample": "Kapag may nakakuha ng 0 trick, mga 0 trick LANG ang panalo; kung wala, ligtas ang pinakamataas at pinakamababa at may marka ang mga nasa gitna!",
       "strategyTip": "Magpasya agad kung todo-taas ka (magdeklara ng mga Cante na 40/20!) O todo-baba. Delikado ang magpalutang-lutang sa gitna na may 30–40 puntos!",
       "commonMistakes": [
@@ -3414,7 +3414,7 @@
     "spades-with-jokers": {
       "turnExample": "Inilabas ng Upuan 1 ang A♠ sa pag-aakalang hindi ito matatalo. Ngumiti ka at tinalo ito ng 2 ng Diyamante (ika-3 pinakamataas na trumpo sa deck!) para masiguro ang tawad ng koponan mo!",
       "signatureRuleDetail": "Ang apat na hari ng deck ay ang Malaking Joker (#1), Maliit na Joker (#2), 2♦ (#3) at 2♠ (#4), at Espada ang turing sa lahat! Mahigpit na sundan ang suit, basagin muna ang Espada bago ilabas, at mag-ingat sa parusa ng 10 bag (-100)!",
-      "signatureExample": "Tumawad ang koponan mo ng 7 (hawak ang Malaking Joker + 2♦ + A♠) at eksaktong 7 ang nakuha (+70 puntos, 0 bag!), habang nabigo ang mga kalaban sa tawad na 6 (-60 puntos)!",
+      "signatureExample": "Tumawad ang koponan mo ng 7 (hawak ang Malaking Joker + 2♦ + A♠) at eksaktong 7 ang nakuha (+70 puntos, 0 bag!), habang nabigo ang mga kalaban sa tawad na 7 (-70 puntos)!",
       "scoringExample": "10 puntos bawat trick na tinawad + 1 bawat sobrang bag (-100 sa 10 bag); Nil = +100/-100; panalo ang unang koponang umabot sa 500!",
       "strategyTip": "Tandaang ESPADA ang 2♦ sa bersiyong ito. Kapag Diyamante ang inilabas at wala ka nito, huwag kalimutang trumpo ang 2♦ at hindi Diyamante!",
       "commonMistakes": [
@@ -3501,13 +3501,13 @@
     },
     "calypso": {
       "turnExample": "Espada ang sarili mong trumpo at Puso ang sa kasosyo mo. Nag-trumpo ka ng 9♠ sa inilabas na Diyamante, at ang K♠ at 7♠ sa trick ay diretso sa binubuo mong Calypso ng Espada na A–K!",
-      "signatureRuleDetail": "Sundan ang suit kung kaya; kung wala, itira ang SARILI mong trumpo! Kapag dalawang manlalaro ang nag-trumpo ng magkaibang sariling trumpo, panalo ang UNANG itinira; panalo rin ang UNANG itinira kapag magkaparehong baraha! Bawat makuhang baraha ng IYONG trumpo ay para sa kumpletong 'Calypso' na A–K!",
+      "signatureRuleDetail": "Sundan ang suit kung kaya; kung wala, itira ang SARILI mong trumpo! Kapag dalawang manlalaro ang nag-trumpo ng magkaibang sariling trumpo, panalo ang PINAKAMATAAS; kapag magkasintaas o magkaparehong baraha, panalo ang UNANG itinira! Bawat makuhang baraha ng IYONG trumpo ay para sa kumpletong 'Calypso' na A–K!",
       "signatureExample": "Sa Deal 3, nakumpleto mo ang ika-2 buong Calypso ng Espada na A–K (+750 puntos!) at nakapagbigay ka pa ng 4 na Puso sa Calypso ng kasosyo mo!",
-      "scoringExample": "Unang Calypso = +500, ika-2 = +750, ika-3 = +1,000, +20 bawat sobrang baraha ng sariling trumpo, +10 bawat karaniwang baraha sa mga trick!",
+      "scoringExample": "Unang Calypso = +500, ika-2 = +750, ika-3 at ika-4 = tig-+1,000, +20 bawat baraha sa hindi tapos na Calypso, +10 bawat iba pang barahang nakuha!",
       "strategyTip": "Itapon ang suit ng trumpo ng KASOSYO mo sa mga trick na panalo na niya. Kapag naibigay mo ang mga kulang niyang ranggo, mas mabilis ang +500/+750 niyang Calypso!",
       "commonMistakes": [
         "Pagtira ng mismong kopya ng barahang nasa trick na sa pag-asang matatalo ito (sa Calypso na 4 na deck, LAGING panalo ang UNANG itinirang kopya!).",
-        "Pag-trumpo gamit ang sariling trumpo kahit nauna nang nag-trumpo ang iba gamit ang KANILANG trumpo (panalo ang unang sariling trumpong itinira maliban kung matalo ng mas mataas na baraha ng suit DING iyon!)."
+        "Pag-asang laging panalo ang sarili mong trumpo: tinatalo ito ng MAS MATAAS na sariling trumpo ng iba, at pati ng kasintaas na naunang itinira!"
       ]
     },
     "cucumber-agurk": {
@@ -3533,7 +3533,7 @@
       ]
     },
     "polish-bezique": {
-      "turnExample": "Nanalo ka sa Ikatlong Trick gamit ang A♥ (nakuha ang 10♥ ng kalaban!), ibinuklat ang tumpok mo para ipakita ang Q♠ + J♦ na nauna mong napanalunan, at nagdeklara ng Bézique (+40 puntos!) mula mismo sa mga nakuha mong trick!",
+      "turnExample": "Nasa tumpok mo na ang J♦. Nanalo ka sa Ikatlong Trick gamit ang A♠ (nakuha ang Q♠ ng kalaban!) at nagdeklara ng Bézique (+40 puntos!) mula mismo sa mga nakuha mong trick!",
       "signatureRuleDetail": "Sa karaniwang Bézique, mula sa kamay ang meld. Sa Polish Bézique, Marriage (20/40), Sequence (250), apat na magkakapareho (40–100) at Bézique (40/500) LANG mula sa mga barahang NAPANALUNAN SA TRICK ang maidedeklara! Bumunot ng 1 pagkatapos ng bawat trick hanggang maubos ang stock, saka mahigpit nang sumunod sa suit!",
       "signatureExample": "Napanalunan mo sa mga trick ang dalawang Reyna ng Espada at dalawang Jack ng Diyamante, kaya nagdeklara ka ng Double Bézique (+500 puntos!) at lumampas sa 1,500!",
       "scoringExample": "Royal Marriage = 40, karaniwang Marriage = 20, Sequence ng trumpo (A-10-K-Q-J) = 250, Bézique = 40, Double Bézique = 500, apat na Alas = 100; mga Brisque (Alas/10) = tig-10 puntos!",
@@ -3545,7 +3545,7 @@
     },
     "rubicon-bezique": {
       "turnExample": "Nanalo ka sa Ikaapat na Trick at inilatag ang K♥-Q♥ para sa Royal Marriage (+40) AT para itakda ang Puso bilang trumpo, habang hawak ang tatlong Q♠ at tatlong J♦ para sa malaking Triple Bézique!",
-      "signatureRuleDetail": "Manalo ng trick para makapagdeklara (Triple Bézique = 1,500, Quadruple Bézique = 4,500, Backdoor/Sequence = 250, Carte Blanche = 50 kapag walang pigura!). Isang malaking deal lang na 128 baraha ang laro. Kapag wala pang 1,000 puntos ang natalo, na-'Rubicon' siya: IDINADAGDAG ang iskor niya sa nanalo at may +1,000 pa!",
+      "signatureRuleDetail": "Manalo ng trick para makapagdeklara (Triple Bézique = 1,500, Quadruple Bézique = 4,500, Sequence ng trumpo = 250, ibang Sequence = 150, Carte Blanche = 50 kapag walang pigura!). Isang malaking deal lang na 128 baraha ang laro. Kapag wala pang 1,000 puntos ang natalo, na-'Rubicon' siya: IDINADAGDAG ang iskor niya sa nanalo at may +1,000 pa!",
       "signatureExample": "Lamang ang kalaban, 1,400 sa 850 mo, at malapit nang maubos ang stock. Nakumpleto mo ang apat na Hari (+80) at nakuha ang 12 Brisque (+120), kaya 1,050 ka na at NAKALIGTAS sa Rubicon!",
       "scoringExample": "Isang deal ang iskoran: diperensiya + 500 na bonus ang sa nanalo (o kung < 1,000 ang natalo: PAREHONG iskor + 1,000 na bonus sa Rubicon!). Binibilang lang ang mga Brisque para magpasya sa tabla o para makaligtas sa Rubicon!",
       "strategyTip": "Bantayan ang bawat Q♠ at J♦ na naitira. Kahit hindi mo maabot ang Quadruple Bézique na 4,500, ISANG Q♠ o J♦ lang na makuha mo sa trick ay tapos na ang pangarap ng kalaban!",
@@ -3610,7 +3610,7 @@
       ]
     },
     "tysiacha-lviv": {
-      "turnExample": "Nanalo ka sa subasta sa 120, kinuha ang 3-barahang Prykup (10 na ang baraha mo), nagbigay ng 1 baraha sa bawat kalaban, inilabas ang Q♥ at idineklara ang Marriage ng Puso na 100 puntos (♥ na ang trumpo!), at natupad ang kontrata!",
+      "turnExample": "Nanalo ka sa subasta sa 120, kinuha ang 3-barahang Prykup (10 na ang baraha mo), nagbigay ng 1 baraha sa bawat kalaban, nanalo sa Unang Trick gamit ang Alas, saka inilabas ang Q♥ at idineklara ang Marriage ng Puso na 100 puntos (♥ na ang trumpo!), at natupad ang kontrata!",
       "signatureRuleDetail": "Walang trumpo hangga't walang manlalarong may K+Q ng isang suit na naglalabas ng isa sa mga ito at nagdedeklara ng Marriage (♥=100, ♦=80, ♣=60, ♠=40). Lilipat agad ang trumpo sa suit na iyon! Sa tuntunin ng Lviv, kapag umabot ka sa 900, nasa 'Bariles' ka nang walang taning (puwedeng sabay-sabay ang ilan!), at ZERO ang bonus ng Marriage doon: 100+ puntos mula sa baraha mismo ang kailangan para lumampas sa 1,000!",
       "signatureExample": "Nasa 900 ka sa Bariles ng Lviv at hawak mo ang K♥+Q♥. Dahil 0 ang Marriage sa Bariles, maingat kang tumawad ng 100 at umasa sa pagkuha ng mga Alas at 10 sa mga trick!",
       "scoringExample": "120 puntos ng baraha (A=11, 10=10, K=4, Q=3, J=2) + mga Marriage. Dagdag ang tawad kapag naabot, bawas ang buong tawad kapag nabigo! Panalo ang unang lumampas sa 1,000!",

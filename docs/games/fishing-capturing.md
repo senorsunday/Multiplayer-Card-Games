@@ -331,7 +331,7 @@ Also known as Ashra, Al Komi, Egyptian Fishing.
 
 > Only a single 9♣ sits on the table. You drop 9♥ onto it—BASRA (+10 bonus points!)—and sweep it clean!
 
-**Universal Sweepers (Jacks & 7♦) + +10/+20 Basras.** A Jack takes every card on the table, and so does the 7 of Diamonds, but a sweep with a Jack is no Basra. The 7 of Diamonds scores a Basra only when the cards it takes are number cards adding up to ten or less.
+**Universal Sweepers (Jacks & 7♦) + 10-Point Basras.** A Jack takes every card on the table, and so does the 7 of Diamonds, but a sweep with a Jack is no Basra. The 7 of Diamonds scores a Basra only when the cards it takes are number cards adding up to ten or less.
 
 > Table has 4♠ and 5♥. Drop 9♦ to clear both cards—BASRA (+10 pts)!
 
@@ -343,7 +343,7 @@ Also known as Ashra, Al Komi, Egyptian Fishing.
 
 **Avoid these mistakes:**
 
-- Forgetting the 7 of Diamonds acts just like a Jack!
+- Forgetting the 7 of Diamonds sweeps the table just like a Jack, and can even score a Basra, which a Jack can't!
 - Wasting a Jack on a 1-card table when you could save it to scoop a 6-card pile.
 
 <details>
@@ -735,17 +735,17 @@ Italy's lively 40-card Latin-deck Scopa variant ('Asso Piglia Tutto') where play
 | :---: | :---: | :---: | :---: | :--- |
 | 2–4, best with 2 or 4 | under 10 min | Easy | 8+ | ![](../assets/decks/latin.svg)<br>Latin 40-Card Pack (Italian / Spanish) |
 
-**Goal.** Reach 11 points first via Cards, Coins, Settebello (7♦), Primera, and Scopas—using Aces as dramatic table sweepers!
+**Goal.** Reach 11 points first via Cards, Coins, Settebello (7 of Coins), Primera, and Scopas—using Aces as dramatic table sweepers!
 
 **Setup.** 40-card Latin pack (A–7, Knave=8, Cavalier=9, King=10) dealt 3 cards each to 2–4 players with 4 cards placed face-up on the table.
 
 **Your turn.** Capture matching ranks or exact sums; dropping an Ace sweeps EVERY card on the table (without scoring a bonus Scopa unless another Ace was alone).
 
-> The table holds 7♦, 5♦, 3♣, and 9♠. Drop any Ace—'Asso Piglia Tutto!'—and sweep ALL FOUR cards into your capture pile in a single move!
+> The table holds the 7 and 5 of Coins, the 3 of Cups, and the Cavalier of Swords. Drop any Ace—'Asso Piglia Tutto!'—and sweep ALL FOUR cards into your capture pile in a single move!
 
 **Ace Takes All ('Asso Piglia Tutto').** Standard Scopa rank/sum capturing applies for 2–King, but playing any Ace automatically captures every single card on the table (scoring a bonus Scopa ONLY if another lone Ace was already on the board)!
 
-> You sweep 7♦ + 6♦ + 4♣ with an Ace: you lock up Settebello (+1), huge Coins majority (+1), and Card majority (+1) at once!
+> You sweep the 7 and 6 of Coins and the 4 of Cups with an Ace: you lock up Settebello (+1) and move closer to the Coins majority (+1) and the Card majority (+1) at once!
 
 **Scoring.** 1 pt each for Most Cards, Most Coins, 7 of Coins, Primera, plus +1 per non-Ace Scopa sweep.
 
@@ -859,17 +859,17 @@ Razor-sharp 52-card Casino variant where EVERY single Spade captured scores +1 p
 
 **Setup.** 52-card pack dealt 4 cards each per wave to 2–4 players, placing 4 starter cards face-up on the table.
 
-**Your turn.** Standard Casino capturing & building—except every Spade captured scores +1 immediately (A♠ & 2♠ count 2 pts each!).
+**Your turn.** Standard Casino capturing & building—except every Spade captured scores +1 immediately (A♠, J♠ & 2♠ count 2 pts each!).
 
 > You capture 10♦ (Big Casino = +2), A♠ (+2: Ace + Spade!), and 5♠ (+1 Spade!) in one turn—pegging +5 live points straight toward 61!
 
-**Every Spade Scores +1 Live Toward 61 (Cribbage-Style!).** Unlike standard 11-point Casino, EVERY single Spade captured scores +1 point immediately—so A♠ and 2♠ (Little Casino) are worth 2 points each, and you can win the Match mid-Deal the moment you hit 61!
+**Every Spade Scores +1 Live Toward 61 (Cribbage-Style!).** Unlike standard 11-point Casino, EVERY single Spade captured scores +1 point immediately—A♠, J♠ and 2♠ (Little Casino) are even worth 2 points each—and you can win the Match mid-Deal the moment you hit 61!
 
 > At 58 points, you capture 2♠ (+2) and 8♠ (+1) → 61 points! You win the Match on the spot without even finishing the Deal!
 
-**Scoring.** 24 base points per Deal: 13 Spades + Big Casino (10♦=2) + Little Casino (2♠=1 extra) + 4 Aces + Most Cards (3) + Sweeps!
+**Scoring.** 24 base points per Deal: 13 Spades + Big Casino (10♦=2) + Little Casino (2♠=1 extra) + J♠ (1 extra) + 4 Aces + Most Cards (3) + Sweeps!
 
-> 24 base points per Deal: 13 Spades + 4 Aces + Big Casino (2) + Little Casino (1 extra) + Most Cards (3) + Sweeps (+1 each)!
+> 24 base points per Deal: 13 Spades + 4 Aces + Big Casino (2) + Little Casino (1 extra) + Jack of Spades (1 extra) + Most Cards (3) + Sweeps (+1 each)!
 
 **Tip.** Never trail a Spade to the table if you have a non-Spade alternative—handing your opponent a free Spade is handing them a guaranteed point!
 
@@ -1514,7 +1514,7 @@ Fast Mexican fishing where every hit counts at once: strike the card just played
 
 > You clear the table with a Queen for 3 and win 30 cards against 22: 8 more points.
 
-**Tip.** Play a card of which two have already gone. Nobody can strike it.
+**Tip.** Play a card of which the other three have already gone. Nobody can strike it.
 
 **Avoid these mistakes:**
 

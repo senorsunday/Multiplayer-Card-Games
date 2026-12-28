@@ -380,7 +380,7 @@ Also known as Crapette, Russian Bank.
 
 **Loading Your Rival's Piles & Shouting 'Crapette!'.** Uniquely, you can unload your own cards ONTO your opponent's exposed Reserve or Waste pile (±1 same suit)—burying their progress! Miss a mandatory Foundation move and your rival shouts 'CRAPETTE!' to end your turn!
 
-> Opponent's Reserve shows 8♥; you drop 9♥ and 7♥ straight from your hand onto their Reserve—blocking their 8♥ and shedding 2 cards!
+> Opponent's Reserve shows 8♥; you load 9♥ and then 10♥ from your Reserve and the tableau onto it—blocking their 8♥ and shedding 2 cards!
 
 **Scoring.** Winner scores 30 bonus pts + 2 pts per opponent Reserve card + 1 pt per Stock/Waste card.
 
@@ -507,11 +507,11 @@ The clock patience as a race: turn a card, send it to its hour, turn the next on
 
 > Seven cards and the fourth 9 among them: 7 + 5 = 12 points.
 
-**Tip.** Start at hours of which three cards already lie open: the chance of the bonus is best there.
+**Tip.** Start at the hour with the most face-down cards: a chain ends when it reaches an hour that has run out.
 
 **Avoid these mistakes:**
 
-- Starting in the middle without need: a King is likeliest where nothing has gone yet.
+- Counting on a long chain: every King ends your turn, not only the fourth one.
 - Starting at an hour with a single face-down card, which can end the chain early.
 
 <details>
@@ -615,7 +615,7 @@ Also known as Seven on Seven, Indian Sevens, 7 on 7.
 
 **Your turn.** Holder of 7♥ opens Turn 1; stack other 7s or extend any open suit ±1 rank (8→K upward, 6→A downward), or Pass when stuck!
 
-> 7♥ is down! Next player opens 7♠ or extends Hearts with 6♥ or 8♥. You hold 9♥ and K♥—play 8♥ right away so your own Hearts unlock before rivals trap you!
+> 7♥ is down! Next player opens 7♠ or extends Hearts with 6♥ or 8♥. You hold 8♥ and K♥—play 8♥ right away so the way up to your King opens before rivals trap you!
 
 **7♥ Opens the Board & Blocking Your Rivals' End Cards.** Start with 7♥, then unlock any other suit with its 7 and extend outward (8→K upward, 6→A downward). If you have no legal card, you must Pass—so controlling 6s and 8s locks opponents out!
 
@@ -912,7 +912,7 @@ Also known as Devyatka, Ukrainian Nine, Nines.
 
 **36-Card Nine-Anchored Layout: Block Rivals & Force Pass Chips.** Each suit forms a horizontal row anchored on its 9, extending downward (8→7→6) and upward (10→J→Q→K→A). Whenever you have NO legal adjacent card (or unplayed 9), you must pay 1 chip to the center pot and Pass!
 
-> You hold 8♠ and 6♠ (missing 7♠), while holding J♥ and Q♥: play J♥ first and hold back 8♠ so opponents stuck with 6s and 7s of Spades have to pay pass chips!
+> You hold 8♠ and 6♠ (missing 7♠), while holding J♥ and Q♥: play J♥ first and hold back 8♠ so whoever is stuck with the 7 of Spades has to pay pass chips!
 
 **Scoring.** First player to shed all cards wins the entire pot (plus optional 1 chip per leftover opponent card)!
 
