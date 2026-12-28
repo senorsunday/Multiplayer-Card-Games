@@ -204,7 +204,7 @@ Also known as 16 Card Deduction, Micro Deduction, Court Courier.
 
 **1-Card Hand Deduction & Role Triggers.** 1-Scout (5×): guess a non-1 card to eliminate; 2-Seer: peek a hand; 3-Duelist: compare hands; 4-Shield: protect 1 turn; 5-Envoy: force discard; 6-Regent: swap hands; 7-Chancellor: must play if holding 5/6; 8-Crown: highest card, eliminated if discarded!
 
-> You hold Chancellor (7) + Regent (6)—you MUST play the Chancellor, tipping off sharp opponents that you're holding a 5, 6, or 8!
+> You hold Chancellor (7) + Regent (6)—you MUST play the Chancellor, tipping off sharp opponents that you're holding a 5 or 6!
 
 **Scoring.** Round winner earns a seal token; first to 4 seals wins (5 with three players, 7 with two).
 
@@ -776,13 +776,13 @@ Also known as Inductive Card Game, Rule Deduction, Secret Rule Logic.
 
 **Goal.** Deduce the Dealer's secret sequence rule through clever test plays and empty your Hand first!
 
-**Setup.** 52-card pack for 3–6 players. One player acts as 'Nature' (Dealer) and secretly writes a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'), dealing 12 cards to each Scientist and 1 starter card on the Mainline.
+**Setup.** Two 52-card packs for 3–6 players. One player acts as 'Nature' (Dealer) and secretly chooses a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'); each Scientist gets 14 cards, and 1 starter card opens the Mainline.
 
-**Your turn.** Play a card onto the Mainline: Dealer marks it Accepted (stays on Mainline) or Rejected (sideline + draw 1 penalty); declare Prophet when you crack the rule!
+**Your turn.** Play a card onto the Mainline: Dealer marks it Accepted (stays on Mainline) or Rejected (sideline + draw 2 penalty cards); declare Prophet when you crack the rule!
 
-> Mainline shows 4♥ → 7♠ → 9♦. You test 3♣: Nature marks it ACCEPTED (stays on Mainline!). Next player tests 8♦: REJECTED (moves to Sideline + draw 1 penalty!).
+> Mainline shows 4♥ → 7♠ → 9♦. You test 8♦: Nature marks it REJECTED (moves to Sideline + draw 2 penalty cards!). Next player tests 3♣: ACCEPTED (stays on Mainline!).
 
-**Scientific-Method Hypothesis Testing & Declaring Prophet.** Every Accepted card shrinks your hand; every Rejected card stays visible on the Sideline as a clue while costing you +1 draw! Crack the secret law to declare Prophet and guide the rest of the round!
+**Scientific-Method Hypothesis Testing & Declaring Prophet.** Every Accepted card shrinks your hand; every Rejected card stays visible on the Sideline as a clue while costing you 2 extra cards! Crack the secret law to declare Prophet and guide the rest of the round!
 
 > From the Accepted Mainline (4♥→7♠→9♦→3♣) and Rejected Sideline (8♦ after 9♦), you deduce 'Alternate Red & Black!' and empty your hand without a single error!
 
@@ -843,7 +843,7 @@ Also known as GOPS, Goofspiel, Game of Pure Strategy, SWOPS.
 
 **Zero-Luck Identical Hands & Simultaneous Sealed-Bid Auctions.** Flip 1 Diamond prize card each round. Everyone secretly selects 1 card from their suit and reveals simultaneously—highest UNIQUE bid wins the prize! Ties roll the prize over onto the next round (or swap hands in Conway's SWOPS!).
 
-> Two ties in a row pile 24 Diamond points onto Round 9—you drop your saved Ace-crushing Queen and sweep all three Diamonds in one masterstroke!
+> Two ties in a row pile 24 Diamond points onto Round 9—you drop the Queen you have saved and sweep all three Diamonds in one masterstroke!
 
 **Scoring.** Total Diamond values won (A=1, 2–10=face, J=11, Q=12, K=13); highest score out of 91 wins!
 
@@ -1022,7 +1022,7 @@ Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.
 **Avoid these mistakes:**
 
 - Thinking you must follow suit (in Aluette, you may play ANY card on ANY trick!).
-- Forgetting that 3s and 2s ('Luettes') outrank Kings, Cavaliers, and Aces!
+- Forgetting that the 3s and 2s of Coins and Cups (the four 'Luettes') outrank Kings, Cavaliers, and Aces!
 
 <details>
 <summary>House rules</summary>

@@ -63,7 +63,7 @@
       "scoringExample": "Prendi 28 delle 52 carte, due assi e fai una Basra: 30 + 2 + 10 = 42 punti.",
       "strategyTip": "Quando il tavolo è vuoto, cala una figura (Q/K) o un valore di cui hai già un'altra carta: non regalare mai all'avversario una facile Basra di somma!",
       "commonMistakes": [
-        "Dimenticare che il 7 di quadri funziona proprio come un fante!",
+        "Dimenticare che il 7 di quadri spazza il tavolo proprio come un fante, e che può anche segnare una Basra, cosa che un fante non può fare!",
         "Sprecare un fante su un tavolo con 1 carta quando potresti tenerlo per raccoglierne 6."
       ]
     },
@@ -204,7 +204,7 @@
       "signatureRuleDetail": "Ogni carta messa al centro = +1 pt; ogni carta rimasta nella tua pila Blitz da 10 quando qualcuno finisce = -2 pt!",
       "signatureExample": "In due secondi giochi 1 → 2 → 3 Smeraldo direttamente dalla pila Blitz e gridi BLITZ!",
       "scoringExample": "Vince il primo che arriva a 75 punti in totale, giro dopo giro!",
-      "strategyTip": "Gioca sempre per prime le carte delle 3 pile personali e rimpiazzale con quelle della pila Blitz, così la Blitz scende verso zero!",
+      "strategyTip": "Gioca per prime le carte delle 3 pile personali: ogni posto vuoto viene riempito con una carta della pila Blitz, che così scende verso zero!",
       "commonMistakes": [
         "Impilare numeri uguali invece di salire 1→10 nello STESSO colore.",
         "Dimenticare di toccare BLITZ appena la tua pila da 10 carte è vuota!"
@@ -279,7 +279,7 @@
     "royal-courier": {
       "turnExample": "Pesca 1 carta (ora ne hai 2), giocane 1 scoperta per attivarne l'effetto (per esempio l'Esploratore n. 1 prova a indovinare la carta di un avversario!) e tieni l'altra!",
       "signatureRuleDetail": "1-Esploratore (5×): indovina una carta diversa dall'1 ed elimini; 2-Veggente: guardi una mano; 3-Duellante: confronti le mani; 4-Scudo: sei protetto per 1 turno; 5-Inviato: fai scartare; 6-Reggente: scambi le mani; 7-Cancelliere: devi giocarlo se hai 5/6; 8-Corona: la carta più alta, se la scarti sei eliminato!",
-      "signatureExample": "Hai il Cancelliere (7) e il Reggente (6): DEVI giocare il Cancelliere, e gli avversari più svegli capiscono che hai in mano un 5, un 6 o un 8!",
+      "signatureExample": "Hai il Cancelliere (7) e il Reggente (6): DEVI giocare il Cancelliere, e gli avversari più svegli capiscono che hai in mano un 5 o un 6!",
       "scoringExample": "L'ultimo rimasto in gioco, o chi ha la carta più alta quando il mazzo finisce, ottiene 1 sigillo. Vince il primo che arriva a 4 sigilli (5 in tre giocatori, 7 in due)!",
       "strategyTip": "Tieni bene il conto delle 16 carte: quando ne restano 3, la deduzione spesso ti dice esattamente che carta nasconde l'avversario!",
       "commonMistakes": [
@@ -488,7 +488,7 @@
     "russian-bank-crapette": {
       "turnExample": "Porta gli assi sulle basi centrali, forma sul tavolo file decrescenti a colori alternati e carica carte ±1 dello stesso seme sugli Scarti o sulla Riserva del tuo AVVERSARIO!",
       "signatureRuleDetail": "Qui puoi scaricare le tue carte SULLA Riserva o sugli Scarti scoperti dell'avversario (±1, stesso seme) e rallentarlo! Ma se salti una mossa obbligatoria sulle basi, il rivale grida «CRAPETTE!» e il tuo turno finisce!",
-      "signatureExample": "La Riserva dell'avversario mostra l'8♥; dalla mano ci metti sopra 9♥ e 7♥: blocchi il suo 8♥ e ti liberi di 2 carte!",
+      "signatureExample": "La Riserva dell'avversario mostra l'8♥; ci metti sopra 9♥ e poi 10♥, dalla tua Riserva e dal tableau: blocchi il suo 8♥ e ti liberi di 2 carte!",
       "scoringExample": "Vince il primo che svuota Riserva, Tallone e Scarti (30 di bonus + 2 per ogni carta della Riserva rivale + 1 per ogni carta di Tallone o Scarti).",
       "strategyTip": "Controlla sempre TUTTE e 8 le basi centrali PRIMA di toccare le file sul tavolo, altrimenti l'avversario ti ferma con un «Crapette!»",
       "commonMistakes": [
@@ -563,9 +563,9 @@
       ]
     },
     "scopa-d-assi": {
-      "turnExample": "In tavola ci sono 7♦, 5♦, 3♣ e 9♠. Gioca un asso qualsiasi, «Asso piglia tutto!», e prendi TUTTE E QUATTRO le carte in una mossa sola!",
+      "turnExample": "In tavola ci sono il 7 e il 5 di denari, il 3 di coppe e il cavallo di spade. Gioca un asso qualsiasi, «Asso piglia tutto!», e prendi TUTTE E QUATTRO le carte in una mossa sola!",
       "signatureRuleDetail": "Dal 2 al re si prende come nella Scopa normale, per valore o per somma, ma un asso prende automaticamente tutte le carte in tavola (e vale come scopa SOLO se in tavola c'era solo un altro asso)!",
-      "signatureExample": "Con un asso prendi 7♦ + 6♦ + 4♣: ti assicuri il settebello (+1) e fai un gran passo verso la maggioranza dei denari (+1) e delle carte (+1), tutto insieme!",
+      "signatureExample": "Con un asso prendi il 7 e il 6 di denari e il 4 di coppe: ti assicuri il settebello (+1) e fai un gran passo verso la maggioranza dei denari (+1) e delle carte (+1), tutto insieme!",
       "scoringExample": "In ogni mano 1 pt ciascuno per più carte, più denari, 7 di denari (settebello) e primiera, più +1 per ogni scopa fatta senza asso; vince il primo che arriva a 11!",
       "strategyTip": "Non sprecare un asso su un tavolo con 1 carta: aspetta che ce ne siano 3–4 (soprattutto denari e 7!), oppure tienine uno per la fine e prenditi l'ultima raccolta!",
       "commonMistakes": [
@@ -674,9 +674,9 @@
     },
     "cassino-build": {
       "turnExample": "In un turno prendi 10♦ (Grande Casino = +2), A♠ (+2: asso e picche!) e 5♠ (+1, è una picche!): +5 punti subito, dritto verso i 61!",
-      "signatureRuleDetail": "A differenza del Casino normale da 11 punti, OGNI picche presa vale subito +1. Perciò A♠ e 2♠ (Piccolo Casino) valgono 2 punti l'uno, e puoi vincere la partita a metà mano, appena arrivi a 61!",
+      "signatureRuleDetail": "A differenza del Casino normale da 11 punti, OGNI picche presa vale subito +1. A♠, J♠ e 2♠ (Piccolo Casino) valgono addirittura 2 punti l'uno, e puoi vincere la partita a metà mano, appena arrivi a 61!",
       "signatureExample": "Sei a 58 punti e prendi 2♠ (+2) e 8♠ (+1) → 61 punti! Vinci la partita sul momento, senza nemmeno finire la mano!",
-      "scoringExample": "24 punti base a mano: 13 picche + 4 assi + Grande Casino (2) + Piccolo Casino (1 in più) + più carte (3) + scope (+1 l'una)!",
+      "scoringExample": "24 punti base a mano: 13 picche + 4 assi + Grande Casino (2) + Piccolo Casino (1 in più) + fante di picche (1 in più) + più carte (3) + scope (+1 l'una)!",
       "strategyTip": "Non calare mai una picche in tavola se hai un'altra scelta: regalarla all'avversario vuol dire regalargli un punto sicuro!",
       "commonMistakes": [
         "Calare picche basse (come 3♠ o 4♠) credendo che non valgano niente: OGNI picche vale un punto intero!",
@@ -719,7 +719,7 @@
     "beggar-my-neighbor": {
       "turnExample": "Scopri Q♠! L'avversario deve pagare 2 carte di tributo: scopre 6♣, poi K♦. STOP! Il suo re rimanda a TE un tributo di 3 carte!",
       "signatureRuleDetail": "Si scoprono in fretta le carte in cima sul mucchio centrale. Ogni carta alta impone un tributo al giocatore dopo (J=1, Q=2, K=3, A=4). Se scopre solo carte numerali, prendi tutto il mucchio; se scopre una carta alta, il tributo si ribalta subito!",
-      "signatureExample": "L'avversario scopre A♥ (tributo 4!). Tu scopri 9♠, 4♦, 2♣ e all'ultimo tentativo J♣: ribalti la situazione e vinci tutto il mucchio da 14 carte!",
+      "signatureExample": "L'avversario scopre A♥ (tributo 4!). Tu scopri 9♠, 4♦, 2♣ e all'ultimo tentativo J♣: ribalti la situazione! Ora l'avversario deve 1 carta e, se è una carta numerica, tutto il mucchio è tuo!",
       "scoringExample": "Le carte vinte vanno in fondo al tuo mazzetto; vince chi alla fine ha tutte e 52 le carte!",
       "strategyTip": "In 2 con il tavolo diviso, tieni un ritmo costante e ricorda quanti assi e re ci sono nel mucchio: vincere uno scontro da 20 carte cambia tutta la sfida!",
       "commonMistakes": [
@@ -739,8 +739,8 @@
       ]
     },
     "pattern-prophet": {
-      "turnExample": "Sulla linea principale ci sono 4♥ → 7♠ → 9♦. Provi il 3♣: la Natura dice ACCETTATA (resta sulla linea!). Il giocatore dopo prova l'8♦: RIFIUTATA (va a lato e pesca 1 carta di penalità!).",
-      "signatureRuleDetail": "Ogni carta accettata accorcia la tua mano; ogni carta rifiutata resta visibile a lato come indizio, ma te ne fa pescare 1! Scopri la legge segreta, dichiarati Profeta e guida il resto del giro!",
+      "turnExample": "Sulla linea principale ci sono 4♥ → 7♠ → 9♦. Provi l'8♦: la Natura dice RIFIUTATA (va a lato e peschi 2 carte di penalità!). Il giocatore dopo prova il 3♣: ACCETTATA (resta sulla linea!).",
+      "signatureRuleDetail": "Ogni carta accettata accorcia la tua mano; ogni carta rifiutata resta visibile a lato come indizio, ma te ne fa pescare 2! Scopri la legge segreta, dichiarati Profeta e guida il resto del giro!",
       "signatureExample": "Dalle carte accettate (4♥→7♠→9♦→3♣) e da quella rifiutata (8♦ dopo 9♦) deduci «Alterna rosso e nero!» e svuoti la mano senza un solo errore!",
       "scoringExample": "Gli Scienziati segnano in base a quante poche carte restano (con un bonus a chi finisce per primo o è un buon Profeta); la Natura segna di più se almeno uno Scienziato scopre la regola, ma non tutti subito!",
       "strategyTip": "Non giocare solo carte sicure: all'inizio fai apposta un esperimento per smentire un'ipotesi ed eliminare in fretta quelle sbagliate!",
@@ -776,9 +776,9 @@
       "signatureRuleDetail": "Ogni re occupa un posto al centro e passa il turno. Quando esce il quarto la mano finisce subito, anche se restano tante carte coperte.",
       "signatureExample": "Sono usciti tre re e tu fai una lunga catena di nove carte. La decima è l'ultimo re: tieni nove punti e la mano finisce.",
       "scoringExample": "Sette carte, tra cui il quarto 9: 7 + 5 = 12 punti.",
-      "strategyTip": "Parti dalle ore in cui tre carte sono già scoperte: lì è più facile prendere il bonus.",
+      "strategyTip": "Parti dall'ora con più carte coperte: una catena finisce quando arriva a un'ora che non ne ha più.",
       "commonMistakes": [
-        "Partire dal centro senza bisogno: un re è più probabile dove non è ancora arrivato niente.",
+        "Contare su una catena lunga: ogni re chiude il tuo turno, non solo il quarto.",
         "Partire da un'ora con una sola carta coperta: la catena può finire presto."
       ]
     },
@@ -838,7 +838,7 @@
       ]
     },
     "satte-pe-satta": {
-      "turnExample": "Il 7♥ è in tavola! Il giocatore dopo apre il 7♠ o allunga i cuori con 6♥ o 8♥. Tu hai 9♥ e K♥: gioca subito l'8♥, così i tuoi cuori si sbloccano prima che i rivali ti chiudano!",
+      "turnExample": "Il 7♥ è in tavola! Il giocatore dopo apre il 7♠ o allunga i cuori con 6♥ o 8♥. Tu hai 8♥ e K♥: gioca subito l'8♥, così si apre la strada al tuo re prima che i rivali ti chiudano!",
       "signatureRuleDetail": "Si parte dal 7♥, poi ogni altro seme si apre con il suo 7 e si allunga verso l'esterno (8→K in su, 6→A in giù). Se non hai carte giocabili devi passare: chi controlla i 6 e gli 8 blocca gli avversari!",
       "signatureExample": "Hai il 6♦ e NESSUN quadri più basso: tienilo per 3 turni giocando fiori e picche, e i rivali con A♦–5♦ dovranno passare più volte!",
       "scoringExample": "Il primo che finisce le carte vince la mano (volendo si sommano le penalità per i valori delle carte rimaste).",
@@ -915,9 +915,9 @@
       ]
     },
     "whisky-poker": {
-      "turnExample": "Il Widow scoperto ha A♥-K♥-8♣-5♦-2♠ e tu hai Q♥-J♥-10♥-4♣-3♦! In due turni scambi il 4♣ con l'A♥ e il 3♦ con il K♥: hai una scala reale, poi bussa subito!",
+      "turnExample": "Il Widow scoperto ha A♥-K♥-8♣-5♦-2♠ e tu hai Q♥-J♥-10♥-4♣-3♦! In due turni scambi il 4♣ con l'A♥ e il 3♦ con il K♥: hai una scala reale, nel turno dopo bussi!",
       "signatureRuleDetail": "Quando il Widow da 5 carte è scoperto, a ogni turno scegli: (1) scambiare 1 carta della mano con 1 del Widow, (2) scambiare TUTTA la mano di 5 carte con il Widow, (3) passare, o (4) bussare, e gli altri hanno 1 ultimo turno prima dello showdown!",
-      "signatureExample": "Il giocatore 2 scambia tutta la mano con il Widow e lascia scoperti tre fanti: tu ne prendi subito uno, completi il poker e bussi!",
+      "signatureExample": "Hai tre fanti quando il giocatore 2 scambia tutta la mano con il Widow e lascia scoperto il quarto fante: lo prendi, completi il poker e bussi nel turno dopo!",
       "scoringExample": "Dopo che qualcuno ha bussato e si è fatto 1 ultimo giro, la mano di poker di 5 carte più alta vince il piatto!",
       "strategyTip": "Bussa presto se hai già doppia coppia o tris e il Widow è scombinato: se aspetti un full, regali agli avversari turni per fare colore con i tuoi scarti!",
       "commonMistakes": [
@@ -982,7 +982,7 @@
     },
     "bismarck-swedish": {
       "turnExample": "Sei il mazziere in tre giocatori e fai 10 prese in Senza briscola: sono 2 sopra la tua quota di 8, quindi segni 2.",
-      "signatureRuleDetail": "Ogni mazziere gioca una volta ciascuno Senza briscola, Misère, briscola picche e briscola a scelta. In quattro giocatori il mazziere passa quattro carte: tre al compagno, due delle quali vanno a un avversario e una di queste all'altro. E la briscola la decide la carta scoperta, non le picche.",
+      "signatureRuleDetail": "Ogni mazziere gioca una volta ciascuno Senza briscola, Misère, briscola picche e briscola a scelta. In quattro giocatori il mazziere passa tre carte al compagno, due delle quali vanno a un avversario e una di queste all'altro. E la briscola la decide la carta scoperta, non le picche.",
       "signatureExample": "A Misère vuoi stare sotto la quota di 4: un mazziere che fa una sola presa segna 3.",
       "scoringExample": "Il mazziere fa 9 prese, gli altri 4 e 3: i punteggi sono +1, 0 e -1.",
       "strategyTip": "Scarta un intero seme corto invece di quattro carte basse sparse, così puoi tagliare presto.",
@@ -1087,7 +1087,7 @@
       "strategyTip": "Guarda il viso degli AVVERSARI con la stessa attenzione di quello del compagno: se intercetti un segnale, puoi tenere la tua Luette per la presa decisiva!",
       "commonMistakes": [
         "Credere di dover rispondere al seme (nell'Aluette puoi giocare QUALSIASI carta in QUALSIASI presa!).",
-        "Dimenticare che le Luettes (dei 3 e dei 2) battono re, cavalli e assi!"
+        "Dimenticare che i 3 e i 2 di denari e di coppe (le quattro Luettes) battono re, cavalli e assi!"
       ]
     },
     "elewenjewe": {
@@ -1115,7 +1115,7 @@
     "devyatka-ukrainian-nine": {
       "turnExample": "Il 9♦ è in tavola; giochi l'8♦ alla sua sinistra (o il 10♦ a destra, o apri una nuova fila con il 9♠!). Più tardi hai 10♣, K♣ e A♣: gioca presto il 10♣ per liberarti dei fiori alti!",
       "signatureRuleDetail": "Ogni seme forma una fila orizzontale che parte dal 9 e si allunga in giù (8→7→6) e in su (10→J→Q→K→A). Quando non hai NESSUNA carta vicina giocabile (né un 9 da giocare), devi versare 1 fiche nel piatto centrale e passare!",
-      "signatureExample": "Hai 8♠ e 6♠ (ti manca il 7♠) e anche J♥ e Q♥: gioca prima il J♥ e tieni l'8♠, così chi ha 6 e 7 di picche deve pagare fiche per passare!",
+      "signatureExample": "Hai 8♠ e 6♠ (ti manca il 7♠) e anche J♥ e Q♥: gioca prima il J♥ e tieni l'8♠, così chi ha il 7 di picche deve pagare fiche per passare!",
       "scoringExample": "Il primo che finisce le carte prende tutto il piatto di fiche (più, a scelta, +1 fiche per ogni carta rimasta in mano agli avversari)!",
       "strategyTip": "Apri al più presto i semi in cui hai le carte estreme (6, re, assi) e ritarda quelli in cui hai l'8 o il 10 ma nessuna carta più esterna!",
       "commonMistakes": [
@@ -1128,10 +1128,10 @@
       "signatureRuleDetail": "Tutti girano insieme la carta in cima: la più alta (A > K > Q > J > 10 > 9 > 8 > 7 > 6) prende tutte le carte girate, MA quando un 6 incontra un asso, il 6 BATTE l'asso! Se le più alte sono pari c'è lo «Spir» (guerra): 1 carta coperta e 1 scoperta per tutto il mucchio!",
       "signatureExample": "10♥ e 10♣ sono pari: ognuno mette 1 carta coperta e ne gira una terza. La tua Q♠ batte il suo 9♦ e vinci tutte e 6 le carte!",
       "scoringExample": "Vinci la partita se raccogli tutte e 36 le carte (o se sei l'ultimo ad averne)!",
-      "strategyTip": "Quando prendi più carte, mettile in fondo al mazzetto in ordine (6 e re lontani dagli assi): aiuta a evitare i giri che si ripetono all'infinito!",
+      "strategyTip": "Le carte vinte vanno in fondo al mazzetto in ordine casuale, quindi non provare a sistemarle: guarda piuttosto quanti assi e 6 restano nei mazzetti avversari!",
       "commonMistakes": [
         "Credere che l'asso batta il 6: nella Pianytsia ucraina il 6 batte SEMPRE l'asso (ma perde contro le carte dal 7 al re)!",
-        "In 3 o 4 giocatori, dimenticare di chiarire che cosa succede se escono insieme un asso, un 6 E un re: il 6 batte l'asso solo nello scontro diretto?"
+        "Dimenticare che in 3 o 4 giocatori il 6 vince appena c'è un asso in tavola, anche contro un re!"
       ]
     },
     "kein-stich": {
@@ -1304,7 +1304,7 @@
       "signatureRuleDetail": "Uguagliare la carta appena giocata da chi ti precede è un porrazo. Se anche il giocatore dopo ha quel valore, risponde al colpo: i tuoi punti spariscono e i suoi valgono il triplo.",
       "signatureExample": "Colpisci un Re e segni 4 punti. L'avversario gioca il terzo Re: tu perdi i 4 e lui ne prende 12.",
       "scoringExample": "Svuoti il tavolo con una Donna, 3 punti, e vinci 30 carte contro 22: altri 8 punti.",
-      "strategyTip": "Gioca una carta di cui sono già uscite altre due. Nessuno può colpirla.",
+      "strategyTip": "Gioca una carta di cui sono già uscite le altre tre. Nessuno può colpirla.",
       "commonMistakes": [
         "Posare un valore che non hai ancora visto quando l'avversario ha ancora tre carte.",
         "Rinunciare a giocare un Asso sul tavolo vuoto: come prima carta vale un punto."
@@ -1314,7 +1314,7 @@
       "turnExample": "Hai tre Sette, una scala e un resto debole. Mostra prima i Sette, poi la scala e per ultimo il resto.",
       "signatureRuleDetail": "Conta solo il numero di gruppi vinti. Chi ne vince due si prende la mano; se tre giocatori ne vincono uno a testa, non la vince nessuno.",
       "signatureExample": "Hai perso il primo gruppo. Il secondo batte tutti, quindi è il terzo a decidere l'intera mano.",
-      "scoringExample": "Le ultime due mani sono finite senza vincitore, quindi questa vale 3. Vinci tutti e tre i gruppi: 6 punti.",
+      "scoringExample": "Le ultime due mani sono finite senza vincitore, quindi questa vale 3. Vinci tutti e tre i gruppi, e questo raddoppia: 6 punti.",
       "strategyTip": "Due gruppi buoni valgono più di uno fortissimo. Spezza una scala dello stesso seme se poi non ti resta nient'altro di buono.",
       "commonMistakes": [
         "Mettere tutta la forza nel primo gruppo.",
@@ -1379,7 +1379,7 @@
     "seven-card-stud": {
       "turnExample": "Ricevi altre 4 carte (3 scoperte e 1 ultima coperta, la settima) e si punta dopo ognuna. In ogni giro parla per primo chi mostra le carte più alte!",
       "signatureRuleDetail": "Non c'è NESSUNA carta comune, e fino a 4 delle 7 carte di ogni giocatore sono scoperte: se stai attento puoi dedurre quali carte utili restano e le coppie nascoste!",
-      "signatureExample": "Cerchi un colore a cuori, ma tre avversari hanno già lasciato 5 cuori visibili alla terza carta: le tue possibilità sono quasi zero, quindi lascia presto!",
+      "signatureExample": "Cerchi un colore a cuori, ma alla quarta carta i tuoi tre avversari mostrano già 5 cuori tra le carte scoperte: le tue possibilità sono quasi zero, quindi lascia presto!",
       "scoringExample": "La migliore mano di poker di 5 carte tra le tue 7 personali vince il piatto.",
       "strategyTip": "Parti con carte ancora «vive»: una coppia coperta di donne vale oro, se le altre due donne non si sono viste tra le carte scoperte.",
       "commonMistakes": [
@@ -1400,7 +1400,7 @@
     },
     "teen-patti": {
       "turnExample": "Punti 10 fiche alla cieca; il giocatore dopo guarda le sue carte (diventa «seen») e per restare deve pagare ALMENO il doppio (20 fiche)!",
-      "signatureRuleDetail": "Chi gioca alla cieca punta la metà di chi ha visto le carte, e può chiedere un «Sideshow» a chi lo precede a carte viste. Ordine delle mani: Trail (tris) > scala pura (scala colore) > scala > Color (colore) > coppia > carta alta!",
+      "signatureRuleDetail": "Chi gioca alla cieca punta la metà di chi ha visto le carte. Quando tutti quelli rimasti le hanno viste, puoi chiedere a chi ti precede un «Sideshow», un confronto privato. Ordine delle mani: Trail (tris) > scala pura (scala colore) > scala > Color (colore) > coppia > carta alta!",
       "signatureExample": "A-2-3 è la seconda scala più alta, subito dopo A-K-Q, e batte K-Q-J!",
       "scoringExample": "L'ultimo rimasto, o la mano di 3 carte più forte allo showdown in 2, prende tutto il piatto.",
       "strategyTip": "Giocare alla cieca i primi 1–2 giri costa poco e mette molta pressione a chi ha visto le carte e ha solo una coppia mediocre.",
@@ -1531,7 +1531,7 @@
       ]
     },
     "deuce-to-seven-triple-draw": {
-      "turnExample": "Hai 7♠ 5♥ 4♣ 2♦ K♠. Al primo cambio scarta il K♠ sperando in un 3 (di un altro seme!) o in un 8, mai in un asso o in un 6!",
+      "turnExample": "Hai 7♠ 5♥ 4♣ 2♦ K♠. Al primo cambio scarta il K♠ sperando in un 3, in un 6 o in un 8, mai in un asso o in una carta che fa coppia!",
       "signatureRuleDetail": "È l'esatto contrario del poker normale: vince la mano PEGGIORE! L'asso vale solo 14 (alto), e 2-3-4-5-6 è una scala disastrosa!",
       "signatureExample": "7♠ 5♥ 4♣ 3♦ 2♠ («Number One») è imbattibile! Anche 8-6-5-3-2 batte A-2-3-4-5 (che qui è solo una mano con l'asso alto!).",
       "scoringExample": "Allo showdown vince la categoria più bassa (carta alta < coppia < ... < scala < colore); a pari categoria vince chi ha la carta più alta di valore minore.",
@@ -1720,7 +1720,7 @@
     "guan-dan": {
       "turnExample": "Esci con carte singole, coppie, tris, full, scale di 5 carte, coppie in scala (33-44-55) o tris consecutivi (777-888)!",
       "signatureRuleDetail": "Le due carte di CUORI del tuo livello attuale sono MATTE e completano bombe enormi o scale colore! Ordine delle bombe: 4 uguali < 5 uguali < scala colore di 5 carte < 6 o più uguali < 4 Jolly, il «Re Celeste»!",
-      "signatureExample": "Al livello 4 le tue due carte 4♥ sono matte: con 8♠-9♠-10♠-J♠-4♥ fai una potente bomba a scala colore!",
+      "signatureExample": "Al livello 4 una delle tue due carte 4♥ sostituisce la donna che manca a 8♠-9♠-10♠-J♠: ecco una potente bomba a scala colore!",
       "scoringExample": "Se arrivate primo e secondo salite di +3 livelli; primo e terzo +2; primo e quarto +1. Vincete al livello Asso e la partita è vostra!",
       "strategyTip": "Usa sempre i due cuori matti per trasformare una bomba da 4 carte in una da 5 o in una scala colore: non sprecarli come carte singole!",
       "commonMistakes": [
@@ -1801,7 +1801,7 @@
       "scoringExample": "Tre avversari e un tonk: 2 poste da ognuno, 6 in tutto.",
       "strategyTip": "Se attacchi una carta alla combinazione di un rivale, ritardi il momento in cui può calare la mano. Fallo quando sembra vicino.",
       "commonMistakes": [
-        "Calare la mano quando qualcuno non pesca una carta alta da diversi turni.",
+        "Calare la mano quando un avversario scarta carte alte da diversi turni: la sua mano può valere meno della tua.",
         "Mettere giù una combinazione che permette agli altri di liberarsi di carte."
       ]
     },
@@ -1830,7 +1830,7 @@
     "contract-rummy": {
       "turnExample": "La mano 1 chiede 2 gruppi da 3. Pesca 1 carta, cala entrambi i gruppi quando li hai, attacca carte in più a qualsiasi combinazione in tavola e scartane 1!",
       "signatureRuleDetail": "Ogni mano è più difficile: mano 1 = 2 gruppi → mano 2 = 1 gruppo + 1 scala → mano 3 = 2 scale → mano 4 = 3 gruppi → mano 5 = 2 gruppi + 1 scala → mano 6 = 1 gruppo + 2 scale → mano 7 = 3 scale!",
-      "signatureExample": "Nella mano 5 (2 gruppi + 1 scala) cali 777 + QQQ + 4♠5♠6♠7♠: ti resta solo 1 carta da scartare e vinci!",
+      "signatureExample": "Nella mano 5 (2 gruppi + 1 scala) cali 777 + QQQ + 4♠5♠6♠7♠, aggiungi la quarta donna e l'8♠: ti resta solo 1 carta da scartare e vinci!",
       "scoringExample": "Chi vince segna 0; le carte rimaste sono punti di penalità (Jolly=25, A=15, 10 e figure=10, le altre=5). Dopo la mano 7 vince il totale più basso!",
       "strategyTip": "Tieni i Jolly per le scale più difficili delle ultime mani (6 e 7), dove una sola carta mancante può bloccarti del tutto.",
       "commonMistakes": [
@@ -1898,7 +1898,7 @@
       "signatureRuleDetail": "Le stesse carte servono tre volte. Una mano piena di carte basse non ha speranze nel poker, ma può finire per prima nelle scale. I piatti che nessuno vince restano per la mano dopo.",
       "signatureExample": "Nel giro di poker lasci con una coppia di 3, poi vinci la cassa perché non hai carte alte bloccate da una fermata.",
       "scoringExample": "Se finisci mentre agli altri restano 2, 3 e 4 carte, prendi 9 fiche e la cassa.",
-      "strategyTip": "Apri a cuori quando hai le carte vicine a quelle alte, così la scala torna a te.",
+      "strategyTip": "Apri con un seme di cui hai anche le carte successive, così la scala resta in mano tua.",
       "commonMistakes": [
         "Dopo una fermata, aprire di nuovo con lo stesso seme: dev'essere un altro.",
         "Da mazziere, tenere una mano brutta quando nessun altro può prendere quella di riserva."
@@ -2059,7 +2059,7 @@
       ]
     },
     "island-stud": {
-      "turnExample": "Il mazziere mostra il 7♦. Tu hai una coppia di fanti (J♠-J♥-9♣-5♦-2♠): rilancia subito 2×! Il mazziere scopre A-K-8-4-3 (si qualifica!) e i tuoi fanti vincono sia l'ante sia il rilancio!",
+      "turnExample": "Il mazziere mostra il 7♦. Tu hai una coppia di fanti (J♠-J♥-9♣-5♦-2♠): rilancia subito 2×! Il mazziere scopre A-K-8-7-4 (si qualifica!) e i tuoi fanti vincono sia l'ante sia il rilancio!",
       "signatureRuleDetail": "Niente cambi e niente bluff: guarda le tue 5 carte e lascia (perdi l'ante) oppure rilancia 2× l'ante. Il mazziere si qualifica SOLO con asso-re o meglio: se non si qualifica, l'ante paga 1:1 e il rilancio ti viene restituito!",
       "signatureExample": "Hai un full e il mazziere si qualifica con una coppia di 4: l'ante paga 1:1 E il rilancio 2× paga un ricco bonus di 7:1!",
       "scoringExample": "Bonus del rilancio quando il mazziere si qualifica: coppia 1:1, doppia coppia 2:1, tris 3:1, scala 4:1, colore 5:1, full 7:1, poker 20:1, scala colore 50:1, scala reale 100:1!",
@@ -2169,7 +2169,7 @@
       ]
     },
     "andar-bahar": {
-      "turnExample": "La carta centrale è l'8♥. Si puntano le fiche su Andar o Bahar e il mazziere dà le carte alternando sinistra e destra: alla nona carta esce l'8♣ su Andar, e vincono tutte le puntate su Andar!",
+      "turnExample": "La carta centrale è l'8♥. Si puntano le fiche su Andar o Bahar; con una carta rossa si parte da Bahar, e il mazziere dà le carte alternando sinistra e destra: alla decima carta esce l'8♣ su Andar, e vincono tutte le puntate su Andar!",
       "signatureRuleDetail": "Nessuna classifica di mani da imparare! Chiuse le puntate, le carte si scoprono alternando Andar e Bahar finché ne esce una dello stesso valore di quella centrale, di QUALSIASI seme: chi ha indovinato è pagato subito!",
       "signatureExample": "La carta centrale è il K♠ (nera → si comincia da Andar!). Escono in fretta quattro carte e il K♦ cade su Bahar: chi ha puntato su Bahar incassa 1:1!",
       "scoringExample": "Chi indovina vince 1:1 (o 0,9:1 sul lato che ha ricevuto la prima carta, con le regole equilibrate); giocate tanti giri veloci di fila!",
@@ -2236,8 +2236,8 @@
     },
     "marriage-nepali": {
       "turnExample": "Cali TRE scale pure (per esempio 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) e diventi «Seen»! Ora sbirci il Tiplu (diciamo l'8♦): tutti gli 8♦, i 9♦ (Poplu) e i 7♦ (Jhiplu) sono matte e tesori Maal!",
-      "signatureRuleDetail": "Finché non cali 3 scale pure naturali (o 8 coppie identiche, dublee), sei «Unseen» e NON puoi vedere il Tiplu! Quando sei Seen, Tiplu, Poplu (+1), Jhiplu (-1) e carte Alter fanno da matte e danno tantissimi punti Maal!",
-      "signatureExample": "Hai insieme Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): è una «Marriage» reale da 100 punti Maal, oltre a chiudere con tutte e 21 le carte!",
+      "signatureRuleDetail": "Finché non cali 3 scale pure naturali (o mostri 7 dublee, coppie di carte identiche), sei «Unseen» e NON puoi vedere il Tiplu! Quando sei Seen, Tiplu, Poplu (+1), Jhiplu (-1) e carte Alter fanno da matte e danno tantissimi punti Maal!",
+      "signatureExample": "Hai insieme Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): è una «Marriage» reale da 10 punti Maal, oltre a chiudere con tutte e 21 le carte!",
       "scoringExample": "Chi vince incassa la differenza dei punti Maal PIÙ 3 punti da ogni rivale Seen e 10 da ogni rivale Unseen!",
       "strategyTip": "Corri a fare PRIMA le 3 scale pure per scoprire presto il Tiplu: se un rivale chiude mentre sei Unseen paghi ben 10 punti E le tue carte Maal restano nascoste!",
       "commonMistakes": [
@@ -2275,7 +2275,7 @@
       "strategyTip": "Le mani durano 3–6 turni: prendi subito OGNI scarto utile e non spezzare mai una combinazione da 3 già fatta, a meno che non ti faccia vincere in quel turno!",
       "commonMistakes": [
         "Dimenticare quali due carte sono matte in base alla Vira della mano in corso!",
-        "Voler fare un gruppo da 4 + una scala da 5 senza controllare che tutte e 9 le carte stiano in combinazioni valide da almeno 3."
+        "Voler chiudere con un gruppo da 4 + una scala da 5: le 9 carte devono formare tre combinazioni da 3!"
       ]
     },
     "manila-holdem": {
@@ -2303,7 +2303,7 @@
     "anaconda-poker": {
       "turnExample": "Dopo aver passato a sinistra 3 carte, poi 2, poi 1, hai un full nascosto! Scarta 2 carte inutili, metti le 5 rimaste in ordine in modo che la coppia esca per prima, e fai finta di niente per 4 giri di puntate!",
       "signatureRuleDetail": "Punta, passa a sinistra 3 carte che non vuoi; punta, passane 2; punta, passane 1; scartane 2 e tienine 5! Poi fissa l'ordine in cui scoprirle: 1 carta per ogni giro di puntate, fino allo showdown!",
-      "signatureExample": "Scopri K♠, poi Q♠, poi J♠: sembra che tu cerchi un colore. Poi, nei giri 4 e 5, escono K♥ e K♦ per un full schiacciante!",
+      "signatureExample": "Scopri K♠, poi Q♠: sembra che tu cerchi un colore. Poi escono Q♥, K♥ e K♦ per un full schiacciante!",
       "scoringExample": "La migliore mano di poker di 5 carte (o alta e bassa, con la regola della casa!) vince un piatto cresciuto per molti giri!",
       "strategyTip": "Non passare MAI al vicino di sinistra 3 carte dello stesso seme o in fila: evita di regalargli colori e scale!",
       "commonMistakes": [
@@ -2389,7 +2389,7 @@
       ]
     },
     "sviten-special": {
-      "turnExample": "Hai K♠-K♥-Q♠-J♠-9♦ e il flop è Q♥-10♠-2♣. Tieni K-K-Q-J e cambi 1 carta: il mazziere la gira SCOPERTA ed è l'A♠! La accetti: hai una coppia di re con l'asso per il poker a 5 carte E cerchi il colore più alto o la scala reale per l'Omaha!",
+      "turnExample": "Hai K♠-K♥-Q♠-J♠-9♦ e il flop è Q♥-10♠-2♣. Tieni K-K-Q-J e cambi 1 carta: il mazziere la gira SCOPERTA ed è l'A♠! La accetti: hai una coppia di re con l'asso per il poker a 5 carte E cerchi la scala più alta per l'Omaha!",
       "signatureRuleDetail": "Dopo le puntate del flop ognuno cambia 0–5 carte coperte (se ne cambi solo 1 la ricevi SCOPERTA: tienila, o rifiutala per una carta al buio!). Dopo turn e river il piatto si divide 50/50: metà alla migliore mano di 5 carte (SOLO le coperte!), metà alla migliore mano Omaha (ESATTAMENTE 2 coperte + 3 comuni!).",
       "signatureExample": "Le tue 5 carte coperte fanno un colore servito (vinci la prima metà) e due di loro, con il river, fanno un full (vinci anche l'Omaha: TUTTO IL PIATTO!)",
       "scoringExample": "50% alla migliore mano a 5 carte + 50% alla migliore Omaha (2 coperte + 3 comuni); chi le vince entrambe prende il 100%!",
@@ -2401,13 +2401,13 @@
     },
     "follow-the-queen": {
       "turnExample": "Alla quarta carta il giocatore 2 riceve la Q♥ e subito dopo il 3 riceve un 6♣: ora donne E 6 sono MATTI! Alla sesta carta il giocatore 4 riceve la Q♠, seguita dal J♦: i 6 perdono la magia e diventano matti i fanti!",
-      "signatureRuleDetail": "Ogni donna è sempre matta. Quando esce una donna SCOPERTA, la carta scoperta SUBITO DOPO decide il secondo valore matto del tavolo! Ogni nuova donna scoperta cancella subito il valore matto precedente!",
-      "signatureExample": "Hai due fanti coperti: alla sesta carta esce una donna seguita da un fante, e di colpo tutti e QUATTRO i fanti sono matti. Ti ritrovi con un pokerissimo!",
+      "signatureRuleDetail": "Le donne sono matte. Quando esce una donna SCOPERTA, la carta scoperta SUBITO DOPO decide il secondo valore matto del tavolo! Ogni nuova donna scoperta cancella subito il valore matto precedente, e se l'ultima carta scoperta di tutte è una donna non resta nessuna matta!",
+      "signatureExample": "Hai due fanti coperti: alla sesta carta esce una donna seguita da un fante, dato proprio a te, e di colpo hai TRE fanti matti. Con una coppia qualsiasi ti ritrovi con un pokerissimo!",
       "scoringExample": "Il normale showdown del poker (con il pokerissimo sopra la scala colore!) decide il piatto!",
       "strategyTip": "Non affezionarti troppo a un valore matto alla quarta carta: se 3 donne devono ancora uscire, un'altra può ribaltare tutto alla quinta o alla sesta!",
       "commonMistakes": [
         "Credere che una donna COPERTA cambi la matta (contano SOLO le donne scoperte!).",
-        "Dimenticare che se l'ultimissima carta scoperta della mano è una donna, sono matte SOLO le donne!"
+        "Dimenticare che se l'ultimissima carta scoperta della mano è una donna, NESSUNA carta è matta, nemmeno le donne!"
       ]
     },
     "baseball-poker": {
@@ -2424,7 +2424,7 @@
     "iron-cross-poker": {
       "turnExample": "La croce mostra A♥ (nord), K♦ (ovest), Q♥ (centro), 10♥ (est) e 7♥ (sud). Unisci i tuoi J♥-9♥ alla linea orizzontale (K♦-Q♥-10♥) per una scala, oppure a quella verticale (A♥-Q♥-7♥) per un colore all'asso!",
       "signatureRuleDetail": "Si scoprono i 4 bracci esterni con i giri di puntate e per ultima la carta centrale! Allo showdown forma la tua migliore mano di 5 carte con le tue coperte più la linea ORIZZONTALE da 3 carte O quella VERTICALE da 3: mai tutte e due!",
-      "signatureExample": "Tutti inseguono il colore in verticale, ma al centro esce l'8♣: con la tua coppia di 8 fai un poker a sorpresa sulla linea orizzontale!",
+      "signatureExample": "Tutti inseguono il colore in verticale, ma al centro esce l'8♣: con la tua coppia di 8 e l'8 già presente sulla linea orizzontale fai un poker a sorpresa!",
       "scoringExample": "Prende il piatto la mano valida di 5 carte più alta che usa una sola linea della croce!",
       "strategyTip": "Tieni mani che si legano SIA ai bracci orizzontali sia a quelli verticali: qualunque carta esca al centro, avrai possibilità su due fronti!",
       "commonMistakes": [
@@ -2502,8 +2502,8 @@
       "turnExample": "Si scopre un cuori: è il seme bonus «Kózi» della mano! La tua coppia completa una scala naturale di 7 cuori (4♥–10♥) senza matte: Biriba pulita Kózi da ben +400!",
       "signatureRuleDetail": "Pesca 1 carta dal mazzo O raccogli TUTTI gli scarti! Finisci le prime 11 carte per prendere il Biribaki da 11 carte della tua coppia. Per chiudere, la coppia DEVE aver preso un Biribaki E completato almeno una Biriba da 7 o più carte!",
       "signatureExample": "Allunghi la tua Biriba di 7 carte dall'A♣ fino al K♣ (13 carte!): la leggendaria Biriba completa da +500 ti fa chiudere la partita da 3.050 punti!",
-      "scoringExample": "Biriba pulita = +200 (+400 nel seme Kózi!), sporca = +100, completa di 13 carte = +500, chiusura = +100, più i punti delle carte calate!",
-      "strategyTip": "Cerca di tenere PURA al 100% la scala nel seme Kózi (niente 2 o Jolly matti!): passare da una Biriba sporca da +100 a una pulita Kózi da +400 vale 300 punti!",
+      "scoringExample": "Biriba pulita = +200, sporca = +100, completa di 13 carte = +500 (tutto doppio nel seme Kózi!), chiusura = +100, più i punti delle carte calate!",
+      "strategyTip": "Cerca di tenere PURA al 100% la scala nel seme Kózi (niente 2 o Jolly matti!): una Biriba Kózi pulita vale +400, una sporca solo +200!",
       "commonMistakes": [
         "Voler chiudere prima di aver preso un Biribaki e completato almeno una Biriba da 7 carte!",
         "Mettere un 2 matto nella scala del seme Kózi quando ti manca solo 1 carta naturale per la Biriba pulita da +400!"
@@ -2755,7 +2755,7 @@
       "turnExample": "Hai dichiarato 3 e hai già fatto 3 prese. Prendine altre se non costano nulla, ma ognuna vale solo un decimo.",
       "signatureRuleDetail": "Sulla carta una dichiarazione di 4 con una presa in più si scrive 4.1. Il tavolo mostra lo stesso punteggio in decimi, cioè 41, così non si perde nulla negli arrotondamenti.",
       "signatureExample": "Dichiari 5 e fai 7 prese: 52. Un rivale dichiara 5 e ne fa 4: -50.",
-      "scoringExample": "Dichiarazioni di 4, 3, 5 e 2, tutte fatte esatte, danno 40, 30, 50 e 20.",
+      "scoringExample": "Dichiarazioni di 4, 3, 4 e 2, tutte fatte esatte, danno 40, 30, 40 e 20.",
       "strategyTip": "Conta asso e re di ogni altro seme e le picche oltre la terza. È una dichiarazione sicura.",
       "commonMistakes": [
         "Contare ogni re come una presa: spesso qualcuno tiene l'asso proprio per lui.",
@@ -2831,7 +2831,7 @@
     "doppelkopf": {
       "turnExample": "Hai una Q♣ e la giochi nella presa 3: chi ha l'altra Q♣ capisce subito che siete compagni Re!",
       "signatureRuleDetail": "Le briscole sono 10♥ (Dulle) > tutte le donne > tutti i fanti > tutti i quadri! A parità vince la carta giocata per PRIMA. Prendere l'asso di quadri di un avversario (la «Volpe») dà un punto extra!",
-      "signatureExample": "Una presa con due assi, un dieci e un re vale 42 punti: chi la vince segna un raro «Doppelkopf» (+1 di bonus)!",
+      "signatureExample": "Una presa con due assi e due dieci vale 42 punti: chi la vince segna un raro «Doppelkopf» (+1 di bonus)!",
       "scoringExample": "240 punti in tutto; al Re ne servono almeno 121 per vincere (al Kontra 120). Annunciare presto «Re» o «Kontra» raddoppia la posta.",
       "strategyTip": "Guarda chi «carica» (mette 10 e assi) in quali prese: spesso rivela i compagni segreti prima ancora che esca la seconda Q♣!",
       "commonMistakes": [
@@ -2887,7 +2887,7 @@
       "turnExample": "Vinci l'asta con «5 Uptown», prendi in mano le 6 carte del Kitty, ne scarti 6 e scegli briscola picche!",
       "signatureRuleDetail": "Dichiara «Uptown» (asso alto), «Downtown» (vincono le carte basse: 2, 3 e 4 diventano fortissimi!) o senza briscola (vale il DOPPIO!). Jolly grande > Jolly piccolo > seme di briscola.",
       "signatureExample": "Dichiari 5 Downtown senza briscola con carte basse in tutti e quattro i semi: fai 11 prese (5 oltre le 6) e segni 5 × 2 = +10 punti!",
-      "scoringExample": "Ogni presa dichiarata oltre le 6 vale 1 punto (×2 senza briscola); vince la prima coppia che arriva a +7 (o che porta gli avversari a -7)!",
+      "scoringExample": "Se mantieni la dichiarazione, ogni presa oltre le 6 vale 1 punto; se fallisci, la dichiarazione ti viene sottratta (tutto ×2 senza briscola). Vince la prima coppia che arriva a +7 (o che porta gli avversari a -7)!",
       "strategyTip": "Occhio alle mani da Downtown: chi è alle prime armi spesso passa con mani basse fantastiche che vincerebbero facilmente!",
       "commonMistakes": [
         "Dimenticare che senza briscola i Jolly sono esclusi o senza forza (controlla le regole della casa!).",
@@ -3053,7 +3053,7 @@
       "signatureRuleDetail": "Il dieci («Manille») è la carta più alta di OGNI seme (5 pt), seguito da asso (4), re (3), donna (2) e fante (1): nelle 32 carte ci sono esattamente 60 punti.",
       "signatureExample": "La tua coppia prende 42 dei 60 punti in una mano con briscola: 42 − 30 = +12 punti partita (o +24 senza briscola!).",
       "scoringExample": "Contano solo i punti OLTRE i 30 verso il traguardo della partita (100 punti, se non lo cambi); senza briscola valgono doppio.",
-      "strategyTip": "Proteggi i dieci degli altri semi con un 7/8/9, così un asso nemico non sorprende il tuo dieci da solo, e tieni la Manille di briscola per battere un asso avversario!",
+      "strategyTip": "Gioca i dieci degli altri semi prima che un avversario resti senza quel seme (lì solo una briscola batte un dieci), e tieni la Manille di briscola per battere l'asso di briscola avversario!",
       "commonMistakes": [
         "Giocare un asso credendo che batta il dieci (nella Manille il dieci è SEMPRE il più alto!).",
         "Dimenticare che devi battere la carta vincente di un avversario se hai una carta più alta del seme d'uscita."
@@ -3089,7 +3089,7 @@
       "strategyTip": "Non sprecare mai il Mighty in una presa da 0 punti: tienilo per battere il Jolly avversario o salvare una ricca presa da 4 punti!",
       "commonMistakes": [
         "Uscire con il Jolly nella presa 1 o nella 10 (nella prima e nell'ultima non ha nessun potere!).",
-        "Dimenticare che se la briscola è picche il Mighty diventa l'A♦ e la chiamata del jolly passa al 3♠."
+        "Dimenticare che se la briscola è picche il Mighty diventa l'A♦, e se la briscola è fiori la chiamata del jolly passa dal 3♣ al 3♠."
       ]
     },
     "sixty-six": {
@@ -3105,7 +3105,7 @@
     },
     "ecarte": {
       "turnExample": "Hai K♥ (briscola!), Q♥, J♠, 10♠, 8♣: non proponi il cambio, dichiari «Segno il re (+1)!» e fai tutte e 5 le prese, una Vole da 2 punti!",
-      "signatureRuleDetail": "Prima della presa 1 chi non è mazziere può «proporre» di scartare carte deboli per pescarne altre. Se il mazziere rifiuta, o accetta e fallisce, e poi chi ha rifiutato perde la mano, la posta raddoppia a 2 punti!",
+      "signatureRuleDetail": "Prima della presa 1 chi non è mazziere può «proporre» di scartare carte deboli per pescarne altre. Chi impedisce il primo scambio (il mazziere rifiutandolo, l'altro giocando senza proporre) e poi perde la mano lascia all'avversario 2 punti invece di 1!",
       "signatureExample": "Hai K♠ (briscola), A♠, 9♦, 8♦, 7♣. Ricorda che l'A♠ è PIÙ BASSO del J♠: proponi un cambio per cercare carte più forti!",
       "scoringExample": "Vince il primo che arriva a 5 punti: 3–4 prese = +1 (+2 se il mazziere ha rifiutato il cambio), 5 prese (Vole) = +2, re di briscola = +1!",
       "strategyTip": "Impara i classici «Jeux de Règle» (mani abbastanza forti da giocare senza proporre, come 3 briscole o 2 briscole + 2 re): se rifiuti alla leggera rischi di perdere 2 punti!",
@@ -3119,7 +3119,7 @@
       "signatureRuleDetail": "Qualunque sia la briscola, Spadille (A♠) è SEMPRE la prima, Manille (il 2 se la briscola è nera, il 7 se è rossa) la seconda e Basto (A♣) la terza! E contro un'uscita con una briscola più bassa i Matador non sei nemmeno obbligato a giocarli!",
       "signatureExample": "El Hombre vince 5 delle 9 prese contro i due difensori e si porta via tutto il piatto di fiche!",
       "scoringExample": "Fai almeno 5 prese (o 4-3-2) e il piatto è tuo; se pareggi 4-4-1 («Puesta») o perdi («Codille») paghi al piatto!",
-      "strategyTip": "Ricorda che nell'Ombre le carte numerali rosse hanno l'ordine INVERTITO (dal 7, la più alta, giù fino all'asso, il Punto!), mentre i semi neri vanno K-Q-J-7-6-5-4-3-2!",
+      "strategyTip": "Ricorda che nell'Ombre le carte numerali rosse hanno l'ordine INVERTITO (dall'asso, il più alto, giù fino al 7, ma il 7 della briscola rossa è la Manille!), mentre i semi neri vanno K-Q-J-7-6-5-4-3-2!",
       "commonMistakes": [
         "Dimenticare che A♠ e A♣ sono SEMPRE briscole, qualunque seme sia stato scelto!",
         "Uscire da un seme debole prima di aver fatto uscire i Matador dei difensori."
@@ -3326,7 +3326,7 @@
     "tute-cabrero": {
       "turnExample": "A metà mano il giocatore 1 ha già 75 punti: cambi subito obiettivo e gli scarichi i tuoi assi, così finisci TU con il punteggio più BASSO (12 pt) e ti salvi!",
       "signatureRuleDetail": "Si gioca al Tute rigido (devi superare la carta d'uscita, o tagliare se non hai il seme) con i Cantes da 20/40 (re+cavallo). A fine mano si salvano SOLO il punteggio più alto e il più basso: tutti quelli in mezzo prendono un punto di penalità!",
-      "signatureExample": "Punteggi finali: giocatore 1 = 68 (in cima: salvo!), giocatore 2 = 28 (in mezzo: 1 segno!), giocatore 3 = 18 (in mezzo: 1 segno!), giocatore 4 = 6 (in fondo: salvo!)!",
+      "signatureExample": "Punteggi finali: giocatore 1 = 78 (in cima: salvo!), giocatore 2 = 28 (in mezzo: 1 segno!), giocatore 3 = 18 (in mezzo: 1 segno!), giocatore 4 = 6 (in fondo: salvo!)!",
       "scoringExample": "Se qualcuno fa 0 prese vincono SOLO quelli a 0 prese; altrimenti si salvano il più alto e il più basso e quelli in mezzo prendono un segno!",
       "strategyTip": "Decidi presto: O tutto verso l'alto (dichiarando i Cantes da 40/20!) O bassissimo. Restare in mezzo con 30–40 punti è fatale!",
       "commonMistakes": [
@@ -3414,7 +3414,7 @@
     "spades-with-jokers": {
       "turnExample": "Il giocatore 1 esce con l'A♠ credendolo imbattibile: tu sorridi e lo batti con il 2 di quadri (la terza briscola più alta del mazzo!), mettendo al sicuro la dichiarazione della coppia!",
       "signatureRuleDetail": "Le quattro carte più forti sono Jolly grande (n. 1), Jolly piccolo (n. 2), 2♦ (n. 3) e 2♠ (n. 4), e contano tutte come picche! Rispondi sempre al seme, non uscire a picche finché non sono state rotte e attento alla penalità dei 10 sacchi (-100)!",
-      "signatureExample": "La tua coppia dichiara 7 prese (con Jolly grande + 2♦ + A♠), ne fa esattamente 7 (+70 pt, 0 sacchi!) e fa fallire il 6 degli avversari (-60 pt)!",
+      "signatureExample": "La tua coppia dichiara 7 prese (con Jolly grande + 2♦ + A♠), ne fa esattamente 7 (+70 pt, 0 sacchi!) e fa fallire il 7 degli avversari (-70 pt)!",
       "scoringExample": "10 pt per ogni presa dichiarata + 1 per ogni sacco (-100 a 10 sacchi); Nil = +100/-100; vince la prima coppia che arriva a 500!",
       "strategyTip": "Ricorda che qui il 2♦ è una PICCHE: se si esce a quadri e non hai altri quadri, il 2♦ è una briscola, non un quadri!",
       "commonMistakes": [
@@ -3501,13 +3501,13 @@
     },
     "calypso": {
       "turnExample": "La tua briscola personale è picche, quella del compagno è cuori. Tagli un'uscita a quadri con il 9♠ e con la presa conquisti K♠ e 7♠ per la tua pila Calypso di picche, dal re all'asso!",
-      "signatureRuleDetail": "Rispondi al seme se puoi; se non ce l'hai, gioca la tua briscola PERSONALE! Se due giocatori tagliano con briscole personali diverse vince la PRIMA giocata; anche tra carte identiche vince la PRIMA! Ogni carta vinta del TUO seme ti avvicina a una «Calypso» completa A–K!",
+      "signatureRuleDetail": "Rispondi al seme se puoi; se non ce l'hai, gioca la tua briscola PERSONALE! Se due giocatori tagliano con briscole personali diverse vince la PIÙ ALTA; tra briscole uguali e carte identiche vince la PRIMA giocata! Ogni carta vinta del TUO seme ti avvicina a una «Calypso» completa A–K!",
       "signatureExample": "Nella mano 3 completi la tua seconda Calypso di picche A–K (+750 pt!) e intanto passi 4 cuori alla Calypso del compagno!",
-      "scoringExample": "Prima Calypso = +500, seconda = +750, terza = +1.000, +20 per ogni carta in più della tua briscola personale, +10 per ogni normale carta delle prese!",
+      "scoringExample": "Prima Calypso = +500, seconda = +750, terza e quarta = +1.000 ciascuna, +20 per ogni carta di una Calypso incompleta, +10 per ogni altra carta vinta!",
       "strategyTip": "Scarta il seme di briscola del COMPAGNO sulle prese che sta già vincendo: dandogli i valori mancanti completa prima la sua Calypso da +500/+750!",
       "commonMistakes": [
         "Giocare la copia di una carta già presente nella presa sperando di batterla (nel Calypso a 4 mazzi vince SEMPRE la PRIMA carta identica!).",
-        "Tagliare con la tua briscola personale dopo che un altro ha già giocato la SUA (vale la prima giocata, a meno che non la batta una carta più alta dello STESSO seme!)."
+        "Aspettarsi che la tua briscola personale vinca sempre: la batte la briscola personale PIÙ ALTA di un altro, e anche una uguale giocata prima!"
       ]
     },
     "cucumber-agurk": {
@@ -3533,7 +3533,7 @@
       ]
     },
     "polish-bezique": {
-      "turnExample": "Vinci la presa 3 con A♥ (e catturi il 10♥ dell'avversario!), scorri la tua pila delle prese, mostri Q♠ + J♦ già vinti prima e dichiari un Bézique (+40 pt!) direttamente con le carte catturate!",
+      "turnExample": "Il J♦ è già nella tua pila delle prese. Vinci la presa 3 con A♠ (e catturi la Q♠ dell'avversario!) e dichiari un Bézique (+40 pt!) direttamente con le carte catturate!",
       "signatureRuleDetail": "Nel Bézique normale si combinano le carte della mano; in quello polacco puoi dichiarare matrimoni (20/40), sequenze (250), quattro carte uguali (40–100) e Bézique (40/500) SOLO con carte VINTE NELLE PRESE! Dopo ogni presa peschi 1 carta; finito il mazzo, bisogna rispondere al seme!",
       "signatureExample": "Hai vinto nelle prese entrambe le donne di picche ed entrambi i fanti di quadri: dichiari un Doppio Bézique (+500 punti!) e superi i 1.500!",
       "scoringExample": "Matrimonio reale = 40, matrimonio semplice = 20, sequenza di briscola (A-10-K-Q-J) = 250, Bézique = 40, Doppio Bézique = 500, quattro assi = 100; brisque (assi/10) = 10 pt l'una!",
@@ -3545,7 +3545,7 @@
     },
     "rubicon-bezique": {
       "turnExample": "Vinci la presa 4 e cali K♥-Q♥: segni un matrimonio reale (+40) E fissi cuori come briscola. Intanto hai tre Q♠ e tre J♦, verso un'enorme Bézique tripla!",
-      "signatureRuleDetail": "Vinci una presa per dichiarare combinazioni (Bézique tripla = 1.500, quadrupla = 4.500, Backdoor/sequenza = 250, Carte Blanche = 50 senza nessuna figura!). Si gioca una sola epica mano da 128 carte: se chi perde resta sotto 1.000 punti è nel «Rubicone», e i suoi punti si AGGIUNGONO a quelli del vincitore, più +1.000!",
+      "signatureRuleDetail": "Vinci una presa per dichiarare combinazioni (Bézique tripla = 1.500, quadrupla = 4.500, sequenza di briscola = 250, altra sequenza = 150, Carte Blanche = 50 senza nessuna figura!). Si gioca una sola epica mano da 128 carte: se chi perde resta sotto 1.000 punti è nel «Rubicone», e i suoi punti si AGGIUNGONO a quelli del vincitore, più +1.000!",
       "signatureExample": "Sei sotto 850 a 1.400 con il mazzo quasi finito: completi in fretta quattro re (+80) e prendi 12 Brisque (+120), arrivi a 1.050 e SFUGGI al Rubicone!",
       "scoringExample": "Si conta una sola mano: chi vince prende la differenza + 500 di bonus (o, se chi perde è sotto 1.000, somma ENTRAMBI i punteggi + 1.000 di Rubicone!). Le Brisque contano solo per i pareggi o per sfuggire al Rubicone!",
       "strategyTip": "Tieni il conto di ogni Q♠ e J♦ usciti: anche se non puoi fare tu la Bézique quadrupla da 4.500, basta catturare UNA Q♠ o UN J♦ per distruggere il sogno dell'avversario!",
@@ -3610,7 +3610,7 @@
       ]
     },
     "tysiacha-lviv": {
-      "turnExample": "Vinci l'asta a 120, prendi le 3 carte del Prykup (ora ne hai 10), regali 1 carta a ogni avversario, esci con Q♥ dichiarando il matrimonio di cuori da 100 punti (♥ diventa briscola!) e porti a casa il contratto!",
+      "turnExample": "Vinci l'asta a 120, prendi le 3 carte del Prykup (ora ne hai 10), regali 1 carta a ogni avversario, vinci la prima presa con un asso, poi esci con Q♥ dichiarando il matrimonio di cuori da 100 punti (♥ diventa briscola!) e porti a casa il contratto!",
       "signatureRuleDetail": "Non c'è briscola finché chi ha K+Q di un seme non esce con una delle due e dichiara un matrimonio (♥=100, ♦=80, ♣=60, ♠=40): quel seme diventa subito briscola! Con le regole di Leopoli, a 900 sei «sul Barile» senza limiti di tempo (anche in più giocatori insieme!). Lì i matrimoni non danno NESSUN bonus: per superare i 1.000 servono almeno 100 punti di sole carte!",
       "signatureExample": "Sei a 900 sul Barile di Leopoli e hai K♥+Q♥: ricordi che lì i matrimoni valgono 0, quindi dichiari con prudenza 100 e conti su assi e dieci nelle prese!",
       "scoringExample": "120 pt nelle carte (A=11, 10=10, K=4, Q=3, J=2) + matrimoni. Se la dichiarazione riesce la aggiungi, se fallisce la sottrai tutta! Vince il primo che supera 1.000!",

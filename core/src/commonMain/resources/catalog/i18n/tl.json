@@ -278,7 +278,7 @@
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Mga Panlimas ng Mesa (Jack at 7♦) + Basra na +10/+20",
+        "Mga Panlimas ng Mesa (Jack at 7♦) + Basra na 10 Puntos",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -390,7 +390,7 @@
       "summary": "Tanyag na larong trick-taking ng magkasosyo na may 54 na baraha: 6-barahang kitty at mga tawad na Uptown (mataas ang Alas), Downtown (mababa ang Alas) at Walang Trumpo.",
       "objective": "Manalo sa subasta (4–7 book), kunin ang 6-barahang kitty, tawagin ang Uptown, Downtown o Walang Trumpo, at maunang umabot sa +7!",
       "turnFlow": "Malaking Joker > Maliit na Joker > suit ng trumpo; doble ang puntos ng mga tawad na Walang Trumpo.",
-      "scoringSummary": "Kapag naabot ang tawad, puntos mo ang halaga nito (×2 kapag Walang Trumpo); kapag nabigo, ibinabawas ang tawad.",
+      "scoringSummary": "Kapag naabot ang tawad, 1 puntos sa bawat trick na lampas sa 6; kapag nabigo, ibinabawas ang tawad (parehong ×2 kapag Walang Trumpo).",
       "history": "Nagmula ang Bid Whist sa klasikong Whist ng Inglatera at naging masiglang larong Amerikano para sa magkakasosyo, may 6 na barahang Kitty, mga Joker, at mga tawad na Uptown (mataas ang Alas) laban sa Downtown (mababa ang Alas). Naging mahalagang bahagi ito ng kultura ng mga African American sa kanilang mga social club, sa mga HBCU (mga makasaysayang kolehiyo at unibersidad ng mga Itim) at sa mga salusalo ng pamilya sa buong Estados Unidos.",
       "funFact": "Sa buong ika-20 siglo, naging minamahal na haligi ang Bid Whist ng mga social club ng African American, ng mga reunion ng pamilya at ng mga kampus ng HBCU.",
       "setupDetail": "Deck na may 54 baraha (kasama ang Malaki at Maliit na Joker) na binibigay nang tig-12 baraha sa 4 manlalaro sa 2 koponan, na may naiiwang 6-barahang Kitty sa gitna.",
@@ -713,7 +713,7 @@
       "summary": "Kahanga-hangang 2v2 ng Trinidad at New England na may 4 na deck (208 baraha!): may SARILING suit ng trumpo ang BAWAT manlalaro at bumubuo ng kumpletong Calypso na 13 baraha, A–K!",
       "objective": "Sa loob ng 4 na deal na tig-52 baraha mula sa 208, hulihin ang bawat baraha (2–A) ng SARILI mong trumpo para makumpleto ang mga Calypso na palaki nang palaki ang bonus!",
       "turnFlow": "May isa sa 4 na suit ang bawat puwesto bilang SARILING trumpo (kapag nagsabay ang mga trumpo, panalo ang pinakamataas na trumpong UNANG itinira, at tinatalo ng sariling trumpo ng manlalaro ang ibang suit!).",
-      "scoringSummary": "Unang Calypso = +500, ika-2 = +750, ika-3 = +1,000, ika-4 = +1,000, may +20 sa bawat sobrang baraha ng suit mo at +10 sa bawat trick na nakuha!",
+      "scoringSummary": "Unang Calypso = +500, ika-2 = +750, ika-3 = +1,000, ika-4 = +1,000, may +20 sa bawat baraha ng hindi tapos na Calypso at +10 sa bawat iba pang barahang nakuha!",
       "history": "Ang Calypso ay inimbento sa Trinidad noong 1954 ni R. W. Willis at itinaguyod sa ibang bansa ng bituin ng Bridge sa Britanya na si Kenneth Konstam. Isa itong kahanga-hangang larong 2v2 na may 4 na deck (208 baraha) kung saan BAWAT manlalaro ay may sariling permanenteng suit ng trumpo!",
       "funFact": "Dahil apat na magkakaparehong deck na tig-52 baraha ang pinaghahalo, palaging may mga tabla. Kapag dalawang barahang magkapareho ng ranggo at suit ang naitira sa isang trick, ang UNANG naitira ang panalo!",
       "setupDetail": "Apat na 52-barahang deck na pinagsama-sama (208 baraha!) para sa 4 manlalaro sa 2v2 na magkakampi. Magbigay ng tig-13 baraha (4 Deal bawat Laban); BAWAT manlalaro ay may SARILING permanenteng personal na trump suit!",
@@ -831,8 +831,8 @@
       "displayName": "Cassino",
       "summary": "Matalas na bersyon ng Casino na may 52 baraha: +1 puntos ang BAWAT nakuhang Espada (13 puntos sa Espada!) sa karerang pang-pegging hanggang 61!",
       "objective": "Umiskor agad habang tumatakbo ang deal (gaya ng cribbage!) at maunang umabot sa 61 puntos sa paghabol sa lahat ng 13 Espada at sa Big at Little Casino!",
-      "turnFlow": "Karaniwang pagkuha at pag-build ng Casino, pero +1 agad ang bawat nakuhang Espada (tig-2 puntos ang A♠ at 2♠!).",
-      "scoringSummary": "24 na pangunahing puntos bawat deal: 13 Espada + Big Casino (10♦=2) + Little Casino (2♠=dagdag na 1) + 4 na Alas + pinakamaraming baraha (3) + mga paglimas!",
+      "turnFlow": "Karaniwang pagkuha at pag-build ng Casino, pero +1 agad ang bawat nakuhang Espada (tig-2 puntos ang A♠, J♠ at 2♠!).",
+      "scoringSummary": "24 na pangunahing puntos bawat deal: 13 Espada + Big Casino (10♦=2) + Little Casino (2♠=dagdag na 1) + J♠ (dagdag na 1) + 4 na Alas + pinakamaraming baraha (3) + mga paglimas!",
       "history": "Ginagawa ng Spade Cassino ang klasikong Casino na may 11 puntos na tuloy-tuloy na karera hanggang 61 puntos sa cribbage board: may 1 puntos ang BAWAT Espada (13 puntos sa Espada!) at agad na binibilang ang puntos sa sandaling makuha ang baraha.",
       "funFact": "Dahil agad na itinatala ang mga puntos habang naglalaro, puwedeng manalo sa buong laban ang manlalarong may 59 na puntos kahit nasa kalagitnaan pa ng deal, sa sandaling makuha niya ang Big Casino (10♦)!",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-4 baraha bawat bugso sa 2–4 manlalaro, na may 4 nakatihayang panimulang baraha sa mesa.",
@@ -1665,7 +1665,7 @@
       "summary": "Nangungunang larong tawaran ng Ehipto at mundong Arabo para sa 4 na may 52 baraha: may tawag na 'Dash' (walang trick), bawal maging 13 ang kabuuan ng mga tawad, at may bonus sa Risk!",
       "objective": "Manalo sa subasta ng trumpo (4+ trick, may trumpo o Sans/walang trumpo), makuha ang eksaktong bilang ng trick na tinawad mo sa 18 deal, at lampasan ang puntos ng lahat ng kalaban!",
       "turnFlow": "Pumipili ng trumpo ang may pinakamataas na tawad; eksaktong bilang ng trick ang tinatawad ng iba (BAWAL maging 13 ang kabuuan, kaya laging may sobra o kulang!).",
-      "scoringSummary": "May halaga ang tawad mo kapag eksakto mo itong nakuha, at may dagdag na 10 hanggang 40 ang tumawag, ang sinumang kapantay ng tumawag at ang huling tumawad na nasa Risk. Kapag sumablay, bawas ang diperensiya at may multa pa. 23 hanggang 33 ang Dash, panalo man o talo; doble ang mga tawad na walo pataas.",
+      "scoringSummary": "Kapag eksakto mong nakuha ang tawad mo, puntos mo ang halaga nito at dagdag na 10; ang tumawag, ang sinumang kapantay ng tumawag at ang huling tumawad na nasa Risk ay 20 hanggang 40 ang dagdag sa halip na 10. Kapag sumablay, bawas ang diperensiya, at may multa pa ang mga manlalarong ito. 23 hanggang 33 ang Dash, panalo man o talo; doble ang mga tawad na walo pataas.",
       "history": "Ang Estimation ang tatak na larong trick para sa 4 na manlalaro sa mga unibersidad at kapihan ng Ehipto. Pinagsasama nito ang subasta para sa trumpo, ang istriktong paghula ng eksaktong bilang ng trick, ang bawal na kabuuang tawag na 13, at ang mapanganib na tawag na 'Dash' (0 trick)!",
       "funFact": "HINDI KAILANMAN puwedeng maging 13 ang suma ng tawag ng apat na manlalaro, kaya tiyak na ang bawat deal ay labanang 'Over' (sobra ang tinawag na trick) o bitag na 'Under' (kulang ang tinawag na trick)!",
       "setupDetail": "Deck na may 52 baraha na binibigay nang tig-13 baraha sa 4 solo manlalaro sa loob ng 18 Deal. Tumatawad ang mga manlalaro para sa Trump (minimum na 4 trick, o Sans/Walang Trump), saka huhulaan ng lahat ang eksaktong bilang ng kanilang trick!",
@@ -1808,7 +1808,7 @@
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Laging Wild ang mga Reyna, Pati ang Ranggong Sumunod sa Huling Reyna!",
+        "Wild ang mga Reyna, Pati ang Ranggong Sumunod sa Huling Reyna!",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -2420,7 +2420,7 @@
       "tutorialStepTitles": [
         "Baraha at paghahanda",
         "Pagtaya at trumpo",
-        "Pagsunod sa suit",
+        "Lahat ng Trick: ang Martsa",
         "Pag-iskor",
         "Diskarte sa laro"
       ]
@@ -2862,7 +2862,7 @@
       "tutorialStepTitles": [
         "Baraha at paghahanda",
         "Pagtaya at trumpo",
-        "Pagsunod sa suit",
+        "Ang Walang Nakuha ang Kumikita",
         "Pag-iskor",
         "Diskarte sa laro"
       ]
@@ -2879,7 +2879,7 @@
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
-        "Mga Haring Pandigma (K♥ +5 / K♠ -5), Hiling ng Jack at 'Makao!'",
+        "Mga Haring Pandigma (K♥ +5 sa susunod / K♠ +5 sa nauna), Hiling ng Jack at 'Makao!'",
         "Iskoran at Pagtatapos",
         "Mga Tip sa Diskarte"
       ]
@@ -3517,11 +3517,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Klasikong larong hinuha para sa 3–6 na manlalaro na parang siyensiya: nag-iimbento ang dealer ng lihim na batas ng pagkakasunod, at sinusubok ito ng mga Siyentista para maubos ang kamay nila!",
       "objective": "Tuklasin ang lihim na tuntunin ng dealer sa matatalinong subok na tira, at maunang maubos ang kamay mo!",
-      "turnFlow": "Tumira ng baraha sa pangunahing linya: sasabihin ng dealer kung Tanggap (mananatili sa linya) o Tanggi (sa gilid + bunot ng 1 parusa); magdeklarang Propeta kapag nahulaan mo na ang tuntunin!",
+      "turnFlow": "Tumira ng baraha sa pangunahing linya: sasabihin ng dealer kung Tanggap (mananatili sa linya) o Tanggi (sa gilid + bunot ng 2 parusa); magdeklarang Propeta kapag nahulaan mo na ang tuntunin!",
       "scoringSummary": "May bonus na puntos ang unang Siyentistang makaubos ng kamay; pinakamataas ang iskor ng dealer kapag hindi sobrang dali at hindi rin imposible ang tuntunin!",
       "history": "Hango sa tanyag na larong baraha ng paghihinuha ni Robert Abbott noong 1956 (itinampok ni Martin Gardner sa Scientific American noong 1959 at 1977), ginagawa ng Pattern Prophet ang karaniwang 52 baraha na isang mapaglarong modelo ng siyentipikong pamamaraan!",
       "funFact": "Hango sa 'Eleusis', ang tanyag na larong baraha ng lohika at paghihinuha ni Robert Abbott noong 1956 (na itinampok ni Martin Gardner sa Scientific American!), ang mga larong may lihim na tuntunin ay naging klasikong kinagigiliwan ng mga siyentipiko at matematiko.",
-      "setupDetail": "Deck na may 52 baraha para sa 3–6 manlalaro. Isang manlalaro ang gaganap na 'Nature' (Dealer) at lihim na magsusulat ng panuntunan ng pagkakasunod (hal., 'Salitang Pula at Itim' o 'Parehong Suit O Mas Mataas na Ranggo'), at magbibigay ng tig-12 baraha sa bawat Scientist at 1 panimulang baraha sa Mainline.",
+      "setupDetail": "Dalawang deck na may tig-52 baraha para sa 3–6 manlalaro. Isang manlalaro ang gaganap na 'Nature' (Dealer) at lihim na magsusulat ng panuntunan ng pagkakasunod (hal., 'Salitang Pula at Itim' o 'Parehong Suit O Mas Mataas na Ranggo'), at magbibigay ng tig-14 baraha sa bawat Scientist at 1 panimulang baraha sa Mainline.",
       "tutorialStepTitles": [
         "Deck at Pamimigay",
         "Daloy ng Tira",
@@ -3993,7 +3993,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Mabilis na tayaan sa pagitan para sa 2–12 manlalaro gamit ang Play-Chips: papagitna ba ang ika-3 baraha sa dalawang nakabukas mong poste?",
       "objective": "Tantiyahin nang tama ang pagitan at magdoble ng taya kapag tingin mo ay papagitna ang ika-3 baraha sa dalawang poste mo!",
-      "turnFlow": "Dalawang posteng nakabukas ang bigay; magtaas ng hanggang 2× sa makikitid na pagitan (5:1 sa pagitang 1 baraha, 4:1 sa 2, 2:1 sa 3).",
+      "turnFlow": "Dalawang posteng nakabukas ang bigay; puwede mong doblehin ang taya bago lumabas ang ika-3 baraha (5:1 sa pagitang 1 baraha, 4:1 sa 2, 2:1 sa 3, 1:1 sa mas malawak).",
       "scoringSummary": "Ibinabalik ang taya kapag magkasunod ang mga poste; 11:1 ang bayad kapag naging tatluhan ang magkaparehong poste; talo ang taya kapag sa labas bumagsak.",
       "history": "Kilala rin bilang Acey-Deucey, In-Between o Yablon, naging napakasikat na mabilisang laro ng grupo ang Red Dog sa mga barko ng U.S. Navy noong Ikalawang Digmaang Pandaigdig, at kalaunan ay pumasok sa mga casino na may takdang talaan ng bayad ayon sa agwat.",
       "funFact": "Kapag 1 ranggo lang ang pagitan ng dalawang nakabukas na baraha (gaya ng 7 at 9), 5-sa-1 ang bayad kapag tumama ang eksaktong 8 sa gitna nila, at 11-sa-1 naman kapag pares ang dalawa at tumugma ang ikatlong baraha!",
@@ -4103,7 +4103,7 @@
       "tutorialStepTitles": [
         "Baraha at paghahanda",
         "Pagtaya at trumpo",
-        "Pagsunod sa suit",
+        "Kunin ang Lahat",
         "Pag-iskor",
         "Diskarte sa laro"
       ]
@@ -4281,7 +4281,7 @@
     "schnapsen": {
       "displayName": "Schnapsen / 66",
       "summary": "Matalas na duwelo ng puntos sa trick mula sa Austria at Gitnang Europa para sa 2 manlalaro na may 20/24 na baraha: may Marriage na K+Q at puwedeng isara ang stock.",
-      "objective": "Maunang umabot sa 66 na puntos ng baraha + Marriage para manalo ng 1–3 puntos ng laban (sa unang umabot sa 7 ang Bumper).",
+      "objective": "Maunang umabot sa 66 na puntos ng baraha + Marriage para manalo ng 1–3 puntos ng laban (sa unang umabot sa 7 ang Bummerl).",
       "turnFlow": "Malaya ang tira habang bukas ang stock; kapag naubos o isinara ito, mahigpit nang sundan ang suit at higitan ang trumpo!",
       "scoringSummary": "A=11, 10=10, K=4, Q=3, J=2; Marriage ng trumpo=40, karaniwang Marriage=20.",
       "history": "Ang Schnapsen (20 baraha) at ang malapit nitong pinsang Aleman na Sixty-Six / Sechsundsechzig (24 na baraha) ay kabilang sa makasaysayang pamilyang Marriage ng mga larong trick at meld na Alas-10. Namamayagpag ang mga ito sa mga kapihan at taverna ng Austria mula pa noong ika-19 na siglo.",
@@ -4332,7 +4332,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Masiglang bersyon ng Scopa ng Italya na may 40 barahang Latin ('Asso Piglia Tutto', kinukuha ng Alas ang lahat): nililimas ng anumang Alas ang buong mesa!",
-      "objective": "Maunang umabot sa 11 puntos sa pinakamaraming baraha, Barya, Settebello (7♦), Primiera at mga Scopa, gamit ang mga Alas bilang panlimas ng mesa!",
+      "objective": "Maunang umabot sa 11 puntos sa pinakamaraming baraha, Barya, Settebello (7 ng Barya), Primiera at mga Scopa, gamit ang mga Alas bilang panlimas ng mesa!",
       "turnFlow": "Kumuha ng kaparehong ranggo o eksaktong suma; nililimas ng Alas ang BAWAT baraha sa mesa (walang bonus na Scopa, maliban kung nag-iisa roon ang isa pang Alas).",
       "scoringSummary": "Tig-1 puntos ang pinakamaraming baraha, pinakamaraming Barya, 7 ng Barya at Primiera, at +1 sa bawat Scopa na hindi gamit ang Alas.",
       "history": "Ang Scopa d'Assi, na may palayaw na 'Asso Piglia Tutto' ('Alas, Kuha Lahat'), ang pinakamasiglang bersiyon sa Italya ng klasikong Scopa ng ika-18 siglo. Binibigyan nito ang bawat Alas ng kapangyarihang limasin ang buong mesa sa isang tira.",
@@ -4555,7 +4555,7 @@
       "summary": "Dakilang 2v2 ng Tsina na trick-taking at pataasan ng antas, dobleng deck na 108 baraha: may mga pares, sunod-sunod na pares na Tractor, at nagbabagong ranggo ng trumpo.",
       "objective": "Iakyat ang antas ng trumpo ng koponan ninyo mula 2 hanggang Alas sa pagkuha ng mga 5, 10 at Hari.",
       "turnFlow": "Maglabas ng solo, pares, o Tractor na sunod-sunod na pares; laging trumpo ang mga Joker at ang ranggo ng kasalukuyang antas.",
-      "scoringSummary": "5=5 puntos, 10/K=10 puntos (200 lahat-lahat); kapag naka-80+ ang umaatake, sila ang hahawak ng deck at aakyat ng antas.",
+      "scoringSummary": "5=5 puntos, 10/K=10 puntos (200 lahat-lahat); kapag naka-80+ ang umaatake, sila ang hahawak ng deck, at mula 120 ay aakyat din ng antas.",
       "history": "Sumikat nang husto ang Sheng Ji ('Pag-akyat ng Antas', kilala rin bilang Tractor / Tuolaji o 80 Puntos / Bashi Fen) sa buong Tsina noong ikalawang hati ng ika-20 siglo. Pinalawak nito ang Baifen na may isang deck at ginawang laro ng magkakasosyo na may dalawang deck (108 baraha) at mga unang tirang 'Tractor' na maraming baraha.",
       "funFact": "Literal na 'Pag-akyat ng Antas' (o 'Tractor' / Tuolaji sa hilagang Tsina), sumikat nang husto ang Sheng Ji sa mga estudyante sa unibersidad at mga pamilyang Tsino noong huling bahagi ng ika-20 siglo.",
       "setupDetail": "Pagsamahin ang DALAWANG 54-barahang deck (108 baraha) para sa 4 manlalaro sa 2 koponan. Magbigay ng tig-25 baraha plus 8-barahang Kitty ('Di Pai').",

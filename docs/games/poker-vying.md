@@ -219,7 +219,7 @@ Also known as 7 Card Stud, Seven Card Stud, Stud Poker.
 
 **Exposed Up-Cards & Dead-Card Tracking.** With ZERO shared board cards, up to 4 of every player's 7 cards sit face-up on the table—letting attentive players deduce exact outs and hidden pairs!
 
-> You hold a Flush draw in Hearts, but three opponents already folded 5 visible Hearts on 3rd Street—your draw is nearly dead, so fold early!
+> You hold a Flush draw in Hearts, but by 4th Street your three opponents already show 5 Hearts among their up-cards—your draw is nearly dead, so fold early!
 
 **Scoring.** Standard High or Hi-Lo Split 8-or-better.
 
@@ -343,7 +343,7 @@ Also known as 3 Patti, Flush, Flash, Indian Poker, Three Card Brag.
 
 > You bet 10 chips Blind; the next player looks at their cards ('Seen') and must pay AT LEAST double (20 chips) to stay in!
 
-**Blind vs. Seen Betting & 3-Card Hand Order.** Blind players bet half as much as Seen players and can request a 'Sideshow' compromise with the prior Seen player. Hand order: Trail (3-of-a-kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card!
+**Blind vs. Seen Betting & 3-Card Hand Order.** Blind players bet half as much as Seen players. Once everybody left has looked at their cards, you may ask the player before you for a 'Sideshow', a private comparison. Hand order: Trail (3-of-a-kind) > Pure Sequence (Straight Flush) > Sequence (Straight) > Color (Flush) > Pair > High Card!
 
 > A-2-3 is the 2nd-highest Sequence right behind A-K-Q—and beats K-Q-J!
 
@@ -1064,7 +1064,7 @@ Also known as 2 7 Triple Draw, 2-7 Lowball, Kansas City Lowball, Deuce to Seven.
 
 **Your turn.** Deal 5 private cards; play 4 betting streets separated by 3 discard-and-draw replacement phases.
 
-> You hold 7♠ 5♥ 4♣ 2♦ K♠. Discard K♠ on Draw 1 hoping for a 3 (offsuit!) or 8—never an Ace or 6!
+> You hold 7♠ 5♥ 4♣ 2♦ K♠. Discard K♠ on Draw 1 hoping for a 3, a 6 or an 8—never an Ace or a card that pairs you!
 
 **Aces Are HIGH & Straights/Flushes HURT.** Exact opposite of regular Poker: the WORST high-hand wins! Aces are strictly 14 (high), and hitting 2-3-4-5-6 makes a disastrous Straight!
 
@@ -1247,7 +1247,7 @@ Also known as Acey Deucey, In Between, Yablon.
 
 **Setup.** 52-card pack for 2–12 players. Post an Ante and receive TWO face-up 'post' cards (e.g., 4♠ and Q♥).
 
-**Your turn.** Two posts are dealt face-up; raise up to 2× on narrow spreads (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3).
+**Your turn.** Two posts are dealt face-up; you may double your bet before the 3rd card falls (5:1 for 1-card spread, 4:1 for 2, 2:1 for 3, 1:1 for wider ones).
 
 > Posts are 4 and Q (a huge 7-card spread: 5, 6, 7, 8, 9, 10, J!). Tap Raise to double your wager before flipping the 3rd card!
 
@@ -1544,7 +1544,7 @@ Fast-paced 5-card Play-Chips showdown where players peek all 5 cards and decide 
 
 **Your turn.** Post Ante, receive 5 cards (Dealer exposes 1 card), then either Fold or Raise 2× Ante to showdown.
 
-> Dealer shows 7♦. You look down at Pair of Jacks (J♠-J♥-9♣-5♦-2♠)—Raise 2× immediately! Dealer flips A-K-8-4-3 (qualifies!) and your Jacks win both Ante and Raise!
+> Dealer shows 7♦. You look down at Pair of Jacks (J♠-J♥-9♣-5♦-2♠)—Raise 2× immediately! Dealer flips A-K-8-7-4 (qualifies!) and your Jacks win both Ante and Raise!
 
 **Single-Decision Fold/Raise 2× & Dealer Ace-King Qualification.** No drawing or bluffing: peek your 5 cards and either Fold (losing Ante) or Raise 2× Ante. Dealer MUST hold Ace-King or better to qualify—if Dealer doesn't qualify, Ante pays 1:1 and Raise pushes!
 
@@ -1717,7 +1717,7 @@ Also known as Katti, Mangatha, Inside Outside.
 
 **Your turn.** Flip 1 center card face-up, place Play-Chips wagers on Andar or Bahar, then deal alternating left and right until a matching rank lands!
 
-> Center card flips as 8♥. Players place chips on Andar or Bahar; Dealer deals alternating cards left and right—on the 9th card, 8♣ lands on Andar and every Andar bet wins!
+> Center card flips as 8♥. Players place chips on Andar or Bahar; a red card starts with Bahar, and Dealer deals alternating cards left and right—on the 10th card, 8♣ lands on Andar and every Andar bet wins!
 
 **Pure 50/50 Alternating Match Suspense (Andar vs. Bahar).** No hand-ranking tables to memorize! Once wagers lock, cards flip alternating onto Andar and Bahar until ANY suit of the center card's rank appears—paying winners immediately!
 
@@ -1894,7 +1894,7 @@ Also known as Pass the Trash, Screw Your Neighbor Poker.
 
 **Pass 3 → Pass 2 → Pass 1 & Roll-Your-Own Card Reveals.** Bet, pass 3 unwanted cards left; bet, pass 2 left; bet, pass 1 left; discard 2 down to 5 cards! Then lock your 5 cards' reveal order—flipping 1 card face-up per betting round until showdown!
 
-> You reveal K♠, then Q♠, then J♠—looking like a Flush draw—before flipping K♥ and K♦ on Streets 4 & 5 for a crushing Full House!
+> You reveal K♠, then Q♠—looking like a Flush draw—before flipping Q♥, K♥ and K♦ for a crushing Full House!
 
 **Scoring.** Best 5-card Poker hand (or High-Low split by house rule!) sweeps the multi-street pot!
 
@@ -2006,7 +2006,7 @@ Also known as Drawmaha, Celestial Poker.
 
 **Your turn.** Receive 5 hole cards, bet pre-flop, see a 3-card Flop, bet, discard/draw 0–5 cards (1-card draws may peek face-up and reject once!), then bet Turn and River!
 
-> You hold K♠-K♥-Q♠-J♠-9♦ on a Q♥-10♠-2♣ Flop. You keep K-K-Q-J and draw 1 card—the dealer flips it FACE UP as A♠! You accept A♠, locking in BOTH a Pair-of-Kings/Ace-high Draw hand AND a nut Royal/Flush Omaha draw!
+> You hold K♠-K♥-Q♠-J♠-9♦ on a Q♥-10♠-2♣ Flop. You keep K-K-Q-J and draw 1 card—the dealer flips it FACE UP as A♠! You accept A♠, locking in BOTH a Pair of Kings with an Ace for the Draw half AND a draw to the highest Straight for the Omaha half!
 
 **5-Card Draw + 5-Card Omaha Split Pot & Face-Up Single-Card Draw.** After Flop betting, each player discards 0–5 hole cards and draws replacements (if drawing exactly 1 card, it's dealt FACE UP—keep it or decline it for a blind card!). After Turn & River, the pot splits 50/50: Half to Best 5-Card Draw hand (hole cards ONLY!), Half to Best Omaha hand (EXACTLY 2 hole + 3 board cards!).
 
@@ -2064,9 +2064,9 @@ America's iconic Dealer's Choice 7-Card Stud variant where every face-up Queen m
 
 > On 4th Street, Seat 2 catches Q♥ and Seat 3 receives 6♣ right after—instantly making Queens AND 6s WILD! On 6th Street, Seat 4 catches Q♠ followed by J♦—now 6s lose their magic and Jacks take over as wild!
 
-**Queens Are Always Wild — Plus Whatever Face-Up Rank Follows the Latest Queen.** Every Queen is always wild. Whenever ANY face-up Queen is dealt, the VERY NEXT face-up card dealt sets the table's active second wild rank! Every subsequent face-up Queen overwrites the previous wild rank immediately!
+**Queens Are Wild — Plus Whatever Face-Up Rank Follows the Latest Queen.** Queens are wild. Whenever ANY face-up Queen is dealt, the VERY NEXT face-up card dealt sets the table's active second wild rank! Every subsequent face-up Queen overwrites the previous wild rank immediately, and a Queen that comes last of all switches every wild card off!
 
-> Holding a pair of Jacks in the hole, a late 6th-Street Queen followed by a Jack suddenly gives you FOUR wild Jacks and a monster Five-of-a-Kind!
+> You hold a pair of Jacks in the hole when a late 6th-Street Queen is followed by a Jack, dealt to you: suddenly you have THREE wild Jacks, and with any pair a monster Five-of-a-Kind!
 
 **Scoring.** Best 5-of-7 Poker hand (including Five-of-a-Kind!) wins the pot; if the very last up-card is a Queen, zero cards are wild!
 
@@ -2077,7 +2077,7 @@ America's iconic Dealer's Choice 7-Card Stud variant where every face-up Queen m
 **Avoid these mistakes:**
 
 - Thinking a Queen dealt face-DOWN changes the wild card (ONLY face-up Queens shift the wild rank!).
-- Forgetting that if the very last face-up card of the Deal is a Queen, ONLY Queens are wild!
+- Forgetting that if the very last face-up card of the Deal is a Queen, NOTHING is wild, not even the Queens!
 
 <details>
 <summary>House rules</summary>
@@ -2183,7 +2183,7 @@ Pagat's favorite structured community-board Poker: 5 board cards deal in a '+' c
 
 **Pick Horizontal OR Vertical Cross Line (Sharing the Center Pivot!).** Reveal the 4 outer arms across betting rounds and flip the Center pivot card last! At showdown, build your best 5-card hand using your hole cards plus EITHER the 3-card Horizontal row OR the 3-card Vertical column—never mixing both!
 
-> Everyone chases the Vertical Flush, but when the Center flips 8♣ it pairs your pocket 8s along the Horizontal line for surprise Quads!
+> Everyone chases the Vertical Flush, but when the Center flips 8♣ it joins your pocket 8s and the 8 already on the Horizontal line for surprise Quads!
 
 **Scoring.** Players must use cards from ONLY ONE arm (horizontal OR vertical, both sharing the center card!); optional wild center or High-Low split!
 
@@ -2364,7 +2364,7 @@ Also known as Kitty, Nau Patti, Nine Patti.
 
 **Scoring.** Three alike beat a suited run, a run, a flush, a pair and high card. Winning two sets scores a point, and winning all three scores two. If nobody wins two, it is a kitti and the next deal is worth a point more. Five points win the match.
 
-> The last two deals were undecided, so this one is worth 3. You win all three sets: 6 points.
+> The last two deals were undecided, so this one is worth 3. You win all three sets, which doubles it: 6 points.
 
 **Tip.** Two good sets are better than one great one. Break up a straight flush if it leaves you with nothing else.
 

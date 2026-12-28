@@ -391,7 +391,7 @@ Original 4-color simultaneous 1-to-10 speed patience race with a 10-card persona
 
 > First player to reach 75 cumulative points across fast rounds wins!
 
-**Tip.** Always clear your 3 Post cards from your Blitz pile first so your Blitz stack drops toward zero!
+**Tip.** Play your 3 Post cards first: every empty Post is refilled from your Blitz pile, so your Blitz stack drops toward zero!
 
 **Avoid these mistakes:**
 
@@ -780,7 +780,7 @@ Also known as Strip Jack Naked, Beat Your Neighbor Out of Doors.
 
 **Court-Card Tribute Chains (J=1, Q=2, K=3, A=4).** Flip top cards rapidly onto the center stack. Any court card demands tribute from the next player (J=1, Q=2, K=3, A=4). If they flip only number cards, you sweep the entire pile; if they flip ANY court card, tribute reverses immediately!
 
-> Opponent flips A♥ (4 tribute!). You flip 9♠, 4♦, 2♣, and on the very last chance flip J♣—turning the tables and winning the whole 14-card pile!
+> Opponent flips A♥ (4 tribute!). You flip 9♠, 4♦, 2♣, and on the very last chance flip J♣—turning the tables! Now your opponent owes 1 card, and if it is a number card, the whole pile is yours!
 
 **Scoring.** If the defender flips all tribute cards with no court card, the challenger sweeps the entire center stack!
 
@@ -1067,12 +1067,12 @@ Also known as Pianytsia, Drunkard, Ukrainian War, Russian War.
 
 > Collect all 36 cards (or be the last player with cards remaining) to win the Match!
 
-**Tip.** In multi-card captures, ordering won cards cleanly beneath your deck (putting 6s and high Kings apart from Aces) helps break up repetitive loops!
+**Tip.** Won cards go beneath your deck in random order, so don't try to arrange them—just watch how many Aces and 6s are still in your opponents' stacks!
 
 **Avoid these mistakes:**
 
 - Thinking Ace beats 6—in Ukrainian Pianytsia, 6 ALWAYS beats Ace (but loses to 7 through King)!
-- Forgetting that in a 3- or 4-player flip with both an Ace and a 6 AND a King, clarify whether 6 beats Ace only in direct Ace-vs-6 clashes!
+- Forgetting that in a 3- or 4-player flip the 6 wins as soon as an Ace is on the table, even against a King!
 
 <details>
 <summary>House rules</summary>

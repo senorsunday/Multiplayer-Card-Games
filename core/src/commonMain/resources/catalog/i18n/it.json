@@ -278,7 +278,7 @@
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Le carte che spazzano (fanti e 7♦) e le Basra da +10/+20",
+        "Le carte che spazzano (fanti e 7♦) e le Basra da 10 punti",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -390,7 +390,7 @@
       "summary": "Celebre gioco di prese a coppie con 54 carte e un tallone di 6: si può dichiarare Uptown (asso alto), Downtown (asso basso) o senza briscola.",
       "objective": "Vinci l'asta (da 4 a 7 prese oltre le prime sei), prendi il tallone di 6 carte, scegli Uptown, Downtown o senza briscola e arriva per primo a +7!",
       "turnFlow": "Jolly grande > jolly piccolo > seme di briscola; le dichiarazioni senza briscola valgono doppio.",
-      "scoringSummary": "Se mantieni la dichiarazione ne segni i punti (×2 senza briscola); se fallisci li perdi.",
+      "scoringSummary": "Se mantieni la dichiarazione segni 1 punto per ogni presa oltre le 6; se fallisci, la dichiarazione ti viene sottratta (tutto ×2 senza briscola).",
       "history": "Il Bid Whist è l'evoluzione del classico Whist inglese in un gioco americano a coppie vivace ed espressivo, con un pozzo di 6 carte, i jolly e dichiarazioni Uptown (asso alto) o Downtown (asso basso). È diventato un'istituzione culturale molto amata nei circoli afroamericani, nelle HBCU (le università storicamente nere) e nelle riunioni di famiglia in tutti gli Stati Uniti.",
       "funFact": "Nel corso del Novecento il Bid Whist è diventato un punto fermo dei circoli afroamericani, delle riunioni di famiglia e dei campus delle HBCU, le università storicamente nere.",
       "setupDetail": "Mazzo da 54 carte (con Jolly Grande e Jolly Piccolo) distribuito 12 carte a testa a 4 giocatori in 2 coppie, lasciando un Kitty (monte) di 6 carte al centro.",
@@ -614,7 +614,7 @@
       "scoringSummary": "Burraco pulito = +200, burraco sporco = +100, chiusura = +100, pozzetto non preso = -100.",
       "history": "Nato in Uruguay e in Brasile negli anni '40 come versione più snella della Canasta, che dà spazio alle scale oltre che ai gruppi, il Buraco attraversò l'Atlantico e negli anni '80 arrivò in Italia con il nome di Burraco. Qui è diventato uno dei giochi di carte con più tornei, con una propria federazione nazionale (FIBur).",
       "funFact": "La sua particolarità è il «Morto» (in Italia «Pozzetto»): due mazzetti coperti di riserva da 11 carte. Non puoi vincere la mano finché non hai svuotato la prima mano, preso un Morto, formato una Canastra da 7 carte e svuotato anche la seconda mano!",
-      "setupDetail": "Doppio mazzo da 108 carte (con 4 Jolly + 2 matte) distribuito 11 carte a testa a 2 o 4 giocatori PIÙ due pozzetti segreti di riserva da 11 carte ('Morto') sul tavolo!",
+      "setupDetail": "Doppio mazzo da 108 carte (con 4 Jolly + i 2 come matte) distribuito 11 carte a testa a 2 o 4 giocatori PIÙ due pozzetti segreti di riserva da 11 carte ('Morto') sul tavolo!",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
@@ -713,7 +713,7 @@
       "summary": "Splendido gioco a coppie di Trinidad e del New England con 4 mazzi (208 carte!), in cui OGNI giocatore ha una briscola PERSONALE e completa Calypso di 13 carte, da asso a re!",
       "objective": "In 4 mani da 52 carte, prese da un unico mazzo di 208, cattura tutte le carte (2–A) della TUA briscola personale per completare Calypso dal bonus sempre più alto!",
       "turnFlow": "A ogni posto spetta 1 dei 4 semi come briscola PERSONALE (se si scontrano più briscole vince la più alta e, se sono pari, quella giocata PER PRIMA; la propria briscola batte comunque le carte degli altri semi!).",
-      "scoringSummary": "1ª Calypso = +500, 2ª = +750, 3ª = +1.000, 4ª = +1.000, più +20 per ogni carta in più del tuo seme e +10 per ogni presa!",
+      "scoringSummary": "1ª Calypso = +500, 2ª = +750, 3ª = +1.000, 4ª = +1.000, più +20 per ogni carta di una Calypso incompleta e +10 per ogni altra carta vinta!",
       "history": "Il Calypso fu inventato a Trinidad nel 1954 da R. W. Willis e promosso a livello internazionale dal campione britannico di bridge Kenneth Konstam: un gioco spettacolare a coppie, 2 contro 2, con 4 mazzi (208 carte), in cui OGNI giocatore ha una briscola personale fissa!",
       "funFact": "Poiché si mescolano insieme quattro mazzi identici da 52 carte, le parità sono continue: se nella stessa presa cadono due carte uguali per valore e seme, vince quella giocata PER PRIMA!",
       "setupDetail": "Quattro mazzi da 52 carte mescolati insieme (208 carte!) per 4 giocatori in coppie 2v2. Distribuisci 13 carte a testa (4 smazzate a partita); OGNI giocatore ha il PROPRIO seme di atout personale fisso!",
@@ -831,8 +831,8 @@
       "displayName": "Cassino",
       "summary": "Variante tagliente del Casino con 52 carte in cui OGNI picche catturata vale +1 punto (13 punti di picche!), in una corsa a 61!",
       "objective": "Segna i punti già durante la mano (come nel Cribbage!) e supera per primo i 61, cercando le 13 picche oltre al Grande e al Piccolo Casino!",
-      "turnFlow": "Si prende e si costruisce come nel Casino normale, ma ogni picche catturata vale subito +1 (A♠ e 2♠ valgono 2 punti ciascuno!).",
-      "scoringSummary": "24 punti base a mano: 13 picche + Grande Casino (10♦=2) + Piccolo Casino (2♠=1 in più) + 4 assi + più carte (3) + scope!",
+      "turnFlow": "Si prende e si costruisce come nel Casino normale, ma ogni picche catturata vale subito +1 (A♠, J♠ e 2♠ valgono 2 punti ciascuno!).",
+      "scoringSummary": "24 punti base a mano: 13 picche + Grande Casino (10♦=2) + Piccolo Casino (2♠=1 in più) + J♠ (1 in più) + 4 assi + più carte (3) + scope!",
       "history": "Lo Spade Cassino trasforma il classico Casino da 11 punti in una corsa continua ai 61 su una tavoletta da Cribbage: OGNI carta di picche vale 1 punto (13 punti di picche!) e i punti si segnano subito, appena si prende la carta.",
       "funFact": "Poiché i punti si segnano durante il gioco, chi è a 59 può vincere l'intera partita a metà mano nell'istante in cui prende il Big Casino (10♦)!",
       "setupDetail": "Mazzo da 52 carte distribuito 4 carte a testa per mano per 2–4 giocatori, disponendo 4 carte iniziali scoperte sul tavolo.",
@@ -1665,7 +1665,7 @@
       "summary": "Il grande classico con dichiarazioni dell'Egitto e del mondo arabo, per 4 giocatori con 52 carte: la dichiarazione «Dash» (zero prese), il divieto di arrivare a 13 in totale e i premi per il rischio!",
       "objective": "Vinci l'asta per la briscola (4 o più prese, oppure Sans, cioè senza briscola), centra esattamente le prese dichiarate nel corso di 18 mani e supera tutti gli avversari!",
       "turnFlow": "Chi dichiara di più sceglie la briscola; gli altri dichiarano le prese esatte (il totale NON può essere 13, quindi ci saranno sempre prese di troppo o di meno!).",
-      "scoringSummary": "Se la centri, segni la tua dichiarazione; il dichiarante, chi ha dichiarato quanto lui e l'ultimo a dichiarare, se è a rischio, ricevono da 10 a 40 punti in più. Se sbagli paghi la differenza e una multa. Il Dash vale da 23 a 33, in più o in meno; le dichiarazioni da otto in su contano doppio.",
+      "scoringSummary": "Se la centri, segni la tua dichiarazione più 10; il dichiarante, chi ha dichiarato quanto lui e l'ultimo a dichiarare, se è a rischio, ricevono da 20 a 40 punti invece dei 10. Se sbagli paghi la differenza, e questi giocatori pagano anche una multa. Il Dash vale da 23 a 33, in più o in meno; le dichiarazioni da otto in su contano doppio.",
       "history": "L'Estimation è il gioco di prese per 4 per eccellenza delle università e dei caffè egiziani: unisce l'asta per la briscola a dichiarazioni esatte sul numero di prese, al divieto di arrivare a un totale di 13 e alle rischiosissime chiamate «Dash» (0 prese)!",
       "funFact": "La somma delle dichiarazioni dei quattro giocatori non può MAI essere 13: ogni mano è quindi per forza o una battaglia «Over» (troppe prese dichiarate) o una trappola «Under» (troppo poche)!",
       "setupDetail": "Mazzo da 52 carte distribuito 13 carte a testa a 4 giocatori singoli su 18 smazzate. I giocatori fanno offerte per l'Atout (minimo 4 prese, o Sans/Senza Atout), poi tutti prevedono il proprio numero esatto di prese!",
@@ -1808,7 +1808,7 @@
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Le donne sono sempre matte, e lo è anche il valore scoperto dopo l'ultima donna!",
+        "Le donne sono matte, e lo è anche il valore scoperto dopo l'ultima donna!",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -2420,7 +2420,7 @@
       "tutorialStepTitles": [
         "Mazzo e preparazione",
         "Dichiarazione e briscola",
-        "Rispondere e tagliare",
+        "Tutte le prese: la marcia",
         "Conteggio punti",
         "Consigli strategici"
       ]
@@ -2862,7 +2862,7 @@
       "tutorialStepTitles": [
         "Mazzo e preparazione",
         "Dichiarazione e briscola",
-        "Rispondere e tagliare",
+        "Incassa chi non ha preso nulla",
         "Conteggio punti",
         "Consigli strategici"
       ]
@@ -2879,7 +2879,7 @@
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
-        "Re da guerra (K♥ +5 / K♠ -5), richieste dei fanti e «Makao!»",
+        "Re da guerra (K♥ +5 al prossimo / K♠ +5 al precedente), richieste dei fanti e «Makao!»",
         "Punteggio e chiusura",
         "Consigli strategici"
       ]
@@ -3517,11 +3517,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Classico gioco di deduzione per 3–6 giocatori ispirato al metodo scientifico: il mazziere inventa una legge segreta per la sequenza di carte e gli Scienziati fanno esperimenti per svuotare la mano!",
       "objective": "Scopri la regola segreta del mazziere con prove ben pensate e svuota la mano per primo!",
-      "turnFlow": "Gioca una carta sulla linea principale: il mazziere la accetta (resta lì) o la rifiuta (va a lato e ne peschi 1 di penalità); quando hai capito la regola, dichiarati Profeta!",
+      "turnFlow": "Gioca una carta sulla linea principale: il mazziere la accetta (resta lì) o la rifiuta (va a lato e ne peschi 2 di penalità); quando hai capito la regola, dichiarati Profeta!",
       "scoringSummary": "Il primo Scienziato che svuota la mano ottiene punti bonus; il mazziere segna di più se la regola non è né troppo facile né impossibile!",
       "history": "Ispirato al celebre gioco di carte sul ragionamento induttivo creato da Robert Abbott nel 1956 (e presentato da Martin Gardner su Scientific American nel 1959 e nel 1977), Pattern Prophet trasforma un normale mazzo da 52 carte in un modello giocoso del metodo scientifico!",
       "funFact": "Ispirati a «Eleusis», il celebre gioco di logica induttiva creato da Robert Abbott nel 1956 (che Martin Gardner portò alla ribalta su Scientific American!), i giochi di carte con una regola segreta sono diventati un classico di culto tra scienziati e matematici.",
-      "setupDetail": "Mazzo da 52 carte per 3–6 giocatori. Un giocatore fa la 'Natura' (Mazziere) e scrive in segreto una regola di sequenza (es. 'Alterna Rosso e Nero' oppure 'Stesso Seme O Valore Maggiore'), distribuendo 12 carte a ogni Scienziato e 1 carta iniziale sulla Linea Principale.",
+      "setupDetail": "Due mazzi da 52 carte per 3–6 giocatori. Un giocatore fa la 'Natura' (Mazziere) e scrive in segreto una regola di sequenza (es. 'Alterna Rosso e Nero' oppure 'Stesso Seme O Valore Maggiore'), distribuendo 14 carte a ogni Scienziato e 1 carta iniziale sulla Linea Principale.",
       "tutorialStepTitles": [
         "Mazzo e distribuzione",
         "Svolgimento del turno",
@@ -3993,7 +3993,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Agile classico di puntate con le fiche per 2–12 giocatori: scommetti che la 3ª carta cadrà strettamente tra i due pali scoperti!",
       "objective": "Valuta bene l'intervallo e raddoppia quando la 3ª carta cade tra i tuoi due pali!",
-      "turnFlow": "Si scoprono due carte, i pali; puoi rilanciare fino a 2× sugli intervalli stretti (5:1 con 1 carta in mezzo, 4:1 con 2, 2:1 con 3).",
+      "turnFlow": "Si scoprono due carte, i pali; puoi raddoppiare la puntata prima della terza carta (5:1 con 1 carta in mezzo, 4:1 con 2, 2:1 con 3, 1:1 oltre).",
       "scoringSummary": "Con pali consecutivi si riprende la puntata; con pali uguali il tris paga 11:1; se la carta cade fuori perdi la puntata.",
       "history": "Noto anche come Acey-Deucey, In-Between o Yablon, il Red Dog divenne un popolarissimo gioco di gruppo dal ritmo serrato sulle navi della Marina degli Stati Uniti durante la Seconda guerra mondiale, e in seguito entrò nei casinò con tabelle di pagamento fisse in base alla distanza tra le carte.",
       "funFact": "Quando tra le due carte scoperte manca un solo valore (come tra un 7 e un 9), l'8 esatto nel mezzo paga 5 a 1, mentre una terza carta uguale a una coppia paga 11 a 1!",
@@ -4103,7 +4103,7 @@
       "tutorialStepTitles": [
         "Mazzo e preparazione",
         "Dichiarazione e briscola",
-        "Rispondere e tagliare",
+        "Prendere tutto",
         "Conteggio punti",
         "Consigli strategici"
       ]
@@ -4332,7 +4332,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Vivace variante italiana della Scopa con 40 carte («Asso piglia tutto»), in cui un asso giocato raccoglie tutto il tavolo!",
-      "objective": "Arriva per primo a 11 punti con carte, denari, settebello (7♦), primiera e scope, usando gli assi per ripulire il tavolo!",
+      "objective": "Arriva per primo a 11 punti con carte, denari, settebello (7 di denari), primiera e scope, usando gli assi per ripulire il tavolo!",
       "turnFlow": "Prendi una carta dello stesso valore o una somma esatta; un asso raccoglie TUTTE le carte sul tavolo (senza valere come scopa, a meno che sul tavolo non ci fosse solo un altro asso).",
       "scoringSummary": "1 punto ciascuno per più carte, più denari, 7 di denari e primiera, più +1 per ogni scopa fatta senza asso.",
       "history": "La Scopa d'Assi, detta affettuosamente «Asso piglia tutto», è la variante italiana più esuberante della classica Scopa settecentesca: ogni asso ha il potere di spazzare l'intero tavolo in un colpo solo.",
@@ -4555,7 +4555,7 @@
       "summary": "Epico gioco di prese cinese a livelli, 2 contro 2 con doppio mazzo da 108 carte: coppie, Trattori di coppie consecutive e un valore di briscola che cambia.",
       "objective": "Porta il valore di briscola della tua squadra dal 2 fino all'asso catturando 5, 10 e re.",
       "turnFlow": "Esci con carte singole, coppie o Trattori (coppie consecutive); i jolly e le carte del livello corrente sono sempre briscole.",
-      "scoringSummary": "5=5 punti, 10/K=10 punti (200 in totale); se gli attaccanti ne fanno almeno 80 prendono il mazzo e salgono di livello.",
+      "scoringSummary": "5=5 punti, 10/K=10 punti (200 in totale); se gli attaccanti ne fanno almeno 80 prendono il mazzo, e da 120 in su salgono anche di livello.",
       "history": "Sheng Ji («salire di livello», noto anche come Tractor / Tuolaji o 80 punti / Bashi Fen) divenne popolarissimo in tutta la Cina nella seconda metà del Novecento, ampliando il Baifen, giocato con un solo mazzo, in un gioco a coppie con due mazzi (108 carte) e uscite di più carte dette «Trattori».",
       "funFact": "Sheng Ji, che significa letteralmente «salire di livello» (o «trattore», Tuolaji, nella Cina settentrionale), divenne popolarissimo tra gli studenti universitari e le famiglie cinesi alla fine del Novecento.",
       "setupDetail": "Mescola DUE mazzi da 54 carte insieme (108 carte) per 4 giocatori in 2 coppie. Distribuisci 25 carte a testa più un Kitty da 8 carte ('Di Pai').",

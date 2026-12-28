@@ -278,7 +278,7 @@
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Las que barren todo (Jotas y 7♦) y Basras de +10/+20",
+        "Las que barren todo (Jotas y 7♦) y Basras de 10 puntos",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -390,7 +390,7 @@
       "summary": "Emblemático juego de bazas por parejas con 54 cartas, un Kitty de 6 y pujas Uptown (As alto), Downtown (As bajo) y Sin triunfo.",
       "objective": "Gana la subasta (de 4 a 7 bazas), llévate el Kitty de 6 cartas, elige Uptown, Downtown o Sin triunfo y llega antes que nadie a +7.",
       "turnFlow": "Joker grande > Joker pequeño > palo de triunfo; las pujas Sin triunfo puntúan el doble.",
-      "scoringSummary": "Si cumples la puja, sumas su valor (×2 en Sin triunfo); si no, se te resta.",
+      "scoringSummary": "Si cumples la puja, sumas 1 punto por cada baza por encima de 6; si no, se te resta la puja (todo ×2 en Sin triunfo).",
       "history": "Bid Whist nació del Whist inglés clásico y se transformó en un juego estadounidense por parejas, vivo y expresivo, con un Kitty de 6 cartas, Jokers y pujas Uptown (As alto) o Downtown (As bajo). Se convirtió en una querida institución cultural en los clubes sociales afroamericanos, las universidades históricamente negras (HBCU) y las reuniones familiares de todo Estados Unidos.",
       "funFact": "A lo largo del siglo XX, Bid Whist se convirtió en un pilar muy querido de los clubes sociales afroamericanos, las reuniones familiares y los campus de las universidades históricamente negras (HBCU).",
       "setupDetail": "Baraja de 54 cartas (con Comodín Mayor y Menor), 12 cartas repartidas a cada uno de 4 jugadores en 2 parejas, dejando un pozo (Kitty) de 6 cartas en el centro.",
@@ -614,7 +614,7 @@
       "scoringSummary": "Canastra limpia = +200, Canastra sucia = +100, cerrar = +100, Morto sin usar = -100.",
       "history": "Nacido en Uruguay y Brasil en los años 40 como un pariente simplificado de la Canasta que da importancia a las escaleras del mismo palo además de a los grupos, el Buraco cruzó el Atlántico hasta Italia en los años 80 (con el nombre de Burraco), donde se convirtió en uno de los mayores juegos de cartas de torneo del país, con federación nacional propia (FIBur).",
       "funFact": "Su rasgo distintivo es el «Morto» (o «Pozzetto» en Italia): dos montones de reserva de 11 cartas boca abajo. No puedes cerrar la mano hasta vaciar tus primeras cartas, recoger un Morto, formar una Canastra de 7 cartas y vaciar también esa segunda mano.",
-      "setupDetail": "Baraja doble de 108 cartas (con 4 comodines + 2 comodines), 11 cartas repartidas a cada uno de 2 o 4 jugadores MÁS dos pozos de reserva secretos «Morto» de 11 cartas sobre la mesa.",
+      "setupDetail": "Baraja doble de 108 cartas (con 4 Jokers + los 2 como comodines), 11 cartas repartidas a cada uno de 2 o 4 jugadores MÁS dos pozos de reserva secretos «Morto» de 11 cartas sobre la mesa.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
@@ -713,7 +713,7 @@
       "summary": "Deslumbrante juego de Trinidad y Nueva Inglaterra, 2 contra 2 con 4 barajas (¡208 cartas!), en el que CADA jugador tiene su PROPIO palo de triunfo y forma Calypsos completos de 13 cartas, del As al Rey.",
       "objective": "A lo largo de 4 manos de 52 cartas, sacadas de un mazo gigante de 208, captura todas las cartas (2–A) de TU palo de triunfo para lograr premios de Calypso cada vez mayores.",
       "turnFlow": "Cada jugador tiene como triunfo PERSONAL 1 de los 4 palos (si chocan varios triunfos gana el más alto, y entre iguales el PRIMERO en jugarse; el triunfo de cada uno gana a las cartas de otros palos).",
-      "scoringSummary": "1.er Calypso = +500, 2.º = +750, 3.º = +1000, 4.º = +1000, más +20 por cada carta extra de tu palo y +10 por cada baza ganada.",
+      "scoringSummary": "1.er Calypso = +500, 2.º = +750, 3.º = +1000, 4.º = +1000, más +20 por cada carta de un Calypso sin terminar y +10 por cada otra carta que ganes.",
       "history": "Calypso fue inventado en Trinidad en 1954 por R. W. Willis y difundido internacionalmente por la estrella británica del bridge Kenneth Konstam. Es un deslumbrante juego por parejas (2 contra 2) con 4 barajas (208 cartas) en el que CADA jugador tiene su propio palo de triunfo permanente.",
       "funFact": "Como se mezclan cuatro barajas idénticas de 52 cartas, los empates son constantes: cuando en una baza coinciden dos cartas del mismo valor y palo, gana la PRIMERA que se jugó.",
       "setupDetail": "Cuatro barajas de 52 cartas mezcladas juntas (¡208 cartas!) para 4 jugadores en parejas 2 contra 2. Reparte 13 cartas a cada uno (4 manos por partida); ¡CADA jugador tiene su PROPIO palo de triunfo personal permanente!",
@@ -831,8 +831,8 @@
       "displayName": "Casino (construcción)",
       "summary": "Afilada variante del Casino con 52 cartas en la que CADA Pica capturada suma +1 punto (¡13 puntos solo en Picas!), en una carrera hasta los 61.",
       "objective": "Suma puntos en directo durante la mano (como en el Cribbage) y llega antes que nadie a 61 cazando las 13 Picas y los dos Casinos, el Grande y el Pequeño.",
-      "turnFlow": "Se captura y se construye como en el Casino normal, pero cada Pica capturada suma +1 al momento (el A♠ y el 2♠ valen 2 puntos cada uno).",
-      "scoringSummary": "24 puntos básicos por mano: 13 Picas + Gran Casino (10♦ = 2) + Pequeño Casino (2♠ = 1 extra) + 4 Ases + más cartas (3) + ¡barridas!",
+      "turnFlow": "Se captura y se construye como en el Casino normal, pero cada Pica capturada suma +1 al momento (A♠, J♠ y 2♠ valen 2 puntos cada uno).",
+      "scoringSummary": "24 puntos básicos por mano: 13 Picas + Gran Casino (10♦ = 2) + Pequeño Casino (2♠ = 1 extra) + J♠ (1 extra) + 4 Ases + más cartas (3) + ¡barridas!",
       "history": "Spade Cassino convierte el Casino clásico de 11 puntos en una carrera continua a 61 puntos sobre un tablero de cribbage: CADA Pica vale 1 punto (¡13 puntos en Picas!) y los puntos se anotan en el momento en que se captura cada carta.",
       "funFact": "Como los puntos se marcan sobre la marcha, un jugador con 59 puntos puede ganar toda la partida en mitad de una mano en cuanto capture el Big Casino (10♦).",
       "setupDetail": "Baraja de 52 cartas, 4 cartas repartidas por ronda a cada uno de 2–4 jugadores, colocando 4 cartas iniciales boca arriba en la mesa.",
@@ -1444,7 +1444,7 @@
       "summary": "Emblemático duelo ucraniano de bazas y combinaciones, llamado Deberts en Járkov y Kiev y Klabor en Odesa, con 32 cartas, la Jota (Jass) y el 9 (Menel) como triunfos mayores, escaleras Terz y Poltina, Bela, Posled (+10) y castigos implacables: el «Mordisco» y los 3 Bolts.",
       "objective": "Llega a 301, 501 o 1001 puntos antes que el resto de la mesa, evitando el temido «Mordisco» de Járkov (¡perder la mano entera!) y la penalización de los 3 Bolts (-100).",
       "turnFlow": "Se reparten 6 cartas y se voltea una que propone triunfo (2 rondas para elegirlo; después se reparte hasta 9 con 2 jugadores o hasta 8 con 4). Es obligatorio asistir, fallar y superar el triunfo jugado. Declara Terz (escalera de 3, +20), Poltina o Bertz (escalera de 4, +50) y Bela (K+Q de triunfo, +20).",
-      "scoringSummary": "162 puntos en cartas (en triunfo, J = 20 y 9 = 14; A = 11, 10 = 10, K = 4, Q = 3, J = 2) + 10 por la última baza («Posled»). Si quien eligió el triunfo no supera los puntos del defensor, sufre un «Mordisco» (¡el defensor suma TODOS los puntos!); no ganar ninguna baza marca un «Bolt» (3 Bolts = -100).",
+      "scoringSummary": "162 puntos en cartas (en triunfo, J = 20 y 9 = 14; A = 11, 10 = 10, K = 4, Q = 3, J = 2), incluidos los 10 de la última baza («Posled»). Si quien eligió el triunfo no supera los puntos del defensor, sufre un «Mordisco» (¡el defensor suma TODOS los puntos!); no ganar ninguna baza marca un «Bolt» (3 Bolts = -100).",
       "history": "Deberts (Деберць) en Járkov y Kiev, y Klabor (Клабор) en Odesa y los puertos ucranianos del mar Negro, es la viva evolución urbana ucraniana de la familia Klaberjass/Kalabrias. Desde hace más de un siglo es un habitual de las residencias universitarias de Járkov, los patios de Odesa y los torneos de los clubes ucranianos.",
       "funFact": "Járkov está considerada la capital oficiosa del Deberts ucraniano, con su propia etiqueta de torneo y unos símbolos geométricos especiales para anotar los puntos con tiza o lápiz, llamados «tornillos» y «mordiscos».",
       "setupDetail": "Baraja de 32 cartas (7–A) para 2, 3 o 4 jugadores (parejas 2 contra 2): reparte 6 cartas a cada uno + 1 carta candidata a triunfo boca arriba. Tras 2 rondas de subasta («Jugar» o «Pasar»), completa las manos a 9 (2 J) u 8 cartas (4 J), ¡con declaraciones de Terz de 3 cartas (+20) y Poltina/Bertz de 4 cartas (+50)!",
@@ -1665,7 +1665,7 @@
       "summary": "El gran clásico de subasta de Egipto y el mundo árabe, para 4 jugadores y 52 cartas: con el canto «Dash» (cero bazas), pujas que no pueden sumar 13 y premios por riesgo.",
       "objective": "Gana la subasta del triunfo (4 bazas o más, con palo o Sin triunfo), cumple tu puja exacta a lo largo de 18 manos y supera a todos tus rivales.",
       "turnFlow": "Quien más puja elige el triunfo; los demás anuncian cuántas bazas exactas harán (el total de pujas NO puede ser 13, así que siempre sobrarán o faltarán bazas).",
-      "scoringSummary": "Si aciertas, sumas tu puja, y el declarante, quien lo iguale y el último en pujar si está en riesgo reciben de 10 a 40 más. Si fallas, pierdes la diferencia y una multa. El Dash vale de 23 a 33, a favor o en contra, y las pujas de ocho o más cuentan doble.",
+      "scoringSummary": "Si aciertas, sumas tu puja más 10; el declarante, quien lo iguale y el último en pujar si está en riesgo reciben de 20 a 40 en lugar de esos 10. Si fallas, pierdes la diferencia, y esos jugadores pagan además una multa. El Dash vale de 23 a 33, a favor o en contra, y las pujas de ocho o más cuentan doble.",
       "history": "Estimation es el juego de bazas para 4 por excelencia de las universidades y los cafés de Egipto. Combina una subasta de triunfo con el pronóstico exacto de bazas, la regla de que las pujas no pueden sumar 13 y los arriesgados cantes de «Dash» (0 bazas).",
       "funFact": "La suma de las pujas de los cuatro jugadores NUNCA puede ser 13, así que en cada mano siempre hay pelea: o se han pujado bazas de más («Over») o se han pujado bazas de menos («Under»).",
       "setupDetail": "Baraja de 52 cartas, 13 cartas repartidas a cada uno de 4 jugadores individuales durante 18 manos. Se subasta por el triunfo (mínimo 4 bazas, o Sans/Sin Triunfo) y luego todos predicen su número exacto de bazas.",
@@ -1808,7 +1808,7 @@
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Las Damas siempre son comodín, y también el valor que siga a la última Dama descubierta",
+        "Las Damas son comodín, y también el valor que siga a la última Dama descubierta",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -2420,7 +2420,7 @@
       "tutorialStepTitles": [
         "Baraja y preparación",
         "Puja y triunfo",
-        "Seguir palo y cortar",
+        "Todas las bazas: la marcha",
         "Puntuación de la mano",
         "Estrategia clave"
       ]
@@ -2862,7 +2862,7 @@
       "tutorialStepTitles": [
         "Baraja y preparación",
         "Puja y triunfo",
-        "Seguir palo y cortar",
+        "Cobran los que no se llevaron nada",
         "Puntuación de la mano",
         "Estrategia clave"
       ]
@@ -2879,7 +2879,7 @@
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
-        "Reyes de guerra (K♥ +5 / K♠ -5), exigencias de la Jota y «¡Makao!»",
+        "Reyes de guerra (K♥ +5 al siguiente / K♠ +5 al anterior), exigencias de la Jota y «¡Makao!»",
         "Puntuación y cierre",
         "Consejos tácticos"
       ]
@@ -3517,11 +3517,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Clásico juego de deducción para 3–6 jugadores basado en el método científico: el repartidor inventa una ley secreta sobre la secuencia y los Científicos ponen a prueba sus hipótesis para vaciar la mano.",
       "objective": "Deduce la regla secreta del repartidor con jugadas de prueba ingeniosas y vacía tu mano antes que nadie.",
-      "turnFlow": "Juega una carta en la línea principal: el repartidor la marca como Aceptada (se queda) o Rechazada (va a un lateral y robas 1 carta de penalización); declárate Profeta cuando descubras la regla.",
+      "turnFlow": "Juega una carta en la línea principal: el repartidor la marca como Aceptada (se queda) o Rechazada (va a un lateral y robas 2 cartas de penalización); declárate Profeta cuando descubras la regla.",
       "scoringSummary": "El primer Científico que vacía su mano suma puntos extra; al repartidor le conviene que la regla no sea ni demasiado fácil ni imposible.",
       "history": "Inspirado en el célebre juego de cartas de razonamiento inductivo que Robert Abbott creó en 1956 (y que Martin Gardner presentó en Scientific American en 1959 y 1977), Pattern Prophet convierte una baraja normal de 52 cartas en un divertido modelo del método científico.",
       "funFact": "Inspirados en «Eleusis», el célebre juego de lógica inductiva que Robert Abbott creó en 1956 (y que Martin Gardner dio a conocer en Scientific American), los juegos de cartas con reglas secretas se convirtieron en un clásico de culto entre científicos y matemáticos.",
-      "setupDetail": "Baraja de 52 cartas para 3–6 jugadores. Un jugador actúa como «Naturaleza» (repartidor) y anota en secreto una regla de secuencia (p. ej., «Alternar Rojo y Negro» o «Mismo palo O valor mayor»), repartiendo 12 cartas a cada Científico y 1 carta inicial en la línea principal.",
+      "setupDetail": "Dos barajas de 52 cartas para 3–6 jugadores. Un jugador actúa como «Naturaleza» (repartidor) y anota en secreto una regla de secuencia (p. ej., «Alternar Rojo y Negro» o «Mismo palo O valor mayor»), repartiendo 14 cartas a cada Científico y 1 carta inicial en la línea principal.",
       "tutorialStepTitles": [
         "Baraja y reparto",
         "Estructura del turno",
@@ -3993,7 +3993,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Ágil clásico de apuestas con fichas para 2–12 jugadores: ¿caerá la 3.ª carta estrictamente entre las dos cartas descubiertas, los postes?",
       "objective": "Calcula bien la separación y dobla cuando creas que la 3.ª carta caerá entre tus dos postes.",
-      "turnFlow": "Se destapan dos postes; puedes subir hasta 2×. Las separaciones estrechas pagan más (5:1 con 1 valor de separación, 4:1 con 2, 2:1 con 3).",
+      "turnFlow": "Se destapan dos postes; puedes doblar tu apuesta antes de que caiga la 3.ª carta (5:1 con 1 valor de separación, 4:1 con 2, 2:1 con 3, 1:1 con más).",
       "scoringSummary": "Con postes consecutivos se devuelve la apuesta; con postes iguales, un trío paga 11:1; si la carta cae fuera, pierdes la apuesta.",
       "history": "También conocido como Acey-Deucey, In-Between o Yablon, Red Dog se convirtió en un popularísimo juego rápido de grupo a bordo de los barcos de la Marina de Estados Unidos durante la Segunda Guerra Mundial, y más tarde entró en los casinos con tablas de pagos fijas según la distancia entre las cartas.",
       "funFact": "Cuando entre las dos cartas descubiertas hay solo 1 valor de distancia (como un 7 y un 9), acertar justo el 8 que cabe entre ellas paga 5 a 1; y si salen dos iguales y la tercera también lo es, ¡se paga 11 a 1!",
@@ -4103,7 +4103,7 @@
       "tutorialStepTitles": [
         "Baraja y preparación",
         "Puja y triunfo",
-        "Seguir palo y cortar",
+        "Llevárselo todo",
         "Puntuación de la mano",
         "Estrategia clave"
       ]
@@ -4281,7 +4281,7 @@
     "schnapsen": {
       "displayName": "Schnapsen / 66",
       "summary": "Afilado duelo de bazas con puntos de Austria y Europa Central para 2 jugadores con 20/24 cartas, Matrimonios de K+Q y la opción de cerrar el mazo.",
-      "objective": "Sé el primero en llegar a 66 puntos entre cartas y Matrimonios para ganar 1–3 puntos de partida (gana el primero que llegue a 7).",
+      "objective": "Sé el primero en llegar a 66 puntos entre cartas y Matrimonios para ganar 1–3 puntos de partida (el primero que llegue a 7 gana el Bummerl).",
       "turnFlow": "Mientras el mazo está abierto se juega cualquier carta; cuando se agota o se cierra, es obligatorio asistir al palo y superar la baza.",
       "scoringSummary": "A = 11, 10 = 10, K = 4, Q = 3, J = 2; Matrimonio de triunfo = 40, Matrimonio normal = 20.",
       "history": "El Schnapsen (20 cartas) y su primo hermano alemán, el Sixty-Six o Sechsundsechzig (24 cartas), pertenecen a la histórica familia de los Matrimonios, juegos de As-Diez con bazas y combinaciones que prosperan en los cafés y tabernas de Austria desde el siglo XIX.",
@@ -4332,7 +4332,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Animada variante italiana de la Scopa con baraja latina de 40 cartas («Asso Piglia Tutto», el As se lo lleva todo), en la que cualquier As barre la mesa entera.",
-      "objective": "Llega antes que nadie a 11 puntos con Cartas, Oros, Settebello (7♦), Primera y Scopas, usando los Ases para barrer la mesa.",
+      "objective": "Llega antes que nadie a 11 puntos con Cartas, Oros, Settebello (7 de Oros), Primera y Scopas, usando los Ases para barrer la mesa.",
       "turnFlow": "Captura cartas del mismo valor o sumas exactas; un As barre TODAS las cartas de la mesa (sin contar como Scopa, salvo que solo hubiera otro As).",
       "scoringSummary": "1 punto por cada uno: más cartas, más Oros, el 7 de Oros y la Primera, y +1 por cada Scopa que no sea con un As.",
       "history": "La Scopa d'Assi, apodada con cariño «Asso Piglia Tutto» («el As se lo lleva todo»), es la variante más exuberante de la Scopa clásica italiana del siglo XVIII: cada As tiene el espectacular poder de barrer la mesa entera de un golpe.",
@@ -4555,7 +4555,7 @@
       "summary": "Épico juego chino de bazas para subir de nivel, 2 contra 2 con dos barajas y 108 cartas: parejas, Tractores de parejas consecutivas y valores de triunfo que van cambiando.",
       "objective": "Sube el nivel de triunfo de tu equipo del 2 hasta el As capturando 5, 10 y Reyes.",
       "turnFlow": "Sal con cartas sueltas, parejas o Tractores (parejas consecutivas); los Jokers y las cartas del nivel actual son siempre triunfo.",
-      "scoringSummary": "5 = 5 puntos, 10/K = 10 puntos (200 en total); si los atacantes suman 80 o más, pasan a llevar el reparto y suben de nivel.",
+      "scoringSummary": "5 = 5 puntos, 10/K = 10 puntos (200 en total); si los atacantes suman 80 o más, pasan a llevar el reparto, y a partir de 120 también suben de nivel.",
       "history": "Sheng Ji («subir de nivel», también conocido como Tractor / Tuolaji u 80 Puntos / Bashi Fen) alcanzó una enorme popularidad en toda China en la segunda mitad del siglo XX. Amplió el Baifen, de una sola baraja, a un juego por parejas con dos barajas y 108 cartas y salidas de varias cartas llamadas «Tractor».",
       "funFact": "Sheng Ji, que significa literalmente «subir de nivel» (y se llama «Tractor» o Tuolaji en el norte de China), se hizo popularísimo entre los universitarios y las familias chinas a finales del siglo XX.",
       "setupDetail": "Mezcla DOS barajas de 54 cartas juntas (108 cartas) para 4 jugadores en 2 parejas. Reparte 25 cartas a cada uno más un pozo de 8 cartas («Di Pai»).",

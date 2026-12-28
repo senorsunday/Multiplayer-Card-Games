@@ -63,7 +63,7 @@
       "scoringExample": "Te llevas 28 de las 52 cartas, dos Ases y una Basra: 30 + 2 + 10 = 42 puntos.",
       "strategyTip": "Con la mesa vacía, suelta una figura (Q/K) o un valor del que tengas otra carta en la mano: ¡no le regales a tu rival una Basra fácil por suma!",
       "commonMistakes": [
-        "Olvidar que el 7 de Diamantes funciona igual que una Jota.",
+        "Olvidar que el 7 de Diamantes barre la mesa igual que una Jota y que, además, puede valer una Basra, cosa que una Jota no puede.",
         "Gastar una Jota en una mesa con 1 sola carta cuando podrías guardarla para llevarte un montón de 6."
       ]
     },
@@ -204,7 +204,7 @@
       "signatureRuleDetail": "Cada carta que pones en el centro = +1 punto; cada carta que quede en tu montón Blitz de 10 cuando alguien termine = -2 puntos.",
       "signatureExample": "Sueltas Esmeralda 1 → 2 → 3 en dos segundos directamente desde tu montón Blitz y gritas: ¡BLITZ!",
       "scoringExample": "¡Gana el primero que acumule 75 puntos en rondas rápidas!",
-      "strategyTip": "Repón siempre primero tus 3 puestos con cartas del montón Blitz, para que este baje hacia cero.",
+      "strategyTip": "Juega primero tus 3 cartas de los puestos: cada puesto vacío se repone con una carta del montón Blitz, y así este baja hacia cero.",
       "commonMistakes": [
         "Apilar números iguales en lugar de subir 1→10 del MISMO color.",
         "¡Olvidar pulsar BLITZ en cuanto se vacíe tu montón de 10 cartas!"
@@ -279,7 +279,7 @@
     "royal-courier": {
       "turnExample": "Roba 1 carta (ahora tienes 2), juega 1 boca arriba para activar su efecto (p. ej., ¡el Explorador, 1, adivina la carta de un rival!) y quédate con la otra.",
       "signatureRuleDetail": "1-Explorador (5×): adivina una carta que no sea 1 para eliminar a un rival; 2-Vidente: mira una mano; 3-Duelista: compara manos; 4-Escudo: protección durante 1 turno; 5-Enviado: obliga a descartar; 6-Regente: cambia las manos; 7-Canciller: hay que jugarlo si tienes 5/6; 8-Corona: la carta más alta, ¡quedas eliminado si la descartas!",
-      "signatureExample": "Tienes el Canciller (7) y el Regente (6): DEBES jugar el Canciller, ¡y los rivales atentos sabrán que tienes un 5, un 6 o un 8!",
+      "signatureExample": "Tienes el Canciller (7) y el Regente (6): DEBES jugar el Canciller, ¡y los rivales atentos sabrán que tienes un 5 o un 6!",
       "scoringExample": "El último jugador activo, o quien tenga la carta más alta al agotarse el mazo, gana 1 Sello. ¡Vence el primero que reúna 4 Sellos (5 con tres jugadores, 7 con dos)!",
       "strategyTip": "Lleva bien la cuenta de las 16 cartas: cuando quedan 3, muchas veces puedes deducir la carta exacta que oculta tu rival.",
       "commonMistakes": [
@@ -488,7 +488,7 @@
     "russian-bank-crapette": {
       "turnExample": "Lleva Ases a las bases centrales, forma filas descendentes de colores alternos y carga cartas de ±1 del mismo palo directamente en el descarte o la Reserva de tu RIVAL.",
       "signatureRuleDetail": "Lo especial de este juego es que puedes cargar tus cartas SOBRE la Reserva o el descarte visibles de tu rival (±1, mismo palo) para frenar su avance. Pero si te saltas una jugada obligatoria a las bases, tu rival grita «¡CRAPETTE!» y termina tu turno.",
-      "signatureExample": "La Reserva de tu rival muestra 8♥; tú sueltas encima 9♥ y 7♥ directamente de tu mano: ¡le bloqueas el 8♥ y te libras de 2 cartas!",
+      "signatureExample": "La Reserva de tu rival muestra 8♥; tú le cargas encima 9♥ y luego 10♥, de tu Reserva y del tablero: ¡le bloqueas el 8♥ y te libras de 2 cartas!",
       "scoringExample": "Gana el primero que vacíe su Reserva, su mazo y su descarte (30 de premio + 2 por cada carta de la Reserva rival + 1 por cada una de su mazo o descarte).",
       "strategyTip": "Repasa siempre las 8 bases centrales ANTES de tocar tus filas; si no, tu rival te frenará con un «¡Crapette!».",
       "commonMistakes": [
@@ -563,9 +563,9 @@
       ]
     },
     "scopa-d-assi": {
-      "turnExample": "En la mesa hay 7♦, 5♦, 3♣ y 9♠. Suelta cualquier As, «¡Asso Piglia Tutto!», y te llevas LAS CUATRO cartas de una sola vez.",
+      "turnExample": "En la mesa están el 7 y el 5 de Oros, el 3 de Copas y el Caballo de Espadas. Suelta cualquier As, «¡Asso Piglia Tutto!», y te llevas LAS CUATRO cartas de una sola vez.",
       "signatureRuleDetail": "Del 2 al Rey se captura como en la Scopa normal, por valor o por suma, pero cualquier As se lleva automáticamente todas las cartas de la mesa (y cuenta como Scopa SOLO si en la mesa había únicamente otro As).",
-      "signatureExample": "Con un As barres 7♦ + 6♦ + 4♣: de un golpe te aseguras el Settebello (+1) y te acercas mucho a la mayoría de Oros (+1) y de cartas (+1).",
+      "signatureExample": "Con un As barres el 7 y el 6 de Oros y el 4 de Copas: de un golpe te aseguras el Settebello (+1) y te acercas mucho a la mayoría de Oros (+1) y de cartas (+1).",
       "scoringExample": "En cada mano, 1 punto por más cartas, más Oros, el 7 de Oros (Settebello) y la Primera, y +1 por cada Scopa que no sea con un As. ¡Gana el primero que llegue a 11!",
       "strategyTip": "No gastes un As en una mesa con 1 carta: espera a que haya 3–4 (sobre todo Oros y Sietes), o guarda un As para el final y llévate la última barrida.",
       "commonMistakes": [
@@ -674,9 +674,9 @@
     },
     "cassino-build": {
       "turnExample": "Capturas 10♦ (Gran Casino = +2), A♠ (+2: ¡As y Pica!) y 5♠ (¡+1 por Pica!) en un turno: sumas +5 puntos al momento camino de los 61.",
-      "signatureRuleDetail": "A diferencia del Casino normal de 11 puntos, CADA Pica capturada suma +1 punto al instante. Por eso A♠ y 2♠ (Pequeño Casino) valen 2 puntos cada uno, y puedes ganar la partida en plena mano en cuanto llegues a 61.",
+      "signatureRuleDetail": "A diferencia del Casino normal de 11 puntos, CADA Pica capturada suma +1 punto al instante. A♠, J♠ y 2♠ (Pequeño Casino) valen incluso 2 puntos cada uno, y puedes ganar la partida en plena mano en cuanto llegues a 61.",
       "signatureExample": "Con 58 puntos, capturas 2♠ (+2) y 8♠ (+1) → ¡61 puntos! Ganas la partida en el acto, sin terminar siquiera la mano.",
-      "scoringExample": "24 puntos base por mano: 13 Picas + 4 Ases + Gran Casino (2) + Pequeño Casino (1 extra) + más cartas (3) + barridas (+1 cada una).",
+      "scoringExample": "24 puntos base por mano: 13 Picas + 4 Ases + Gran Casino (2) + Pequeño Casino (1 extra) + Jota de Picas (1 extra) + más cartas (3) + barridas (+1 cada una).",
       "strategyTip": "No dejes nunca una Pica en la mesa si puedes dejar una carta de otro palo: ¡regalar una Pica es regalar un punto seguro!",
       "commonMistakes": [
         "Dejar en la mesa Picas bajas (como 3♠ o 4♠) creyendo que no valen nada: ¡CADA Pica vale un punto entero!",
@@ -719,7 +719,7 @@
     "beggar-my-neighbor": {
       "turnExample": "¡Volteas Q♠! Tu rival debe pagar 2 cartas de tributo: voltea 6♣ y luego K♦. ¡ALTO! Su Rey te devuelve el golpe: ahora TÚ debes pagar 3 cartas.",
       "signatureRuleDetail": "Se voltean rápido las cartas superiores sobre el montón central. Cada carta de tributo exige un pago al siguiente jugador (J = 1, Q = 2, K = 3, A = 4). Si solo voltea cartas numéricas, te llevas todo el montón; si le sale CUALQUIER carta de tributo, el pago se invierte al instante.",
-      "signatureExample": "Tu rival voltea A♥ (¡tributo de 4!). Tú volteas 9♠, 4♦, 2♣ y, en la última oportunidad, J♣: ¡le das la vuelta a la situación y ganas todo el montón de 14 cartas!",
+      "signatureExample": "Tu rival voltea A♥ (¡tributo de 4!). Tú volteas 9♠, 4♦, 2♣ y, en la última oportunidad, J♣: ¡le das la vuelta a la situación! Ahora tu rival debe 1 carta y, si es una carta numérica, ¡todo el montón es tuyo!",
       "scoringExample": "Las cartas ganadas van debajo de tu pila; ¡gana quien se quede con las 52!",
       "strategyTip": "En el modo de mesa dividida para 2, mantén un ritmo constante y cuenta cuántos Ases y Reyes hay en el montón actual: ganar una guerra de tributos de 20 cartas decide todo el duelo.",
       "commonMistakes": [
@@ -739,8 +739,8 @@
       ]
     },
     "pattern-prophet": {
-      "turnExample": "La línea principal muestra 4♥ → 7♠ → 9♦. Pruebas 3♣: la Naturaleza la marca ACEPTADA (¡se queda en la línea principal!). El siguiente jugador prueba 8♦: RECHAZADA (va al lateral y roba 1 carta de penalización).",
-      "signatureRuleDetail": "Cada carta aceptada reduce tu mano; cada carta rechazada queda a la vista en el lateral como pista y te hace robar +1 carta. ¡Descubre la regla secreta, declárate Profeta y guía el resto de la ronda!",
+      "turnExample": "La línea principal muestra 4♥ → 7♠ → 9♦. Pruebas 8♦: la Naturaleza la marca RECHAZADA (va al lateral y robas 2 cartas de penalización). El siguiente jugador prueba 3♣: ACEPTADA (¡se queda en la línea principal!).",
+      "signatureRuleDetail": "Cada carta aceptada reduce tu mano; cada carta rechazada queda a la vista en el lateral como pista y te hace robar 2 cartas. ¡Descubre la regla secreta, declárate Profeta y guía el resto de la ronda!",
       "signatureExample": "Con la línea principal aceptada (4♥→7♠→9♦→3♣) y el lateral de rechazadas (8♦ después de 9♦), deduces «¡Alternar Rojo y Negro!» y vacías tu mano sin un solo error.",
       "scoringExample": "Los Científicos puntúan según las pocas cartas que les queden (con premio por terminar primero o por ser un Profeta acertado). La Naturaleza puntúa más cuando al menos un Científico descubre la regla, pero no todos al instante.",
       "strategyTip": "No juegues solo cartas seguras: al principio, haz a propósito un experimento que pueda fallar, para descartar pronto las hipótesis rivales.",
@@ -776,9 +776,9 @@
       "signatureRuleDetail": "Cada Rey ocupa un lugar en el centro y pasa el turno. Cuando aparece el cuarto, la mano termina en el acto, aunque queden muchas cartas boca abajo.",
       "signatureExample": "Ya salieron tres Reyes y volteas una larga cadena de nueve cartas. La décima es el último Rey: conservas nueve puntos y termina la mano.",
       "scoringExample": "Siete cartas, y entre ellas el cuarto 9: 7 + 5 = 12 puntos.",
-      "strategyTip": "Empieza por las horas que ya tengan tres cartas descubiertas: ahí es más probable conseguir el premio.",
+      "strategyTip": "Empieza por la hora que tenga más cartas boca abajo: la cadena termina al llegar a una hora que ya no tiene ninguna.",
       "commonMistakes": [
-        "Empezar por el centro sin necesidad: donde aún no se ha llevado nada es más probable que salga un Rey.",
+        "Contar con una cadena larga: cada Rey termina tu turno, no solo el cuarto.",
         "Empezar por una hora con una sola carta boca abajo, porque la cadena puede terminar enseguida."
       ]
     },
@@ -838,7 +838,7 @@
       ]
     },
     "satte-pe-satta": {
-      "turnExample": "¡El 7♥ está en la mesa! El siguiente jugador abre 7♠ o amplía Corazones con 6♥ u 8♥. Tú tienes 9♥ y K♥: juega 8♥ cuanto antes para abrir camino a tus Corazones antes de que te bloqueen.",
+      "turnExample": "¡El 7♥ está en la mesa! El siguiente jugador abre 7♠ o amplía Corazones con 6♥ u 8♥. Tú tienes 8♥ y K♥: juega 8♥ cuanto antes para abrir camino a tu Rey antes de que te bloqueen.",
       "signatureRuleDetail": "Se empieza con 7♥; después se abre cada palo con su 7 y se amplía hacia fuera (8→K hacia arriba, 6→A hacia abajo). Si no tienes jugada, debes pasar: por eso, quien controla los seises y los ochos deja sin jugar a los demás.",
       "signatureExample": "Tienes 6♦ y NINGÚN Diamante más bajo: retén el 6♦ durante 3 turnos mientras juegas Tréboles y Picas, y obligarás a pasar una y otra vez a los rivales que tengan A♦–5♦.",
       "scoringExample": "Gana la mano el primero que vacíe la suya (si se juega con puntuación acumulada, las cartas que quedan cuentan como penalización según su valor).",
@@ -915,9 +915,9 @@
       ]
     },
     "whisky-poker": {
-      "turnExample": "La Viuda abierta tiene A♥-K♥-8♣-5♦-2♠ y tú tienes Q♥-J♥-10♥-4♣-3♦. En turnos seguidos cambias 4♣ por A♥ y 3♦ por K♥: ¡tienes una escalera real y cierras en cuanto puedes!",
+      "turnExample": "La Viuda abierta tiene A♥-K♥-8♣-5♦-2♠ y tú tienes Q♥-J♥-10♥-4♣-3♦. En turnos seguidos cambias 4♣ por A♥ y 3♦ por K♥: ¡tienes una escalera real y cierras en el turno siguiente!",
       "signatureRuleDetail": "Con la Viuda de 5 cartas boca arriba, en cada turno eliges una acción: (1) cambiar 1 carta de tu mano por 1 de la Viuda, (2) cambiar tus 5 cartas ENTERAS por la Viuda, (3) pasar o (4) cerrar, y los demás tienen 1 último turno antes de mostrar las cartas.",
-      "signatureExample": "El jugador 2 cambia toda su mano por la Viuda y deja tres Jotas boca arriba: tomas enseguida una Jota para completar un póker ¡y cierras!",
+      "signatureExample": "Tienes tres Jotas cuando el jugador 2 cambia toda su mano por la Viuda y deja la cuarta Jota boca arriba: la tomas, completas un póker ¡y cierras en tu turno siguiente!",
       "scoringExample": "Tras 1 última vuelta después del cierre, la mano de póker de 5 cartas más alta se lleva el pozo de la mano.",
       "strategyTip": "Cierra pronto cuando tengas doble pareja o un trío y la Viuda no sirva de mucho: si esperas un full, das a tus rivales turnos gratis para armar un color con tus descartes.",
       "commonMistakes": [
@@ -982,7 +982,7 @@
     },
     "bismarck-swedish": {
       "turnExample": "En una mesa de tres jugadores eres el repartidor y ganas 10 bazas en Sin triunfo: son 2 por encima de tu cuota de 8, así que sumas 2.",
-      "signatureRuleDetail": "Cada repartidor juega una vez Sin triunfo, Misère, Triunfo Picas y Triunfo a su elección. Con cuatro jugadores, el repartidor pasa cuatro cartas: tres a su compañero, de las que dos van a un rival y una de esas al otro, y el triunfo lo decide la carta volteada en lugar de Picas.",
+      "signatureRuleDetail": "Cada repartidor juega una vez Sin triunfo, Misère, Triunfo Picas y Triunfo a su elección. Con cuatro jugadores, el repartidor pasa tres cartas a su compañero; dos de ellas van a un rival y una de esas al otro, y el triunfo lo decide la carta volteada en lugar de Picas.",
       "signatureExample": "En Misère te conviene quedar por debajo de la cuota de 4: un repartidor que gana una sola baza suma 3.",
       "scoringExample": "El repartidor hace 9 bazas y los demás, 4 y 3: los puntos son +1, 0 y -1.",
       "strategyTip": "Descarta un palo corto entero en lugar de cuatro cartas bajas sueltas: así podrás fallar pronto.",
@@ -1087,7 +1087,7 @@
       "strategyTip": "Mira la cara de tus RIVALES con tanta atención como la de tu compañero: si captas una seña suya, podrás guardar tu Luette para la baza decisiva.",
       "commonMistakes": [
         "Creer que hay que asistir al palo (¡en Aluette puedes jugar CUALQUIER carta en CUALQUIER baza!).",
-        "Olvidar que los 3 y los 2 («Luettes») ganan a Reyes, Caballos y Ases."
+        "Olvidar que los 3 y los 2 de Oros y Copas (las cuatro «Luettes») ganan a Reyes, Caballos y Ases."
       ]
     },
     "elewenjewe": {
@@ -1115,7 +1115,7 @@
     "devyatka-ukrainian-nine": {
       "turnExample": "El 9♦ está en la mesa: juegas 8♦ a su izquierda (o 10♦ a su derecha, ¡o abres otra fila con 9♠!). Más tarde, si tienes el 10♣ junto con K♣ y A♣, juega pronto el 10♣ para dar salida a tus Tréboles altos.",
       "signatureRuleDetail": "Cada palo forma una fila a partir de su 9, que baja (8→7→6) y sube (10→J→Q→K→A). Si NO tienes ninguna carta contigua (ni un 9 por jugar), debes pagar 1 ficha al pozo y pasar.",
-      "signatureExample": "Tienes 8♠ y 6♠ (te falta 7♠), y también J♥ y Q♥: juega primero J♥ y retén 8♠, para que los rivales con el 6 o el 7 de Picas tengan que pagar por pasar.",
+      "signatureExample": "Tienes 8♠ y 6♠ (te falta 7♠), y también J♥ y Q♥: juega primero J♥ y retén 8♠, para que quien tenga el 7 de Picas tenga que pagar por pasar.",
       "scoringExample": "¡El primero que vacíe su mano se lleva todo el pozo de fichas (y, si se juega así, +1 ficha por cada carta que les quede a los rivales)!",
       "strategyTip": "Abre cuanto antes los palos en los que tienes cartas de los extremos (6, Reyes, Ases) y retrasa aquellos en los que tienes el 8 o el 10 y ninguna carta más allá.",
       "commonMistakes": [
@@ -1128,10 +1128,10 @@
       "signatureRuleDetail": "Todos voltean a la vez su carta superior: el valor más alto (A > K > Q > J > 10 > 9 > 8 > 7 > 6) se lleva todas, SALVO cuando un 6 se encuentra con un As: ¡el 6 GANA al As! Si empatan las más altas, hay «Spir» (guerra): 1 carta boca abajo y 1 boca arriba por todo el montón.",
       "signatureExample": "Un 10♥ empata con un 10♣: cada uno pone 1 carta boca abajo y voltea una 3.ª. Tu Q♠ gana al 9♦ y te llevas las 6 cartas de una vez.",
       "scoringExample": "¡Reúne las 36 cartas (o sé el último al que le queden) para ganar la partida!",
-      "strategyTip": "Cuando ganes varias cartas, ordénalas bien al ponerlas bajo tu mazo (separa los 6 y los Reyes de los Ases): ayuda a romper los ciclos repetitivos.",
+      "strategyTip": "Las cartas ganadas van bajo tu mazo en orden al azar, así que no intentes ordenarlas: fíjate en cuántos Ases y 6 quedan todavía en los montones rivales.",
       "commonMistakes": [
         "Creer que el As gana al 6: en Pianytsia el 6 SIEMPRE gana al As (¡pero pierde contra todas, del 7 al Rey!).",
-        "No aclarar antes qué pasa si, entre 3 o 4 jugadores, salen a la vez un As, un 6 Y un Rey: si el 6 gana al As solo cuando se enfrentan directamente."
+        "Olvidar que, entre 3 o 4 jugadores, el 6 gana en cuanto hay un As en la mesa, incluso contra un Rey."
       ]
     },
     "kein-stich": {
@@ -1304,7 +1304,7 @@
       "signatureRuleDetail": "Igualar la carta que acaba de jugar el jugador anterior es un porrazo. Si el siguiente también tiene ese valor, da el contragolpe: tú pierdes tus puntos y los suyos valen el triple.",
       "signatureExample": "Haces porrazo con un Rey y ganas 4 puntos. Tu rival juega el tercer Rey: pierdes los 4 y él gana 12.",
       "scoringExample": "Limpias la mesa con una Reina, 3 puntos, y ganas 30 cartas contra 22: 8 puntos más.",
-      "strategyTip": "Juega una carta de un valor del que ya hayan salido dos. Nadie podrá hacerte un porrazo.",
+      "strategyTip": "Juega una carta de un valor del que ya hayan salido las otras tres. Nadie podrá hacerte un porrazo.",
       "commonMistakes": [
         "Poner un valor que aún no ha salido cuando tu rival tiene todavía tres cartas.",
         "Dejar pasar un As con la mesa vacía: como primera carta vale un punto."
@@ -1314,7 +1314,7 @@
       "turnExample": "Tienes tres Sietes, una escalera y un resto flojo. Muestra primero los Sietes, luego la escalera y al final el resto.",
       "signatureRuleDetail": "Solo cuenta cuántos grupos ganas. Quien gana dos se lleva la mano; si tres jugadores ganan uno cada uno, no se la lleva nadie.",
       "signatureExample": "Perdiste el primer grupo. El segundo gana a todos, así que el tercero decide la mano.",
-      "scoringExample": "Las dos últimas manos quedaron sin ganador, así que esta vale 3. Ganas los tres grupos: 6 puntos.",
+      "scoringExample": "Las dos últimas manos quedaron sin ganador, así que esta vale 3. Ganas los tres grupos, y eso lo duplica: 6 puntos.",
       "strategyTip": "Dos grupos buenos valen más que uno magnífico. Rompe una escalera de color si te deja sin nada más.",
       "commonMistakes": [
         "Poner toda la fuerza en el primer grupo.",
@@ -1379,7 +1379,7 @@
     "seven-card-stud": {
       "turnExample": "Recibes 4 cartas más (3 boca arriba y la 7.ª, última, boca abajo), con apuestas después de cada una. ¡En cada ronda empieza la mano visible más alta!",
       "signatureRuleDetail": "NO hay cartas comunitarias, y hasta 4 de las 7 cartas de cada jugador están boca arriba en la mesa: si prestas atención, puedes deducir qué cartas quedan y qué parejas se esconden.",
-      "signatureExample": "Buscas color de Corazones, pero en la 3.ª carta tres rivales retirados ya mostraron 5 Corazones: tu color es casi imposible, ¡retírate pronto!",
+      "signatureExample": "Buscas color de Corazones, pero en la 4.ª carta tus tres rivales ya enseñan 5 Corazones entre sus cartas descubiertas: tu color es casi imposible, ¡retírate pronto!",
       "scoringExample": "La mejor mano de póker de 5 cartas entre tus 7 propias gana el pozo.",
       "strategyTip": "Empieza con cartas «vivas»: una pareja oculta de Damas es oro si nadie ha mostrado las otras dos.",
       "commonMistakes": [
@@ -1400,7 +1400,7 @@
     },
     "teen-patti": {
       "turnExample": "Apuestas 10 fichas a ciegas; el siguiente jugador mira sus cartas y debe pagar COMO MÍNIMO el doble (20 fichas) para seguir.",
-      "signatureRuleDetail": "Quien juega a ciegas apuesta la mitad que quien ha visto sus cartas; puede pedir un «Sideshow» (comparar en privado) con el jugador anterior que haya visto las suyas. Orden: Trail (tres iguales) > escalera de color > escalera > color > pareja > carta alta.",
+      "signatureRuleDetail": "Quien juega a ciegas apuesta la mitad que quien ha visto sus cartas. Cuando todos los que quedan han visto las suyas, puedes pedir al jugador anterior un «Sideshow» (comparar en privado). Orden: Trail (tres iguales) > escalera de color > escalera > color > pareja > carta alta.",
       "signatureExample": "A-2-3 es la 2.ª escalera más alta, justo detrás de A-K-Q, ¡y gana a K-Q-J!",
       "scoringExample": "El último jugador que quede, o la mano de 3 cartas más fuerte en el showdown entre 2, se lleva todo el pozo.",
       "strategyTip": "Jugar a ciegas las primeras 1–2 rondas te sale barato y presiona mucho a quienes han visto una pareja mediocre.",
@@ -1531,7 +1531,7 @@
       ]
     },
     "deuce-to-seven-triple-draw": {
-      "turnExample": "Tienes 7♠ 5♥ 4♣ 2♦ K♠. Descarta K♠ en el 1.er cambio en busca de un 3 (¡de otro palo!) o un 8; nunca un As ni un 6.",
+      "turnExample": "Tienes 7♠ 5♥ 4♣ 2♦ K♠. Descarta K♠ en el 1.er cambio en busca de un 3, un 6 o un 8; nunca un As ni una carta que forme pareja.",
       "signatureRuleDetail": "Justo al revés que en el póker normal: ¡gana la PEOR mano alta! El As vale siempre 14 (alto), y hacer 2-3-4-5-6 es una escalera desastrosa.",
       "signatureExample": "7♠ 5♥ 4♣ 3♦ 2♠ («Number One») es imbatible. Incluso 8-6-5-3-2 aplasta a A-2-3-4-5 (que aquí es solo As como carta alta).",
       "scoringExample": "En el showdown gana la categoría más baja (carta alta < pareja < ... < escalera < color) y, dentro de ella, la mano cuya carta más alta sea menor.",
@@ -1720,7 +1720,7 @@
     "guan-dan": {
       "turnExample": "¡Sal con cartas sueltas, parejas, tríos, fulls, escaleras de 5 cartas, tubos de parejas seguidas (33-44-55) o placas de tríos seguidos (777-888)!",
       "signatureRuleDetail": "Las dos cartas de CORAZONES de tu nivel actual son COMODINES para completar Bombas enormes o escaleras de color. Orden de las Bombas: 4 iguales < 5 iguales < escalera de color de 5 cartas < 6 iguales o más < «Rey Celestial» de 4 Jokers.",
-      "signatureExample": "En el nivel 4, tus dos 4♥ son comodines: con 8♠-9♠-10♠-J♠-4♥ formas una explosiva Bomba de escalera de color.",
+      "signatureExample": "En el nivel 4, uno de tus dos 4♥ ocupa el lugar de la Dama que falta en 8♠-9♠-10♠-J♠ y forma una explosiva Bomba de escalera de color.",
       "scoringExample": "Quedar 1.º y 2.º sube a tu equipo +3 niveles; 1.º y 3.º, +2; 1.º y 4.º, +1. ¡Gana en el nivel As para llevarte la partida!",
       "strategyTip": "Usa siempre tus dos Corazones comodín para convertir una Bomba de 4 en una de 5 o en una escalera de color: no los gastes nunca como cartas sueltas.",
       "commonMistakes": [
@@ -1801,7 +1801,7 @@
       "scoringExample": "Tres rivales y un Tonk: 2 apuestas de cada uno, 6 en total.",
       "strategyTip": "Añadir una carta a la combinación de un rival retrasa su próxima bajada. Hazlo cuando parezca estar cerca.",
       "commonMistakes": [
-        "Bajarte cuando alguien lleva varios turnos sin robar una carta alta.",
+        "Bajarte cuando un rival lleva varios turnos tirando cartas altas: puede tener menos puntos que tú.",
         "Bajar una combinación en la que otros puedan deshacerse de sus cartas."
       ]
     },
@@ -1830,7 +1830,7 @@
     "contract-rummy": {
       "turnExample": "La mano 1 pide 2 tríos. Roba 1, baja los dos tríos cuando los tengas, añade las cartas que sobren a cualquier combinación de la mesa y descarta 1.",
       "signatureRuleDetail": "Cada mano sube el nivel: mano 1 = 2 tríos → mano 2 = 1 trío + 1 escalera → mano 3 = 2 escaleras → mano 4 = 3 tríos → mano 5 = 2 tríos + 1 escalera → mano 6 = 1 trío + 2 escaleras → mano 7 = 3 escaleras.",
-      "signatureExample": "En la mano 5 (2 tríos + 1 escalera) bajas 777 + QQQ + 4♠5♠6♠7♠: ¡te queda solo 1 carta para descartar y ganar!",
+      "signatureExample": "En la mano 5 (2 tríos + 1 escalera) bajas 777 + QQQ + 4♠5♠6♠7♠, añades la cuarta Dama y el 8♠, ¡y te queda solo 1 carta para descartar y ganar!",
       "scoringExample": "El ganador suma 0; las cartas que quedan penalizan (Joker = 25, A = 15, 10 y figuras = 10, las demás = 5). ¡Gana el total más bajo después de la mano 7!",
       "strategyTip": "Guarda los Jokers para las escaleras difíciles del final (manos 6 y 7), donde una sola carta intermedia puede atascar toda tu mano.",
       "commonMistakes": [
@@ -1898,7 +1898,7 @@
       "signatureRuleDetail": "Las mismas cartas sirven tres veces. Una mano llena de cartas bajas no tiene nada que hacer en la ronda de póker, pero puede terminar primera en las series; y los pozos que nadie gana quedan para la mano siguiente.",
       "signatureExample": "Te retiras en la ronda de póker con una pareja de 3 y después ganas el bote, porque no tienes cartas altas atascadas.",
       "scoringExample": "Terminar cuando a los rivales les quedan 2, 3 y 4 cartas te da 9 fichas y el bote.",
-      "strategyTip": "Sal a Corazones cuando tengas cartas vecinas de los Corazones altos: así la serie vuelve a ti.",
+      "strategyTip": "Sal con un palo del que también tengas las cartas siguientes, para que la serie siga en tu mano.",
       "commonMistakes": [
         "Volver a salir con el mismo palo después de que se detenga la serie: tiene que ser otro.",
         "Quedarte como repartidor con una mano mala cuando nadie más puede tomar la sobrante."
@@ -2059,7 +2059,7 @@
       ]
     },
     "island-stud": {
-      "turnExample": "La banca enseña 7♦. Tienes una pareja de Jotas (J♠-J♥-9♣-5♦-2♠): ¡sube 2× de inmediato! La banca destapa A-K-8-4-3 (¡califica!) y tus Jotas ganan el ante y la subida.",
+      "turnExample": "La banca enseña 7♦. Tienes una pareja de Jotas (J♠-J♥-9♣-5♦-2♠): ¡sube 2× de inmediato! La banca destapa A-K-8-7-4 (¡califica!) y tus Jotas ganan el ante y la subida.",
       "signatureRuleDetail": "Sin cambios ni faroles: mira tus 5 cartas y retírate (pierdes el ante) o sube 2× el ante. La banca DEBE tener As-Rey o mejor para calificar; si no califica, el ante paga 1:1 y la subida se devuelve.",
       "signatureExample": "Tienes un full y la banca califica con una pareja de 4: el ante paga 1:1 ¡Y tu subida de 2× paga un jugoso 7:1!",
       "scoringExample": "Premios de la subida si la banca califica: pareja 1:1, doble pareja 2:1, trío 3:1, escalera 4:1, color 5:1, full 7:1, póker 20:1, escalera de color 50:1, ¡escalera real 100:1!",
@@ -2169,7 +2169,7 @@
       ]
     },
     "andar-bahar": {
-      "turnExample": "La carta central es 8♥. Los jugadores ponen fichas en Andar o en Bahar y el crupier reparte cartas alternando a izquierda y derecha. La 9.ª carta, 8♣, cae en Andar: ¡ganan todas las apuestas a Andar!",
+      "turnExample": "La carta central es 8♥. Los jugadores ponen fichas en Andar o en Bahar; como es roja, se empieza por Bahar y el crupier reparte cartas alternando a izquierda y derecha. La 10.ª carta, 8♣, cae en Andar: ¡ganan todas las apuestas a Andar!",
       "signatureRuleDetail": "¡Aquí no hay que memorizar ninguna jerarquía de manos! Con las apuestas cerradas, se reparten cartas alternando entre Andar y Bahar hasta que sale una del valor de la carta central, de CUALQUIER palo, y se paga de inmediato a los ganadores.",
       "signatureExample": "La carta central es K♠ (negra → ¡se empieza por Andar!). Salen cuatro cartas rápidas y K♦ cae en Bahar: ¡quienes apostaron a Bahar cobran 1:1!",
       "scoringExample": "Acertar paga 1:1 en fichas (o 0,9:1 en el lado que recibe la primera carta, con las reglas equilibradas de la casa). ¡Se juegan muchas rondas rápidas!",
@@ -2236,8 +2236,8 @@
     },
     "marriage-nepali": {
       "turnExample": "Bajas TRES escaleras puras (p. ej., 3♥-4♥-5♥, 7♠-8♠-9♠, J♣-Q♣-K♣) y quedas «Seen». Ahora miras el Tiplu (digamos, 8♦) y descubres que todos los 8♦, 9♦ (Poplu) y 7♦ (Jhiplu) son comodines y tesoros Maal.",
-      "signatureRuleDetail": "Hasta que bajes 3 escaleras puras naturales (u 8 parejas idénticas, «dublee»), estás «Unseen» y NO puedes ver el comodín Tiplu. Ya «Seen», el Tiplu, el Poplu (+1), el Jhiplu (-1) y las cartas Alter funcionan como comodines y dan muchísimos puntos Maal.",
-      "signatureExample": "Tienes juntos Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): ¡una «Marriage» real que vale 100 puntos Maal, además de completar tus 21 cartas!",
+      "signatureRuleDetail": "Hasta que bajes 3 escaleras puras naturales (o muestres 7 parejas idénticas, «dublee»), estás «Unseen» y NO puedes ver el comodín Tiplu. Ya «Seen», el Tiplu, el Poplu (+1), el Jhiplu (-1) y las cartas Alter funcionan como comodines y dan muchísimos puntos Maal.",
+      "signatureExample": "Tienes juntos Tiplu (8♦) + Poplu (9♦) + Jhiplu (7♦): ¡una «Marriage» real que vale 10 puntos Maal, además de completar tus 21 cartas!",
       "scoringExample": "El ganador cobra la diferencia de Maal de todos MÁS 3 puntos de cada rival «Seen» y 10 de cada rival «Unseen».",
       "strategyTip": "Corre a formar PRIMERO 3 escaleras puras para descubrir pronto el comodín Tiplu: si sigues «Unseen» cuando un rival termina, pagas 10 puntos Y ADEMÁS no te cuentan tus cartas Maal.",
       "commonMistakes": [
@@ -2275,7 +2275,7 @@
       "strategyTip": "Como las manos terminan en 3–6 turnos, toma enseguida CUALQUIER descarte que te sirva y no rompas nunca una combinación completa de 3, salvo que ganes en ese mismo turno.",
       "commonMistakes": [
         "¡Olvidar qué dos cartas son comodines según la Vira de la mano actual!",
-        "Intentar formar 4 iguales + una escalera de 5 sin comprobar que las 9 cartas encajen en combinaciones válidas de 3 o más."
+        "Intentar cerrar con 4 iguales + una escalera de 5: las 9 cartas tienen que formar tres combinaciones de 3."
       ]
     },
     "manila-holdem": {
@@ -2303,7 +2303,7 @@
     "anaconda-poker": {
       "turnExample": "Después de pasar 3, luego 2 y luego 1 a la izquierda, ¡tienes un full escondido! Descartas 2 cartas sin valor, ordenas las 5 para que la pareja salga primero y engañas a tus rivales durante 4 rondas de apuestas.",
       "signatureRuleDetail": "Apuesta y pasa 3 cartas a la izquierda; apuesta y pasa 2; apuesta y pasa 1; descarta 2 para quedarte con 5. Luego fija el orden de tus 5 cartas y destapa 1 en cada ronda de apuestas hasta el showdown.",
-      "signatureExample": "Destapas K♠, luego Q♠, luego J♠, como si buscaras color, y en las rondas 4 y 5 salen K♥ y K♦: ¡un full demoledor!",
+      "signatureExample": "Destapas K♠ y luego Q♠, como si buscaras color, y después salen Q♥, K♥ y K♦: ¡un full demoledor!",
       "scoringExample": "¡La mejor mano de póker de 5 cartas (o el reparto entre alta y baja, según la regla de la casa) gana el enorme pozo de varias rondas!",
       "strategyTip": "NUNCA pases a tu vecino de la izquierda 3 cartas del mismo palo ni seguidas: que las cartas que pasas no le ayuden a formar un color o una escalera.",
       "commonMistakes": [
@@ -2389,7 +2389,7 @@
       ]
     },
     "sviten-special": {
-      "turnExample": "Tienes K♠-K♥-Q♠-J♠-9♦ y el flop es Q♥-10♠-2♣. Conservas K-K-Q-J y cambias 1 carta: el crupier la pone BOCA ARRIBA y es A♠. La aceptas: tienes una pareja de Reyes con As para el póker cubierto Y ADEMÁS buscas la escalera real o el color más alto en Omaha.",
+      "turnExample": "Tienes K♠-K♥-Q♠-J♠-9♦ y el flop es Q♥-10♠-2♣. Conservas K-K-Q-J y cambias 1 carta: el crupier la pone BOCA ARRIBA y es A♠. La aceptas: tienes una pareja de Reyes con As para el póker cubierto Y ADEMÁS buscas la escalera más alta en Omaha.",
       "signatureRuleDetail": "Después de apostar en el flop, cada uno cambia de 0 a 5 cartas ocultas (si cambias solo 1, se reparte BOCA ARRIBA: quédatela o recházala por una carta a ciegas). Tras el turn y el river, el pozo se divide 50/50: la mitad para la mejor mano de póker cubierto (¡SOLO las ocultas!) y la otra mitad para la mejor de Omaha (¡EXACTAMENTE 2 ocultas + 3 de la mesa!).",
       "signatureExample": "Tus 5 cartas ocultas son un color ya hecho (ganas la mitad del póker cubierto) y dos de ellas se unen a la mesa en el river para un full (ganas la mitad de Omaha): ¡TODO EL POZO para ti!",
       "scoringExample": "El 50 % del pozo es para la mejor mano de póker cubierto y el otro 50 %, para la mejor de Omaha (2 ocultas + 3 de la mesa); ¡si ganas las dos, te llevas el 100 %!",
@@ -2401,13 +2401,13 @@
     },
     "follow-the-queen": {
       "turnExample": "En la 4.ª carta, el jugador 2 recibe Q♥ y justo después el jugador 3 recibe 6♣: ¡las Damas Y los 6 son COMODINES! En la 6.ª carta, el jugador 4 recibe Q♠ y después sale J♦: ¡los 6 pierden su magia y ahora los comodines son las Jotas!",
-      "signatureRuleDetail": "Las Damas son siempre comodín. Cada vez que se reparte CUALQUIER Dama boca arriba, la SIGUIENTE carta boca arriba fija el segundo valor comodín de la mesa. ¡Cada nueva Dama boca arriba anula enseguida el valor anterior!",
-      "signatureExample": "Tienes una pareja de Jotas tapadas y, en la 6.ª carta, sale una Dama seguida de una Jota: de repente LAS CUATRO Jotas son comodines ¡y tienes un repóker tremendo!",
+      "signatureRuleDetail": "Las Damas son comodín. Cada vez que se reparte CUALQUIER Dama boca arriba, la SIGUIENTE carta boca arriba fija el segundo valor comodín de la mesa. Cada nueva Dama boca arriba anula enseguida el valor anterior, y si la última carta descubierta de todas es una Dama, ¡no queda ningún comodín!",
+      "signatureExample": "Tienes una pareja de Jotas tapadas y, en la 6.ª carta, sale una Dama seguida de una Jota que te toca a ti: de repente tienes TRES Jotas comodín y, con cualquier pareja, ¡un repóker tremendo!",
       "scoringExample": "Un showdown de póker normal (¡con el repóker por encima de la escalera de color!) decide quién se lleva el pozo.",
       "strategyTip": "No te encariñes con un comodín temporal en la 4.ª carta: si aún quedan 3 Damas por salir, otra puede cambiarlo todo en la 5.ª o la 6.ª.",
       "commonMistakes": [
         "Creer que una Dama repartida boca ABAJO cambia el comodín (¡SOLO lo cambian las Damas boca arriba!).",
-        "Olvidar que, si la última carta boca arriba de la mano es una Dama, ¡SOLO las Damas son comodines!"
+        "Olvidar que, si la última carta boca arriba de la mano es una Dama, ¡NADA es comodín, ni siquiera las Damas!"
       ]
     },
     "baseball-poker": {
@@ -2424,7 +2424,7 @@
     "iron-cross-poker": {
       "turnExample": "La cruz muestra A♥ (norte), K♦ (oeste), Q♥ (centro), 10♥ (este) y 7♥ (sur). Une tu J♥-9♥ con la fila horizontal (K♦-Q♥-10♥) para una escalera, ¡o con la vertical (A♥-Q♥-7♥) para un color al As!",
       "signatureRuleDetail": "Los 4 brazos se destapan a lo largo de las rondas de apuestas y la carta central, al final. En el showdown, forma tu mejor mano de 5 con tus cartas ocultas más las 3 de la fila horizontal O las 3 de la columna vertical, ¡nunca mezclando las dos!",
-      "signatureExample": "Todos persiguen el color vertical, pero el centro es 8♣ y se une a tu pareja de 8 en la línea horizontal: ¡un póker sorpresa!",
+      "signatureExample": "Todos persiguen el color vertical, pero el centro es 8♣ y se une a tu pareja de 8 y al 8 que ya estaba en la línea horizontal: ¡un póker sorpresa!",
       "scoringExample": "¡La mano de póker de 5 cartas más alta que use una sola línea de la cruz se lleva el pozo!",
       "strategyTip": "Juega manos que encajen con LOS DOS brazos, el horizontal y el vertical: así, salga lo que salga en el centro, tendrás opciones por dos lados.",
       "commonMistakes": [
@@ -2502,8 +2502,8 @@
       "turnExample": "¡El palo Kózi de esta mano es Corazones! Tu equipo completa una escalera natural de 7 Corazones (4♥–10♥) sin comodines: ¡una colosal Biriba limpia Kózi de +400!",
       "signatureRuleDetail": "Roba 1 del mazo O toma TODA la pila de descarte. Vacía tus primeras 11 cartas para recoger el Biribaki de 11 de tu equipo. Para cerrar la mano, tu equipo DEBE haber tomado un Biribaki Y completado al menos una Biriba de 7 cartas o más.",
       "signatureExample": "Alargas tu Biriba de 7 cartas desde A♣ hasta K♣ (¡13 cartas!): ¡una legendaria Biriba completa de +500 que sentencia la partida a 3050 puntos!",
-      "scoringExample": "Biriba limpia = +200 (¡+400 en el palo Kózi!), mixta = +100, completa de 13 cartas = +500, cerrar = +100, ¡más los puntos de las cartas combinadas!",
-      "strategyTip": "Da prioridad a mantener 100 % PURA tu escalera del palo Kózi (¡sin 2 ni Jokers comodín!): pasar de una Biriba mixta de +100 a una limpia Kózi de +400 son nada menos que +300 puntos.",
+      "scoringExample": "Biriba limpia = +200, mixta = +100, completa de 13 cartas = +500 (¡todo el doble en el palo Kózi!), cerrar = +100, ¡más los puntos de las cartas combinadas!",
+      "strategyTip": "Da prioridad a mantener 100 % PURA tu escalera del palo Kózi (¡sin 2 ni Jokers comodín!): una Biriba limpia Kózi vale +400 y una mixta, solo +200.",
       "commonMistakes": [
         "Intentar cerrar antes de tomar un Biribaki y completar al menos una Biriba de 7 cartas.",
         "Meter un 2 comodín en tu escalera del palo Kózi cuando te falta solo 1 carta natural para la Biriba limpia de +400."
@@ -2755,7 +2755,7 @@
       "turnExample": "Anunciaste 3 y ya tienes 3 bazas. Gana más si te salen gratis, pero cada una vale solo una décima.",
       "signatureRuleDetail": "En papel, un anuncio de 4 con una baza de más se escribe 4,1. La mesa muestra la misma puntuación en décimas, 41, para que no se pierda nada al redondear.",
       "signatureExample": "Anuncias 5 y ganas 7: 52. Un rival anuncia 5 y gana 4: -50.",
-      "scoringExample": "Los anuncios de 4, 3, 5 y 2, cumplidos justos, suman 40, 30, 50 y 20.",
+      "scoringExample": "Los anuncios de 4, 3, 4 y 2, cumplidos justos, suman 40, 30, 40 y 20.",
       "strategyTip": "Cuenta el As y el Rey de cada palo que no sea Picas, y tus Picas a partir de la cuarta. Ese es un anuncio seguro.",
       "commonMistakes": [
         "Contar cada Rey como una baza: a menudo alguien le guarda el As.",
@@ -2831,7 +2831,7 @@
     "doppelkopf": {
       "turnExample": "Tienes una Q♣ y la juegas en la 3.ª baza: quien tiene la otra Q♣ sabe al instante que eres su compañero Re.",
       "signatureRuleDetail": "Triunfos: 10♥ (Dulle) > todas las Damas > todas las Jotas > todos los Diamantes. ¡Los empates son para la PRIMERA que se jugó! Capturar el As de Diamantes de un rival (el «Zorro») da un punto extra.",
-      "signatureExample": "Una baza con dos Ases, un Diez y un Rey suma 42 puntos: ¡un raro «Doppelkopf» (+1 punto) para quien la gana!",
+      "signatureExample": "Una baza con dos Ases y dos Dieces suma 42 puntos: ¡un raro «Doppelkopf» (+1 punto) para quien la gana!",
       "scoringExample": "240 puntos en cartas en total; Re necesita 121 o más para ganar (Kontra gana con 120). Anunciar «Re» o «Kontra» pronto dobla lo que se juega.",
       "strategyTip": "Fíjate en quién echa dieces y Ases en qué bazas: ¡a menudo delata a los compañeros ocultos antes de que caiga la segunda Q♣!",
       "commonMistakes": [
@@ -2887,7 +2887,7 @@
       "turnExample": "Gana la subasta con «5 Uptown», toma las 6 cartas del pozo, descarta 6 ¡y declara Picas como triunfo!",
       "signatureRuleDetail": "Elige «Uptown» (As alto), «Downtown» (As y 2 mandan: ¡los 2, 3 y 4 se convierten en ganadores de bazas!) o «Sin triunfo» (¡puntúa el DOBLE!). Joker grande > Joker pequeño > palo de triunfo.",
       "signatureExample": "Pujas 5 Downtown Sin triunfo con cartas bajas en los cuatro palos: ganas 11 bazas (5 por encima de 6) y sumas 5 × 2 = ¡+10 puntos!",
-      "scoringExample": "Si cumples, sumas el valor de tu puja en bazas por encima de 6 (×2 en Sin triunfo). ¡Gana el primer equipo que llegue a +7 (o que hunda a los rivales a -7)!",
+      "scoringExample": "Si cumples, sumas 1 punto por cada baza por encima de 6; si no, se te resta la puja (todo ×2 en Sin triunfo). ¡Gana el primer equipo que llegue a +7 (o que hunda a los rivales a -7)!",
       "strategyTip": "Estate atento a las manos para Downtown: los principiantes suelen pasar con manos bajas increíbles que arrasarían en un contrato Downtown.",
       "commonMistakes": [
         "Olvidar que en Sin triunfo los Jokers se excluyen o no tienen poder (¡mira las reglas de la casa!).",
@@ -3053,7 +3053,7 @@
       "signatureRuleDetail": "El Diez («Manilla») es la carta más alta de TODOS los palos (5 puntos), seguido del As (4), el Rey (3), la Dama (2) y la Jota (1): exactamente 60 puntos en las 32 cartas.",
       "signatureExample": "Tu equipo captura 42 de los 60 puntos en una mano con triunfo: 42 − 30 = +12 puntos de partida (¡o +24 en Sin triunfo!).",
       "scoringExample": "Solo cuentan para la partida los puntos POR ENCIMA de 30 (la meta es 100, salvo que la cambies); Sin triunfo los dobla.",
-      "strategyTip": "Acompaña tus Dieces que no sean triunfo con un 7/8/9 pequeño para que un As rival no te haga soltar un Diez solo, y guarda tu Manilla de triunfo para aplastar un As.",
+      "strategyTip": "Sal con tus Dieces que no sean triunfo antes de que algún rival se quede sin ese palo (ahí solo un triunfo gana a un Diez) y guarda tu Manilla de triunfo para aplastar el As de triunfo de un rival.",
       "commonMistakes": [
         "Jugar un As creyendo que gana al Diez (¡en la Manille el Diez SIEMPRE es el n.º 1!).",
         "Olvidar que debes superar la carta ganadora de un rival si tienes una más alta del palo de salida."
@@ -3089,7 +3089,7 @@
       "strategyTip": "No gastes nunca el Mighty en una baza de 0 puntos: guárdalo para aplastar el Joker de un rival o salvar una gran baza de 4 puntos.",
       "commonMistakes": [
         "Salir con el Joker en la 1.ª o en la 10.ª baza (¡no tiene ningún poder en la primera ni en la última!).",
-        "Olvidar que, si triunfan Picas, el Mighty pasa a ser el A♦ y la carta de llamada al Joker, el 3♠."
+        "Olvidar que, si triunfan Picas, el Mighty pasa a ser el A♦ y que, si triunfan Tréboles, la carta de llamada al Joker pasa del 3♣ al 3♠."
       ]
     },
     "sixty-six": {
@@ -3105,7 +3105,7 @@
     },
     "ecarte": {
       "turnExample": "Tienes K♥ (¡triunfo!), Q♥, J♠, 10♠ y 8♣: no propones cambio, declaras «Marco el Rey (+1)» ¡y ganas las 5 bazas para un Vole de 2 puntos!",
-      "signatureRuleDetail": "Antes de la 1.ª baza, quien no reparte puede «proponer» descartar cartas flojas y robar otras. Si alguien rechaza el cambio y pierde la mano, ¡lo que se juega sube a 2 puntos!",
+      "signatureRuleDetail": "Antes de la 1.ª baza, quien no reparte puede «proponer» descartar cartas flojas y robar otras. Quien impide el primer cambio (el que reparte al rechazarlo o el otro al jugar sin proponer) y luego pierde la mano, ¡da al rival 2 puntos en vez de 1!",
       "signatureExample": "Tienes K♠ (triunfo), A♠, 9♦, 8♦ y 7♣. Recuerda que el A♠ está POR DEBAJO de la J♠: ¡propón un cambio en busca de cartas más fuertes!",
       "scoringExample": "Gana el primero que llegue a 5 puntos de partida: 3–4 bazas = +1 (+2 si el repartidor rechazó el cambio), 5 bazas (Vole) = +2, Rey de triunfo = +1.",
       "strategyTip": "Aprende los clásicos «Jeux de Règle» (manos con fuerza para jugar sin proponer, como 3 triunfos, o 2 triunfos + 2 Reyes): rechazar a la ligera puede costarte 2 puntos.",
@@ -3119,7 +3119,7 @@
       "signatureRuleDetail": "Sea cual sea el triunfo, la Espadilla (A♠) es SIEMPRE el n.º 1; la Manilla (el 2 en triunfos negros, el 7 en los rojos), el n.º 2, y el Basto (A♣), el n.º 3. ¡Con un Matador ni siquiera estás obligado a asistir a un triunfo más bajo!",
       "signatureExample": "El Hombre gana 5 de las 9 bazas contra los dos defensores ¡y se lleva todo el pozo de fichas!",
       "scoringExample": "Gana 5 bazas o más (o un 4-3-2) para llevarte el pozo; si empatas 4-4-1 («Puesta») o pierdes («Codillo»), ¡pagas al pozo!",
-      "strategyTip": "Recuerda que en el Tresillo los números de los palos rojos van AL REVÉS (¡el 7 es el más alto y se baja hasta el As!), mientras que los negros van K-Q-J-7-6-5-4-3-2.",
+      "strategyTip": "Recuerda que en el Tresillo los números de los palos rojos van AL REVÉS (del As, el más alto, se baja hasta el 7, salvo que el 7 del triunfo rojo es la Manille), mientras que los negros van K-Q-J-7-6-5-4-3-2.",
       "commonMistakes": [
         "¡Olvidar que el A♠ y el A♣ son SIEMPRE triunfo, sea cual sea el palo elegido!",
         "Salir con un palo flojo antes de hacer caer los Matadores de los defensores."
@@ -3326,7 +3326,7 @@
     "tute-cabrero": {
       "turnExample": "A mitad de la mano, el jugador 1 ya lleva 75 puntos: cambias de plan al instante y le echas a él los Ases que te quedan, ¡para acabar TÚ con el total MÁS BAJO (12 puntos) y salvarte!",
       "signatureRuleDetail": "Se juega con las reglas estrictas del Tute (superar la carta de salida, o fallar si no tienes el palo) y Cantes de 20/40 (Rey + Caballo). Al final de la mano, SOLO se salvan la puntuación más alta y la más baja: ¡todos los del medio se llevan una falta!",
-      "signatureExample": "Resultado: jugador 1 = 68 (el más alto: ¡a salvo!), jugador 2 = 28 (en medio: ¡una falta, -1!), jugador 3 = 18 (en medio: ¡una falta, -1!), jugador 4 = 6 (el más bajo: ¡a salvo!).",
+      "signatureExample": "Resultado: jugador 1 = 78 (el más alto: ¡a salvo!), jugador 2 = 28 (en medio: ¡una falta, -1!), jugador 3 = 18 (en medio: ¡una falta, -1!), jugador 4 = 6 (el más bajo: ¡a salvo!).",
       "scoringExample": "Si alguien gana 0 bazas, SOLO ganan los que hicieron 0; si no, se salvan el más alto y el más bajo, ¡y los del medio se llevan una falta!",
       "strategyTip": "Decide pronto: O vas a por todo (¡con Cantes de 40/20!) O te quedas lo más bajo posible. ¡Quedarte en medio con 30–40 puntos es fatal!",
       "commonMistakes": [
@@ -3414,7 +3414,7 @@
     "spades-with-jokers": {
       "turnExample": "El jugador 1 sale con A♠ creyéndolo imbatible. Tú sonríes y lo aplastas con el 2 de Diamantes (¡el 3.er triunfo de la baraja!) para asegurar la puja de tu equipo.",
       "signatureRuleDetail": "Los cuatro reyes de la baraja son el Joker mayor (n.º 1), el Joker menor (n.º 2), el 2♦ (n.º 3) y el 2♠ (n.º 4), ¡y todos cuentan como Picas! Asiste siempre al palo, no salgas con Picas hasta que se hayan roto ¡y cuidado con la penalización de -100 por 10 bolsas!",
-      "signatureExample": "Tu equipo puja 7 bazas (con el Joker mayor + 2♦ + A♠) y hace justo 7 (¡+70 puntos, 0 bolsas!), mientras los rivales fallan su puja de 6 (¡-60 puntos!).",
+      "signatureExample": "Tu equipo puja 7 bazas (con el Joker mayor + 2♦ + A♠) y hace justo 7 (¡+70 puntos, 0 bolsas!), mientras los rivales fallan su puja de 7 (¡-70 puntos!).",
       "scoringExample": "10 puntos por baza pujada + 1 por bolsa (-100 al llegar a 10 bolsas); Cero = +100/-100; ¡gana el primer equipo que llegue a 500!",
       "strategyTip": "Recuerda que en esta variante el 2♦ es una PICA: si se sale a Diamantes y no tienes ninguno, no olvides que el 2♦ es un triunfo, ¡no un Diamante!",
       "commonMistakes": [
@@ -3501,13 +3501,13 @@
     },
     "calypso": {
       "turnExample": "Tu triunfo personal es Picas y el de tu compañero, Corazones. Fallas una salida a Diamantes con 9♠ y capturas K♠ y 7♠ de la baza directamente para tu Calypso personal de Picas, del As al Rey.",
-      "signatureRuleDetail": "Asiste al palo si puedes; si no, ¡juega tu triunfo PERSONAL! Cuando dos jugadores fallan con triunfos personales distintos, gana el PRIMERO que se jugó; ¡y entre cartas idénticas, también la PRIMERA! Cada carta ganada de TU palo de triunfo te acerca a un «Calypso» completo, del As al Rey.",
+      "signatureRuleDetail": "Asiste al palo si puedes; si no, ¡juega tu triunfo PERSONAL! Cuando dos jugadores fallan con triunfos personales distintos, gana el MÁS ALTO; ¡entre triunfos iguales y cartas idénticas, gana la que se jugó PRIMERO! Cada carta ganada de TU palo de triunfo te acerca a un «Calypso» completo, del As al Rey.",
       "signatureExample": "En la mano 3 completas tu 2.º Calypso de Picas, del As al Rey (¡+750 puntos!), y además le pasas 4 Corazones al Calypso de tu compañero.",
-      "scoringExample": "1.er Calypso = +500, 2.º = +750, 3.º = +1000, +20 por cada carta extra de tu triunfo personal, +10 por cada carta normal ganada.",
+      "scoringExample": "1.er Calypso = +500, 2.º = +750, 3.º y 4.º = +1000 cada uno, +20 por cada carta de un Calypso sin terminar, +10 por cada otra carta que ganes.",
       "strategyTip": "Echa cartas del triunfo de tu COMPAÑERO en las bazas que él ya va ganando: darle los valores que le faltan acelera su Calypso de +500/+750.",
       "commonMistakes": [
         "Jugar una carta idéntica a otra que ya está en la baza esperando ganarle (¡con 4 barajas, la PRIMERA siempre gana!).",
-        "Fallar con tu triunfo personal cuando otro ya jugó el SUYO (¡el primer triunfo personal jugado manda, salvo que lo supere una carta más alta de ESE mismo palo!)."
+        "Esperar que tu triunfo personal gane siempre: lo vence el triunfo personal MÁS ALTO de otro jugador, y también uno igual que se jugó antes."
       ]
     },
     "cucumber-agurk": {
@@ -3533,7 +3533,7 @@
       ]
     },
     "polish-bezique": {
-      "turnExample": "Ganas la 3.ª baza con A♥ (¡y capturas el 10♥ de tu rival!), muestras la Q♠ y la J♦ que habías ganado antes ¡y declaras Bézique (+40 puntos) con tus cartas capturadas!",
+      "turnExample": "Ya tienes la J♦ entre tus cartas ganadas. Ganas la 3.ª baza con A♠ (¡y capturas la Q♠ de tu rival!) y declaras Bézique (+40 puntos) con tus cartas capturadas.",
       "signatureRuleDetail": "En el Bézique normal combinas cartas de tu mano; en el polaco SOLO puedes declarar Matrimonios (20/40), Escaleras (250), cuatro iguales (40–100) y Bézique (40/500) con cartas GANADAS EN BAZAS. Roba 1 carta después de cada baza hasta que se agote el mazo; ¡desde ahí es obligatorio asistir al palo!",
       "signatureExample": "Ganas en bazas las dos Damas de Picas y las dos Jotas de Diamantes: ¡declaras Doble Bézique (+500 puntos) y pasas de 1500 sin problemas!",
       "scoringExample": "Matrimonio Real = 40, Matrimonio normal = 20, Escalera de triunfo (A-10-K-Q-J) = 250, Bézique = 40, Doble Bézique = 500, 4 Ases = 100; Briscas (Ases y dieces) = 10 puntos cada una.",
@@ -3545,7 +3545,7 @@
     },
     "rubicon-bezique": {
       "turnExample": "Ganas la 4.ª baza y bajas K♥-Q♥: un Matrimonio Real (+40) que ADEMÁS fija Corazones como triunfo. ¡Y tienes tres Q♠ y tres J♦ camino de un enorme Triple Bézique!",
-      "signatureRuleDetail": "Gana una baza para declarar combinaciones (Triple Bézique = 1500, Cuádruple Bézique = 4500, Escalera = 250, Carte Blanche = 50 si no tienes ninguna figura). Se juega una única y épica mano de 128 cartas: si el perdedor no llega a 1000 puntos, no pasa el Rubicón, ¡y su puntuación se SUMA a la del ganador, más +1000!",
+      "signatureRuleDetail": "Gana una baza para declarar combinaciones (Triple Bézique = 1500, Cuádruple Bézique = 4500, escalera de triunfo = 250, otra escalera = 150, Carte Blanche = 50 si no tienes ninguna figura). Se juega una única y épica mano de 128 cartas: si el perdedor no llega a 1000 puntos, no pasa el Rubicón, ¡y su puntuación se SUMA a la del ganador, más +1000!",
       "signatureExample": "Pierdes 850 a 1400 y queda poco mazo: completas a toda prisa cuatro Reyes (+80) y capturas 12 Brisques (+120) para llegar a 1050 ¡y PASAR el Rubicón!",
       "scoringExample": "Se puntúa en una sola mano: el ganador suma la diferencia + 500 de premio (o, si el perdedor no llega a 1000, ¡LOS DOS marcadores + 1000 por el Rubicón!). Los Brisques solo cuentan para desempatar o para pasar el Rubicón.",
       "strategyTip": "Lleva la cuenta de cada Q♠ y cada J♦ jugada: aunque no llegues al Cuádruple Bézique de 4500, ¡capturar UNA sola Q♠ o J♦ en una baza acaba con el sueño de tu rival!",
@@ -3610,7 +3610,7 @@
       ]
     },
     "tysiacha-lviv": {
-      "turnExample": "Ganas la subasta con 120, recoges las 3 cartas del Prykup (ya tienes 10), regalas 1 a cada rival, sales con Q♥ y declaras el Matrimonio de Corazones de 100 puntos (¡triunfan ♥!): ¡contrato cumplido!",
+      "turnExample": "Ganas la subasta con 120, recoges las 3 cartas del Prykup (ya tienes 10), regalas 1 a cada rival, ganas la 1.ª baza con un As y luego sales con Q♥ y declaras el Matrimonio de Corazones de 100 puntos (¡triunfan ♥!): ¡contrato cumplido!",
       "signatureRuleDetail": "No hay triunfo hasta que quien tiene K+Q de un palo sale con una de las dos y declara un Matrimonio (♥ = 100, ♦ = 80, ♣ = 60, ♠ = 40): el triunfo cambia de inmediato a ese palo. Con las reglas de Leópolis, al llegar a 900 quedas «en el Barril» sin límite de tiempo (¡puede haber varios a la vez!), y allí los Matrimonios NO dan puntos: ¡debes ganar 100 o más solo en cartas para pasar de 1000!",
       "signatureExample": "Estás en el Barril con 900 y tienes K♥+Q♥. Como allí los Matrimonios valen 0, pujas con prudencia 100 ¡y confías en ganar Ases y Dieces en las bazas!",
       "scoringExample": "120 puntos en cartas (A = 11, 10 = 10, K = 4, Q = 3, J = 2) + Matrimonios. Si cumples, sumas tu puja; si fallas, ¡se te resta entera! Gana el primero que pase de 1000.",

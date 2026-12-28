@@ -278,7 +278,7 @@
       "tutorialStepTitles": [
         "Karten & Aufbau",
         "Spielablauf",
-        "Abräumer (Buben & 7♦) + Basras für +10/+20",
+        "Abräumer (Buben & 7♦) + Basras für 10 Punkte",
         "Wertung & Sieg",
         "Strategie & Übungsspiel"
       ]
@@ -390,7 +390,7 @@
       "summary": "Berühmter Partnerschaftsklassiker unter den Stichspielen mit 54 Karten, einem Kitty aus 6 Karten und Geboten auf Uptown (Ass hoch), Downtown (Ass niedrig) und Ohne Trumpf.",
       "objective": "Gewinn die Versteigerung (4–7 Books), nimm den Kitty mit 6 Karten, sag Uptown, Downtown oder Ohne Trumpf an und erreich zuerst +7!",
       "turnFlow": "Großer Joker > Kleiner Joker > Trumpffarbe; Gebote ohne Trumpf zählen doppelt.",
-      "scoringSummary": "Ein erfülltes Gebot bringt seine Punktzahl (×2 bei Ohne Trumpf); ein verfehltes wird abgezogen.",
+      "scoringSummary": "Ein erfülltes Gebot bringt 1 Punkt für jeden Stich über 6; ein verfehltes wird abgezogen (beides ×2 bei Ohne Trumpf).",
       "history": "Bid Whist entwickelte sich aus dem klassischen englischen Whist zu einem lebhaften, ausdrucksstarken amerikanischen Partnerspiel mit einem Kitty aus 6 Karten, Jokern und den Geboten Uptown (Ass hoch) und Downtown (Ass niedrig). In den afroamerikanischen Clubs, an den HBCUs (den historisch schwarzen Hochschulen) und bei Familientreffen in den ganzen USA wurde es zu einem liebgewonnenen Stück Kultur.",
       "funFact": "Im Lauf des 20. Jahrhunderts wurde Bid Whist zu einer festen Größe in afroamerikanischen Clubs, bei Familientreffen und an den historisch schwarzen Hochschulen (HBCUs).",
       "setupDetail": "54-Karten-Deck (mit Großem und Kleinem Joker), je 12 Karten an 4 Spieler in 2 Teams ausgeteilt; in der Mitte bleibt eine 6-Karten-Kitty liegen.",
@@ -713,7 +713,7 @@
       "summary": "Glanzstück aus Trinidad und Neuengland, 2 gegen 2 mit 4 Decks (208 Karten!): JEDER Spieler hat seine EIGENE Trumpffarbe und baut vollständige Calypsos aus 13 Karten, vom A bis zum K!",
       "objective": "Fang über 4 Runden zu je 52 Karten aus einem gemeinsamen Stapel von 208 Karten alle Karten (2–A) DEINER eigenen Trumpffarbe und vervollständige Calypsos mit steigenden Boni!",
       "turnFlow": "Jedem Platz gehört 1 der 4 Farben als EIGENER Trumpf (treffen mehrere Trümpfe aufeinander, gewinnt der höchste, bei Gleichstand der ZUERST gespielte – und der eigene Trumpf eines Spielers schlägt fremde Farben!).",
-      "scoringSummary": "1. Calypso = +500, 2. = +750, 3. = +1.000, 4. = +1.000, dazu +20 pro überzähliger Karte in deiner Farbe und +10 pro gewonnenem Stich!",
+      "scoringSummary": "1. Calypso = +500, 2. = +750, 3. = +1.000, 4. = +1.000, dazu +20 pro Karte in einer unfertigen Calypso und +10 für jede andere gewonnene Karte!",
       "history": "Calypso wurde 1954 auf Trinidad von R. W. Willis erfunden und international vom britischen Bridge-Star Kenneth Konstam gefördert. Es ist ein glanzvolles Partnerspiel, 2 gegen 2 mit 4 Decks (208 Karten), in dem JEDER Spieler seine eigene feste Trumpffarbe hat!",
       "funFact": "Weil vier identische 52er-Decks zusammengemischt werden, kommt es ständig zu Gleichständen. Liegen zwei Karten mit gleichem Rang und gleicher Farbe im Stich, gewinnt die ZUERST gespielte!",
       "setupDetail": "Vier zusammengemischte 52-Karten-Decks (208 Karten!) für 4 Spieler in 2-gegen-2-Teams. Je 13 Karten austeilen (4 Runden pro Match); JEDER Spieler hat seine EIGENE dauerhafte persönliche Trumpffarbe!",
@@ -831,8 +831,8 @@
       "displayName": "Cassino",
       "summary": "Scharfe Casino-Variante mit 52 Karten, in der JEDES gefangene Pik +1 Punkt bringt (13 Pik-Punkte!) – ein Wettlauf bis 61 auf dem Zählbrett!",
       "objective": "Punkte schon während der Runde wie beim Cribbage und erreich als Erster 61: Jag alle 13 Pik und dazu Großes und Kleines Casino!",
-      "turnFlow": "Genommen und gebaut wird wie beim normalen Casino – nur bringt jedes gefangene Pik sofort +1 (A♠ und 2♠ zählen je 2 Punkte!).",
-      "scoringSummary": "24 Grundpunkte pro Runde: 13 Pik + Großes Casino (10♦ = 2) + Kleines Casino (2♠ = 1 extra) + 4 Asse + meiste Karten (3) + leer geräumte Tische!",
+      "turnFlow": "Genommen und gebaut wird wie beim normalen Casino – nur bringt jedes gefangene Pik sofort +1 (A♠, J♠ und 2♠ zählen je 2 Punkte!).",
+      "scoringSummary": "24 Grundpunkte pro Runde: 13 Pik + Großes Casino (10♦ = 2) + Kleines Casino (2♠ = 1 extra) + J♠ (1 extra) + 4 Asse + meiste Karten (3) + leer geräumte Tische!",
       "history": "Spade Cassino macht aus dem klassischen Casino um 11 Punkte ein durchgehendes Rennen bis 61 auf dem Cribbagebrett: JEDES Pik ist 1 Punkt wert (13 Pik-Punkte!), und gewertet wird sofort, wenn eine Karte genommen wird.",
       "funFact": "Weil die Punkte schon während des Spiels gesteckt werden, kann ein Spieler mit 59 Punkten mitten in der Runde die ganze Partie gewinnen, sobald er sich Big Casino (10♦) schnappt!",
       "setupDetail": "52-Karten-Deck, je 4 Karten pro Welle an 2–4 Spieler ausgeteilt, mit 4 offenen Startkarten auf dem Tisch.",
@@ -1665,7 +1665,7 @@
       "summary": "Der große Ansageklassiker aus Ägypten und der arabischen Welt für 4 Spieler mit 52 Karten: mit „Dash“ (null Stiche), einer Ansagesumme, die nie 13 sein darf, und Risiko-Boni!",
       "objective": "Ersteigere Trumpf (mindestens 4 Stiche, auch Sans/ohne Trumpf), triff in 18 Runden genau deine Stichansage und hol mehr Punkte als alle Gegner!",
       "turnFlow": "Der Höchstbietende bestimmt Trumpf; die anderen sagen ihre genaue Stichzahl an (die Summe aller Ansagen darf NICHT 13 sein – es sind also immer zu viele oder zu wenige!).",
-      "scoringSummary": "Triffst du deine Ansage, zählt sie; der Ansager, jeder mit gleich hoher Ansage und der letzte Bieter im Risiko bekommen 10 bis 40 dazu. Daneben kostet die Differenz und eine Strafe. Dash zählt 23 bis 33 in beide Richtungen, Ansagen ab acht zählen doppelt.",
+      "scoringSummary": "Eine genau getroffene Ansage bringt ihren Wert plus 10; der Ansager, jeder mit gleich hoher Ansage und der letzte Bieter im Risiko bekommen 20 bis 40 statt der 10. Daneben kostet die Differenz, und diese Spieler zahlen dazu eine Strafe. Dash zählt 23 bis 33 in beide Richtungen, Ansagen ab acht zählen doppelt.",
       "history": "Estimation ist das typische Stichspiel für 4 Spieler an Ägyptens Universitäten und in seinen Cafés. Es verbindet eine Trumpfversteigerung mit streng genauen Stichansagen, einer Gebotssumme, die nie 13 sein darf, und riskanten „Dash“-Ansagen (0 Stiche)!",
       "funFact": "Die Gebote aller vier Spieler dürfen zusammen NIEMALS 13 ergeben. Jede Runde ist also garantiert entweder ein Kampf im „Over“ (zu viele Stiche angesagt) oder eine Falle im „Under“ (zu wenige Stiche angesagt)!",
       "setupDetail": "52-Karten-Deck, je 13 Karten an 4 Einzelspieler über 18 Runden ausgeteilt. Spieler reizen um Trumpf (mindestens 4 Stiche, oder Sans/Ohne Trumpf), danach sagt jeder seine exakte Stichzahl voraus!",
@@ -1808,7 +1808,7 @@
       "tutorialStepTitles": [
         "Karten & Aufbau",
         "Spielablauf",
-        "Damen sind immer wild – und dazu der offene Rang nach der letzten Dame!",
+        "Damen sind wild – und dazu der offene Rang nach der letzten Dame!",
         "Wertung & Sieg",
         "Strategie & Übungsspiel"
       ]
@@ -2420,7 +2420,7 @@
       "tutorialStepTitles": [
         "Deck & Aufbau",
         "Reizen & Trumpf",
-        "Bedienen & Stechen",
+        "Alle Stiche: der Durchmarsch",
         "Wertung",
         "Strategie-Tipps"
       ]
@@ -2862,7 +2862,7 @@
       "tutorialStepTitles": [
         "Deck & Aufbau",
         "Reizen & Trumpf",
-        "Bedienen & Stechen",
+        "Wer nichts genommen hat, kassiert",
         "Wertung",
         "Strategie-Tipps"
       ]
@@ -2879,7 +2879,7 @@
       "tutorialStepTitles": [
         "Karten & Aufbau",
         "Spielablauf",
-        "Kriegskönige (K♥ +5 / K♠ -5), Forderungen mit dem Buben & „Makao!“",
+        "Kriegskönige (K♥ +5 für den Nächsten / K♠ +5 für den Vorigen), Forderungen mit dem Buben & „Makao!“",
         "Wertung & Sieg",
         "Strategie & Übungsspiel"
       ]
@@ -3517,11 +3517,11 @@
       "displayName": "Pattern Prophet (Inductive Rule Deduction)",
       "summary": "Klassisches Denkspiel für 3–6 Spieler nach Art der Naturwissenschaft: Ein Geber denkt sich ein geheimes Gesetz für die Kartenfolge aus, und die Forscher testen Hypothesen, um ihre Hände leer zu spielen!",
       "objective": "Finde durch kluge Testkarten das geheime Gesetz des Gebers heraus und spiel deine Hand als Erster leer!",
-      "turnFlow": "Leg eine Karte an die Hauptreihe: Der Geber nimmt sie an (sie bleibt dort liegen) oder lehnt sie ab (Nebenreihe + 1 Strafkarte); hast du das Gesetz geknackt, ruf dich zum Propheten aus!",
+      "turnFlow": "Leg eine Karte an die Hauptreihe: Der Geber nimmt sie an (sie bleibt dort liegen) oder lehnt sie ab (Nebenreihe + 2 Strafkarten); hast du das Gesetz geknackt, ruf dich zum Propheten aus!",
       "scoringSummary": "Der erste Forscher ohne Karten bekommt Bonuspunkte; der Geber punktet am besten, wenn sein Gesetz weder zu leicht noch unlösbar ist!",
       "history": "Vorbild war Robert Abbotts berühmtes Kartenspiel von 1956, bei dem man Regeln durch Schlussfolgern entdeckt (Martin Gardner stellte es 1959 und 1977 im Scientific American vor). Pattern Prophet macht aus einem normalen 52er-Deck ein spielerisches Modell der wissenschaftlichen Methode!",
       "funFact": "Angeregt durch Robert Abbotts berühmtes Logikspiel „Eleusis“ von 1956, das Martin Gardner im Scientific American groß herausstellte, wurden Kartenspiele mit geheimer Regel zum Kultklassiker unter Wissenschaftlern und Mathematikern.",
-      "setupDetail": "52-Karten-Deck für 3–6 Spieler. Ein Spieler übernimmt die Rolle „Natur“ (Geber) und notiert geheim eine Folgeregel (z. B. „Abwechselnd Rot & Schwarz“ oder „Gleiche Farbe ODER höherer Rang“), teilt jedem Wissenschaftler 12 Karten aus und legt 1 Startkarte auf die Hauptlinie.",
+      "setupDetail": "Zwei 52-Karten-Decks für 3–6 Spieler. Ein Spieler übernimmt die Rolle „Natur“ (Geber) und notiert geheim eine Folgeregel (z. B. „Abwechselnd Rot & Schwarz“ oder „Gleiche Farbe ODER höherer Rang“), teilt jedem Wissenschaftler 14 Karten aus und legt 1 Startkarte auf die Hauptlinie.",
       "tutorialStepTitles": [
         "Karten & Aufbau",
         "Spielablauf",
@@ -3993,7 +3993,7 @@
       "displayName": "Red Dog (Acey-Deucey)",
       "summary": "Knackiges Wettspiel um Spielchips für 2–12 Spieler: Fällt die 3. Karte genau zwischen deine beiden aufgedeckten Pfosten?",
       "objective": "Schätz den Abstand richtig ein und verdopple, wenn du glaubst, dass die 3. Karte zwischen deine beiden Pfosten fällt!",
-      "turnFlow": "Zwei Pfosten werden aufgedeckt; du darfst bis auf 2× erhöhen, kleine Abstände zahlen mehr (5:1 bei Abstand 1, 4:1 bei 2, 2:1 bei 3).",
+      "turnFlow": "Zwei Pfosten werden aufgedeckt; vor der 3. Karte darfst du deinen Einsatz verdoppeln (5:1 bei Abstand 1, 4:1 bei 2, 2:1 bei 3, 1:1 darüber).",
       "scoringSummary": "Direkt aufeinanderfolgende Pfosten: Einsatz zurück; gleiche Pfosten zahlen beim Drilling 11:1; landet die Karte außerhalb, ist der Einsatz verloren.",
       "history": "Red Dog, auch Acey-Deucey, In-Between oder Yablon, wurde im Zweiten Weltkrieg auf den Schiffen der US-Marine zum überaus beliebten schnellen Gruppenspiel. Später kam es mit festen Auszahlungstabellen je nach Abstand in die Casinos.",
       "funFact": "Liegt zwischen den beiden offenen Randkarten nur 1 Rang (etwa bei 7 und 9), zahlt die genau passende 8 dazwischen 5:1 – und eine passende dritte Karte zu einem Paar sogar 11:1!",
@@ -4103,7 +4103,7 @@
       "tutorialStepTitles": [
         "Deck & Aufbau",
         "Reizen & Trumpf",
-        "Bedienen & Stechen",
+        "Alles nehmen",
         "Wertung",
         "Strategie-Tipps"
       ]
@@ -4332,7 +4332,7 @@
     "scopa-d-assi": {
       "displayName": "Scopa d'Assi (Ace-Sweep Scopa)",
       "summary": "Italiens lebhafte Scopa-Variante mit 40 lateinischen Karten („Asso Piglia Tutto“, das Ass nimmt alles): Jedes gespielte Ass räumt den ganzen Tisch ab!",
-      "objective": "Erreich als Erster 11 Punkte mit Karten, Münzen, Settebello (7♦), Primiera und Scopas – und räum mit den Assen den Tisch ab!",
+      "objective": "Erreich als Erster 11 Punkte mit Karten, Münzen, Settebello (7 der Münzen), Primiera und Scopas – und räum mit den Assen den Tisch ab!",
       "turnFlow": "Nimm gleiche Ränge oder genau passende Summen; ein Ass räumt ALLE Karten vom Tisch (ohne Punkt für eine Scopa, es sei denn, ein anderes Ass lag allein da).",
       "scoringSummary": "Je 1 Punkt für die meisten Karten, die meisten Münzen, die Münz-7 und die Primiera, dazu +1 pro Scopa ohne Ass.",
       "history": "Scopa d'Assi, liebevoll „Asso Piglia Tutto“ („Das Ass nimmt alles“) genannt, ist Italiens ausgelassenste Variante der klassischen Scopa des 18. Jahrhunderts: Jedes Ass kann auf einen Schlag den ganzen Tisch abräumen.",
@@ -4555,7 +4555,7 @@
       "summary": "Chinas großes Aufstiegs-Stichspiel, 2 gegen 2 mit zwei Decks und 108 Karten: mit Paaren, Traktoren aus aufeinanderfolgenden Paaren und wechselnden Trumpfrängen.",
       "objective": "Bring den Trumpfrang deines Teams von der 2 bis zum Ass, indem ihr Fünfen, Zehnen und Könige fangt.",
       "turnFlow": "Spiel Einzelkarten, Paare oder Traktoren (aufeinanderfolgende Paare) aus; Joker und der aktuelle Stufenrang sind immer Trumpf.",
-      "scoringSummary": "5 = 5 Punkte, 10/K = 10 Punkte (zusammen 200); holen die Angreifer mindestens 80, übernehmen sie das Geben und steigen auf.",
+      "scoringSummary": "5 = 5 Punkte, 10/K = 10 Punkte (zusammen 200); holen die Angreifer mindestens 80, übernehmen sie das Geben, und ab 120 steigen sie auch auf.",
       "history": "Sheng Ji („Aufsteigen“, auch Traktor / Tuolaji oder 80 Punkte / Bashi Fen) wurde in der zweiten Hälfte des 20. Jahrhunderts in ganz China ungeheuer beliebt. Es erweiterte Baifen mit einem Deck zu einem Partnerspiel mit zwei Decks und 108 Karten, in dem man mehrere Karten auf einmal als „Traktor“ ausspielen kann.",
       "funFact": "Sheng Ji heißt wörtlich „Aufsteigen“ (in Nordchina auch „Traktor“, Tuolaji) und wurde Ende des 20. Jahrhunderts unter chinesischen Studenten und Familien ungeheuer beliebt.",
       "setupDetail": "ZWEI 54-Karten-Decks zusammenmischen (108 Karten) für 4 Spieler in 2 Teams. Je 25 Karten plus eine 8-Karten-Kitty („Di Pai“) austeilen.",

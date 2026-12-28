@@ -686,7 +686,7 @@ Scandinavian quota game for three or four: the dealer takes four extra cards and
 
 > You are the dealer with three players and win 10 tricks in No Trumps: that is 2 above your quota of 8, so you score 2.
 
-**The Same Four Contracts for Everyone.** Every dealer plays No Trumps, Misère, Spades as trumps and Trumps of their choice once each. With four players the dealer hands four cards on: three to the partner, two of which travel to one opponent and one of those to the other, and the turned card decides trumps instead of Spades.
+**The Same Four Contracts for Everyone.** Every dealer plays No Trumps, Misère, Spades as trumps and Trumps of their choice once each. With four players the dealer hands three cards on to the partner, two of which travel to one opponent and one of those to the other, and the turned card decides trumps instead of Spades.
 
 > In Misère you want to stay below the quota of 4: a dealer who wins only one trick scores 3.
 

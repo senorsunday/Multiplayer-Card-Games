@@ -55,12 +55,12 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     "basra" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt 4 cards each to 2–4 players + 4 face-up table cards (never starting with a Jack on the table).",
         turnExample = "Only a single 9♣ sits on the table. You drop 9♥ onto it—BASRA (+10 bonus points!)—and sweep it clean!",
-        signatureRuleTitle = "Universal Sweepers (Jacks & 7♦) + +10/+20 Basras",
+        signatureRuleTitle = "Universal Sweepers (Jacks & 7♦) + 10-Point Basras",
         signatureRuleDetail = "A Jack takes every card on the table, and so does the 7 of Diamonds, but a sweep with a Jack is no Basra. The 7 of Diamonds scores a Basra only when the cards it takes are number cards adding up to ten or less.",
         signatureExample = "Table has 4♠ and 5♥. Drop 9♦ to clear both cards—BASRA (+10 pts)!",
         scoringExample = "You take 28 of the 52 cards, two Aces and one Basra: 30 + 2 + 10 = 42 points.",
         strategyTip = "Whenever the table is empty, trail a Face card (Q/K) or a rank you already hold a twin of—never hand an opponent an easy sum-Basra!",
-        commonMistakes = listOf("Forgetting the 7 of Diamonds acts just like a Jack!", "Wasting a Jack on a 1-card table when you could save it to scoop a 6-card pile.")
+        commonMistakes = listOf("Forgetting the 7 of Diamonds sweeps the table just like a Jack, and can even score a Basra, which a Jack can't!", "Wasting a Jack on a 1-card table when you could save it to scoop a 6-card pile.")
     ),
     "escoba" to PresetTutorialBlueprint(
         setupDetail = "40-card Latin pack dealt 3 cards each to 2–4 players + 4 face-up table cards (A=1..7=7, Kn=8, Cv=9, K=10).",
@@ -191,7 +191,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleDetail = "Every card placed in the center = +1 pt; every card remaining in your 10-card Blitz pile when someone finishes = -2 pts!",
         signatureExample = "You drop Emerald 1 → 2 → 3 in two seconds straight from your Blitz pile and yell BLITZ!",
         scoringExample = "First player to reach 75 cumulative points across fast rounds wins!",
-        strategyTip = "Always clear your 3 Post cards from your Blitz pile first so your Blitz stack drops toward zero!",
+        strategyTip = "Play your 3 Post cards first: every empty Post is refilled from your Blitz pile, so your Blitz stack drops toward zero!",
         commonMistakes = listOf("Stacking matching numbers instead of ascending 1→10 of the SAME color.", "Forgetting to tap BLITZ as soon as your 10-card pile empties!")
     ),
     "slapjack" to PresetTutorialBlueprint(
@@ -261,7 +261,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "Draw 1 card (now holding 2), play 1 of them face-up to trigger its deduction effect (e.g., Scout #1 guesses an opponent's card!), and keep 1!",
         signatureRuleTitle = "1-Card Hand Deduction & Role Triggers",
         signatureRuleDetail = "1-Scout (5×): guess a non-1 card to eliminate; 2-Seer: peek a hand; 3-Duelist: compare hands; 4-Shield: protect 1 turn; 5-Envoy: force discard; 6-Regent: swap hands; 7-Chancellor: must play if holding 5/6; 8-Crown: highest card, eliminated if discarded!",
-        signatureExample = "You hold Chancellor (7) + Regent (6)—you MUST play the Chancellor, tipping off sharp opponents that you're holding a 5, 6, or 8!",
+        signatureExample = "You hold Chancellor (7) + Regent (6)—you MUST play the Chancellor, tipping off sharp opponents that you're holding a 5 or 6!",
         scoringExample = "Last active Seat—or highest card when the deck empties—earns 1 Seal token. First to 4 Seals wins (5 with three players, 7 with two)!",
         strategyTip = "Track the 16-card roster carefully—by the last 3 cards, deduction often tells you your opponent's exact hidden card!",
         commonMistakes = listOf("Playing Envoy (5) on yourself when holding the Crown (8)—discarding Crown eliminates you instantly!", "Forgetting 1 mystery card was removed at Deal start.")
@@ -455,7 +455,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "Move Aces to the center foundations, build alternating-color descending tableau rows, and load ±1 same-suit cards directly onto your OPPONENT'S Waste or Reserve!",
         signatureRuleTitle = "Loading Your Rival's Piles & Shouting 'Crapette!'",
         signatureRuleDetail = "Uniquely, you can unload your own cards ONTO your opponent's exposed Reserve or Waste pile (±1 same suit)—burying their progress! Miss a mandatory Foundation move and your rival shouts 'CRAPETTE!' to end your turn!",
-        signatureExample = "Opponent's Reserve shows 8♥; you drop 9♥ and 7♥ straight from your hand onto their Reserve—blocking their 8♥ and shedding 2 cards!",
+        signatureExample = "Opponent's Reserve shows 8♥; you load 9♥ and then 10♥ from your Reserve and the tableau onto it—blocking their 8♥ and shedding 2 cards!",
         scoringExample = "First player to empty Reserve, Stock, and Waste wins (30 bonus + 2 per rival Reserve card + 1 per Stock/Waste).",
         strategyTip = "Always scan ALL 8 center foundations BEFORE touching your tableau—otherwise your opponent will catch you with a 'Crapette!' stop!",
         commonMistakes = listOf("Missing an available Ace-to-King play onto the shared foundations (instant Crapette!).", "Forgetting you can load cards BOTH up (+1) and down (-1) in the same suit onto your rival's piles.")
@@ -524,10 +524,10 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     ),
     "scopa-d-assi" to PresetTutorialBlueprint(
         setupDetail = "40-card Latin pack (A–7, Knave=8, Cavalier=9, King=10) dealt 3 cards each to 2–4 players with 4 cards placed face-up on the table.",
-        turnExample = "The table holds 7♦, 5♦, 3♣, and 9♠. Drop any Ace—'Asso Piglia Tutto!'—and sweep ALL FOUR cards into your capture pile in a single move!",
+        turnExample = "The table holds the 7 and 5 of Coins, the 3 of Cups, and the Cavalier of Swords. Drop any Ace—'Asso Piglia Tutto!'—and sweep ALL FOUR cards into your capture pile in a single move!",
         signatureRuleTitle = "Ace Takes All ('Asso Piglia Tutto')",
         signatureRuleDetail = "Standard Scopa rank/sum capturing applies for 2–King, but playing any Ace automatically captures every single card on the table (scoring a bonus Scopa ONLY if another lone Ace was already on the board)!",
-        signatureExample = "You sweep 7♦ + 6♦ + 4♣ with an Ace: you lock up Settebello (+1), huge Coins majority (+1), and Card majority (+1) at once!",
+        signatureExample = "You sweep the 7 and 6 of Coins and the 4 of Cups with an Ace: you lock up Settebello (+1) and move closer to the Coins majority (+1) and the Card majority (+1) at once!",
         scoringExample = "Each Deal awards 1 pt each for Most Cards, Most Coins, 7 of Coins (Settebello), Primera, plus +1 per non-Ace Scopa sweep; first to 11 wins!",
         strategyTip = "Don't waste an Ace on a 1-card table—wait until 3–4 cards (especially Coins and 7s!) build up, or hold an Ace late to steal the final sweep!",
         commonMistakes = listOf("Expecting a bonus +1 Scopa point when sweeping a multi-card table with an Ace.", "Leaving the 7 of Coins (Settebello) sitting on the table while Aces are still unplayed.")
@@ -626,9 +626,9 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "52-card pack dealt 4 cards each per wave to 2–4 players, placing 4 starter cards face-up on the table.",
         turnExample = "You capture 10♦ (Big Casino = +2), A♠ (+2: Ace + Spade!), and 5♠ (+1 Spade!) in one turn—pegging +5 live points straight toward 61!",
         signatureRuleTitle = "Every Spade Scores +1 Live Toward 61 (Cribbage-Style!)",
-        signatureRuleDetail = "Unlike standard 11-point Casino, EVERY single Spade captured scores +1 point immediately—so A♠ and 2♠ (Little Casino) are worth 2 points each, and you can win the Match mid-Deal the moment you hit 61!",
+        signatureRuleDetail = "Unlike standard 11-point Casino, EVERY single Spade captured scores +1 point immediately—A♠, J♠ and 2♠ (Little Casino) are even worth 2 points each—and you can win the Match mid-Deal the moment you hit 61!",
         signatureExample = "At 58 points, you capture 2♠ (+2) and 8♠ (+1) → 61 points! You win the Match on the spot without even finishing the Deal!",
-        scoringExample = "24 base points per Deal: 13 Spades + 4 Aces + Big Casino (2) + Little Casino (1 extra) + Most Cards (3) + Sweeps (+1 each)!",
+        scoringExample = "24 base points per Deal: 13 Spades + 4 Aces + Big Casino (2) + Little Casino (1 extra) + Jack of Spades (1 extra) + Most Cards (3) + Sweeps (+1 each)!",
         strategyTip = "Never trail a Spade to the table if you have a non-Spade alternative—handing your opponent a free Spade is handing them a guaranteed point!",
         commonMistakes = listOf("Trailing low Spades (like 3♠ or 4♠) thinking they're worthless—EVERY Spade is worth a full point!", "Forgetting to check your opponent's live score when they're sitting at 57–60.")
     ),
@@ -667,7 +667,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "You flip Q♠! Your opponent must pay 2 tribute cards: they flip 6♣, then K♦—STOP! Their King bounces a 3-card tribute right back onto YOU!",
         signatureRuleTitle = "Court-Card Tribute Chains (J=1, Q=2, K=3, A=4)",
         signatureRuleDetail = "Flip top cards rapidly onto the center stack. Any court card demands tribute from the next player (J=1, Q=2, K=3, A=4). If they flip only number cards, you sweep the entire pile; if they flip ANY court card, tribute reverses immediately!",
-        signatureExample = "Opponent flips A♥ (4 tribute!). You flip 9♠, 4♦, 2♣, and on the very last chance flip J♣—turning the tables and winning the whole 14-card pile!",
+        signatureExample = "Opponent flips A♥ (4 tribute!). You flip 9♠, 4♦, 2♣, and on the very last chance flip J♣—turning the tables! Now your opponent owes 1 card, and if it is a number card, the whole pile is yours!",
         scoringExample = "Sweep cards onto the bottom of your stack; last player holding all 52 cards wins!",
         strategyTip = "In Split-Table 2-player mode, keep a steady rhythm and track how many Aces and Kings are buried in the current pile—winning a 20-card tribute war swings the whole duel!",
         commonMistakes = listOf("Stopping a tribute chain early—an Ace demands FOUR full cards unless interrupted by another J/Q/K/A.", "Forgetting that Aces count as the highest tribute (4 cards) in Beggar-My-Neighbor.")
@@ -683,10 +683,10 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Adding onto a claimed rank when 4+ cards have already been claimed (almost guaranteed to trigger '¡Mentiroso!'!).", "Bluffing a rank that already burned out of the 40-card pack.")
     ),
     "pattern-prophet" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack for 3–6 players. One player acts as 'Nature' (Dealer) and secretly writes a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'), dealing 12 cards to each Scientist and 1 starter card on the Mainline.",
-        turnExample = "Mainline shows 4♥ → 7♠ → 9♦. You test 3♣: Nature marks it ACCEPTED (stays on Mainline!). Next player tests 8♦: REJECTED (moves to Sideline + draw 1 penalty!).",
+        setupDetail = "Two 52-card packs for 3–6 players. One player acts as 'Nature' (Dealer) and secretly chooses a sequence rule (e.g., 'Alternate Red & Black' or 'Same Suit OR Higher Rank'); each Scientist gets 14 cards, and 1 starter card opens the Mainline.",
+        turnExample = "Mainline shows 4♥ → 7♠ → 9♦. You test 8♦: Nature marks it REJECTED (moves to Sideline + draw 2 penalty cards!). Next player tests 3♣: ACCEPTED (stays on Mainline!).",
         signatureRuleTitle = "Scientific-Method Hypothesis Testing & Declaring Prophet",
-        signatureRuleDetail = "Every Accepted card shrinks your hand; every Rejected card stays visible on the Sideline as a clue while costing you +1 draw! Crack the secret law to declare Prophet and guide the rest of the round!",
+        signatureRuleDetail = "Every Accepted card shrinks your hand; every Rejected card stays visible on the Sideline as a clue while costing you 2 extra cards! Crack the secret law to declare Prophet and guide the rest of the round!",
         signatureExample = "From the Accepted Mainline (4♥→7♠→9♦→3♣) and Rejected Sideline (8♦ after 9♦), you deduce 'Alternate Red & Black!' and empty your hand without a single error!",
         scoringExample = "Scientists score based on fewest cards left (+bonus for going out first / accurate Prophet); Nature scores highest when at least one Scientist cracks the rule but not everyone instantly!",
         strategyTip = "Don't just play safe cards—early on, run a deliberate 'falsification experiment' to eliminate competing hypotheses quickly!",
@@ -719,8 +719,8 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleDetail = "Each King locks one place in the middle and passes the turn. When the fourth appears the Deal is over at once, no matter how many cards are still face down.",
         signatureExample = "Three Kings are out and you turn a long chain of nine cards. The tenth is the last King: you keep nine points and the Deal ends.",
         scoringExample = "Seven cards and the fourth 9 among them: 7 + 5 = 12 points.",
-        strategyTip = "Start at hours of which three cards already lie open: the chance of the bonus is best there.",
-        commonMistakes = listOf("Starting in the middle without need: a King is likeliest where nothing has gone yet.", "Starting at an hour with a single face-down card, which can end the chain early.")
+        strategyTip = "Start at the hour with the most face-down cards: a chain ends when it reaches an hour that has run out.",
+        commonMistakes = listOf("Counting on a long chain: every King ends your turn, not only the fourth one.", "Starting at an hour with a single face-down card, which can end the chain early.")
     ),
     "cribbage-three-hand" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 3 cutthroat players. Deal 5 cards each PLUS 1 face-down mystery card straight into the Dealer's Crib; each player discards 1 card to complete the 4-card Crib!",
@@ -774,7 +774,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
     ),
     "satte-pe-satta" to PresetTutorialBlueprint(
         setupDetail = "52-card pack dealt completely around the table to 3–8 players. The player holding the 7 of Hearts ('Badam Satti') ALWAYS opens Turn 1!",
-        turnExample = "7♥ is down! Next player opens 7♠ or extends Hearts with 6♥ or 8♥. You hold 9♥ and K♥—play 8♥ right away so your own Hearts unlock before rivals trap you!",
+        turnExample = "7♥ is down! Next player opens 7♠ or extends Hearts with 6♥ or 8♥. You hold 8♥ and K♥—play 8♥ right away so the way up to your King opens before rivals trap you!",
         signatureRuleTitle = "7♥ Opens the Board & Blocking Your Rivals' End Cards",
         signatureRuleDetail = "Start with 7♥, then unlock any other suit with its 7 and extend outward (8→K upward, 6→A downward). If you have no legal card, you must Pass—so controlling 6s and 8s locks opponents out!",
         signatureExample = "You hold 6♦ and NO lower Diamonds—hold 6♦ back for 3 turns while playing Clubs and Spades, forcing rivals stuck with A♦–5♦ to Pass repeatedly!",
@@ -837,17 +837,17 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "The King of Diamonds (13 pts!) flips up! Instead of automatically burning your King to tie your rival's King, you slyly throw your 2—conceding K♦ cheaply so your King dominates Q♦ and J♦ uncontested!",
         signatureRuleTitle = "Zero-Luck Identical Hands & Simultaneous Sealed-Bid Auctions!",
         signatureRuleDetail = "Flip 1 Diamond prize card each round. Everyone secretly selects 1 card from their suit and reveals simultaneously—highest UNIQUE bid wins the prize! Ties roll the prize over onto the next round (or swap hands in Conway's SWOPS!).",
-        signatureExample = "Two ties in a row pile 24 Diamond points onto Round 9—you drop your saved Ace-crushing Queen and sweep all three Diamonds in one masterstroke!",
+        signatureExample = "Two ties in a row pile 24 Diamond points onto Round 9—you drop the Queen you have saved and sweep all three Diamonds in one masterstroke!",
         scoringExample = "Sum of captured Diamond values (A=1, 2–10=face, J=11, Q=12, K=13); highest total out of 91 wins!",
         strategyTip = "Don't blindly mirror the prize rank (bidding 10 on 10♦, K on K♦)—predictable players get exploited by an opponent who simply bids +1 higher on mid-prizes and dumps their 2 on your King!",
         commonMistakes = listOf("Burning high cards on low 2♦–4♦ prizes early and running out of ammunition when J♦–K♦ appear!", "Forgetting which high cards your opponent has ALREADY spent—every spent card is public information!")
     ),
     "whisky-poker" to PresetTutorialBlueprint(
         setupDetail = "52-card pack for 2–7 players. Deal 5 cards each PLUS one 5-card face-down 'Widow' in the center (Dealer gets first look to swap blind or flip the Widow face-up!).",
-        turnExample = "The open Widow holds A♥-K♥-8♣-5♦-2♠ and you hold Q♥-J♥-10♥-4♣-3♦! On consecutive turns you trade 4♣ for A♥ and 3♦ for K♥—locking in a Royal Flush and Knocking immediately!",
+        turnExample = "The open Widow holds A♥-K♥-8♣-5♦-2♠ and you hold Q♥-J♥-10♥-4♣-3♦! On consecutive turns you trade 4♣ for A♥ and 3♦ for K♥—locking in a Royal Flush—and Knock on the turn after that!",
         signatureRuleTitle = "Swap 1 Card, Swap ALL 5 Cards, or Knock for One Final Lap!",
         signatureRuleDetail = "Once the 5-card Widow sits face-up, each turn choose one action: (1) Swap 1 card from hand with 1 Widow card, (2) Swap your ENTIRE 5-card hand with the Widow, (3) Pass, or (4) Knock to give every other seat 1 final turn before showdown!",
-        signatureExample = "Seat 2 swaps their whole hand for the Widow, leaving three Jacks face-up—you immediately scoop a Jack to complete Quads and Knock!",
+        signatureExample = "You hold three Jacks when Seat 2 swaps their whole hand for the Widow, leaving the fourth Jack face-up—you scoop it to complete Quads and Knock on your next turn!",
         scoringExample = "After 1 final lap following a Knock, the highest standard 5-card Poker hand sweeps the Deal pot!",
         strategyTip = "Knock early whenever you lock in Two Pair or Trips while the Widow looks scattered—waiting for a Full House gives opponents free turns to assemble Flushes from your discards!",
         commonMistakes = listOf("Swapping your entire 5-card hand without noticing you're handing a near-complete Flush straight to the next player!", "Knocking on the exact turn you swap (Knocking uses your entire turn—you can't swap AND knock together!).")
@@ -906,7 +906,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "52-card pack. Three players get 16 cards each and four cards are left for the dealer; four players sit in partnerships with 12 cards each. Everyone deals four times.",
         turnExample = "You are the dealer with three players and win 10 tricks in No Trumps: that is 2 above your quota of 8, so you score 2.",
         signatureRuleTitle = "The Same Four Contracts for Everyone",
-        signatureRuleDetail = "Every dealer plays No Trumps, Misère, Spades as trumps and Trumps of their choice once each. With four players the dealer hands four cards on: three to the partner, two of which travel to one opponent and one of those to the other, and the turned card decides trumps instead of Spades.",
+        signatureRuleDetail = "Every dealer plays No Trumps, Misère, Spades as trumps and Trumps of their choice once each. With four players the dealer hands three cards on to the partner, two of which travel to one opponent and one of those to the other, and the turned card decides trumps instead of Spades.",
         signatureExample = "In Misère you want to stay below the quota of 4: a dealer who wins only one trick scores 3.",
         scoringExample = "Dealer 9 tricks, others 4 and 3: the scores are +1, 0 and -1.",
         strategyTip = "Throw away a whole short suit rather than four scattered low cards, so that you can trump early.",
@@ -1000,7 +1000,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureExample = "You have 3 tricks and an opponent has 3 as well, but you had yours first. The rest are shared out, so the Deal is yours.",
         scoringExample = "Most tricks: 1 point for your side. A Mordienne: 2. First to 5 wins.",
         strategyTip = "Watch your OPPONENTS' faces just as closely as your partner's—intercepting a rival's cue lets you save your Luette for the decisive trick!",
-        commonMistakes = listOf("Thinking you must follow suit (in Aluette, you may play ANY card on ANY trick!).", "Forgetting that 3s and 2s ('Luettes') outrank Kings, Cavaliers, and Aces!")
+        commonMistakes = listOf("Thinking you must follow suit (in Aluette, you may play ANY card on ANY trick!).", "Forgetting that the 3s and 2s of Coins and Cups (the four 'Luettes') outrank Kings, Cavaliers, and Aces!")
     ),
     "elewenjewe" to PresetTutorialBlueprint(
         setupDetail = "54-card pack with two Joker \"Ipalemo\" cards for 2 to 5 players: the King, Queen, Jack and 9 of Diamonds start on the table and everybody gets 4 cards at a time.",
@@ -1027,7 +1027,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         turnExample = "9♦ is down; you play 8♦ on its left (or 10♦ on its right, or open a new row with 9♠!). Later, holding 10♣ while you also hold K♣ and A♣, you open 10♣ early to clear your high Clubs!",
         signatureRuleTitle = "36-Card Nine-Anchored Layout: Block Rivals & Force Pass Chips!",
         signatureRuleDetail = "Each suit forms a horizontal row anchored on its 9, extending downward (8→7→6) and upward (10→J→Q→K→A). Whenever you have NO legal adjacent card (or unplayed 9), you must pay 1 chip to the center pot and Pass!",
-        signatureExample = "You hold 8♠ and 6♠ (missing 7♠), while holding J♥ and Q♥: play J♥ first and hold back 8♠ so opponents stuck with 6s and 7s of Spades have to pay pass chips!",
+        signatureExample = "You hold 8♠ and 6♠ (missing 7♠), while holding J♥ and Q♥: play J♥ first and hold back 8♠ so whoever is stuck with the 7 of Spades has to pay pass chips!",
         scoringExample = "First player to empty their Hand sweeps the entire Play-Chips pot (plus optional +1 chip for each card left in opponents' Hands)!",
         strategyTip = "Open suits where you hold extreme end cards (6s, Kings, Aces) as fast as possible, while delaying suits where you hold the 8 or 10 and zero outer cards!",
         commonMistakes = listOf("Unlocking an 8 or 10 in a suit where you have NO other cards—handing your opponents free plays while you get stuck passing later!", "Forgetting that 9♦ ALWAYS opens the Deal before any other 9 can be played!")
@@ -1039,7 +1039,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleDetail = "Everyone flips their top card simultaneously: highest rank (A > K > Q > J > 10 > 9 > 8 > 7 > 6) sweeps all flipped cards—EXCEPT whenever a 6 meets an Ace, the 6 BEATS the Ace! Tied highest cards trigger a 'Spir' (War): 1 card face-down, 1 card face-up for the whole pile!",
         signatureExample = "A 10♥ ties a 10♣: both players lay 1 card face-down and flip a 3rd card—your Q♠ beats their 9♦ and wins all 6 cards at once!",
         scoringExample = "Collect all 36 cards (or be the last player with cards remaining) to win the Match!",
-        strategyTip = "In multi-card captures, ordering won cards cleanly beneath your deck (putting 6s and high Kings apart from Aces) helps break up repetitive loops!",
-        commonMistakes = listOf("Thinking Ace beats 6—in Ukrainian Pianytsia, 6 ALWAYS beats Ace (but loses to 7 through King)!", "Forgetting that in a 3- or 4-player flip with both an Ace and a 6 AND a King, clarify whether 6 beats Ace only in direct Ace-vs-6 clashes!")
+        strategyTip = "Won cards go beneath your deck in random order, so don't try to arrange them—just watch how many Aces and 6s are still in your opponents' stacks!",
+        commonMistakes = listOf("Thinking Ace beats 6—in Ukrainian Pianytsia, 6 ALWAYS beats Ace (but loses to 7 through King)!", "Forgetting that in a 3- or 4-player flip the 6 wins as soon as an Ace is on the table, even against a King!")
     )
 )
