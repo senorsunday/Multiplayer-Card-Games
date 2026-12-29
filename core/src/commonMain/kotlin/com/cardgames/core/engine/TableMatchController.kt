@@ -1307,6 +1307,27 @@ class TableMatchController(
         return if (pick != null && pick.first == seat) g.match(seat, pick.second) else g.options(seat)
     }
 
+    /**
+     * What a button for the option at [index] of [listed] sends. Many games give several options one id
+     * and tell them apart by their cards, so after the first each also carries its number: `MELD#2`.
+     */
+    private fun actionIdAt(listed: List<Opt>, index: Int): String {
+        val id = listed[index].id
+        val before = (0 until index).count { listed[it].id == id }
+        return if (before == 0) id else "$id$SAME_ID_MARK${before + 1}"
+    }
+
+    /** The option of [listed] that [actionId] from [actionIdAt] names. */
+    private fun optionFor(listed: List<Opt>, actionId: String): Opt? =
+        listed.indices.firstOrNull { actionIdAt(listed, it) == actionId }?.let { listed[it] }
+
+    /** The action id of [opt] in [listed], where it may be another copy with the same id and cards. */
+    private fun actionIdOf(listed: List<Opt>, opt: Opt): String {
+        val cards = opt.cards.map { it.id }.toSet()
+        val index = listed.indices.firstOrNull { listed[it].id == opt.id && listed[it].cards.map { c -> c.id }.toSet() == cards }
+        return if (index == null) opt.id else actionIdAt(listed, index)
+    }
+
     /** Performs a listed option. Nothing changes when the game refuses the move. */
     private fun runGameOption(g: TableGame, seat: Int, opt: Opt) {
         gamePick = null
@@ -1727,7 +1748,7 @@ class TableMatchController(
                 game != null && !isNextDealAction && !isPostDealBankrollAction -> {
                     val g = game!!
                     if (!g.mayAct(seatIndex)) return false
-                    val opt = gameOptions(g, seatIndex).firstOrNull { it.id == actionId }
+                    val opt = optionFor(gameOptions(g, seatIndex), actionId)
                         ?: g.options(seatIndex).firstOrNull { it.id == actionId } ?: return false
                     runGameOption(g, seatIndex, opt)
                 }
@@ -2528,11 +2549,11 @@ class TableMatchController(
 
     /** Records [opt] the way a Player would perform it, so replays reach the same state. */
     private fun playGameOption(g: TableGame, seat: Int, opt: Opt): Boolean {
-        // Many games give every play the same id and tell them apart by their cards, so only a lone id says which one is meant.
-        val sameId = g.options(seat).count { it.id == opt.id }
+        val listed = g.options(seat)
+        val sameId = listed.count { it.id == opt.id }
         val ok = if (sameId == 1) triggerAction(seat, opt.id) else {
-            playSelectedCards(seat, opt.cards) && (gamePick == null || triggerAction(seat, opt.id)) ||
-                sameId > 1 && triggerAction(seat, opt.id)
+            playSelectedCards(seat, opt.cards) && (gamePick == null || triggerAction(seat, actionIdOf(gameOptions(g, seat), opt))) ||
+                sameId > 1 && triggerAction(seat, actionIdOf(listed, opt))
         }
         updatePrivacyHandoffIfNeeded()
         return ok
@@ -3063,8 +3084,8 @@ class TableMatchController(
                         gameCardPick = CardPick(g.pickSizes(viewer, listed), g.picksOneRank(viewer))
                         gameVerb = playVerb(listed, gameCardPick)
                     }
-                    for (o in listed) {
-                        if (picking || o.button) buttons += TableActionButton(o.id, text.render(o.label), o.strong)
+                    listed.forEachIndexed { i, o ->
+                        if (picking || o.button) buttons += TableActionButton(actionIdAt(listed, i), text.render(o.label), o.strong)
                     }
                     if (picking) buttons += TableActionButton(GAME_PICK_CANCEL, GameplayLocalization.action("cancel", loc))
                 }
@@ -4796,6 +4817,7 @@ class TableMatchController(
 
         /** Drops the card selection a Player was asked to resolve. */
         const val GAME_PICK_CANCEL = "PICK_CANCEL"
+        private const val SAME_ID_MARK = "#"
 
         /** Play button names for the moves of a [TableGame] that aren't simply playing a card, by option label. */
         private val PLAY_VERBS: Map<String, String> = listOf(
