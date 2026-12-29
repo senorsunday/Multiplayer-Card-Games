@@ -319,6 +319,7 @@ object SeatViewCodec {
         for ((name, score) in v.partnershipScores) writeMessage(37) { writeText(3, name, texts); writeSInt32(2, score, writeDefault = true) }
         v.matchTargetScore?.let { writeSInt32(38, it, writeDefault = true) }
         v.matchWinnerHeadline?.let { writeText(55, it, texts) }
+        writePackedInt32(60, v.matchWinnerSeats.sorted())
         v.cribbageTargetScore?.let { writeSInt32(40, it, writeDefault = true) }
         // The reader keeps 256 entries, so send the latest 256, as the resync format does.
         for (e in v.dealScoreLedger.takeLast(256)) writeMessage(41) {
@@ -468,6 +469,7 @@ object SeatViewCodec {
         val partnerships = mutableListOf<Pair<String, Int>>()
         var target: Int? = null
         var winnerHeadline: String? = null
+        var winnerSeats = emptyList<Int>()
         var cribTarget: Int? = null
         val ledger = mutableListOf<DealScoreEntry>()
         var trump: String? = null
@@ -610,6 +612,7 @@ object SeatViewCodec {
                 }
                 38 -> target = r.readSInt32()
                 55 -> winnerHeadline = r.readText(texts)
+                60 -> winnerSeats = readInts(r)
                 40 -> cribTarget = r.readSInt32()
                 41 -> {
                     val s = r.readSubReader()
@@ -685,6 +688,7 @@ object SeatViewCodec {
             partnershipScores = partnerships,
             matchTargetScore = target,
             matchWinnerHeadline = winnerHeadline,
+            matchWinnerSeats = winnerSeats.toSet(),
             cribbageTargetScore = cribTarget,
             dealScoreLedger = ledger,
             activeTrumpSuit = trump,

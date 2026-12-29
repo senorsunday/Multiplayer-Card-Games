@@ -188,6 +188,8 @@ data class TableUiSnapshot(
     val partnershipScores: List<Pair<String, Int>> = emptyList(),
     val matchTargetScore: Int? = null,
     val matchWinnerHeadline: String? = null,
+    /** Who won the finished Match, partners included, in the games that name a winner themselves. */
+    val matchWinnerSeats: Set<Int> = emptySet(),
     val cribbageTargetScore: Int? = null,
     val dealScoreLedger: List<DealScoreEntry> = emptyList(),
     val activeTrumpSuit: String? = null,
@@ -733,6 +735,8 @@ class TableMatchController(
 
     /** [text] in the language [loc]: a [CodedText] is written out, plain text stays as it is. */
     private fun shown(text: String, loc: String): String = CodedText.render(text, loc, ::seatName)
+
+    private fun cardName(card: Card, loc: String): String = com.cardgames.core.catalog.CardNames.translate(card.displayName, loc) ?: card.displayName
 
     /** Temporarily hands a human seat to AI (AFK / reconnect hold) or reclaims it (Issues #54, #59). */
     fun setSeatBotTakeover(seatIndex: Int, holding: Boolean) {
@@ -1677,7 +1681,7 @@ class TableMatchController(
                 cheatState != null -> {
                     val expected = cheatState!!.expectedRank
                     cheatState = BluffingSocialEngine.submitCheatClaim(cheatState!!, seatIndex, cards)
-                    logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, expected)
+                    logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, GameText.rankLabel(expected))
                 }
                 golfState != null -> {
                     val st = golfState!!
@@ -2886,7 +2890,7 @@ class TableMatchController(
                 val pending = pendingWildCard
                 val swapPending = pendingSevenSwap
                 if (pending != null && pending.first == viewer) {
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseWildSuitFormat", loc, pending.second.displayName)}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseWildSuitFormat", loc, cardName(pending.second, loc))}"
                     val choices = when (ruleset.deckSystemId) {
                         com.cardgames.core.deck.DeckSystemIds.FOUR_COLOR_ACTION_108 -> listOf(
                             "CRIMSON" to "● ${GameplayLocalization.suitName("CRIMSON", loc)}",
@@ -2992,7 +2996,7 @@ class TableMatchController(
                 val capturePending = pendingFishingCapture
                 if (capturePending != null && capturePending.seatIndex == viewer) {
                     legalIds = emptySet()
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseFishingCaptureFormat", loc, shown(capturePending.handCard.displayName, loc))}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseFishingCaptureFormat", loc, cardName(capturePending.handCard, loc))}"
                     val totalPages = ((capturePending.options.size + MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE - 1) /
                         MAX_FISHING_CAPTURE_BUTTONS_PER_PAGE).coerceAtLeast(1)
                     val page = capturePending.page.coerceIn(0, totalPages - 1)
@@ -3162,7 +3166,7 @@ class TableMatchController(
                     }
                 } else {
                     legalIds = if (active == viewer && st.winnerSeat == null) hand.map { it.id }.toSet() else emptySet()
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("cheatNextRankFormat", loc, st.expectedRank.toString(), st.centerPile.size)}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("cheatNextRankFormat", loc, GameText.rankLabel(st.expectedRank), st.centerPile.size)}"
                     if (st.lastClaim != null && viewer != st.lastClaim.claimantSeat && st.winnerSeat == null) {
                         buttons += TableActionButton("CHALLENGE", GameplayLocalization.action("callBluff", loc), emphasized = true)
                     }
@@ -3188,7 +3192,7 @@ class TableMatchController(
             cuckooState != null -> {
                 val st = cuckooState!!
                 hand = listOfNotNull(st.cards[viewer])
-                banner = "$dealPrefix • ${GameplayLocalization.banner("cuckooStatusFormat", loc, hand.firstOrNull()?.displayName ?: "?")}"
+                banner = "$dealPrefix • ${GameplayLocalization.banner("cuckooStatusFormat", loc, hand.firstOrNull()?.let { cardName(it, loc) } ?: "?")}"
                 if (active == viewer && !st.dealComplete) {
                     buttons += TableActionButton("KEEP", GameplayLocalization.action("keepCard", loc), emphasized = true)
                     val swapLabel = if (viewer == st.dealerSeat) {
@@ -3262,7 +3266,7 @@ class TableMatchController(
                     val highDelta = if (card.rank == 10) "+10" else "+11"
                     val lowDelta = if (card.rank == 10) "-10" else "+1"
                     legalIds = emptySet()
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseNinetyNineValueFormat", loc, card.displayName, st.runningTotal, ceiling)}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("chooseNinetyNineValueFormat", loc, cardName(card, loc), st.runningTotal, ceiling)}"
                     buttons += TableActionButton(
                         id = "NN_VALUE:${card.id}:HIGH:${nnPending.token}",
                         label = GameplayLocalization.action("ninetyNineOptionFormat", loc, highDelta, highTotal),
@@ -3716,6 +3720,7 @@ class TableMatchController(
             partnershipScores = partnershipScoreList,
             matchTargetScore = targetScore,
             matchWinnerHeadline = matchVictory?.let { formatMatchVictory(it, loc) },
+            matchWinnerSeats = game?.let { g -> matchVictory?.winnerSeatIndex?.let { w -> g.teams?.firstOrNull { w in it } ?: listOf(w) } }.orEmpty().toSet(),
             cribbageTargetScore = cribTarget,
             dealScoreLedger = dealScoreLedger.toList(),
             matchRound = matchRound,
