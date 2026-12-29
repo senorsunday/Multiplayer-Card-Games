@@ -13,6 +13,7 @@ internal fun low(c: Card) = if (c.rank == 14) 1 else c.rank
 abstract class RaceGame(s: GameSetup) : TableGame(s) {
     override val collecting get() = true
     override fun mayAct(seat: Int) = inPlay(seat) && !over
+    override val playsAtOnce get() = true
 
     /** Passes the AI clock on after [seat] moved; with no AI left to move it rests on a Player who can. */
     protected fun tick(seat: Int, ok: (Int) -> Boolean = { inPlay(it) }) {

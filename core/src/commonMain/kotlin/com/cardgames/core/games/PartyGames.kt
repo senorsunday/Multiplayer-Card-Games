@@ -50,6 +50,7 @@ class PassingRaceGame(s: GameSetup, private val suitSet: Boolean, private val wo
     private val racing get() = mover >= 0
     override fun mayAct(seat: Int) = inPlay(seat) && if (racing) seat != mover && seat !in order && seat !in held
     else if (streaming) seat == turn || complete(seat) else passing[seat] == null
+    override val playsAtOnce get() = true
 
     override fun options(seat: Int): List<Opt> = buildList {
         if (racing) {
