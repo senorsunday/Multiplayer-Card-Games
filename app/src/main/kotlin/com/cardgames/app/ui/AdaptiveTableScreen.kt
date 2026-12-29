@@ -2873,8 +2873,8 @@ private fun RaiseAmountDialog(
     val typedAmount = textValue.toLongOrNull()
     val typedAmountValid = typedAmount != null && typedAmount in minTo..maxTo
 
-    val halfPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize / 2L)).coerceIn(minTo, maxTo)
-    val fullPotTo = (bounds.currentBet + maxOf(1L, bounds.potSize)).coerceIn(minTo, maxTo)
+    val halfPotTo = bounds.potRaiseTo(part = 2).coerceIn(minTo, maxTo)
+    val fullPotTo = bounds.potRaiseTo().coerceIn(minTo, maxTo)
 
     AlertDialog(
         modifier = Modifier.keyboardFocusRing(),
@@ -2937,12 +2937,13 @@ private fun RaiseAmountDialog(
                         }
                     )
                 }
-                val shortcuts = listOf(
+                // Where two of them come to the same amount, the later one says it best: "All-In" rather than "Min".
+                val shortcuts = listOfNotNull(
                     GameplayLocalization.tableUi("minChipFormat", loc, minTo) to minTo,
                     "½ ${GameplayLocalization.tableUi("potChipFormat", loc, halfPotTo)}" to halfPotTo,
                     GameplayLocalization.tableUi("potChipFormat", loc, fullPotTo) to fullPotTo,
-                    GameplayLocalization.tableUi("allInChipFormat", loc, maxTo) to maxTo
-                ).distinctBy { it.second }
+                    (GameplayLocalization.tableUi("allInChipFormat", loc, maxTo) to maxTo).takeIf { bounds.reachesAllIn }
+                ).asReversed().distinctBy { it.second }.asReversed()
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(shortcuts) { (label, target) ->
                         FilterChip(
