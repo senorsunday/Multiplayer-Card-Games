@@ -61,12 +61,22 @@ object HouseRuleAdvisor {
             in HANAFUDA_KEYS -> rules.deckSystemId == DeckSystemIds.HANAFUDA_48
             "scopaSweepBonus" -> kind == TableEngine.FISHING && rules.deckSystemId != DeckSystemIds.HANAFUDA_48
             "blackjackPayout" -> kind == TableEngine.BLACKJACK
-            in POKER_ONLY_KEYS -> if (preset.familyId == PokerVyingEngine.FAMILY_ID) kind == TableEngine.POKER else true
+            in POKER_ONLY_KEYS -> preset.familyId != PokerVyingEngine.FAMILY_ID || kind == TableEngine.POKER && changesPoker(rules, key)
             "shootTheMoonMode" -> rules.stringRule("scoringMode", "") == ScoringMode.HEARTS_AVOIDANCE.name
             "screwTheDealer" -> rules.stringRule("scoringMode", "") == ScoringMode.EXACT_BID_OH_HELL.name
             "autoBurnFourOfAKind", "challengePenaltyWholePile", "maxCardsPerClaim" -> kind == TableEngine.CHEAT
             else -> true
         }
+    }
+
+    /** Some rules of the poker family need blinds, a shared board or a high hand, which not every poker game has. */
+    private fun changesPoker(rules: Ruleset, key: String): Boolean = when (key) {
+        "straddleEnabled" -> !PokerVyingEngine.isStudRuleset(rules)
+        "runItTwice" -> PokerVyingEngine.usesCommunityBoard(rules)
+        "oneEyedJacksWild" -> PokerVyingEngine.playsWildCards(rules)
+        // Short-Deck is played without deuces, and its pack has no Jokers to add.
+        "deucesWild", "jokersWild" -> PokerVyingEngine.playsWildCards(rules) && rules.deckSystemId == DeckSystemIds.FRENCH_52
+        else -> true
     }
 
     /** The preset's house rules that actually change play, in their declared order. */

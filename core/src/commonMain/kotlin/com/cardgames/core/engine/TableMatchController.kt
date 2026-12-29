@@ -4931,7 +4931,8 @@ class TableMatchController(
          */
         /** The deck a Deal uses: the ruleset's, unless the preset's own rules change it with the table size. */
         private fun deckSystemFor(preset: PresetMetadata, ruleset: Ruleset, n: Int): String =
-            GameRegistry.spec(preset.id)?.let { it.deck?.invoke(ruleset, n) ?: preset.defaultRuleset.deckSystemId } ?: ruleset.deckSystemId
+            GameRegistry.spec(preset.id)?.let { it.deck?.invoke(ruleset, n) ?: preset.defaultRuleset.deckSystemId }
+                ?: if (ruleset.familyId == PokerVyingEngine.FAMILY_ID) PokerVyingEngine.packFor(ruleset) else ruleset.deckSystemId
 
         /** Suits swapped in by the lobby; a preset with its own rules always plays its own suits. */
         private fun customSuitsFor(preset: PresetMetadata, ruleset: Ruleset): List<String> =

@@ -180,7 +180,6 @@ The first choice is the normal rule.
 | Hand Ranking | Standard High, Short Deck (6+), Ace-to-5 Lowball, 2-to-7 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
 | Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
 | Deuces Wild | Off, On | All Twos act as wild cards. |
 | Jokers Wild | Off, On | Include wild Jokers. |
 | One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
@@ -242,8 +241,6 @@ The first choice is the normal rule.
 | Betting Structure | Fixed-Limit, No-Limit, Pot-Limit | No-Limit, Pot-Limit, or Fixed-Limit wagering. |
 | Hand Ranking | Standard High, Short Deck (6+), Ace-to-5 Lowball, 2-to-7 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
-| Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
 | Deuces Wild | Off, On | All Twos act as wild cards. |
 | Jokers Wild | Off, On | Include wild Jokers. |
 | One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
@@ -307,8 +304,6 @@ The first choice is the normal rule.
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
 | Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
 | Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
-| Deuces Wild | Off, On | All Twos act as wild cards. |
-| Jokers Wild | Off, On | Include wild Jokers. |
 | One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
 
 </details>
@@ -429,10 +424,6 @@ The first choice is the normal rule.
 | Hand Ranking | Badugi (4-Suit Low), Standard High, Short Deck (6+), Ace-to-5 Lowball, 2-to-7 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
 | Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
-| Deuces Wild | Off, On | All Twos act as wild cards. |
-| Jokers Wild | Off, On | Include wild Jokers. |
-| One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
 
 </details>
 
@@ -853,11 +844,6 @@ The first choice is the normal rule.
 | Betting Structure | Fixed-Limit, No-Limit, Pot-Limit | No-Limit, Pot-Limit, or Fixed-Limit wagering. |
 | Hand Ranking | Ace-to-5 Lowball, Standard High, Short Deck (6+), 2-to-7 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
-| Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
-| Deuces Wild | Off, On | All Twos act as wild cards. |
-| Jokers Wild | Off, On | Include wild Jokers. |
-| One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
 
 </details>
 
@@ -1092,10 +1078,6 @@ The first choice is the normal rule.
 | Hand Ranking | 2-to-7 Lowball, Standard High, Short Deck (6+), Ace-to-5 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
 | Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
-| Deuces Wild | Off, On | All Twos act as wild cards. |
-| Jokers Wild | Off, On | Include wild Jokers. |
-| One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
 
 </details>
 
@@ -1154,8 +1136,6 @@ The first choice is the normal rule.
 | Betting Structure | Fixed-Limit, No-Limit, Pot-Limit | No-Limit, Pot-Limit, or Fixed-Limit wagering. |
 | Hand Ranking | Standard High, Short Deck (6+), Ace-to-5 Lowball, 2-to-7 Lowball, Hi-Lo Split (8 or Better), Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
-| Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
 | Deuces Wild | Off, On | All Twos act as wild cards. |
 | Jokers Wild | Off, On | Include wild Jokers. |
 | One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
@@ -1510,8 +1490,6 @@ The first choice is the normal rule.
 | Betting Structure | Fixed-Limit, No-Limit, Pot-Limit | No-Limit, Pot-Limit, or Fixed-Limit wagering. |
 | Hand Ranking | Hi-Lo Split (8 or Better), Standard High, Short Deck (6+), Ace-to-5 Lowball, 2-to-7 Lowball, Teen Patti (3-Card), Badugi (4-Suit Low) | Standard High, Short-Deck 6+, Lowball, Hi-Lo Split, Teen Patti, or Badugi. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
-| Under-the-Gun Straddle | Off, On | Seat left of the Big Blind automatically posts a 2x blind straddle (3+ players). |
-| Run It Twice | Off, On | Deal two remaining boards when all-in and split the pot. |
 | Deuces Wild | Off, On | All Twos act as wild cards. |
 | Jokers Wild | Off, On | Include wild Jokers. |
 | One-Eyed Jacks Wild | Off, On | Jack of Spades and Jack of Hearts act as wilds. |
