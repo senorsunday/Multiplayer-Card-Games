@@ -836,7 +836,7 @@
     "warUnresolved": "GUERRA empatada: acabaram as cartas, cada um recuperou as suas",
     "warWonFormat": "GUERRA! %1$s ganhou %2$d cartas!",
     "warBattleWonFormat": "%1$s venceu a batalha (+%2$d)",
-    "claimedRankFormat": "%1$s declarou %2$d× valor %3$d",
+    "claimedRankFormat": "%1$s declarou %2$d× valor %3$s",
     "bluffCaughtFormat": "Blefe pego! %1$s compra %2$d.",
     "claimTruthfulFormat": "Era verdade! %1$s compra %2$d.",
     "finalClaimStoodFormat": "A última jogada de %1$s valeu — rodada vencida!",

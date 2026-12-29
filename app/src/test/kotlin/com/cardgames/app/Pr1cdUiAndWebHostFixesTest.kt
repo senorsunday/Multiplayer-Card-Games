@@ -118,6 +118,46 @@ class Pr1cdUiAndWebHostFixesTest {
     }
 
     @Test
+    fun aFinishedMatchCountsWhenTheNextOneStartsAtTheSameTable() {
+        val dir = Files.createTempDirectory("mcg-rematch-stats").toFile()
+        try {
+            val repo = LocalPersistenceRepository(dir)
+            val vm = AppViewModel(repository = repo)
+            val hearts = vm.registry.getPreset("hearts")!!
+            val seats = listOf(Seat(0, vm.uiState.value.profile.publicKeyHex, "You")) +
+                (1..3).map { Seat(it, "ai-$it", "Bot $it", isAi = true) }
+            fun table() = (vm.uiState.value.screen as AppScreen.ActiveTable).controller
+            fun counted() = repo.loadStats().byPreset[hearts.id]?.let { it.matchesWon + it.matchesLost } ?: 0
+
+            vm.startMatch(hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats)
+            // One more Deal ends it, whoever takes the points.
+            (0..3).forEach { table().cumulativeScores[it] = 99 }
+            var moves = 0
+            while (!table().snapshot().isMatchOver && moves++ < 500) {
+                if (!vm.stepAiTurnIfNeeded()) vm.triggerTurnTimeoutAutoPlay()
+            }
+            assertEquals("counted as soon as it ends", 1, counted())
+
+            vm.triggerSeatAction(0, "NEXT_DEAL")
+            assertEquals(false, table().snapshot().isMatchOver)
+            vm.pauseAndExitTable()
+            assertEquals("the new Match has no finished Deal yet", 1, counted())
+
+            // Leaving a finished Match doesn't count it twice.
+            vm.startMatch(hearts, hearts.defaultRuleset, PlayMode.SOLO_AI, seats)
+            (0..3).forEach { table().cumulativeScores[it] = 99 }
+            moves = 0
+            while (!table().snapshot().isMatchOver && moves++ < 500) {
+                if (!vm.stepAiTurnIfNeeded()) vm.triggerTurnTimeoutAutoPlay()
+            }
+            vm.pauseAndExitTable()
+            assertEquals(2, counted())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun seatViewMirrorResolvesLocalSeatFromViewingSeatIndexForStats() {
         val dir = Files.createTempDirectory("mcg-pr1cd-mirror-stats").toFile()
         try {

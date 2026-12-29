@@ -836,7 +836,7 @@
     "warUnresolved": "GUERRA sin resolver: todos se quedaron sin cartas y recuperaron las suyas",
     "warWonFormat": "¡GUERRA! ¡%1$s ganó %2$d cartas!",
     "warBattleWonFormat": "%1$s ganó la batalla (+%2$d)",
-    "claimedRankFormat": "%1$s declaró %2$d× rango %3$d",
+    "claimedRankFormat": "%1$s declaró %2$d× rango %3$s",
     "bluffCaughtFormat": "¡Farol descubierto! %1$s recoge %2$d.",
     "claimTruthfulFormat": "¡Era verdad! %1$s recoge %2$d.",
     "finalClaimStoodFormat": "¡La última jugada de %1$s se mantuvo — ganó el reparto!",

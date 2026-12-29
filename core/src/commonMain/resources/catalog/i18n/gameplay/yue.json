@@ -836,7 +836,7 @@
     "warUnresolved": "大戰無結果：大家無晒牌，各自攞返",
     "warWonFormat": "大戰！%1$s 贏咗 %2$d 張牌！",
     "warBattleWonFormat": "%1$s 贏咗呢局對決（+%2$d）",
-    "claimedRankFormat": "%1$s 話出咗 %2$d 張 %3$d",
+    "claimedRankFormat": "%1$s 話出咗 %2$d 張 %3$s",
     "bluffCaughtFormat": "斷正吹水！%1$s 執走 %2$d 張。",
     "claimTruthfulFormat": "講真話！%1$s 執走 %2$d 張。",
     "finalClaimStoodFormat": "%1$s 最後一鋪過關 — 贏咗呢局！",

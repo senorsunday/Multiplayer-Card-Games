@@ -836,7 +836,7 @@
     "warUnresolved": "युद्ध अनिर्णीत: पत्ते खत्म, सबने अपने पत्ते वापस लिए",
     "warWonFormat": "युद्ध! %1$s ने %2$d पत्ते जीते!",
     "warBattleWonFormat": "%1$s ने भिड़ंत जीती (+%2$d)",
-    "claimedRankFormat": "%1$s ने %2$d× रैंक %3$d का दावा किया",
+    "claimedRankFormat": "%1$s ने %2$d× रैंक %3$s का दावा किया",
     "bluffCaughtFormat": "झूठ पकड़ा गया! %1$s ने %2$d उठाए।",
     "claimTruthfulFormat": "दावा सच था! %1$s ने %2$d उठाए।",
     "finalClaimStoodFormat": "%1$s का अंतिम दावा सही रहा — डील जीती!",

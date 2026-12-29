@@ -836,7 +836,7 @@
     "warUnresolved": "KRIEG unentschieden: keine Karten mehr, alle nehmen ihre Karten zurück",
     "warWonFormat": "KRIEG! %1$s gewann %2$d Karten!",
     "warBattleWonFormat": "%1$s gewann das Duell (+%2$d)",
-    "claimedRankFormat": "%1$s sagte %2$d× Rang %3$d an",
+    "claimedRankFormat": "%1$s sagte %2$d× Rang %3$s an",
     "bluffCaughtFormat": "Bluff entlarvt! %1$s nimmt %2$d auf.",
     "claimTruthfulFormat": "Wahr! %1$s nimmt %2$d auf.",
     "finalClaimStoodFormat": "Die letzte Ansage von %1$s hielt — Runde gewonnen!",

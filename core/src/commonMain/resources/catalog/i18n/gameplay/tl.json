@@ -836,7 +836,7 @@
     "warUnresolved": "Hindi natapos ang WAR: naubusan ng baraha, ibinalik sa bawat isa",
     "warWonFormat": "WAR! Nakuha ni %1$s ang %2$d baraha!",
     "warBattleWonFormat": "Nanalo si %1$s sa laban (+%2$d)",
-    "claimedRankFormat": "Idineklara ni %1$s ang %2$d× na ranggo %3$d",
+    "claimedRankFormat": "Idineklara ni %1$s ang %2$d× na ranggo %3$s",
     "bluffCaughtFormat": "Huli ang bluff! Kinuha ni %1$s ang %2$d.",
     "claimTruthfulFormat": "Totoo pala! Kinuha ni %1$s ang %2$d.",
     "finalClaimStoodFormat": "Nanatili ang huling deklarasyon ni %1$s — panalo!",

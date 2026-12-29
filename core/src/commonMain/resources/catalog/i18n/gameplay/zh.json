@@ -836,7 +836,7 @@
     "warUnresolved": "大战未决：平局各方无牌可押，各自收回",
     "warWonFormat": "大战！%1$s 赢得 %2$d 张牌！",
     "warBattleWonFormat": "%1$s 赢得本轮对决（+%2$d）",
-    "claimedRankFormat": "%1$s 宣称打出 %2$d 张 %3$d",
+    "claimedRankFormat": "%1$s 宣称打出 %2$d 张 %3$s",
     "bluffCaughtFormat": "拆穿虚张声势！%1$s 收走 %2$d 张。",
     "claimTruthfulFormat": "所言非虚！%1$s 收走 %2$d 张。",
     "finalClaimStoodFormat": "%1$s 的最后宣称成立 — 赢得本局！",

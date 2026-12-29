@@ -836,7 +836,7 @@
     "warUnresolved": "GUERRA irrisolta: carte finite, ognuno riprende le proprie",
     "warWonFormat": "GUERRA! %1$s ha vinto %2$d carte!",
     "warBattleWonFormat": "%1$s ha vinto la sfida (+%2$d)",
-    "claimedRankFormat": "%1$s ha dichiarato %2$d× valore %3$d",
+    "claimedRankFormat": "%1$s ha dichiarato %2$d× valore %3$s",
     "bluffCaughtFormat": "Bluff scoperto! %1$s prende %2$d.",
     "claimTruthfulFormat": "Era vero! %1$s prende %2$d.",
     "finalClaimStoodFormat": "L'ultima dichiarazione di %1$s regge — mano vinta!",

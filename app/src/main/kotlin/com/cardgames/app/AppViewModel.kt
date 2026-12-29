@@ -3175,8 +3175,25 @@ class AppViewModel(
         syncRoomState()
     }
 
+    /** The Match whose end is in the statistics already, so that leaving its table doesn't count it again. */
+    private var countedMatchId: String? = null
+
+    /** Counts [controller]'s Match as soon as it has a winner, because the next one can start at the same table. */
+    private fun countFinishedMatch(controller: TableMatchController) {
+        if (controller.snapshot().isMatchOver) {
+            runCatching { recordLocalMatchOutcomeIfEligible(controller) }
+                .onFailure { reportStorageFailure("Couldn't save the statistics", it) }
+        } else if (countedMatchId == controller.matchId) {
+            countedMatchId = null
+        }
+    }
+
     private fun recordLocalMatchOutcomeIfEligible(controller: TableMatchController) {
         if (_uiState.value.roomState.isSpectator) return
+        if (controller.snapshot().isMatchOver) {
+            if (countedMatchId == controller.matchId) return
+            countedMatchId = controller.matchId
+        }
         LocalMatchOutcome.of(controller, _uiState.value.profile.publicKeyHex)?.let(repository::recordMatchOutcome)
     }
 
@@ -5535,6 +5552,7 @@ class AppViewModel(
             sessionCoordinator.updateActiveMatchContext(table.matchId, table.seats)
             keepReplacedTable(nextMatchId = table.matchId)
         }
+        countFinishedMatch(table)
         _uiState.update {
             it.copy(
                 screen = if (fresh) AppScreen.ActiveTable(controller = table, isNetworked = true) else it.screen,
@@ -5622,6 +5640,7 @@ class AppViewModel(
     }
 
     private fun recordDealReplayIfComplete(controller: TableMatchController) {
+        countFinishedMatch(controller)
         if (controller.isDealComplete() && !controller.isSeatViewMirror) {
             // Replay storage is best-effort: never abort move completion, table refresh, or
             // browser notifications if the replay archive cannot be read or written.

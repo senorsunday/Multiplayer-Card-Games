@@ -836,7 +836,7 @@
     "warUnresolved": "전쟁 미결: 카드 소진으로 각자 회수",
     "warWonFormat": "전쟁! %1$s이(가) %2$d장 획득!",
     "warBattleWonFormat": "%1$s 대결 승리 (+%2$d)",
-    "claimedRankFormat": "%1$s이(가) 숫자 %3$d %2$d장 선언",
+    "claimedRankFormat": "%1$s이(가) 숫자 %3$s %2$d장 선언",
     "bluffCaughtFormat": "블러핑 적발! %1$s이(가) %2$d장 가져감.",
     "claimTruthfulFormat": "사실이었습니다! %1$s이(가) %2$d장 가져감.",
     "finalClaimStoodFormat": "%1$s의 마지막 선언 성공 — 딜 승리!",

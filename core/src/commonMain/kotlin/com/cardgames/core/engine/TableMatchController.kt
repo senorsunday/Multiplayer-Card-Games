@@ -1629,7 +1629,7 @@ class TableMatchController(
                 cheatState != null -> {
                     val expected = cheatState!!.expectedRank
                     cheatState = BluffingSocialEngine.submitCheatClaim(cheatState!!, seatIndex, cards)
-                    logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, expected)
+                    logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, GameText.rankLabel(expected))
                 }
                 golfState != null -> {
                     val st = golfState!!
@@ -3114,7 +3114,7 @@ class TableMatchController(
                     }
                 } else {
                     legalIds = if (active == viewer && st.winnerSeat == null) hand.map { it.id }.toSet() else emptySet()
-                    banner = "$dealPrefix • ${GameplayLocalization.banner("cheatNextRankFormat", loc, st.expectedRank.toString(), st.centerPile.size)}"
+                    banner = "$dealPrefix • ${GameplayLocalization.banner("cheatNextRankFormat", loc, GameText.rankLabel(st.expectedRank), st.centerPile.size)}"
                     if (st.lastClaim != null && viewer != st.lastClaim.claimantSeat && st.winnerSeat == null) {
                         buttons += TableActionButton("CHALLENGE", GameplayLocalization.action("callBluff", loc), emphasized = true)
                     }

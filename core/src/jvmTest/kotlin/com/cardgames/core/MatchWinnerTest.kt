@@ -80,4 +80,18 @@ class MatchWinnerTest {
         }
         throw AssertionError("no ten was dealt")
     }
+
+    @Test
+    fun cheatCallsPictureCardsByTheirLetters() {
+        val t = table("cheat", 3, 5, humans = 0)
+        val banners = mutableSetOf<String>()
+        while (!t.isDealComplete() && banners.size < 14) {
+            val banner = t.snapshot().statusBanner
+            if ("Claim: " in banner) banners += banner.substringAfter("Claim: ").substringBefore(" •")
+            assertTrue(t.stepAiTurnIfNeeded())
+        }
+        assertEquals(setOf("J", "Q", "K", "A"), banners.filter { it.toIntOrNull() == null }.toSet())
+        assertTrue(t.snapshot().recentLog.none { "rank 11" in it || "rank 14" in it })
+        assertTrue(t.snapshot().recentLog.any { "claimed" in it })
+    }
 }
