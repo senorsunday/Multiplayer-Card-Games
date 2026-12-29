@@ -72,6 +72,25 @@ test('a hint shows when asked for, until it is closed or the player moves', asyn
   await expectGone(page, COACH);
 });
 
+test('each button at Booray does what it says', async ({ page }) => {
+  await openLobby(page, 'Booray (Bourré)');
+  await startTable(page);
+  await expect.poll(async () => (await cards(page)).length).toBe(5);
+  // Keeping all cards is offered beside changing the poor ones, and a table that shows both must go on working.
+  const CHANGE = /^Stay and change \d cards$/;
+  await expectToSee(page, CHANGE);
+  await expectToSee(page, 'Stay and keep all cards');
+  const before = await cards(page);
+  const [button] = await find(page, CHANGE);
+  const changed = Number(button.text.match(/\d/)[0]);
+  await makeMove(page, [CHANGE]);
+  await expectGone(page, CHANGE);
+  await expect.poll(async () => {
+    const after = await cards(page);
+    return before.filter((card) => !after.includes(card)).length;
+  }, { message: 'cards changed' }).toBe(changed);
+});
+
 test('the skill chosen for AI players stays for the next table', async ({ page }) => {
   await openLobby(page, 'Hearts');
   await expectToSee(page, 'AI skill: 6');
