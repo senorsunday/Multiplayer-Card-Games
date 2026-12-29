@@ -203,7 +203,9 @@ data class TableUiSnapshot(
     /** Which cards the viewer may pick for the move they can make now. */
     val cardPick: CardPick = CardPick(),
     /** How the table may arrange the viewer's hand. */
-    val handOrder: HandOrder = HandOrder.SUIT_OR_RANK
+    val handOrder: HandOrder = HandOrder.SUIT_OR_RANK,
+    /** Matches this table finished before the one it shows ([TableMatchController.matchRound]). */
+    val matchRound: Int = 0
 ) {
     /** True once the Match has a winner: a target score reached, or one Player with all the chips. */
     val isMatchOver: Boolean get() = dealComplete && (matchWinnerHeadline != null || matchChampionSeat != null)
@@ -232,6 +234,13 @@ class TableMatchController(
     var localeTag: String = "en"
 
     var dealNumber: Int = 0
+        private set
+
+    /**
+     * Matches finished at this table before the current one. A rematch counts its Deals from 1 again,
+     * so this is what tells its first Deal from the one the last Match opened with.
+     */
+    var matchRound: Int = 0
         private set
     val seatChipStacks: MutableMap<Int, Long> = seats.associate { seat ->
         val initChips = when {
@@ -462,6 +471,17 @@ class TableMatchController(
         }
     }
     private val dealScoreLedger = mutableListOf<DealScoreEntry>()
+
+    private fun restoreLedger(entries: List<DealScoreEntry>) {
+        for (entry in entries) {
+            if (dealScoreLedger.any { it.dealNumber == entry.dealNumber }) continue
+            dealScoreLedger += DealScoreEntry(
+                dealNumber = entry.dealNumber,
+                deltasBySeat = entry.deltasBySeat.filterKeys { it in seats.indices },
+                totalsBySeat = entry.totalsBySeat.filterKeys { it in seats.indices }
+            )
+        }
+    }
     val botHeldSeats: MutableSet<Int> = mutableSetOf()
     var blindLevel: Int = 1
         private set
@@ -536,6 +556,7 @@ class TableMatchController(
 
     private fun syncFromSeatView(view: TableUiSnapshot) {
         ruleset = view.ruleset
+        matchRound = view.matchRound
         dealNumber = view.dealNumber
         cumulativeScores.clear()
         cumulativeScores.putAll(view.cumulativeScores)
@@ -988,6 +1009,8 @@ class TableMatchController(
             spadesBagsByTeam[1] = 0
             gameCarry = ""
             matchVictory = null
+            matchRound++
+            dealScoreLedger.clear()
             dealNumber = explicitDealNumber ?: 1
         }
         // After the reset above, so a rematch restored from a pause seats the same dealer.
@@ -3666,6 +3689,7 @@ class TableMatchController(
             matchWinnerHeadline = matchVictory?.let { formatMatchVictory(it, loc) },
             cribbageTargetScore = cribTarget,
             dealScoreLedger = dealScoreLedger.toList(),
+            matchRound = matchRound,
             activeTrumpSuit = activeTrumpSuit,
             heartsPassDirection = heartsPassDir,
             botHeldSeats = botHeldSeats.toSet(),
@@ -3783,6 +3807,7 @@ class TableMatchController(
         spectators = spectators,
         botHeldSeats = botHeldSeats.toSet(),
         dealScoreLedger = dealScoreLedger.toList(),
+        matchRound = matchRound,
         // Bags and loans carried INTO this deal: the replay re-adds the deal's own.
         spadesBagsByTeam = dealStartSpadesBags,
         gameCarry = dealStartGameCarry,
@@ -3811,6 +3836,8 @@ class TableMatchController(
         dealSeed = currentDealSeed,
         dealActionHistory = dealActionHistory.toList(),
         recentEvents = eventLog.takeLast(20).map { renderLogEntry(it, localeTag) },
+        dealScoreLedger = dealScoreLedger.toList(),
+        matchRound = matchRound,
         // Bags carried INTO this deal: the restore replays the deal, which re-adds its own bags.
         spadesBagsByTeam = dealStartSpadesBags,
         gameCarry = dealStartGameCarry,
@@ -4981,6 +5008,8 @@ class TableMatchController(
                     ?: 0
                 controller.cumulativeScores[seat.seatIndex] = score
             }
+            controller.restoreLedger(snapshot.dealScoreLedger)
+            controller.matchRound = snapshot.matchRound.coerceAtLeast(0)
             controller.turnSequenceHighWaterMark = snapshot.turnSequenceHighWaterMark.coerceAtLeast(0)
             for ((team, bags) in snapshot.spadesBagsByTeam) controller.spadesBagsByTeam[team] = bags
             controller.restoreLoans(snapshot.loans, snapshot.seats.indices)
@@ -5106,15 +5135,8 @@ class TableMatchController(
                 }
             }
             controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
-            for (entry in resync.dealScoreLedger) {
-                if (controller.dealScoreLedger.none { it.dealNumber == entry.dealNumber }) {
-                    controller.dealScoreLedger += DealScoreEntry(
-                        dealNumber = entry.dealNumber,
-                        deltasBySeat = entry.deltasBySeat.filterKeys { it in restoredSeats.indices },
-                        totalsBySeat = entry.totalsBySeat.filterKeys { it in restoredSeats.indices }
-                    )
-                }
-            }
+            controller.restoreLedger(resync.dealScoreLedger)
+            controller.matchRound = resync.matchRound.coerceAtLeast(0)
             for ((team, bags) in resync.spadesBagsByTeam) if (team in 0..1) controller.spadesBagsByTeam[team] = bags.coerceIn(0, 9)
             controller.restoreLoans(resync.loans, restoredSeats.indices)
             controller.gameCarry = resync.gameCarry

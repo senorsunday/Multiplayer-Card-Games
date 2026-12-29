@@ -153,7 +153,9 @@ sealed class TableMessage {
         /** Pre-deal Compendium dealer and remaining contract pools so replay restores Seat 1+ dealer deals cleanly. */
         val compendiumState: com.cardgames.core.storage.CompendiumRestoreState? = null,
         /** Lives, levels or pots this deal started from, for presets with their own rules. */
-        val gameCarry: String = ""
+        val gameCarry: String = "",
+        /** Matches this table finished before the current one. */
+        val matchRound: Int = 0
     ) : TableMessage()
 
     /** Broadcast when an AFK / disconnected seat is temporarily held or reclaimed from AI (Issues #54, #59). */

@@ -1,5 +1,6 @@
 package com.cardgames.core.storage
 
+import com.cardgames.core.engine.DealScoreEntry
 import com.cardgames.core.model.*
 
 /**
@@ -33,6 +34,10 @@ data class PausedMatchSnapshot(
     val acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null,
     /** Lives, levels or pots the paused Deal of a preset with its own rules started from. */
     val gameCarry: String = "",
+    /** Each finished Deal's points and totals, for the score sheet. */
+    val dealScoreLedger: List<DealScoreEntry> = emptyList(),
+    /** Matches this table finished before the paused one. */
+    val matchRound: Int = 0,
     /** How Players on other devices get back to the table; null when everyone plays on this screen. */
     val hosted: HostedTable? = null
 )

@@ -286,6 +286,7 @@ message ResyncStateProto {
   map<int32, sint32> deal_start_scores = 14;  // cumulative scores at the start of this deal
   CompendiumRestoreStateProto compendium_state = 15; // pre-deal Compendium dealer & contract pools
   string game_carry = 16;                     // lives, levels or pots this deal started from
+  int32 match_round = 17;                     // matches this table finished before this one; a rematch counts deals from 1 again
 }
 
 // Pre-deal Compendium state carried in snapshots and resyncs.
@@ -357,6 +358,8 @@ message PausedMatchSnapshotProto {
   AcceptedTurnReplyGuardProto accepted_turn_reply_guard = 20; // last accepted non-committing reply guard
   string game_carry = 21;                                     // lives, levels or pots the paused deal started from
   HostedTableProto hosted = 22;                               // browser Hubs only: how Players on other devices come back
+  repeated DealScoreEntryProto deal_score_ledger = 23;        // the most recent 256 deals
+  int32 match_round = 24;                                     // matches this table finished before the paused one
 }
 
 message HostedTableProto {

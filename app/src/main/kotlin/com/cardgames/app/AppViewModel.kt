@@ -5101,10 +5101,11 @@ class AppViewModel(
             // and the view releases it so the Player can try another.
             val pending = SeatViews.pendingMoves(sameMatch).size
             val base = sameMatch.currentActionCount() - pending
-            val samePositionRepeat = pending == 0 && view.position == base &&
-                runCatching { sameMatch.showsSeatView(SeatViewCodec.decodeCoded(view.view), view.position) }.getOrDefault(true)
-            val older = view.dealNumber < sameMatch.dealNumber ||
-                (view.dealNumber == sameMatch.dealNumber && (view.position < base || samePositionRepeat))
+            val older = runCatching {
+                val shown = SeatViewCodec.decodeCoded(view.view)
+                SeatViews.isOlder(sameMatch, shown, view.position) ||
+                    (pending == 0 && sameMatch.showsSeatView(shown, view.position))
+            }.getOrDefault(false)
             if (older) return reject("Ignored older turn packet (already on Deal #${sameMatch.dealNumber}, move #$base)")
         }
         val prevImportedSeq = highestImportedTurnSequenceByMatch[packet.matchId] ?: 0

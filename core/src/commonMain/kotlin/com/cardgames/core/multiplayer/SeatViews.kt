@@ -2,6 +2,7 @@ package com.cardgames.core.multiplayer
 
 import com.cardgames.core.catalog.CodedText
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.protocol.MessageTurnCodec
 import com.cardgames.core.protocol.SeatViewCodec
@@ -94,18 +95,27 @@ object SeatViews {
      */
     fun guestTable(current: TableMatchController?, message: TableMessage.SeatView, playMode: PlayMode): TableMatchController {
         require(message.position in 0..RemoteMoveGate.MAX_POSITION) { "Seat View position out of range" }
-        // An older view of the same Match (published late, from another thread) mustn't roll the
-        // table back or drop moves waiting for an answer. The same position again is a refresh.
-        val shownAt = current?.seatViewPosition
-        if (current != null && shownAt != null && current.matchId == message.matchId &&
-            (message.dealNumber < current.dealNumber || (message.dealNumber == current.dealNumber && message.position < shownAt))
-        ) return current
         val view = SeatViewCodec.decodeCoded(message.view)
         require(view.matchId == message.matchId) { "Seat View for another Match" }
+        // An older view of the same Match (published late, from another thread) mustn't roll the
+        // table back or drop moves waiting for an answer. The same position again is a refresh.
+        if (current != null && isOlder(current, view, message.position)) return current
         if (current != null && current.isSeatViewMirror && current.applySeatView(view, message.position)) return current
         return TableMatchController.mirrorOf(view, message.position, playMode).also { table ->
             current?.let { table.localeTag = it.localeTag }
         }
+    }
+
+    /**
+     * Whether [view], [position] moves into its Deal, is from before what a Guest's [table] shows. A
+     * rematch at the same table counts its Deals from 1 again, so the Match comes before the Deal.
+     */
+    fun isOlder(table: TableMatchController, view: TableUiSnapshot, position: Int): Boolean {
+        val shownAt = table.seatViewPosition ?: return false
+        if (table.matchId != view.matchId) return false
+        if (view.matchRound != table.matchRound) return view.matchRound < table.matchRound
+        if (view.dealNumber != table.dealNumber) return view.dealNumber < table.dealNumber
+        return position < shownAt
     }
 
     /** The moves made on a Guest's [table] that the Hub hasn't answered yet. */

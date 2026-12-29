@@ -496,23 +496,7 @@ object TableMessageProtobufCodec {
         }
         // A long Match keeps going past the cap: send the most recent deals, which is what a
         // rejoining table shows. The scores and this deal's moves are always sent whole.
-        for (entry in message.dealScoreLedger.takeLast(MAX_PROTO_LEDGER_ENTRIES)) {
-            writeMessage(11) {
-                writeInt32(1, entry.dealNumber, writeDefault = true)
-                for ((k, v) in entry.deltasBySeat) {
-                    writeMessage(2) {
-                        writeInt32(1, k, writeDefault = true)
-                        writeSInt32(2, v, writeDefault = true)
-                    }
-                }
-                for ((k, v) in entry.totalsBySeat) {
-                    writeMessage(3) {
-                        writeInt32(1, k, writeDefault = true)
-                        writeSInt32(2, v, writeDefault = true)
-                    }
-                }
-            }
-        }
+        writeLedger(11, message.dealScoreLedger)
         for ((team, bags) in message.spadesBagsByTeam) {
             writeMessage(12) {
                 writeInt32(1, team, writeDefault = true)
@@ -528,6 +512,28 @@ object TableMessageProtobufCodec {
         }
         message.compendiumState?.let { writeCompendiumState(15, it) }
         writeString(16, message.gameCarry)
+        writeInt32(17, message.matchRound)
+    }
+
+    /** The latest Deals of a score sheet, as many as a reader takes. */
+    internal fun ProtoWriter.writeLedger(field: Int, ledger: List<DealScoreEntry>) {
+        for (entry in ledger.takeLast(MAX_PROTO_LEDGER_ENTRIES)) {
+            writeMessage(field) {
+                writeInt32(1, entry.dealNumber, writeDefault = true)
+                for ((k, v) in entry.deltasBySeat) {
+                    writeMessage(2) {
+                        writeInt32(1, k, writeDefault = true)
+                        writeSInt32(2, v, writeDefault = true)
+                    }
+                }
+                for ((k, v) in entry.totalsBySeat) {
+                    writeMessage(3) {
+                        writeInt32(1, k, writeDefault = true)
+                        writeSInt32(2, v, writeDefault = true)
+                    }
+                }
+            }
+        }
     }
 
     private fun ProtoWriter.writeHostMigration(message: TableMessage.HostMigration) {
@@ -1216,7 +1222,38 @@ object TableMessageProtobufCodec {
         return TableMessage.ResyncRequest(matchId, peerId, name)
     }
 
+    internal fun readLedgerEntry(r: ProtoReader): DealScoreEntry {
+        var deal = 1
+        val deltas = linkedMapOf<Int, Int>()
+        val totals = linkedMapOf<Int, Int>()
+        fun readScore(scores: MutableMap<Int, Int>) {
+            val pair = r.readSubReader()
+            var k = 0
+            var v = 0
+            while (pair.hasMore()) {
+                val tag = pair.readTag()
+                when (tag ushr 3) {
+                    1 -> k = pair.readInt32()
+                    2 -> v = pair.readSInt32()
+                    else -> pair.skipField(tag and 0x07)
+                }
+            }
+            if (scores.size < MAX_PROTO_SEATS || k in scores) scores[k] = v
+        }
+        while (r.hasMore()) {
+            val tag = r.readTag()
+            when (tag ushr 3) {
+                1 -> deal = r.readInt32()
+                2 -> readScore(deltas)
+                3 -> readScore(totals)
+                else -> r.skipField(tag and 0x07)
+            }
+        }
+        return DealScoreEntry(dealNumber = deal, deltasBySeat = deltas, totalsBySeat = totals)
+    }
+
     private fun readResyncState(r: ProtoReader): TableMessage.ResyncState {
+        var matchRound = 0
         var matchId = ""
         var presetId = ""
         var rulesetCode = ""
@@ -1288,49 +1325,10 @@ object TableMessageProtobufCodec {
                     if (botHeld.size < MAX_PROTO_SEATS) botHeld += v
                 }
                 11 -> {
-                    val sub = r.readSubReader()
-                    var dNum = 1
-                    val deltas = linkedMapOf<Int, Int>()
-                    val totals = linkedMapOf<Int, Int>()
-                    while (sub.hasMore()) {
-                        val st = sub.readTag()
-                        when (st ushr 3) {
-                            1 -> dNum = sub.readInt32()
-                            2 -> {
-                                val pair = sub.readSubReader()
-                                var k = 0
-                                var v = 0
-                                while (pair.hasMore()) {
-                                    val pt = pair.readTag()
-                                    when (pt ushr 3) {
-                                        1 -> k = pair.readInt32()
-                                        2 -> v = pair.readSInt32()
-                                        else -> pair.skipField(pt and 0x07)
-                                    }
-                                }
-                                if (deltas.size < MAX_PROTO_SEATS || deltas.containsKey(k)) deltas[k] = v
-                            }
-                            3 -> {
-                                val pair = sub.readSubReader()
-                                var k = 0
-                                var v = 0
-                                while (pair.hasMore()) {
-                                    val pt = pair.readTag()
-                                    when (pt ushr 3) {
-                                        1 -> k = pair.readInt32()
-                                        2 -> v = pair.readSInt32()
-                                        else -> pair.skipField(pt and 0x07)
-                                    }
-                                }
-                                if (totals.size < MAX_PROTO_SEATS || totals.containsKey(k)) totals[k] = v
-                            }
-                            else -> sub.skipField(st and 0x07)
-                        }
-                    }
                     require(ledger.size < MAX_PROTO_LEDGER_ENTRIES) {
                         "ResyncState score ledger exceeds maximum of $MAX_PROTO_LEDGER_ENTRIES deals"
                     }
-                    ledger += DealScoreEntry(dealNumber = dNum, deltasBySeat = deltas, totalsBySeat = totals)
+                    ledger += readLedgerEntry(r.readSubReader())
                 }
                 12 -> {
                     val sub = r.readSubReader()
@@ -1363,6 +1361,7 @@ object TableMessageProtobufCodec {
                 }
                 15 -> compendiumState = readCompendiumState(r.readSubReader())
                 16 -> gameCarry = r.readString().take(MAX_GAME_CARRY_CHARS)
+                17 -> matchRound = r.readInt32()
                 else -> r.skipField(wire)
             }
         }
@@ -1382,7 +1381,8 @@ object TableMessageProtobufCodec {
             loans = loans.build(),
             dealStartScoresBySeat = dealStartScores,
             compendiumState = compendiumState,
-            gameCarry = gameCarry
+            gameCarry = gameCarry,
+            matchRound = matchRound
         )
     }
 
@@ -1571,6 +1571,8 @@ object PausedMatchProtobufCodec {
                     }
                 }
                 m.hosted?.let { table -> writeMessage(22) { writeHostedTable(table) } }
+                with(TableMessageProtobufCodec) { writeLedger(23, m.dealScoreLedger) }
+                writeInt32(24, m.matchRound)
             }
         }
     }.toByteArray()
@@ -1680,6 +1682,8 @@ object PausedMatchProtobufCodec {
         var acceptedTurnReplyGuard: AcceptedTurnReplyGuard? = null
         var gameCarry = ""
         var hosted: HostedTable? = null
+        val ledger = mutableListOf<DealScoreEntry>()
+        var matchRound = 0
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1754,6 +1758,11 @@ object PausedMatchProtobufCodec {
                 18 -> compendiumState = TableMessageProtobufCodec.readCompendiumState(r.readSubReader())
                 21 -> gameCarry = r.readString().take(TableMessageProtobufCodec.MAX_GAME_CARRY_CHARS)
                 22 -> hosted = readHostedTable(r.readSubReader())
+                23 -> {
+                    val entry = TableMessageProtobufCodec.readLedgerEntry(r.readSubReader())
+                    if (ledger.size < TableMessageProtobufCodec.MAX_PROTO_LEDGER_ENTRIES) ledger += entry
+                }
+                24 -> matchRound = r.readInt32()
                 19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
                 20 -> {
                     val sub = r.readSubReader()
@@ -1802,6 +1811,8 @@ object PausedMatchProtobufCodec {
             turnSequenceHighWaterMark = turnSeqHighWater,
             acceptedTurnReplyGuard = acceptedTurnReplyGuard,
             gameCarry = gameCarry,
+            dealScoreLedger = ledger,
+            matchRound = matchRound,
             hosted = hosted
         )
     }
