@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "تعذّر الانضمام إلى الغرفة %s",
     "connectingToRoomFormat": "جارٍ الاتصال بالغرفة %s…",
     "couldntSaveThisDeals": "تعذّر حفظ إعادة هذه الجولة",
+    "couldntSaveTheStatistics": "تعذّر حفظ الإحصائيات",
     "yourOldDealReplaysFormat": "تعذّرت قراءة إعادات الجولات القديمة، فحُفظت في %s وبدأت قائمة إعادات جديدة.",
     "dealReplayCouldNotFormat": "تعذّر حفظ إعادة الجولة: %s",
     "storageError": "خطأ في التخزين",

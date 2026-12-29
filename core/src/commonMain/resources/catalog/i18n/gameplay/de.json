@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "Beitritt zu Raum %s nicht möglich",
     "connectingToRoomFormat": "Verbinden mit Raum %s…",
     "couldntSaveThisDeals": "Die Wiederholung dieser Runde konnte nicht gespeichert werden",
+    "couldntSaveTheStatistics": "Die Statistik konnte nicht gespeichert werden",
     "yourOldDealReplaysFormat": "Deine alten Wiederholungen konnten nicht gelesen werden. Sie wurden in %s aufbewahrt, und eine neue Liste wurde angelegt.",
     "dealReplayCouldNotFormat": "Wiederholung der Runde konnte nicht gespeichert werden: %s",
     "storageError": "Speicherfehler",

@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "入唔到房間 %s",
     "connectingToRoomFormat": "連緊去房間 %s…",
     "couldntSaveThisDeals": "儲存唔到今局嘅重播",
+    "couldntSaveTheStatistics": "儲存唔到統計資料",
     "yourOldDealReplaysFormat": "讀取唔到舊嘅牌局重播，所以將佢哋保留喺 %s，並開咗個新嘅重播清單。",
     "dealReplayCouldNotFormat": "儲存唔到牌局重播：%s",
     "storageError": "儲存錯誤",

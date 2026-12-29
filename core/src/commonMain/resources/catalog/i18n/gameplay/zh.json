@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "无法加入房间 %s",
     "connectingToRoomFormat": "正在连接房间 %s…",
     "couldntSaveThisDeals": "无法保存本局回放",
+    "couldntSaveTheStatistics": "无法保存统计数据",
     "yourOldDealReplaysFormat": "无法读取旧的牌局回放，已将其保留在 %s 中，并新建了回放列表。",
     "dealReplayCouldNotFormat": "无法保存牌局回放：%s",
     "storageError": "存储错误",

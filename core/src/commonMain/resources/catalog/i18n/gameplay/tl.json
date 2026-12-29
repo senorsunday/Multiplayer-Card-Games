@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "Hindi makasali sa lobby %s",
     "connectingToRoomFormat": "Kumokonekta sa lobby %s…",
     "couldntSaveThisDeals": "Hindi na-save ang replay ng deal na ito",
+    "couldntSaveTheStatistics": "Hindi na-save ang mga estadistika",
     "yourOldDealReplaysFormat": "Hindi mabasa ang mga luma mong replay ng deal, kaya itinabi ang mga ito sa %s at nagsimula ng bagong listahan ng replay.",
     "dealReplayCouldNotFormat": "Hindi na-save ang replay ng deal: %s",
     "storageError": "error sa storage",

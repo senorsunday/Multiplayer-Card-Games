@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "Impossibile entrare nella stanza %s",
     "connectingToRoomFormat": "Connessione alla stanza %s…",
     "couldntSaveThisDeals": "Impossibile salvare il replay di questa mano",
+    "couldntSaveTheStatistics": "Impossibile salvare le statistiche",
     "yourOldDealReplaysFormat": "Non è stato possibile leggere i vecchi replay: sono stati conservati in %s ed è stato creato un nuovo elenco.",
     "dealReplayCouldNotFormat": "Impossibile salvare il replay della mano: %s",
     "storageError": "errore di archiviazione",

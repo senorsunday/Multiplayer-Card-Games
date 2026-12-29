@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "ルーム %s に参加できません",
     "connectingToRoomFormat": "ルーム %s に接続中…",
     "couldntSaveThisDeals": "このディールのリプレイを保存できませんでした",
+    "couldntSaveTheStatistics": "統計を保存できませんでした",
     "yourOldDealReplaysFormat": "以前のディールのリプレイを読み取れなかったため、%s に残し、新しいリプレイ一覧を作成しました。",
     "dealReplayCouldNotFormat": "ディールのリプレイを保存できませんでした: %s",
     "storageError": "ストレージのエラー",

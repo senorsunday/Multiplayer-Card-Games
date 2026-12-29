@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "No se pudo entrar en la sala %s",
     "connectingToRoomFormat": "Conectando con la sala %s…",
     "couldntSaveThisDeals": "No se pudo guardar la repetición de esta mano",
+    "couldntSaveTheStatistics": "No se pudieron guardar las estadísticas",
     "yourOldDealReplaysFormat": "No se pudieron leer tus repeticiones anteriores, así que se conservaron en %s y se empezó una lista nueva.",
     "dealReplayCouldNotFormat": "No se pudo guardar la repetición de la mano: %s",
     "storageError": "error de almacenamiento",

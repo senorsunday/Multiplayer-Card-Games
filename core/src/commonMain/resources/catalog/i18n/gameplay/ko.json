@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "방 %s에 참가할 수 없습니다",
     "connectingToRoomFormat": "방 %s에 연결하는 중…",
     "couldntSaveThisDeals": "이 딜의 리플레이를 저장할 수 없습니다",
+    "couldntSaveTheStatistics": "통계를 저장할 수 없습니다",
     "yourOldDealReplaysFormat": "이전 딜 리플레이를 읽을 수 없어 %s에 보관하고 새 리플레이 목록을 만들었습니다.",
     "dealReplayCouldNotFormat": "딜 리플레이를 저장할 수 없습니다: %s",
     "storageError": "저장소 오류",

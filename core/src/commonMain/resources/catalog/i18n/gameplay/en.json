@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "Unable to join Room %s",
     "connectingToRoomFormat": "Connecting to Room %s…",
     "couldntSaveThisDeals": "Couldn't save this deal's replay",
+    "couldntSaveTheStatistics": "Couldn't save the statistics",
     "yourOldDealReplaysFormat": "Your old deal replays couldn't be read, so they were kept in %s and a new replay list was started.",
     "dealReplayCouldNotFormat": "Deal replay could not be saved: %s",
     "storageError": "storage error",

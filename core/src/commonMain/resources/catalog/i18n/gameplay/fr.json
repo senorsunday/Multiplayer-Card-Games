@@ -3272,6 +3272,7 @@
     "unableToJoinRoomFormat": "Impossible de rejoindre le salon %s",
     "connectingToRoomFormat": "Connexion au salon %s…",
     "couldntSaveThisDeals": "Impossible d'enregistrer le replay de cette donne",
+    "couldntSaveTheStatistics": "Impossible d'enregistrer les statistiques",
     "yourOldDealReplaysFormat": "Vos anciens replays n'ont pas pu être lus. Ils ont été conservés dans %s et une nouvelle liste a été créée.",
     "dealReplayCouldNotFormat": "Impossible d'enregistrer le replay de la donne : %s",
     "storageError": "erreur de stockage",
