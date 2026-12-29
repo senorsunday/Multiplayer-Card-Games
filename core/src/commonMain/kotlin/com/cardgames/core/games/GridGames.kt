@@ -99,7 +99,7 @@ class GolfGame(s: GameSetup, private val kind: GolfKind) : TableGame(s) {
         if (turn != closer) return
         over = true
         for (y in 0 until n) { up[y].fill(true); points[y] = total(y) }
-        if (s.dealNumber >= rule("dealsPerMatch", 9)) champion = (0 until n).minBy { s.scores[it] + points[it] }
+        if (s.dealNumber >= rule("dealsPerMatch", 9)) crownBest()
     }
 
     override val lowerWins get() = true

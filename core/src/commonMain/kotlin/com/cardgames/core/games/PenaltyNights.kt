@@ -206,7 +206,7 @@ class PenaltyNight(s: GameSetup, private val kind: PenaltyKind) : TrickGame(s) {
 
     private fun finish() {
         over = true
-        if (s.dealNumber >= length) champion = (0 until n).maxBy { (s.scores[it] + points[it]) * if (lowerWins) -1 else 1 }
+        if (s.dealNumber >= length) crownBest()
     }
 
     override fun carryOut() = if (kind == PenaltyKind.LORUM) "$pot" else ""

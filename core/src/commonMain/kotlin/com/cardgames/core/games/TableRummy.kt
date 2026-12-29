@@ -185,7 +185,7 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
             TableRummyKind.ARLINGTON -> {
                 for (x in 0 until n) points[x] = laid[x].sumOf { it.second } - hands[x].sumOf { worth(it) }
                 if (w >= 0) { val b = if (s.dealNumber <= 3) 100 else (s.dealNumber - 2) * 100; points[w] += b; log("goingOutBonus", SeatRef(w), b) }
-                if (s.dealNumber >= rule("dealsPerMatch", 7)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+                if (s.dealNumber >= rule("dealsPerMatch", 7)) crownBest()
             }
         }
     }

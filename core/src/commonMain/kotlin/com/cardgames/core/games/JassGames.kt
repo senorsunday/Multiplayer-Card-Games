@@ -400,7 +400,7 @@ class KlaverjasGame(s: GameSetup) : JassGame(s) {
         if (got[me] + roem[me] > got[1 - me] + roem[1 - me]) { for (i in 0..1) give(teams[i], got[i] + roem[i]); log("makesContract", SeatRef(man), got[me] + roem[me], got[1 - me] + roem[1 - me]) }
         else { give(teams[1 - me], 162 + roem.sum()); log("isNat", SeatRef(man)) }
         val deals = rule("dealsPerMatch", 16)
-        if (deals > 0 && s.dealNumber >= deals) champion = if (s.scores[0] + points[0] >= s.scores[1] + points[1]) 0 else 1
+        if (deals > 0 && s.dealNumber >= deals) crownBest()
     }
 
     override val target: Int? get() = null

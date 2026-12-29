@@ -331,7 +331,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
     }
 
     private fun finishMatch() {
-        if (!go && s.dealNumber >= rule("roundsPerMatch", if (koi) 12 else 6)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (!go && s.dealNumber >= rule("roundsPerMatch", if (koi) 12 else 6)) crownBest()
     }
 
     override fun carryOut() = if (go) "$nextFactor" else ""

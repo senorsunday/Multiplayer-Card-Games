@@ -246,10 +246,7 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
         }
         over = true
         // Rat-a-Tat Cat is five Deals, lowest total wins.
-        if (cat && s.dealNumber >= rule("dealsPerMatch", 5)) {
-            val total = IntArray(n) { s.scores[it] + points[it] }
-            champion = total.indices.minBy { total[it] }
-        }
+        if (cat && s.dealNumber >= rule("dealsPerMatch", 5)) crownBest()
     }
 
     override val lowerWins get() = true

@@ -94,8 +94,8 @@ class SaladGame(s: GameSetup, private val medley: Boolean) : TrickGame(s) {
 
     private fun finish() {
         over = true
-        if (!medley) { if (s.dealNumber >= 6 * rule("roundsPerMatch", 1)) champion = (0 until n).minBy { s.scores[it] + points[it] } }
-        else if (s.dealNumber >= rule("contractsEach", menu.size) * n) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (!medley) { if (s.dealNumber >= 6 * rule("roundsPerMatch", 1)) crownBest() }
+        else if (s.dealNumber >= rule("contractsEach", menu.size) * n) crownBest()
     }
 
     override fun carryOut() = if (!medley) "" else (0 until n).joinToString("|") { x -> (if (x == dealer) (spent[x] + (dish?.ordinal ?: 0)).let { if (it.size == menu.size) emptySet() else it } else spent[x]).joinToString(",") }
@@ -232,7 +232,7 @@ class CoiffeurGame(s: GameSetup) : TrickGame(s) {
         for (x in teams[side]) points[x] = k
         log("coiffeurScores", teams[side].map { SeatRef(it) }, raw, multiple(row!!), k)
         over = true
-        if (used.sumOf { it.size } + 1 >= 20) champion = (0..1).maxBy { s.scores[it] + points[it] }
+        if (used.sumOf { it.size } + 1 >= 20) crownBest()
     }
 
     override fun carryOut() = (0..1).joinToString("|") { side -> (if (picker >= 0 && picker % 2 == side) used[side] + row!!.ordinal else used[side]).joinToString(",") }

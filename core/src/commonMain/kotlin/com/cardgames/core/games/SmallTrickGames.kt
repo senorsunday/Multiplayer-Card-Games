@@ -481,7 +481,7 @@ class ToepenGame(s: GameSetup) : TrickGame(s) {
     private fun settle() {
         over = true
         // The first to use up every life loses the Match; whoever has lost fewest wins it.
-        if ((0 until n).any { left(it) <= 0 }) champion = (0 until n).minBy { s.scores[it] + points[it] }
+        if ((0 until n).any { left(it) <= 0 }) crownBest()
     }
 
     override val lowerWins get() = true

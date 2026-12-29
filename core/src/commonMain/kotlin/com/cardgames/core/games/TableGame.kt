@@ -80,6 +80,27 @@ abstract class TableGame(val s: GameSetup) {
 
     /** Set when the whole Match is decided (last life lost, target reached under the game's own rule). */
     var champion: Int? = null
+        protected set(value) {
+            field = value
+            champions = listOfNotNull(value)
+        }
+
+    /** Everybody who won the decided Match: [champion], and whoever shares the win with them. */
+    var champions: List<Int> = emptyList()
+        private set
+
+    /** Gives the Match to whoever of [among] has the best total. Everybody level at the top shares it. */
+    protected fun crownBest(among: Iterable<Int> = 0 until n, total: (Int) -> Int = { s.scores[it] + points[it] }) {
+        val best = if (lowerWins) among.minOf(total) else among.maxOf(total)
+        val level = among.filter { total(it) == best }
+        crown(level)
+    }
+
+    /** Gives the Match to all of [winners], the one whose total the table shows first. */
+    protected fun crown(winners: List<Int>) {
+        champion = winners.first()
+        champions = winners
+    }
 
     /** The latest finished trick with who played what, for the table to show; null [finishedTrickWinner] means nobody won it. */
     var finishedTrick: List<Pair<Int, Card>> = emptyList()

@@ -535,7 +535,7 @@ class PreferansGame(s: GameSetup) : TrickGame(s) {
     }
 
     override fun carryOut(): String {
-        if (pools.all { it >= poolSize }) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (pools.all { it >= poolSize }) crownBest()
         return "${pools.joinToString(",")}|$nextPassRounds"
     }
 

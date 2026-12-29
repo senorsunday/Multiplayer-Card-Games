@@ -49,7 +49,7 @@ class SquareGame(s: GameSetup, private val cribbage: Boolean) : TableGame(s) {
             log("scoresTotal", SeatRef(x), points[x])
         }
         over = true
-        if (s.dealNumber >= rule("dealsPerMatch", 1)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (s.dealNumber >= rule("dealsPerMatch", 1)) crownBest()
     }
 
     private fun score(line: List<Card>): Int = when {

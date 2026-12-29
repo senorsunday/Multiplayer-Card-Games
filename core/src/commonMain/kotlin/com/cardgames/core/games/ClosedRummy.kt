@@ -230,7 +230,7 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
                 points[k] = -30 * times
                 for (x in others) points[x] = layout(hands[x]).dead * times
                 log(if (times == 2) "handDoubled" else "closesHand", SeatRef(k), 30 * times)
-                if (s.dealNumber >= rule("dealsPerMatch", 5)) champion = (0 until n).minBy { s.scores[it] + points[it] }
+                if (s.dealNumber >= rule("dealsPerMatch", 5)) crownBest()
             }
         }
     }
@@ -243,7 +243,7 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
         if (kind == ClosedKind.HOLLYWOOD) {
             // A first win counts in one column, a second in two and later ones in all three.
             for (c in 0..2) if (boxes[w] > c && columns.none { it[c] >= goal }) { columns[w][c] += got; points[w] += got; log("columnScore", SeatRef(w), got, c + 1); if (columns[w][c] >= goal) { points[w] += 100 + if (columns[1 - w][c] == 0) 100 else 0; log("columnClosed", SeatRef(w), c + 1) } }
-            if ((0..2).all { c -> columns.any { it[c] >= goal } }) { for (x in 0..1) points[x] += boxes[x] * 25; champion = (0..1).maxBy { s.scores[it] + points[it] } }
+            if ((0..2).all { c -> columns.any { it[c] >= goal } }) { for (x in 0..1) points[x] += boxes[x] * 25; crownBest() }
             return
         }
         points[w] = got

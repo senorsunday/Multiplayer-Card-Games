@@ -39,16 +39,15 @@ object LocalMatchOutcome {
         val others = controller.cumulativeScores.filterKeys { it != mine }.values
         val best = if (controller.isLowerScoreBetter) myScore <= (others.minOrNull() ?: myScore) else myScore >= (others.maxOrNull() ?: 0)
         val shown = controller.snapshot()
-        // Some games end a Match another way than by the most points, such as Buck Euchre's sweep, and partners win together.
+        // Some games end a Match another way than by the most points, such as Buck Euchre's sweep, and
+        // partners, or Players level at the top, win together.
         val winners = shown.matchWinnerSeats.takeIf { shown.isMatchOver }.orEmpty()
-        val winnersScores = winners.map { controller.cumulativeScores[it] ?: 0 }
         return MatchOutcome(
             matchId = controller.matchId,
             familyId = controller.ruleset.familyId,
             presetId = controller.ruleset.presetId,
             opponentPeerKeys = controller.seats.filter { it.seatIndex != mine && it.peerId != myPeerId }.map(opponentKey),
-            // A Player level with the winner at the top counts as a winner too.
-            won = if (winners.isEmpty()) best else mine in winners || best && myScore in winnersScores,
+            won = if (winners.isEmpty()) best else mine in winners,
             dealsPlayed = controller.dealNumber,
             scoreOrPot = myScore.toLong(),
             isFinished = shown.isMatchOver

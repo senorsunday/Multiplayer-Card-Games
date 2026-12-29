@@ -52,7 +52,7 @@ class RajaMantriGame(s: GameSetup) : TableGame(s) {
         // A wrong guess hands the finder's points to the thief.
         if (who != thief) { points[thief] = points[finder]; points[finder] = 0 }
         over = true
-        if (rule("dealsPerMatch", 10).let { it > 0 && s.dealNumber >= it }) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (rule("dealsPerMatch", 10).let { it > 0 && s.dealNumber >= it }) crownBest()
     }
 
     override val target: Int? get() = null

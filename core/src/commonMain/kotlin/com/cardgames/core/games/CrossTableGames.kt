@@ -40,8 +40,10 @@ class FortyOneGame(s: GameSetup) : TrickGame(s) {
         val goal = rule("matchTarget", 41)
         if (goal == 0) return
         val total = (0 until n).map { s.scores[it] + points[it] }
-        champion = (0 until n).filter { total[it] >= goal && total[(it + 2) % n] > 0 }.maxByOrNull { total[it] }
-        champion?.let { log("partnersWin", SeatRef(it), SeatRef((it + 2) % n)) }
+        val home = (0 until n).filter { total[it] >= goal && total[(it + 2) % n] > 0 }
+        val best = home.filter { total[it] == home.maxOf { x -> total[x] } }.distinctBy { it % 2 }.ifEmpty { return }
+        for (x in best) log("partnersWin", SeatRef(x), SeatRef((x + 2) % n))
+        crown(best + best.map { (it + 2) % n })
     }
 
     /** Reaching the target is not enough on its own, so the Match ends only through [champion]. */

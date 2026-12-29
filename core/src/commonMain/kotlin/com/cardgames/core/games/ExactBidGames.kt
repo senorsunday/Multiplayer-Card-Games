@@ -60,7 +60,7 @@ class OhHellGame(s: GameSetup, private val indian: Boolean) : TrickCallGame(s) {
         for (x in 0 until n) {
             if (tricks[x] == bids[x]) { points[x] = 10 + bids[x]; log("meetsQuota", SeatRef(x), tricks[x], bids[x]) } else { log("missesQuota", SeatRef(x), tricks[x], bids[x]); if (rule("missedBid", "ZERO") == "TRICKS") points[x] = tricks[x] }
         }
-        if (at == sizes.size - 1) { val total = (0 until n).map { s.scores[it] + points[it] }; champion = total.indices.maxBy { total[it] } }
+        if (at == sizes.size - 1) crownBest()
     }
 
     override val target: Int? get() = null
@@ -172,7 +172,7 @@ class EstimationGame(s: GameSetup) : TrickCallGame(s) {
     }
 
     /** The eighteenth Deal ends the Match. */
-    private fun finish() { if (board == 18) { val t = (0..3).map { s.scores[it] + points[it] }; champion = t.indices.maxBy { t[it] } } }
+    private fun finish() { if (board == 18) crownBest() }
     override fun carryOut() = if (nobody) "2" else ""
     override val target: Int? get() = null
     override fun trickNote(x: Int) = if (x == caller && bids[x] >= 0) Msg("callerNote", tricks[x], bids[x]) else if (dash[x]) Msg("dashNote", tricks[x]) else super.trickNote(x)
@@ -210,7 +210,7 @@ class CallBreakGame(s: GameSetup) : TrickCallGame(s) {
             points[x] = if (tricks[x] >= bids[x]) bids[x] * 10 + tricks[x] - bids[x] else -bids[x] * 10
             log(if (tricks[x] >= bids[x]) "meetsQuota" else "missesQuota", SeatRef(x), tricks[x], bids[x])
         }
-        if (deals > 0 && s.dealNumber >= deals) { val t = (0..3).map { s.scores[it] + points[it] }; champion = t.indices.maxBy { t[it] } }
+        if (deals > 0 && s.dealNumber >= deals) crownBest()
     }
 
     override val target: Int? get() = null
@@ -442,7 +442,7 @@ class BatakGame(s: GameSetup) : TrickCallGame(s) {
         for (x in 0..3) points[x] = if (x == man) (if (tricks[x] >= bid) bid else -bid) else if (tricks[x] == 0) -bid else tricks[x]
         log(if (tricks[man] >= bid) "makesContract" else "failsContract", SeatRef(man), tricks[man], bid)
         for (x in 0..3) if (x != man && tricks[x] == 0) log("sinks", SeatRef(x), bid)
-        if (deals > 0 && s.dealNumber >= deals) { val t = (0..3).map { s.scores[it] + points[it] }; champion = t.indices.maxBy { t[it] } }
+        if (deals > 0 && s.dealNumber >= deals) crownBest()
     }
 
     override val target: Int? get() = null
