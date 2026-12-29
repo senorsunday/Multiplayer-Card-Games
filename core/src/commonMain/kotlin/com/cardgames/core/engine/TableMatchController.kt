@@ -887,11 +887,22 @@ class TableMatchController(
      */
     fun canUndoLastHumanMove(): Boolean {
         if (mirror != null || playMode != PlayMode.SOLO_AI || isDealComplete()) return false
-        if (unrecordedChoiceSeatIndex() == 0) return true
-        return dealActionHistory.any { entry ->
-            val parts = entry.split(":", limit = 3)
-            parts.size >= 3 && parts[1].toIntOrNull() == 0
+        return unrecordedChoiceSeatIndex() == 0 || lastHumanMoveIndex() >= 0
+    }
+
+    /** Where Seat 0's last move is in [dealActionHistory], or -1. Cards they selected and then cancelled moved nothing. */
+    private fun lastHumanMoveIndex(): Int {
+        var cancelled = false
+        for (i in dealActionHistory.indices.reversed()) {
+            val parts = dealActionHistory[i].split(":", limit = 3)
+            if (parts.size < 3 || parts[1].toIntOrNull() != 0) continue
+            when {
+                parts[2] == GAME_PICK_CANCEL || parts[2] == "GF_CANCEL" -> cancelled = true
+                cancelled -> cancelled = false
+                else -> return i
+            }
         }
+        return -1
     }
 
     /**
@@ -909,10 +920,7 @@ class TableMatchController(
             announceMoveUndone()
             return true
         }
-        val lastHumanIdx = dealActionHistory.indexOfLast { entry ->
-            val parts = entry.split(":", limit = 3)
-            parts.size >= 3 && parts[1].toIntOrNull() == 0
-        }
+        val lastHumanIdx = lastHumanMoveIndex()
         if (lastHumanIdx < 0) return false
         val trimmedHistory = dealActionHistory.take(lastHumanIdx)
         val savedSeed = currentDealSeed
