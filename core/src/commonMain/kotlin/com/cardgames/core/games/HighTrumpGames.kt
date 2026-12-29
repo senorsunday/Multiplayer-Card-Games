@@ -1136,8 +1136,11 @@ class PitchGame(s: GameSetup, private val auction: Boolean) : AuctionGame(s) {
         val t = captured.flatten().filter { isTrump(it) }.sortedBy { it.rank }
         val got = IntArray(sides.size)
         fun award(x: Int, what: String) { val i = sides.indexOfFirst { x in it }; got[i]++; log("scoresFor", SeatRef(x), 1, Msg(what)) }
-        award(origin.getValue(t.last().id), "highTrump")
-        award(origin.getValue(t[0].id), "lowTrump")
+        // With two Players the Deal can pass without a trump, and then nobody has High, Low or Jack.
+        if (t.isNotEmpty()) {
+            award(origin.getValue(t.last().id), "highTrump")
+            award(origin.getValue(t[0].id), "lowTrump")
+        }
         t.firstOrNull { it.rank == 11 }?.let { j -> award(captured.indexOfFirst { j in it }, "jackTrump") }
         val count = sides.map { q -> q.sumOf { pipsOf(it) } }
         // Level on points: nobody scores Game in Pitch; in All Fours the non-dealer does.
