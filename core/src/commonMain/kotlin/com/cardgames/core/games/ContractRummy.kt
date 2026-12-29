@@ -439,7 +439,7 @@ class KowahGame(s: GameSetup) : RummyBase(s) {
     }
 
     override val target: Int? get() = null
-    override fun rows(viewer: Int) = (0 until n).filter { twin[it] != null }.map { SeatRow(it, listOf(twin[it]!!, twin[it]!!), Msg("checkiNote")) }
+    override fun rows(viewer: Int) = (0 until n).filter { twin[it] != null }.map { x -> SeatRow(x, hands[x].filter { same(it, twin[x]!!) }.take(2), Msg("checkiNote")) }
     private fun score(h: List<Card>): Double {
         val g = h.groupBy { it.rank }.values.map { it.size }.sortedDescending()
         val pair = h.groupBy { it.suit to it.rank }.values.any { it.size >= 2 }
