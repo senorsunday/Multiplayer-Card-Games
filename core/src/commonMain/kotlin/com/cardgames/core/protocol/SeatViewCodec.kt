@@ -337,6 +337,7 @@ object SeatViewCodec {
         writePackedInt32(56, v.cardPick.sizes.sorted())
         writeBool(57, v.cardPick.oneRank)
         writeInt32(58, v.handOrder.ordinal)
+        writeInt32(59, v.matchRound)
     }
 
     private fun ProtoWriter.writeSummary(s: DealSummary, texts: CodedTextCodec, ref: (Card) -> Int) {
@@ -455,6 +456,7 @@ object SeatViewCodec {
         var pickSizes = emptyList<Int>()
         var pickOneRank = false
         var handOrder = 0
+        var matchRound = 0
         val chips = LinkedHashMap<Int, Long>()
         var eliminated = emptyList<Int>()
         val debt = LinkedHashMap<Int, Long>()
@@ -636,6 +638,7 @@ object SeatViewCodec {
                 56 -> pickSizes = readInts(r)
                 57 -> pickOneRank = r.readBool()
                 58 -> handOrder = r.readInt32()
+                59 -> matchRound = r.readInt32()
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -693,7 +696,8 @@ object SeatViewCodec {
             seatHandCounts = handCounts,
             liveDealScores = live,
             cardPick = CardPick(pickSizes.toSet(), pickOneRank),
-            handOrder = HandOrder.entries.getOrElse(handOrder) { HandOrder.SUIT_OR_RANK }
+            handOrder = HandOrder.entries.getOrElse(handOrder) { HandOrder.SUIT_OR_RANK },
+            matchRound = matchRound
         )
     }
 }
