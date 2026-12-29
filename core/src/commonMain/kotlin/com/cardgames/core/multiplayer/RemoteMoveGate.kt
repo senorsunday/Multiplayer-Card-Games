@@ -4,7 +4,8 @@ import com.cardgames.core.engine.TableMatchController
 
 /**
  * The Hub's check on a move a guest sends for its own Seat, before it is applied. A move carries the
- * table position it was made from ([sequenceOf]); one from an older position gets a resync instead.
+ * table position it was made from ([sequenceOf]); one from an older position gets a resync instead,
+ * except in games where everybody plays at once ([TableMatchController.acceptsLateMove]).
  * Starting the next Deal is a move too, but only once the current Deal is over, and only from the
  * position where it ended, so a stale request can't skip a later Deal.
  */
@@ -55,6 +56,10 @@ object RemoteMoveGate {
         if (seatIndex in controller.botHeldSeats) return Verdict.IGNORE
         if (move.isNextDeal && !controller.isDealComplete()) return Verdict.IGNORE
         val expected = sequenceOf(controller.dealNumber, controller.currentActionCount())
-        return if (sequenceNumber == expected) Verdict.APPLY else Verdict.RESYNC
+        if (sequenceNumber == expected) return Verdict.APPLY
+        // In a race the others keep moving while this one travels, so most moves come from a position or two ago.
+        val late = !move.isNextDeal && sequenceNumber / DEAL_STRIDE == controller.dealNumber &&
+            controller.acceptsLateMove(seatIndex, sequenceNumber % DEAL_STRIDE, playsCards = move.kind == "PLAY")
+        return if (late) Verdict.APPLY else Verdict.RESYNC
     }
 }

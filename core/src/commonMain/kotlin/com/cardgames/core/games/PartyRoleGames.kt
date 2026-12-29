@@ -100,6 +100,8 @@ class IrishSnapGame(s: GameSetup) : TableGame(s) {
     private fun after(x: Int) = nextSeat(x) { hands[it].isNotEmpty() }
 
     override fun mayAct(seat: Int) = if (racing) seat !in order else seat == mover || pile.isNotEmpty()
+    /** Only while hands race down: a slap for one card mustn't land on the next. */
+    override val playsAtOnce get() = racing
 
     override fun options(seat: Int): List<Opt> = when {
         racing -> listOf(Opt("SLAP", Msg("slapDown"), strong = true))

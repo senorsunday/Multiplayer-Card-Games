@@ -427,8 +427,8 @@ class TableMatchController(
     private var goFishState: GoFishDealState? = null
     /** A Deal of a preset with its own [TableGame] rules. */
     private var game: TableGame? = null
-    /** A card selection in [game] that fits several options, until the Player picks one. */
-    private var gamePick: Pair<Int, List<Card>>? = null
+    /** By Seat, a card selection in [game] that fits several options, until that Player picks one. */
+    private val gamePicks = linkedMapOf<Int, List<Card>>()
     /** What the last finished [game] Deal handed to the next one (lives, levels, pots). */
     private var gameCarry: String = ""
     private var dealStartGameCarry: String = ""
@@ -510,6 +510,14 @@ class TableMatchController(
         val m = mirror ?: return dealActionHistory.toList()
         return List(m.position) { "" } + m.pending
     }
+
+    /**
+     * Whether a move [seat] made [position] moves into this Deal still counts now, though others have moved since. It
+     * does where everybody plays at once and [seat] itself hasn't moved since; the game's rules then judge it as usual.
+     */
+    internal fun acceptsLateMove(seat: Int, position: Int, playsCards: Boolean): Boolean =
+        mirror == null && position in 0 until dealActionHistory.size && (game?.playsAtOnce ?: (speedState != null && playsCards)) &&
+            dealActionHistory.drop(position).none { it.split(":", limit = 3).getOrNull(1) == seat.toString() }
 
     /** How many moves [currentActionHistory] holds, without building it. */
     fun currentActionCount(): Int = mirror?.let { it.position + it.pending.size } ?: dealActionHistory.size
@@ -614,9 +622,9 @@ class TableMatchController(
     }
 
     /** Seat currently mid-choice (wild suit, 7-swap, fishing capture, or 99 value), or null if none. */
-    fun pendingChoiceSeatIndex(): Int? = unrecordedChoiceSeatIndex() ?: gamePick?.first
+    fun pendingChoiceSeatIndex(): Int? = unrecordedChoiceSeatIndex() ?: gamePicks.keys.firstOrNull()
 
-    /** Seat mid-choice on a card that isn't in [dealActionHistory] yet. A [gamePick] is: selecting its cards counts as a move. */
+    /** Seat mid-choice on a card that isn't in [dealActionHistory] yet. One of [gamePicks] is: selecting its cards counts as a move. */
     private fun unrecordedChoiceSeatIndex(): Int? =
         pendingWildCard?.first
             ?: pendingSevenSwap?.first
@@ -629,7 +637,8 @@ class TableMatchController(
         pendingSevenSwap = other.pendingSevenSwap
         pendingFishingCapture = other.pendingFishingCapture
         pendingNinetyNineChoice = other.pendingNinetyNineChoice
-        gamePick = other.gamePick
+        gamePicks.clear()
+        gamePicks.putAll(other.gamePicks)
         promptGeneration = other.promptGeneration
         nextChoiceToken = other.nextChoiceToken
         lastAcceptedReplyKey = other.lastAcceptedReplyKey
@@ -1338,10 +1347,8 @@ class TableMatchController(
     private fun gameText(loc: String) = GameText(loc) { seatName(it, loc) }
 
     /** The options [seat] can take now: all of them, or those fitting the cards it just picked. */
-    private fun gameOptions(g: TableGame, seat: Int): List<Opt> {
-        val pick = gamePick
-        return if (pick != null && pick.first == seat) g.match(seat, pick.second) else g.options(seat)
-    }
+    private fun gameOptions(g: TableGame, seat: Int): List<Opt> =
+        gamePicks[seat]?.let { g.match(seat, it) } ?: g.options(seat)
 
     /**
      * What a button for the option at [index] of [listed] sends. Many games give several options one id
@@ -1366,9 +1373,11 @@ class TableMatchController(
 
     /** Performs a listed option. Nothing changes when the game refuses the move. */
     private fun runGameOption(g: TableGame, seat: Int, opt: Opt) {
-        gamePick = null
+        gamePicks.remove(seat)
         val tricksBefore = g.finishedTricks
         g.apply(seat, opt)
+        // Where Seats play at once, somebody else's move leaves a Player's open choice alone while it can still be made.
+        gamePicks.entries.removeAll { (picker, cards) -> g.over || !g.mayAct(picker) || g.match(picker, cards).isEmpty() }
         drainGameLog()
         if (g.finishedTricks != tricksBefore) {
             lastCompletedTrickCards = g.finishedTrick.map { codedSeat(it.first) to it.second }
@@ -1484,7 +1493,7 @@ class TableMatchController(
                     when (fits.size) {
                         0 -> return PlayResult(false, GameplayLocalization.hint(if (g.phase == GamePhase.BIDDING) "chooseBidOrTrump" else "cardCannotPlay", loc))
                         1 -> runGameOption(g, seatIndex, fits.single())
-                        else -> gamePick = seatIndex to cards
+                        else -> gamePicks[seatIndex] = cards
                     }
                 }
                 heartsPassState != null -> {
@@ -1778,8 +1787,7 @@ class TableMatchController(
                 }
 
                 game != null && actionId == GAME_PICK_CANCEL -> {
-                    if (gamePick?.first != seatIndex) return false
-                    gamePick = null
+                    if (gamePicks.remove(seatIndex) == null) return false
                 }
                 game != null && !isNextDealAction && !isPostDealBankrollAction -> {
                     val g = game!!
@@ -2291,7 +2299,7 @@ class TableMatchController(
 
     private fun executeAutomatedTurnBody(seatIdx: Int, seat: Seat, preferSafeTimeout: Boolean): Boolean {
         game?.let { g ->
-            if (gamePick?.first == seatIdx) gamePick = null
+            gamePicks.remove(seatIdx)
             val opt = if (preferSafeTimeout) g.timeoutChoice(seatIdx, dealRng) else g.aiMove(seatIdx, seat.aiDifficultyTier, dealRng)
             return playGameOption(g, seatIdx, opt)
         }
@@ -2588,7 +2596,7 @@ class TableMatchController(
         val listed = g.options(seat)
         val sameId = listed.count { it.id == opt.id }
         val ok = if (sameId == 1) triggerAction(seat, opt.id) else {
-            playSelectedCards(seat, opt.cards) && (gamePick == null || triggerAction(seat, actionIdOf(gameOptions(g, seat), opt))) ||
+            playSelectedCards(seat, opt.cards) && (seat !in gamePicks || triggerAction(seat, actionIdOf(gameOptions(g, seat), opt))) ||
                 sameId > 1 && triggerAction(seat, actionIdOf(listed, opt))
         }
         updatePrivacyHandoffIfNeeded()
@@ -2618,7 +2626,7 @@ class TableMatchController(
             game != null -> {
                 val g = game!!
                 if (!g.mayAct(seatIndex)) return null
-                val picking = gamePick?.first == seatIndex
+                val picking = seatIndex in gamePicks
                 val best = g.advise(seatIndex)
                 val open = gameOptions(g, seatIndex)
                 val move = if (!picking || open.any { it.id == best.id }) best else open.maxByOrNull { g.value(seatIndex, it, Random(1)) } ?: return null
@@ -3113,7 +3121,7 @@ class TableMatchController(
                 tableCards = g.table(viewer)
                 banner = "$dealPrefix • ${text.render(g.status(viewer))}"
                 if (!g.over && g.mayAct(viewer)) {
-                    val picking = gamePick?.first == viewer
+                    val picking = viewer in gamePicks
                     if (!picking) legalIds = g.selectable(viewer)
                     val listed = gameOptions(g, viewer)
                     if (!picking) {
@@ -3368,7 +3376,7 @@ class TableMatchController(
                 playActionLabel = verbPlay
                 cardPlayDisabledHint = GameplayLocalization.hint("chooseKoiKoi", loc)
             }
-            game != null && gamePick?.first == viewer -> {
+            game != null && viewer in gamePicks -> {
                 canPlayCardsNow = false
                 playActionLabel = verbPlay
                 cardPlayDisabledHint = GameplayLocalization.hint("chooseCaptureOption", loc)
@@ -4527,7 +4535,7 @@ class TableMatchController(
         blackjackState = null; trucoState = null; matchingState = null; pendingWildCard = null
         pendingSevenSwap = null; durakState = null; climbingState = null; fishingState = null
         pendingFishingCapture = null; ratscrewState = null; speedState = null; warState = null; rummyState = null
-        cheatState = null; goFishState = null; game = null; gamePick = null; golfState = null; thirtyOneState = null; cuckooState = null
+        cheatState = null; goFishState = null; game = null; gamePicks.clear(); golfState = null; thirtyOneState = null; cuckooState = null
         ninetyNineState = null; pendingNinetyNineChoice = null; sevensState = null; cribbageState = null
         pendingCompendiumDeck = emptyList()
     }

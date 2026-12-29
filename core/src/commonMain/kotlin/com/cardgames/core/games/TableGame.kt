@@ -132,6 +132,12 @@ abstract class TableGame(val s: GameSetup) {
     /** Whether [seat] may act now. Races let anyone act; [turn] is then the Seat the AI clock is on. */
     open fun mayAct(seat: Int): Boolean = seat == turn
 
+    /**
+     * Whether everybody is moving at once, so a move from another device still counts when others moved while it was on
+     * its way. Only for games where an option's id and cards mean the same whatever the others did, or stop being legal.
+     */
+    open val playsAtOnce: Boolean get() = false
+
     /** Options performed by selecting [cards]; games with free-form melds or combinations override it. */
     open fun match(seat: Int, cards: List<Card>): List<Opt> {
         val ids = cards.mapTo(HashSet()) { it.id }

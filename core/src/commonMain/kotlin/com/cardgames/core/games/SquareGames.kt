@@ -22,6 +22,7 @@ class SquareGame(s: GameSetup, private val cribbage: Boolean) : TableGame(s) {
     init { turn = nextSeat(dealer) }
 
     override fun mayAct(seat: Int) = !done[seat]
+    override val playsAtOnce get() = true
     private fun touches(x: Int, i: Int) = (0 until cells).any { j -> grid[x][j] != null && kotlin.math.abs(i / side - j / side) <= 1 && kotlin.math.abs(i % side - j % side) <= 1 }
     /** Cribbage Squares grows from its first card: a new one has to touch another, corners included. */
     private fun free(x: Int) = (0 until cells).filter { grid[x][it] == null && (!cribbage || round == 0 || !rule("mustTouch", true) || touches(x, it)) }
@@ -130,6 +131,7 @@ class ShipGame(s: GameSetup) : TableGame(s) {
 
     private fun longest(x: Int) = hands[x].groupBy { it.suit }.values.maxOf { it.size }
     override fun mayAct(seat: Int) = passing[seat] == null
+    override val playsAtOnce get() = true
     override fun options(seat: Int) = hands[seat].map { Opt("PASS:${it.id}", Msg("passCard", it), listOf(it), button = false) }
     override fun apply(seat: Int, opt: Opt) {
         take(seat, opt.cards)

@@ -128,7 +128,7 @@ sequenceDiagram
 ```
 
 1. Moves are short strings. `PLAY:2:17` means Seat index 2 plays the card with ID 17, and `ACT:2:…` is any other action. Seat indexes start at 0.
-2. Each move carries its position in the Match, calculated as `deal number × 1,000,000 + moves so far`. The Hub can then recognise a move made from an out-of-date table.
+2. Each move carries its position in the Match, calculated as `deal number × 1,000,000 + moves so far`. The Hub can then recognise a move made from an out-of-date table. It answers such a move with the current table instead of playing it, except where everybody plays at once (`TableGame.playsAtOnce`): there the move still counts if that Seat hasn't moved since and the rules allow it.
 3. The Hub alone holds the deal. It answers with a **Seat View**: one Player's hand, the face-up cards and the public state. Guests never receive the shuffle seed, the move history or anyone else's hand.
 
 Local moves and AI moves skip the network but go through the same controller. The [multiplayer guide](multiplayer.md) covers connections, dropouts and encryption.
