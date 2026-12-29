@@ -339,7 +339,7 @@
     "customSuitsLabel": "커스텀 무늬",
     "reverseRankLabel": "순위 역전",
     "chipsUnitFormat": "%s 칩",
-    "targetScoreReached": "목표 점수에 도달했습니다! '다시 하기'를 눌러 새 매치를 시작하세요.",
+    "playAgainForNewMatch": "'다시 하기'를 눌러 새 매치를 시작하세요.",
     "boardCards": "보드 카드",
     "cribCards": "크립 카드",
     "playerCol": "플레이어",

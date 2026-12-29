@@ -2397,7 +2397,7 @@ private fun DealSummaryCard(
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = GameplayLocalization.tableUi("targetScoreReached", loc),
+                                text = GameplayLocalization.tableUi("playAgainForNewMatch", loc),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )

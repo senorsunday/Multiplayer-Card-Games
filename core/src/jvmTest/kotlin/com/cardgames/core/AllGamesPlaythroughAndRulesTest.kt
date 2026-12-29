@@ -274,7 +274,7 @@ class AllGamesPlaythroughAndRulesTest {
                 assertTrue("${preset.id} replay must export the deal's events", replay.events.isNotEmpty())
                 if (replay.isRealTimeSummaryOnly) {
                     if (doneSnap.recentLog.size < 60) {
-                        assertEquals("${preset.id} real-time replay keeps the opening events in order", doneSnap.recentLog.take(25), replay.events)
+                        assertEquals("${preset.id} real-time replay keeps the closing events in order", doneSnap.recentLog.takeLast(25), replay.events)
                     }
                 } else {
                     assertEquals(

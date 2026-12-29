@@ -46,7 +46,7 @@ class LocalStoreAndStatsTest {
         assertTrue("p2" in stored.redactedFoldedPeers)
         assertEquals(listOf("p1 raises 50", "p2 folds", "p3 calls"), stored.events)
 
-        // Real-Time replay stores concise summary only (max 25 events)
+        // Real-Time replay stores concise summary only (the last 25 events)
         val rtReplay = DealReplayRecorder.recordDeal(
             dealId = "deal-ers-1",
             matchId = "match-rt",
@@ -60,7 +60,7 @@ class LocalStoreAndStatsTest {
             completedAtEpochMs = 4000L
         )
         assertTrue(rtReplay.isRealTimeSummaryOnly)
-        assertEquals(25, rtReplay.events.size)
+        assertEquals((36..60).map { "event-$it" }, rtReplay.events)
 
         // Stats broken down by Family, Preset, and Ed25519 peer head-to-head
         store.recordMatchOutcome("poker-vying", "texas-holdem", listOf("peer-bob-pubkey"), localWon = true, dealsPlayed = 12, highlightScoreOrPot = 840L)
@@ -85,5 +85,18 @@ class LocalStoreAndStatsTest {
             val expected = (0..3).associate { "p$it" to table.cumulativeScores.getValue(it) - before.getValue(it) }
             assertEquals(expected, table.exportReplayRecord().scoreDeltasByPeer)
         }
+    }
+
+    @Test
+    fun aRaceReplayTellsHowItEnded() {
+        val race = DefaultFamilyRegistry.create().getPreset("california-speed")!!
+        val table = TableMatchController(
+            "race", race, race.defaultRuleset, PlayMode.SOLO_AI,
+            (0..1).map { Seat(it, "p$it", "P$it", isAi = true) }, explicitInitialSeed = 5
+        )
+        while (!table.isDealComplete()) table.stepAiTurnIfNeeded()
+        val events = table.exportReplayRecord().events
+        assertEquals(25, events.size)
+        assertTrue(events.toString(), events.any { "won Deal #1" in it || "Match Victory" in it })
     }
 }

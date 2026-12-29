@@ -154,7 +154,8 @@ object DealReplayRecorder {
     ): DealReplayRecord {
         val isRealTime = playTempo == PlayTempo.REAL_TIME_REFLEX
         val sanitizedHands = candidateHandsByPeer.filterKeys { it !in foldedPeers }
-        val storedEvents = if (isRealTime) rawEvents.take(25) else rawEvents
+        // A race logs far more than anyone reads back, so its summary keeps how the Deal ended.
+        val storedEvents = if (isRealTime) rawEvents.takeLast(25) else rawEvents
         return DealReplayRecord(
             dealId = dealId,
             matchId = matchId,

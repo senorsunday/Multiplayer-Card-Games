@@ -339,7 +339,7 @@
     "customSuitsLabel": "Piling Mga Suit",
     "reverseRankLabel": "Baligtad na Lakas ng Baraha",
     "chipsUnitFormat": "%s chips",
-    "targetScoreReached": "Naabot na ang target na puntos! Maglaro ulit para sa bagong laban.",
+    "playAgainForNewMatch": "Maglaro ulit para sa bagong laban.",
     "boardCards": "Mga Baraha sa Mesa",
     "cribCards": "Mga Baraha sa Crib",
     "playerCol": "Manlalaro",

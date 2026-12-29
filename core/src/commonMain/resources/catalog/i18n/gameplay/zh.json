@@ -339,7 +339,7 @@
     "customSuitsLabel": "自定义花色",
     "reverseRankLabel": "反转牌面大小",
     "chipsUnitFormat": "%s 筹码",
-    "targetScoreReached": "已达到目标分数！点击“再玩一次”开始全新对局。",
+    "playAgainForNewMatch": "点击“再玩一次”开始全新对局。",
     "boardCards": "公共牌",
     "cribCards": "底牌箱",
     "playerCol": "玩家",

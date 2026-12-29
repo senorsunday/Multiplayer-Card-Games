@@ -338,7 +338,7 @@
     "customSuitsLabel": "Palos personalizados",
     "reverseRankLabel": "Orden inverso",
     "chipsUnitFormat": "%s fichas",
-    "targetScoreReached": "¡Puntuación objetivo alcanzada! Juega otra vez para empezar una partida nueva.",
+    "playAgainForNewMatch": "Juega otra vez para empezar una partida nueva.",
     "boardCards": "Cartas comunitarias",
     "cribCards": "Cartas de la Cuna",
     "playerCol": "Jugador",
