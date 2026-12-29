@@ -1350,6 +1350,14 @@ class TableMatchController(
         }
     }
 
+    /** The middle of the table for a view that sits nowhere: only the cards that every Seat sees there. */
+    private fun publicTable(g: TableGame): List<Card> {
+        val seen = seats.indices.map { g.table(it) }
+        val open = seen.map { cards -> cards.filterNot { TableGame.isFaceDown(it) }.mapTo(HashSet()) { it.id } }
+        // The Seat that knows least has the backs where others see a face.
+        return seen.minBy { cards -> cards.count { !TableGame.isFaceDown(it) } }.filter { c -> TableGame.isFaceDown(c) || open.all { c.id in it } }
+    }
+
     private fun gameText(loc: String) = GameText(loc) { seatName(it, loc) }
 
     /** The options [seat] can take now: all of them, or those fitting the cards it just picked. */
@@ -3704,7 +3712,7 @@ class TableMatchController(
             activeSeatIndex = active,
             awaitingPrivacyHandoffForSeat = if (spectating || forceViewerSeat) null else awaitingHandoffSeat,
             statusBanner = if (redactPrivateHand) publicBanner else banner,
-            tableCards = tableCards,
+            tableCards = if (redactPrivateHand && game != null) publicTable(game!!) else tableCards,
             handCards = effectiveHand,
             legalCardIds = effectiveLegalIds,
             faceDownHandIndices = effectiveFaceDown,
