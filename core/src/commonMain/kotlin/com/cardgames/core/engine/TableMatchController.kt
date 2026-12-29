@@ -138,7 +138,13 @@ data class PokerRaiseBounds(
     val potSize: Long,
     val stack: Long,
     val isFixedLimit: Boolean
-)
+) {
+    /** The highest raise there is puts in the whole stack. Pot-limit can stop it short of that. */
+    val reachesAllIn: Boolean get() = maxRaiseTo >= currentBet - toCall + stack
+
+    /** Raising by the pot, or by one [part] of it, as it stands once the bet is called. */
+    fun potRaiseTo(part: Int = 1): Long = (currentBet + maxOf(1L, (potSize + toCall) / part)).coerceIn(minRaiseTo, maxOf(minRaiseTo, maxRaiseTo))
+}
 
 /** Per-deal delta and running total record for the multi-deal Match Score Ledger (Issue #57). */
 data class DealScoreEntry(
