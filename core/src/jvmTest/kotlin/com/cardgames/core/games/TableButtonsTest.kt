@@ -17,9 +17,11 @@ class TableButtonsTest {
     private val gameField = TableMatchController::class.java.getDeclaredField("game").apply { isAccessible = true }
     private fun TableMatchController.game() = gameField.get(this) as TableGame?
 
-    private fun table(p: PresetMetadata, seed: Long) = TableMatchController(
+    private fun usualPlayers(p: PresetMetadata) = p.recommendedPlayers.first().coerceAtLeast(p.minPlayers)
+
+    private fun table(p: PresetMetadata, seed: Long, players: Int = usualPlayers(p)) = TableMatchController(
         "buttons", p, p.defaultRuleset, PlayMode.SOLO_AI,
-        (0 until p.recommendedPlayers.first().coerceAtLeast(p.minPlayers)).map { Seat(it, "p$it", "P$it", isAi = it > 0, playChips = p.defaultRuleset.startingPlayChips) },
+        (0 until players).map { Seat(it, "p$it", "P$it", isAi = it > 0, playChips = p.defaultRuleset.startingPlayChips) },
         explicitInitialSeed = seed
     )
 
@@ -56,20 +58,38 @@ class TableButtonsTest {
 
     @Test
     fun noTableShowsOneThingTwice() {
-        for (p in registry.allPresets()) for (seed in 1L..2L) {
-            val t = table(p, seed)
+        // Some games play differently with another number of Players, such as Manille, where two also have cards on the table.
+        for (p in registry.allPresets()) for (players in p.minPlayers..p.maxPlayers) for (seed in 1L..(if (players == usualPlayers(p)) 2L else 1L)) {
+            val t = table(p, seed, players)
             t.eachTurn(limit = 12) {
-                assertAllDifferent(p.id, t.snapshot())
+                assertAllDifferent("${p.id} with $players", t.snapshot())
                 // Cards that could be several moves open a choice, which has buttons of its own.
                 val g = t.game() ?: return@eachTurn
                 if (!g.mayAct(0)) return@eachTurn
                 val choice = g.options(0).map { it.cards }.firstOrNull { it.isNotEmpty() && g.match(0, it).size > 1 } ?: return@eachTurn
                 val copy = t.copy()
                 copy.playSelectedCards(0, choice)
-                assertAllDifferent("${p.id} choosing", copy.snapshot())
+                assertAllDifferent("${p.id} with $players choosing", copy.snapshot())
             }
-            assertAllDifferent(p.id, t.snapshot())
+            assertAllDifferent("${p.id} with $players", t.snapshot())
         }
+    }
+
+    @Test
+    fun aCardPlayedFromTheTableLeavesItAtOnceAtManille() {
+        val p = registry.getPreset("manille")!!
+        var played = 0
+        for (seed in 1L..30L) {
+            val t = table(p, seed, players = 2)
+            repeat(200) {
+                if (t.isDealComplete()) return@repeat
+                if (!t.stepAiTurnIfNeeded()) t.autoPlayForTimeout(0)
+                val s = t.snapshot()
+                assertAllDifferent("seed $seed", s)
+                if (!s.dealComplete && s.tableCards.size == 1 && s.activeSeatIndex == 0) played++
+            }
+        }
+        assertTrue("$played leads by the other Player", played > 50)
     }
 
     @Test

@@ -344,7 +344,7 @@ class ManilleGame(s: GameSetup) : TrickGame(s) {
         for (t in sides) { val got = t.sumOf { pipsOf(it) }; if (got > par) { val k = (got - par) * if (none) 2 else 1; for (x in t) points[x] = k; log("scoresTotal", t.map { SeatRef(it) }, k) } }
     }
 
-    override fun rows(viewer: Int) = super.rows(viewer).map { r -> if (n == 2 && r.seat != viewer) SeatRow(r.seat, r.cards + open[r.seat], r.note) else r }
+    override fun rows(viewer: Int) = super.rows(viewer).map { r -> if (n == 2 && r.seat != viewer) SeatRow(r.seat, r.cards + (open[r.seat] - r.cards.toSet()), r.note) else r }
     override fun trickNote(x: Int) = Msg("pointsNote", pipsOf(x))
     override fun status(viewer: Int) = if (choosing) Msg("choosesTrumps", SeatRef(turn)) else trumps?.let { Msg("trumpStatus", SeatRef(turn), SuitRef(it)) } ?: Msg("turnOf", SeatRef(turn))
     override val trickBase get() = 1.0
