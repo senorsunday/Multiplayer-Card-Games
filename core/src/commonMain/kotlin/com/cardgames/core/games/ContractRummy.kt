@@ -202,7 +202,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
         for (x in 0 until n) points[x] = hands[x].sumOf { cost(it) } * if (twice) 2 else 1
         if (w >= 0) log("goesOut", SeatRef(w)) else log("noWinner")
         over = true
-        if (s.dealNumber >= contracts.size) champion = (0 until n).minBy { s.scores[it] + points[it] }
+        if (s.dealNumber >= contracts.size) crownBest()
     }
 
     override fun carryOut() = if (kind == ContractKind.TELEFUNKEN) tokens.joinToString(",") else ""
@@ -338,7 +338,7 @@ class WholeHandGame(s: GameSetup, private val kind: ProgressiveKind) : RummyBase
             return
         }
         for (x in 0 until n) points[x] = if (x == closer) 0 else melds.arrange(hands[x], 6000) { maxOf(1, cost(it)) }.second.sumOf { cost(it) }
-        if (s.dealNumber >= 11) champion = (0 until n).minBy { s.scores[it] + points[it] }
+        if (s.dealNumber >= 11) crownBest()
     }
 
     override fun carryOut() = if (pife) lives.encode() else ""

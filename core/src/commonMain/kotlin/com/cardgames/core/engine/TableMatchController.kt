@@ -188,7 +188,7 @@ data class TableUiSnapshot(
     val partnershipScores: List<Pair<String, Int>> = emptyList(),
     val matchTargetScore: Int? = null,
     val matchWinnerHeadline: String? = null,
-    /** Who won the finished Match, partners included, in the games that name a winner themselves. */
+    /** Who won the finished Match: partners win together, and so do Players level at the top. Empty while it goes on. */
     val matchWinnerSeats: Set<Int> = emptySet(),
     val cribbageTargetScore: Int? = null,
     val dealScoreLedger: List<DealScoreEntry> = emptyList(),
@@ -268,8 +268,9 @@ class TableMatchController(
     var matchChampionSeat: Int? = null
         private set
     private data class MatchVictoryRecord(
-        val winnerSeatIndex: Int? = null,
-        val winnerTeamName: String? = null,
+        /** Everybody who won: more than one Seat when partners win, or when the best total was level. */
+        val winnerSeats: List<Int>,
+        val winnerTeamNames: List<String> = emptyList(),
         val score: Int,
         val unitKey: String,
         val skunkMultiplier: Int = 1
@@ -3720,7 +3721,7 @@ class TableMatchController(
             partnershipScores = partnershipScoreList,
             matchTargetScore = targetScore,
             matchWinnerHeadline = matchVictory?.let { formatMatchVictory(it, loc) },
-            matchWinnerSeats = game?.let { g -> matchVictory?.winnerSeatIndex?.let { w -> g.teams?.firstOrNull { w in it } ?: listOf(w) } }.orEmpty().toSet(),
+            matchWinnerSeats = matchVictory?.winnerSeats.orEmpty().toSet(),
             cribbageTargetScore = cribTarget,
             dealScoreLedger = dealScoreLedger.toList(),
             matchRound = matchRound,
@@ -4172,51 +4173,28 @@ class TableMatchController(
 
         // Check Target-Score Match Victory (Cribbage 121, Spades 500, Hearts 100, Euchre 10, Gin 100, Truco 15)
         val target = computeTargetMatchScore()
-        if (target != null && matchVictory == null) {
-            if (isPartnershipTable()) {
-                val teams = computePartnershipScores(CodedText.LOCALE)
-                val hitTeam = teams.firstOrNull { it.second >= target }
-                if (hitTeam != null) {
-                    val winningTeam = if (lowerIsBetter) teams.minBy { it.second } else teams.maxBy { it.second }
-                    matchVictory = MatchVictoryRecord(
-                        winnerTeamName = winningTeam.first,
-                        score = winningTeam.second,
-                        unitKey = unitLabel
-                    )
-                }
-            } else {
-                val anyHitTarget = cumulativeScores.values.any { it >= target }
-                if (anyHitTarget) {
-                    val winnerEntry = if (lowerIsBetter) {
-                        cumulativeScores.entries.minByOrNull { it.value }
-                    } else {
-                        cumulativeScores.entries.maxByOrNull { it.value }
-                    }
-                    if (winnerEntry != null) {
-                        val skunkMult = if (cribbageState != null) {
-                            val loserScore = cumulativeScores.filterKeys { it != winnerEntry.key }.values.maxOrNull() ?: 0
-                            LayoutAddingEngine.cribbageSkunkMultiplier(winnerEntry.value, loserScore, ruleset)
-                        } else 1
-                        matchVictory = MatchVictoryRecord(
-                            winnerSeatIndex = winnerEntry.key,
-                            score = winnerEntry.value,
-                            unitKey = unitLabel,
-                            skunkMultiplier = skunkMult
-                        )
-                    }
-                }
+        // A game that decided the Match by its own order, such as High before Low, goes before the totals.
+        val gameChampions = game?.champions.orEmpty()
+        if (gameChampions.isNotEmpty()) {
+            if (matchVictory == null && matchChampionSeat == null) matchVictory = victory(gameChampions, unitLabel)
+        } else if (target != null && matchVictory == null) {
+            val sides = matchSides()
+            val totals = sides.map { sideScore(it) }
+            if (totals.any { it >= target }) {
+                val best = if (lowerIsBetter) totals.min() else totals.max()
+                val winners = sides.filterIndexed { i, _ -> totals[i] == best }
+                val skunkMult = if (cribbageState != null) {
+                    LayoutAddingEngine.cribbageSkunkMultiplier(best, totals.filter { it != best }.maxOrNull() ?: 0, ruleset)
+                } else 1
+                matchVictory = victory(winners.map { it.first() }, unitLabel, skunkMult)
             }
         }
 
-        val gameChampion = game?.champion
-        if (matchVictory == null && gameChampion != null && matchChampionSeat == null) {
-            matchVictory = gameVictory(game!!, gameChampion, unitLabel)
-        }
         if (matchVictory == null && matchChampionSeat == null && game != null) {
             val g = game!!
             MatchRules.ending(ruleset, dealNumber, seats.map { cumulativeScores[it.seatIndex] ?: 0 }, lowerIsBetter, target, g.teams)?.let { end ->
                 logKey(if (end.byMercy) "mercyRuleFormat" else "dealLimitFormat", LogArg.Seat(end.winner), dealNumber)
-                matchVictory = gameVictory(g, end.winner, unitLabel)
+                matchVictory = victory(listOf(end.winner), unitLabel)
             }
         }
 
@@ -4224,13 +4202,8 @@ class TableMatchController(
         if (matchVictory == null && golfState != null && preset.id in MemoryGridEngine.NINE_HOLE_PRESET_IDS &&
             dealNumber >= ruleset.intRule("matchDeals", 9)
         ) {
-            cumulativeScores.entries.minByOrNull { it.value }?.let { best ->
-                matchVictory = MatchVictoryRecord(
-                    winnerSeatIndex = best.key,
-                    score = best.value,
-                    unitKey = unitLabel
-                )
-            }
+            val best = cumulativeScores.values.min()
+            matchVictory = victory(cumulativeScores.filterValues { it == best }.keys.sorted(), unitLabel)
         }
 
         val seatDeltas = seats.associate { it.seatIndex to (deltas[it.seatIndex] ?: 0) }
@@ -4356,13 +4329,26 @@ class TableMatchController(
         return seats.associate { it.seatIndex to scored[it.seatIndex] }
     }
 
-    private fun gameVictory(g: TableGame, winner: Int, unit: String): MatchVictoryRecord {
-        val side = g.teams?.indexOfFirst { winner in it }?.takeIf { it >= 0 }
+    /** Who plays for one Match score: the partnerships, or every Seat alone. */
+    private fun matchSides(): List<List<Int>> = when {
+        !isPartnershipTable() -> seats.map { listOf(it.seatIndex) }
+        else -> game?.teams ?: listOf(listOf(0, 2), listOf(1, 3))
+    }
+
+    /** Partners of a [game] each carry their side's score; at the older tables a side adds its members up. */
+    private fun sideScore(side: List<Int>): Int =
+        if (game != null) cumulativeScores[side.first()] ?: 0 else side.sumOf { cumulativeScores[it] ?: 0 }
+
+    /** The Match goes to [winners], and to the partners of each of them. */
+    private fun victory(winners: List<Int>, unit: String, skunkMultiplier: Int = 1): MatchVictoryRecord {
+        val sides = matchSides()
+        val won = winners.map { w -> sides.indexOfFirst { w in it } }.distinct()
         return MatchVictoryRecord(
-            winnerSeatIndex = winner,
-            winnerTeamName = side?.let { computePartnershipScores(CodedText.LOCALE)[it].first },
-            score = cumulativeScores[winner] ?: 0,
-            unitKey = unit
+            winnerSeats = won.flatMap { sides[it] },
+            winnerTeamNames = if (isPartnershipTable()) computePartnershipScores(CodedText.LOCALE).let { names -> won.map { names[it].first } } else emptyList(),
+            score = sideScore(sides[won.first()]),
+            unitKey = unit,
+            skunkMultiplier = skunkMultiplier
         )
     }
 
@@ -4573,7 +4559,7 @@ class TableMatchController(
     }
 
     private fun formatMatchVictory(record: MatchVictoryRecord, loc: String): String {
-        val winnerLabel = record.winnerTeamName?.let { shown(it, loc) } ?: record.winnerSeatIndex?.let { seatName(it, loc) } ?: ""
+        val winnerLabel = (record.winnerTeamNames.map { shown(it, loc) }.ifEmpty { record.winnerSeats.map { seatName(it, loc) } }).joinToString(" & ")
         val unitText = resolveResultUnit(record.unitKey, loc)
         val key = when (record.skunkMultiplier) {
             4 -> "matchVictoryDoubleSkunkFormat"

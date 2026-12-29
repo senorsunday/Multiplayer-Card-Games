@@ -328,7 +328,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
         }
         // Lora is written down the other way round: every point is a bad one.
         if (lowerWins) for (x in 0 until n) points[x] = -points[x]
-        if (s.dealNumber >= length) champion = (0 until n).maxBy { (s.scores[it] + points[it]) * if (lowerWins) -1 else 1 }
+        if (s.dealNumber >= length) crownBest()
     }
 
     override fun carryOut(): String {

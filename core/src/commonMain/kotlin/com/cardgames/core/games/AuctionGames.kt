@@ -667,7 +667,7 @@ class FiveHundredGame(s: GameSetup) : BowerGame(s) {
         val totals = (0 until n).map { s.scores[it] + points[it] }
         // Only a made contract wins; 500 below zero loses.
         if (made && totals[man] >= end) champion = man
-        else if (totals.any { it <= -end }) champion = totals.indices.maxBy { totals[it] }
+        else if (totals.any { it <= -end }) crownBest()
     }
 
     override val target: Int? get() = super.target

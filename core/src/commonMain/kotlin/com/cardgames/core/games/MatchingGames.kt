@@ -427,7 +427,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
                         if (s.scores[x] + points[x] > goal) log("isOut", SeatRef(x))
                     }
                     val still = seats.filter { s.scores[it] + points[it] <= goal }
-                    if (still.size <= 1) champion = still.firstOrNull() ?: seats.minBy { s.scores[it] + points[it] }
+                    if (still.size == 1) champion = still[0] else if (still.isEmpty()) crownBest(seats)
                 }
             }
             kind == MatchKind.HOLLYWOOD -> hollywood(w, seats.sumOf { left(it) } - left(w))
@@ -442,7 +442,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
         val open = (1..3).filter { col -> columns.none { it[col] >= goal } }
         columns[w][0]++
         for (col in open) if (columns[w][0] >= col) { columns[w][col] += k; points[w] += k; log("columnScore", SeatRef(w), k, col) }
-        if ((1..3).all { col -> columns.any { it[col] >= goal } }) champion = (0 until n).maxBy { x -> (1..3).count { columns[x][it] >= goal } * 100_000 + s.scores[x] + points[x] }
+        if ((1..3).all { col -> columns.any { it[col] >= goal } }) crownBest { x -> (1..3).count { columns[x][it] >= goal } * 100_000 + s.scores[x] + points[x] }
     }
     override fun carryOut() = if (kind == MatchKind.HOLLYWOOD) columns.joinToString(";") { it.joinToString(",") } else ""
 

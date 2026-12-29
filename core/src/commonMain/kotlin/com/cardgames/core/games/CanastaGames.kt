@@ -362,7 +362,7 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
             for (x in seats) points[x] = k
             log("sideScores", seats.map { SeatRef(it) }, k)
         }
-        if (foot && s.dealNumber >= rule("dealsPerMatch", 4)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (foot && s.dealNumber >= rule("dealsPerMatch", 4)) crownBest()
     }
 
     override val target: Int? get() = if (foot) null else rule("matchTarget", 5000)

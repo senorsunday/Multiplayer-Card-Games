@@ -229,7 +229,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
             else -> { most(3, { true }); if (kind != CasinoKind.SPADE) most(1, { it.suit == "SPADES" }) }
         }
         if (kind != CasinoKind.SPADE && kind != CasinoKind.YORUBA) for (t in sides) { val k = t.sumOf { m -> won[m].sumOf { cardPoints(it) } }; for (m in t) points[m] += k }
-        if (yoruba && s.dealNumber >= rule("roundsPerMatch", 4)) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (yoruba && s.dealNumber >= rule("roundsPerMatch", 4)) crownBest()
     }
 
     override val target: Int? get() = if (yoruba) null else rule("matchTarget", 21)

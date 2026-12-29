@@ -69,7 +69,7 @@ class HeartsGame(s: GameSetup, private val leekha: Boolean) : TrickGame(s) {
             // The first pair with a Player at 101 loses together.
             val total = (0 until n).map { s.scores[it] + points[it] }
             val end = rule("matchTarget", 101)
-            if (end > 0 && total.max() >= end) { val a = total[0] + total[2]; val b = total[1] + total[3]; val hit0 = maxOf(total[0], total[2]) >= end; val hit1 = maxOf(total[1], total[3]) >= end; champion = if (hit0 && hit1) (if (a <= b) 0 else 1) else if (hit0) 1 else 0 }
+            if (end > 0 && total.max() >= end) { val a = total[0] + total[2]; val b = total[1] + total[3]; val hit0 = maxOf(total[0], total[2]) >= end; val hit1 = maxOf(total[1], total[3]) >= end; crown(if (hit0 && hit1 && a == b) listOf(0, 1, 2, 3) else if (if (hit0 && hit1) a < b else hit1) listOf(0, 2) else listOf(1, 3)) }
             return
         }
         val moon = (0 until n).firstOrNull { x -> captured[x].count { it.suit == "HEARTS" } == 13 && captured[x].any { queen(it) } } ?: return
@@ -684,7 +684,7 @@ class PiquetGame(s: GameSetup) : TrickGame(s) {
         val w = if (tricks[0] > tricks[1]) 0 else if (tricks[1] > tricks[0]) 1 else -1
         if (w >= 0) { val k = if (tricks[w] == 12) 40 else 10; points[w] += k; log("scoresFor", SeatRef(w), k, Msg(if (k == 40) "capot" else "mostTricksWhy")) }
         val deals = rule("dealsPerMatch", 6)
-        if (deals > 0 && s.dealNumber >= deals) { val t = (0..1).map { s.scores[it] + points[it] }; champion = if (t[0] >= t[1]) 0 else 1 }
+        if (deals > 0 && s.dealNumber >= deals) crownBest()
     }
 
     override val target: Int? get() = null

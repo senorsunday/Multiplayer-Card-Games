@@ -80,7 +80,7 @@ class YellowDwarfGame(s: GameSetup) : TableGame(s) {
         // An honour still held doubles what lies on its box.
         for (x in 0 until n) for (c in hands[x]) boxOf(c).let { b -> if (b >= 0 && board[b] > 0) { points[x] -= board[b]; log("doublesBox", SeatRef(x), c, board[b]); board[b] *= 2 } }
         over = true
-        if (rule("dealsPerMatch", 5).let { it > 0 && s.dealNumber >= it }) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (rule("dealsPerMatch", 5).let { it > 0 && s.dealNumber >= it }) crownBest()
     }
 
     override fun carryOut() = board.joinToString(",")
@@ -212,7 +212,7 @@ class PochGame(s: GameSetup) : TableGame(s) {
         win(w, Pool.CENTRE)
         for (x in 0 until n) if (x != w) { points[x] -= hands[x].size; points[w] += hands[x].size }
         over = true
-        if (rule("dealsPerMatch", 5).let { it > 0 && s.dealNumber >= it }) champion = (0 until n).maxBy { s.scores[it] + points[it] }
+        if (rule("dealsPerMatch", 5).let { it > 0 && s.dealNumber >= it }) crownBest()
     }
 
     override fun carryOut() = board.joinToString(",")
