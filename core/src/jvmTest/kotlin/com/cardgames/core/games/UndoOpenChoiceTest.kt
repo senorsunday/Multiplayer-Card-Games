@@ -18,9 +18,9 @@ class UndoOpenChoiceTest {
     private val registry = DefaultFamilyRegistry.create()
     private val gameField = TableMatchController::class.java.getDeclaredField("game").apply { isAccessible = true }
 
-    private fun table(p: PresetMetadata, seed: Long) = TableMatchController(
+    private fun table(p: PresetMetadata, seed: Long, players: Int = maxOf(2, p.minPlayers)) = TableMatchController(
         "undo", p, p.defaultRuleset, PlayMode.SOLO_AI,
-        (0 until maxOf(2, p.minPlayers)).map { Seat(it, "p$it", "P$it", isAi = it > 0, playChips = p.defaultRuleset.startingPlayChips) },
+        (0 until players).map { Seat(it, "p$it", "P$it", isAi = it > 0, playChips = p.defaultRuleset.startingPlayChips) },
         explicitInitialSeed = seed
     )
 
@@ -115,5 +115,48 @@ class UndoOpenChoiceTest {
             choices
         }.toList()
         assertTrue("${asked.count { it > 0 }} games left a choice open", asked.count { it > 0 } >= 25)
+    }
+
+    @Test
+    fun undoAfterCancelTakesBackTheMoveBeforeTheChoice() {
+        val games = listOf("royal-casino" to 2, "hanafuda-koi-koi" to 2, "go-fish" to 3).filter { (id, players) ->
+            var undone = 0
+            for (seed in 1L..40L) {
+                val t = table(registry.getPreset(id)!!, seed, players)
+                var lastTurn: List<Any>? = null
+                t.eachTurn(limit = 12) {
+                    val g = gameField.get(t) as TableGame?
+                    val start = t.position()
+                    val rank = t.snapshot().actionButtons.firstOrNull { it.id.startsWith("GF_RANK:") }
+                    val cards = if (g == null) null else t.selections().firstOrNull { g.match(0, it).size > 1 }
+                    if (t.canUndoLastHumanMove() && (rank != null || cards != null)) {
+                        assertTrue(if (cards != null) t.playSelectedCards(0, cards) else t.triggerAction(0, rank!!.id))
+                        // With one Player left to ask, Go Fish asks them without a choice.
+                        val cancel = t.snapshot().actionButtons.firstOrNull { it.id == TableMatchController.GAME_PICK_CANCEL || it.id == "GF_CANCEL" }
+                            ?: return@eachTurn false
+                        assertTrue(t.triggerAction(0, cancel.id))
+                        assertTrue(t.undoLastHumanMove())
+                        assertEquals("$id: Undo takes back the move before", lastTurn, t.position())
+                        undone++
+                        return@eachTurn false
+                    }
+                    lastTurn = start
+                    true
+                }
+            }
+            undone > 0
+        }
+        assertEquals(listOf("royal-casino", "hanafuda-koi-koi", "go-fish"), games.map { it.first })
+    }
+
+    @Test
+    fun cancellingTheFirstChoiceOfADealLeavesNothingToUndo() {
+        val t = table(registry.getPreset("go-fish")!!, 1, players = 3)
+        while (t.snapshot().activeSeatIndex != 0) assertTrue(t.stepAiTurnIfNeeded())
+        assertFalse(t.canUndoLastHumanMove())
+        assertTrue(t.triggerAction(0, t.snapshot().actionButtons.first { it.id.startsWith("GF_RANK:") }.id))
+        assertTrue(t.snapshot().actionButtons.any { it.id == "GF_CANCEL" })
+        assertTrue(t.triggerAction(0, "GF_CANCEL"))
+        assertFalse(t.canUndoLastHumanMove())
     }
 }
