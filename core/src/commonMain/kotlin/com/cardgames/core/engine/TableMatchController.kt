@@ -3917,7 +3917,8 @@ class TableMatchController(
             rawEvents = eventLog.map { renderLogEntry(it, localeTag) },
             candidateHandsByPeer = shownHands,
             foldedPeers = foldedPeers,
-            scoreDeltasByPeer = seats.associate { it.peerId to (cumulativeScores[it.seatIndex] ?: 0) },
+            scoreDeltasByPeer = lastDealSummary?.rows.orEmpty().sortedBy { it.seatIndex }
+                .associate { row -> (seats.firstOrNull { it.seatIndex == row.seatIndex }?.peerId ?: row.displayName) to row.dealDelta },
             completedAtEpochMs = nowMs
         ).copy(auditDeckCommitmentHash = currentDeckAuditHash, deckSystemId = ruleset.deckSystemId)
     }

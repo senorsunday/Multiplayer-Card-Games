@@ -1,6 +1,8 @@
 package com.cardgames.core
 
 import com.cardgames.core.deck.DeckSystemIds
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
 import com.cardgames.core.storage.*
 import org.junit.Assert.*
@@ -67,5 +69,21 @@ class LocalStoreAndStatsTest {
         assertEquals(2, stats.byFamily["poker-vying"]?.matchesWon)
         assertEquals(2, stats.byPreset["texas-holdem"]?.bestWinStreak)
         assertEquals(1200L, stats.headToHeadByPeerKey["peer-bob-pubkey"]?.highestScoreOrPot)
+    }
+
+    @Test
+    fun aReplayShowsWhatItsOwnDealScored() {
+        val hearts = DefaultFamilyRegistry.create().getPreset("hearts")!!
+        val table = TableMatchController(
+            "replay", hearts, hearts.defaultRuleset, PlayMode.SOLO_AI,
+            (0..3).map { Seat(it, "p$it", "P$it", isAi = true) }, explicitInitialSeed = 5
+        )
+        repeat(3) { deal ->
+            if (deal > 0) table.triggerAction(0, "NEXT_DEAL:$deal")
+            val before = (0..3).associateWith { table.cumulativeScores[it] ?: 0 }
+            while (!table.isDealComplete()) table.stepAiTurnIfNeeded()
+            val expected = (0..3).associate { "p$it" to table.cumulativeScores.getValue(it) - before.getValue(it) }
+            assertEquals(expected, table.exportReplayRecord().scoreDeltasByPeer)
+        }
     }
 }
