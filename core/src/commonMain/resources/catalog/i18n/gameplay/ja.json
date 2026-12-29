@@ -339,7 +339,7 @@
     "customSuitsLabel": "カスタムスート",
     "reverseRankLabel": "ランク逆転",
     "chipsUnitFormat": "%s チップ",
-    "targetScoreReached": "目標スコアに到達しました！「もう一度遊ぶ」で新しいマッチを開始できます。",
+    "playAgainForNewMatch": "「もう一度遊ぶ」で新しいマッチを開始できます。",
     "boardCards": "場のカード",
     "cribCards": "クリブのカード",
     "playerCol": "プレイヤー",

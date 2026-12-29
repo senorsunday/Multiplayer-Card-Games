@@ -338,7 +338,7 @@
     "customSuitsLabel": "Eigene Farben",
     "reverseRankLabel": "Umgekehrte Rangfolge",
     "chipsUnitFormat": "%s Chips",
-    "targetScoreReached": "Zielpunktzahl erreicht! Spielt nochmal für ein neues Match.",
+    "playAgainForNewMatch": "Spielt nochmal für ein neues Match.",
     "boardCards": "Gemeinschaftskarten",
     "cribCards": "Crib-Karten",
     "playerCol": "Spieler",

@@ -338,7 +338,7 @@
     "customSuitsLabel": "Custom Suits",
     "reverseRankLabel": "Reverse Rank Order",
     "chipsUnitFormat": "%s chips",
-    "targetScoreReached": "Target score reached! Play again to start a fresh match.",
+    "playAgainForNewMatch": "Play again to start a fresh match.",
     "boardCards": "Board Cards",
     "cribCards": "Crib Cards",
     "playerCol": "Player",

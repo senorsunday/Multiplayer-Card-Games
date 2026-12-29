@@ -338,7 +338,7 @@
     "customSuitsLabel": "Couleurs personnalisées",
     "reverseRankLabel": "Ordre inversé",
     "chipsUnitFormat": "%s jetons",
-    "targetScoreReached": "Score cible atteint ! Rejouez pour commencer une nouvelle partie.",
+    "playAgainForNewMatch": "Rejouez pour commencer une nouvelle partie.",
     "boardCards": "Tableau commun",
     "cribCards": "Cartes du Crib",
     "playerCol": "Joueur",

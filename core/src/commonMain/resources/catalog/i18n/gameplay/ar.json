@@ -339,7 +339,7 @@
     "customSuitsLabel": "فصائل مخصّصة",
     "reverseRankLabel": "عكس ترتيب الرتب",
     "chipsUnitFormat": "%s فيش",
-    "targetScoreReached": "تم بلوغ النقاط المستهدفة! العب مجددًا لبدء مباراة جديدة.",
+    "playAgainForNewMatch": "العب مجددًا لبدء مباراة جديدة.",
     "boardCards": "أوراق الطاولة",
     "cribCards": "أوراق الكريب",
     "playerCol": "اللاعب",

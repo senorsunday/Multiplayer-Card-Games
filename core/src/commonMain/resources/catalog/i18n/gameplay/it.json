@@ -338,7 +338,7 @@
     "customSuitsLabel": "Semi personalizzati",
     "reverseRankLabel": "Ordine inverso",
     "chipsUnitFormat": "%s fiches",
-    "targetScoreReached": "Punteggio raggiunto! Gioca ancora per iniziare una nuova partita.",
+    "playAgainForNewMatch": "Gioca ancora per iniziare una nuova partita.",
     "boardCards": "Carte comuni",
     "cribCards": "Carte del Crib",
     "playerCol": "Giocatore",

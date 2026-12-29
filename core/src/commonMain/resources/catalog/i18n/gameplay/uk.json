@@ -339,7 +339,7 @@
     "customSuitsLabel": "Власні масті",
     "reverseRankLabel": "Зворотний порядок рангів",
     "chipsUnitFormat": "%s фішок",
-    "targetScoreReached": "Цільовий рахунок досягнуто! Зіграйте ще раз, щоб почати новий матч.",
+    "playAgainForNewMatch": "Зіграйте ще раз, щоб почати новий матч.",
     "boardCards": "Карти столу",
     "cribCards": "Карти крібу",
     "playerCol": "Гравець",

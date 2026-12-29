@@ -338,7 +338,7 @@
     "customSuitsLabel": "Naipes personalizados",
     "reverseRankLabel": "Ordem invertida",
     "chipsUnitFormat": "%s fichas",
-    "targetScoreReached": "Meta atingida! Jogue de novo para iniciar uma nova partida.",
+    "playAgainForNewMatch": "Jogue de novo para iniciar uma nova partida.",
     "boardCards": "Cartas da mesa",
     "cribCards": "Cartas do Crib",
     "playerCol": "Jogador",

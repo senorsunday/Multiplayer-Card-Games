@@ -339,7 +339,7 @@
     "customSuitsLabel": "कस्टम सूट",
     "reverseRankLabel": "उल्टा रैंक क्रम",
     "chipsUnitFormat": "%s चिप्स",
-    "targetScoreReached": "लक्ष्य स्कोर पूरा हुआ! नया मैच शुरू करने के लिए फिर से खेलें।",
+    "playAgainForNewMatch": "नया मैच शुरू करने के लिए फिर से खेलें।",
     "boardCards": "बोर्ड के पत्ते",
     "cribCards": "क्रिब के पत्ते",
     "playerCol": "खिलाड़ी",
