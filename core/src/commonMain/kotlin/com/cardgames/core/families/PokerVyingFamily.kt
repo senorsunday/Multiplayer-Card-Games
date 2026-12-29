@@ -134,6 +134,16 @@ object PokerVyingEngine {
             ruleset.boolRule("splitPotHiLo", false) ||
             ruleset.boolRule("hiLoSplit", false)
 
+    /** Whether hands are ranked in a way that knows wild cards: the high hands do, lowball, Badugi and three-card hands don't. */
+    fun playsWildCards(ruleset: Ruleset): Boolean = ruleset.stringRule("rankingSystem", PokerRankingSystem.STANDARD_HIGH.name) in setOf(
+        PokerRankingSystem.STANDARD_HIGH.name, PokerRankingSystem.SHORT_DECK_6_PLUS.name, PokerRankingSystem.HI_LO_8_OR_BETTER.name
+    )
+
+    /** The pack a Deal is played with. The usual one has no Jokers, so they come in when they are wild. */
+    fun packFor(ruleset: Ruleset): String =
+        if (ruleset.deckSystemId == DeckSystemIds.FRENCH_52 && ruleset.boolRule("jokersWild", false) && playsWildCards(ruleset)) DeckSystemIds.FRENCH_54_JOKERS
+        else ruleset.deckSystemId
+
     fun isWildCard(card: Card, ruleset: Ruleset): Boolean {
         if (card.suit == "JOKER" && ruleset.boolRule("jokersWild", false)) return true
         if (card.rank == 2 && ruleset.boolRule("deucesWild", false)) return true

@@ -96,14 +96,14 @@ object RealTimeReflexEngine {
     fun isSlappable(pile: List<Card>, ruleset: Ruleset): Boolean {
         if (pile.isEmpty()) return false
         val top = pile.last()
-        if (ruleset.boolRule("slapJacksOnly", false)) {
-            return top.rank == 11
-        }
+        // Slapjack is about the Jacks alone, until a house rule adds something else to slap.
+        val jacksOnly = ruleset.boolRule("slapJacksOnly", false)
+        if (jacksOnly && top.rank == 11) return true
         if (pile.size < 2) return false
         val prev = pile[pile.size - 2]
 
-        if (ruleset.boolRule("slapDoubles", true) && top.rank == prev.rank) return true
-        if (ruleset.boolRule("slapSandwich", true) && pile.size >= 3 && top.rank == pile[pile.size - 3].rank) return true
+        if (ruleset.boolRule("slapDoubles", !jacksOnly) && top.rank == prev.rank) return true
+        if (ruleset.boolRule("slapSandwich", !jacksOnly) && pile.size >= 3 && top.rank == pile[pile.size - 3].rank) return true
         if (ruleset.boolRule("slapTopBottom", false) && top.rank == pile.first().rank) return true
         if (ruleset.boolRule("slapTens", false) && top.rank <= 10 && prev.rank <= 10 && top.rank + prev.rank == 10) return true
         if (ruleset.boolRule("slapMarriage", false) &&
