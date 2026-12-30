@@ -962,8 +962,8 @@
       "false": "Désactivé : chaque carte compte sa pleine valeur même alignée."
     },
     "redKingsNegativeOne": {
-      "true": "Activé : les Rois rouges (K♥, K♦) valent -1 point au lieu de 0 (style Cambio/Tamalou).",
-      "false": "Désactivé : tous les Rois gardent leur valeur Golf standard."
+      "true": "Activé : les Rois rouges (K♥, K♦) valent -1 point au lieu de 13.",
+      "false": "Désactivé : tous les Rois valent 13 points."
     },
     "snapDiscardEnabled": {
       "true": "Activé : défaussez instantanément une carte de votre grille identique à la défausse hors tour.",

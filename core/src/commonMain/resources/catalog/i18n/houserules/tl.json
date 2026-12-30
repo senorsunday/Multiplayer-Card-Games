@@ -962,8 +962,8 @@
       "false": "Naka-off: Binibilang ang buong halaga ng bawat baraha."
     },
     "redKingsNegativeOne": {
-      "true": "Naka-on: Ang mga Pulang Hari (K♥, K♦) ay -1 puntos imbes na 0.",
-      "false": "Naka-off: Standard na puntos ng Golf ang lahat ng Hari."
+      "true": "Naka-on: Ang mga Pulang Hari (K♥, K♦) ay -1 puntos imbes na 13.",
+      "false": "Naka-off: 13 puntos ang lahat ng Hari."
     },
     "snapDiscardEnabled": {
       "true": "Naka-on: Puwedeng itapon agad ang barahang tugma sa ibabaw ng discard kahit wala sa turno.",
