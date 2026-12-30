@@ -488,20 +488,29 @@ class KalabriasGame(s: GameSetup, private val kharkiv: Boolean) : TurnUpJass(s) 
 
     private fun meld() {
         findPair()
-        // Only the single best run counts, for its holder.
+        // The side with the best run scores all of its runs.
         val all = (0 until n).associateWith { x -> runsOf(hands[x]).map { r -> Meld(if (r.size == 3) 20 else 50, minOf(4, r.size) * 100 + r.last().rank, r) } }
         awardMelds(all)
-        val best = meldOwner.entries.maxByOrNull { e -> e.value.maxOf { it.order } } ?: return
-        val m = best.value.maxBy { it.order }
-        if (!kharkiv) { val x = best.key; meldOwner.clear(); meldOwner[x] = listOf(m) }
     }
 
+    /** What a side has made so far; runs and Bela only count once it has taken a trick, Bela once both its cards are played. */
+    private fun made(t: List<Int>) = t.sumOf { pipsOf(it) } + if (t.any { tricks[it] > 0 })
+        t.sumOf { x -> meldOwner[x].orEmpty().sumOf { it.worth } } + (if (pairHolder in t && hands[pairHolder].none { it.suit == trumps && it.rank in 12..13 }) 20 else 0) else 0
+
     override fun trickDone(winner: Int, cards: List<Pair<Int, Card>>) {
-        if (hands.any { it.isNotEmpty() }) return
-        over = true
         val sides = teams ?: (0 until n).map { listOf(it) }
-        // Runs and Bela only count for a side that took a trick.
-        val total = sides.map { t -> t.sumOf { pipsOf(it) } + (if (winner in t) 10 else 0) + if (t.any { tricks[it] > 0 }) t.sumOf { x -> meldOwner[x].orEmpty().sumOf { it.worth } } + (if (pairHolder in t) 20 else 0) else 0 }
+        if (hands.any { it.isNotEmpty() }) {
+            // Whoever takes a trick that brings them to the target claims the Match there and then.
+            val end = target ?: return
+            val t = sides.first { winner in it }
+            if (kharkiv || s.scores[t[0]] + made(t) < end) return
+            for (side in sides) give(side, made(side))
+            champion = t[0]
+            over = true
+            return
+        }
+        over = true
+        val total = sides.map { t -> made(t) + if (winner in t) 10 else 0 }
         val me = sides.indexOfFirst { man in it }
         val rival = sides.indices.filter { it != me }.maxBy { total[it] }
         when {
