@@ -4003,7 +4003,7 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Match Target | 45, 25, 110 | Total score that ends the Match. 0 plays on until you stop. |
-| Scoring | Trick, Side | Trick: 5 points a trick and 5 for the best trump. Side: 5 points for three or four tricks, 10 for all five. |
+| Scoring | Side, Trick | Trick: 5 points a trick and 5 for the best trump. Side: 5 points for three or four tricks, 10 for all five. |
 | Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
 | Mercy Rule | Off, 50%, 75% | The Match also ends when the leader is this far ahead of everyone else, as a percentage of the match target. |
 

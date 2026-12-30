@@ -7,8 +7,8 @@ import kotlin.random.Random
 class HeartsGame(s: GameSetup, private val leekha: Boolean) : TrickGame(s) {
     private val pack = if (leekha) s.deck.toMutableList() else evenDeck(s.deck, n)
     private val count = if (n > 4) 2 else 3
-    /** How far to the left the cards go this Deal; 0 keeps them. */
-    private val step: Int = if (leekha) (if (s.dealNumber % 2 == 1) n - 1 else 1) else if (!rule("passCards", true)) 0 else when (s.dealNumber % if (n % 2 == 0) 4 else 3) { 1 -> 1; 2 -> n - 1; 3 -> n / 2; else -> 0 }
+    /** How far to the left the cards go this Deal; 0 keeps them. Leekha always passes to the right. */
+    private val step: Int = if (leekha) n - 1 else if (!rule("passCards", true)) 0 else when (s.dealNumber % if (n % 2 == 0) 4 else 3) { 1 -> 1; 2 -> n - 1; 3 -> n / 2; else -> 0 }
     private var stage = if (step > 0) "PASS" else "PLAY"
     private val given = arrayOfNulls<List<Card>>(n)
     private var broken = false

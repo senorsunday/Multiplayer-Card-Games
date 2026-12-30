@@ -434,11 +434,12 @@ class BeziqueGame(s: GameSetup, private val kind: BeziqueKind) : TrickGame(s) {
             return
         }
         var r = List(2) { total[it] / 100 * 100 }
-        // Aces and Tens only break a tie.
+        // Aces and Tens only break a tie or save the loser from the Rubicon.
         if (r[0] == r[1]) r = List(2) { (total[it] + pipsOf(it)) / 100 * 100 }
         val x = if (r[0] != r[1]) (if (r[0] > r[1]) 0 else 1) else if (total[0] >= total[1]) 0 else 1
         val low = 1 - x
-        val rubiconed = r[low] < rule("rubiconAt", 1000)
+        // Aces and Tens may still carry the loser over the line.
+        val rubiconed = total[low] + pipsOf(low) < rule("rubiconAt", 1000)
         points[x] = if (rubiconed) r[x] + r[low] + 1000 else maxOf(100, r[x] - r[low]) + 500
         log(if (rubiconed) "rubiconed" else "winsGame", SeatRef(if (rubiconed) low else x), points[x])
     }

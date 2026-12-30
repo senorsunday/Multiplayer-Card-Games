@@ -627,7 +627,12 @@ class NapGame(s: GameSetup, private val kind: Kind) : TrickGame(s) {
 
     init {
         dealFrom(stock, 5)
-        if (kind == Kind.PEEP) widow += stock.removeAt(stock.size - 1)
+        if (kind == Kind.PEEP) {
+            widow += stock.removeAt(stock.size - 1)
+            // Everybody puts one into the pool before the cards are looked at.
+            for (x in 0 until n) points[x]--
+            pool += n
+        }
         if (kind == Kind.GARNET) repeat(5) { widow += stock.removeAt(stock.size - 1) }
         turn = nextSeat(dealer)
     }
@@ -727,7 +732,7 @@ class IrishFiveGame(s: GameSetup, private val spoil: Boolean) : TrickGame(s) {
     private var robber = -1
     private var jinking = -1
     override val teams = if (!spoil && (n == 4 || n == 6)) (0 until n / 2).let { if (n == 4) listOf(listOf(0, 2), listOf(1, 3)) else listOf(listOf(0, 2, 4), listOf(1, 3, 5)) } else null
-    private val scoreByTrick = !spoil && rule("fortyFiveScoring", "TRICK") == "TRICK"
+    private val scoreByTrick = !spoil && rule("fortyFiveScoring", "SIDE") == "TRICK"
     private var bestTrump: Pair<Int, Card>? = null
 
     init {
@@ -900,6 +905,6 @@ internal val plainTrickGames: Map<String, GameSpec> = mapOf(
     "peep-nap" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("misereBid", false, "Misère Bid", "A Player may bid to win no trick at all, ranked between three and four."))) { NapGame(it, NapGame.Kind.PEEP) },
     "sir-garnet" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("misereBid", false, "Misère Bid", "A Player may bid to win no trick at all, ranked between three and four."))) { NapGame(it, NapGame.Kind.GARNET) },
     "spoil-five" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.flag("jinkAllowed", true, "Jinking", "After winning the first three tricks a Player may go on for all five, winning extra or losing the pot. Off: three tricks take the pot at once."))) { IrishFiveGame(it, true) },
-    "forty-five" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(45, 25, 45, 110), GameRules.pick("fortyFiveScoring", "TRICK", listOf("TRICK", "SIDE"), "Scoring", "Trick: 5 points a trick and 5 for the best trump. Side: 5 points for three or four tricks, 10 for all five."))) { IrishFiveGame(it, false) },
+    "forty-five" to GameSpec(drops = staleTrickKeys, houseRules = listOf(GameRules.target(45, 25, 45, 110), GameRules.pick("fortyFiveScoring", "SIDE", listOf("SIDE", "TRICK"), "Scoring", "Trick: 5 points a trick and 5 for the best trump. Side: 5 points for three or four tricks, 10 for all five."))) { IrishFiveGame(it, false) },
     "konkian-ghana-spar" to GameSpec(deck = { _, _ -> "stripped-36" }, drops = staleTrickKeys, houseRules = listOf(GameRules.target(10, 5, 10, 15), GameRules.flag("dryCards", true, "Dry Cards", "Showing a Six or Seven early and winning the last trick with it doubles its points."))) { SparGame(it) }
 )

@@ -1052,8 +1052,8 @@ class PinochleGame(s: GameSetup, private val double: Boolean) : AuctionGame(s) {
         over = true
         for (t in teams ?: (0 until n).map { listOf(it) }) {
             val got = t.sumOf { pipsOf(it) } + (if (lastTo in t) (if (double) 2 else 10) else 0) + if (man in t) pile.sumOf { pip(it) } else 0
-            // A meld is lost unless its side also wins a counter.
-            val total = if (got == 0) 0 else got + t.sumOf { meld[it] }
+            // A meld is lost unless its side also wins a counter, or twenty points of them with the double pack.
+            val total = got + if (got < (if (double) 20 else 1)) 0 else t.sumOf { meld[it] }
             val b = bid.toInt()
             give(t, if (man in t && total < b) -b else total)
             if (man in t) log(if (total >= b) "makesContract" else "failsContract", SeatRef(man), total, b)
