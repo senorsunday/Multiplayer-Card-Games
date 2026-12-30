@@ -183,10 +183,10 @@
     },
     "baccarat-punto-banco": {
       "displayName": "Bacará (Punto Banco)",
-      "summary": "Clássico elegante de comparação de mãos, com fichas de jogo, para 2–14 jogadores: busque um Natural de 8 ou 9, somando em módulo 10, com um jogador-banca que se reveza.",
+      "summary": "Clássico elegante de comparação de mãos, com fichas de jogo, para 2–14 jogadores: busque um Natural de 8 ou 9, somando em módulo 10, com todos apostando contra a casa.",
       "objective": "Tenha a mão de duas ou três cartas (ou aposte nela) cuja soma em módulo 10 fique mais perto de 9.",
       "turnFlow": "Aposte fichas de jogo no Jogador, na Banca ou no Empate; 8 ou 9 com 2 cartas é Natural e ganha na hora.",
-      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=valor da carta (módulo 10); Jogador paga 1:1, Banca paga 1:1, Empate paga 8:1.",
+      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=valor da carta (módulo 10); Jogador paga 1:1, Banca paga 1:1 menos 5% de comissão (arredondada para cima), Empate paga 8:1.",
       "history": "O bacará ('zero' em dialeto italiano, porque as figuras e os dez valem zero) chegou à França vindo da Itália por volta de 1490, no reinado de Carlos VIII, e floresceu nos salões franceses do século XIX como Chemin de Fer e Baccarat Banque. O Punto Banco moderno tomou forma na Havana dos anos 1950 e depois se tornou o jogo de cartas de mesa com maior volume de apostas em Macau.",
       "funFact": "Em 'Casino Royale', de 1953, o romance de Ian Fleming em que James Bond estreou, o famoso duelo de apostas altas entre Bond e Le Chiffre é disputado no bacará Chemin de Fer, e não no Texas Hold'em!",
       "setupDetail": "Sabot multibaralho de 52 cartas para 2–14 jogadores. Aposte Fichas de Jogo em Jogador ('Punto'), Banca ('Banco') ou Empate antes de 2 cartas serem distribuídas para cada lado.",

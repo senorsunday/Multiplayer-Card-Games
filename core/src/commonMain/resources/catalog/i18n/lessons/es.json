@@ -1501,7 +1501,7 @@
       "turnExample": "Punto muestra 6♥ + 3♠ = 9 (¡natural de 9!). Banca muestra K♦ + 7♣ = 7. El natural de 9 gana de inmediato, sin 3.ª carta.",
       "signatureRuleDetail": "10, J, Q, K = 0; As = 1; 2–9 = su valor, ¡y solo cuenta la última cifra (módulo 10)! Un 8 o un 9 con 2 cartas (natural) termina la mano de inmediato; si no, se aplican reglas fijas para la 3.ª carta.",
       "signatureExample": "8♣ + 7♦ suman 15 → última cifra, 5. Si llega un 4, ¡mejora a 9!",
-      "scoringExample": "Punto paga 1:1; Banca paga 1:1; Empate paga 8:1.",
+      "scoringExample": "Punto paga 1:1; Banca paga 1:1 menos un 5 % de comisión (redondeado hacia arriba); Empate paga 8:1.",
       "strategyTip": "Matemáticamente, Banca tiene una pequeñísima ventaja sobre Punto, porque actúa después y ya conoce la 3.ª carta de Punto.",
       "commonMistakes": [
         "Creer que 10/J/Q/K suman 10 (¡cuentan 0!).",

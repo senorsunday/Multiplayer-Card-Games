@@ -203,7 +203,7 @@ class OchkoGame(s: GameSetup) : BankingGame(s, seatBank = true) {
  * Baccarat. Punto Banco: bet on either hand or a tie against the house and the draws are fixed. Chemin de Fer:
  * the dealing Seat banks, the largest punter plays the Player hand, and both sides may choose on a five.
  */
-class BaccaratGame(s: GameSetup) : BankingGame(s, seatBank = s.rules.boolRule("rotatingPlayerBanker", true)) {
+class BaccaratGame(s: GameSetup) : BankingGame(s, seatBank = s.rules.boolRule("rotatingPlayerBanker", false)) {
     private val stock = s.deck.toMutableList()
     private val punto = mutableListOf<Card>()
     private val banco = mutableListOf<Card>()
@@ -526,7 +526,7 @@ internal val bankingGames: Map<String, GameSpec> = mapOf(
         GameRules.flag("twoAcesGoldenPoint", true, "Golden Point", "Two Aces beat every other hand."),
         GameRules.flag("bankerWinsTies", true, "Banker Wins Ties", "Level scores go to the banker. Off: the stake is returned."))) { OchkoGame(it) },
     "baccarat-punto-banco" to GameSpec(chips = true, keeps = keeps, packs = { _, _ -> 6 }, drops = setOf("holeCardsPerSeat", "deckCopies"), houseRules = listOf(stakeRule,
-        GameRules.flag("rotatingPlayerBanker", true, "Chemin De Fer", "The dealing Player banks and may choose to draw. Off: Punto Banco, where everyone bets against the house and draws are fixed."),
+        GameRules.flag("rotatingPlayerBanker", false, "Chemin De Fer", "The dealing Player banks and may choose to draw. Off: Punto Banco, where everyone bets against the house and draws are fixed."),
         GameRules.flag("bankerCommission", true, "Banker Commission", "In Punto Banco a winning Banker bet pays 5% commission."))) { BaccaratGame(it) },
     "red-dog-acey-deucey" to GameSpec(chips = true, keeps = keeps, drops = setOf("holeCardsPerSeat"), houseRules = listOf(stakeRule)) { RedDogGame(it) },
     "andar-bahar" to GameSpec(chips = true, keeps = keeps, drops = setOf("holeCardsPerSeat", "alternatingMatchDeal"), houseRules = listOf(stakeRule,

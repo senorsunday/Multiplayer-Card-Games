@@ -1501,7 +1501,7 @@
       "turnExample": "Der Spieler deckt 6♥ + 3♠ = 9 auf (Natural 9!). Die Bank deckt K♦ + 7♣ = 7 auf. Natural 9 gewinnt sofort, ohne 3. Karte!",
       "signatureRuleDetail": "10, B, D, K = 0; Ass = 1; 2–9 = Zahlenwert, und nur die letzte Ziffer der Summe zählt! 8 oder 9 mit 2 Karten („Natural“) beendet die Runde sofort; sonst gelten feste Regeln für die 3. Karte.",
       "signatureExample": "8♣ + 7♦ ergeben 15 → letzte Ziffer 5. Mit einer gezogenen 4 werden daraus 9!",
-      "scoringExample": "Ein Sieg des Spielers zahlt 1:1, ein Sieg der Bank 1:1, Unentschieden 8:1.",
+      "scoringExample": "Ein Sieg des Spielers zahlt 1:1, ein Sieg der Bank 1:1 abzüglich 5 % Provision (aufgerundet), Unentschieden 8:1.",
       "strategyTip": "Rechnerisch hat die Bank einen winzigen Vorteil, weil sie als Zweite handelt und die 3. Karte des Spielers schon kennt.",
       "commonMistakes": [
         "Glauben, 10/B/D/K zählten 10 (sie zählen 0!).",

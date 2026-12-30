@@ -183,10 +183,10 @@
     },
     "baccarat-punto-banco": {
       "displayName": "Baccarat (Punto Banco)",
-      "summary": "Mondäner Vergleichsklassiker mit Spielchips für 2–14 Spieler: Gejagt wird eine Natural 8 oder 9, gezählt wird nur die letzte Ziffer, und die Bank wechselt reihum unter den Spielern.",
+      "summary": "Mondäner Vergleichsklassiker mit Spielchips für 2–14 Spieler: Gejagt wird eine Natural 8 oder 9, gezählt wird nur die letzte Ziffer, und alle setzen gegen das Haus.",
       "objective": "Hab die Hand aus zwei oder drei Karten (oder setz auf die), deren Summe in der letzten Ziffer am nächsten an 9 liegt.",
       "turnFlow": "Setz Spielchips auf Spieler, Bank oder Unentschieden; 8 oder 9 mit 2 Karten gewinnt sofort als Natural.",
-      "scoringSummary": "10/B/D/K = 0, A = 1, 2–9 = Zahlenwert (nur die letzte Ziffer zählt); Spieler zahlt 1:1, Bank zahlt 1:1, Unentschieden zahlt 8:1.",
+      "scoringSummary": "10/B/D/K = 0, A = 1, 2–9 = Zahlenwert (nur die letzte Ziffer zählt); Spieler zahlt 1:1, Bank zahlt 1:1 abzüglich 5 % Provision (aufgerundet), Unentschieden zahlt 8:1.",
       "history": "Baccarat (in einem italienischen Dialekt „null“, weil Bilder und Zehnen null zählen) kam um 1490 unter König Karl VIII. aus Italien nach Frankreich und blühte im 19. Jahrhundert in den französischen Salons als Chemin de Fer und Baccarat Banque. Das moderne Punto Banco entstand im Havanna der 1950er Jahre und wurde später zum umsatzstärksten Kartentischspiel in Macau.",
       "funFact": "In Ian Flemings erstem James-Bond-Roman „Casino Royale“ von 1953 wird Bonds berühmtes Duell mit Le Chiffre um hohe Einsätze beim Baccarat Chemin de Fer ausgetragen – nicht beim Texas Hold'em!",
       "setupDetail": "Mehrfach-Deck-Schuh aus 52-Karten-Decks für 2–14 Spieler. Spielchips auf Spieler („Punto“), Bank („Banco“) oder Unentschieden setzen, bevor jede Seite 2 Karten erhält.",

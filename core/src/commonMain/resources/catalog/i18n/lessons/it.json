@@ -1501,7 +1501,7 @@
       "turnExample": "Il Giocatore scopre 6♥ + 3♠ = 9 (Natural 9!). Il Banco scopre K♦ + 7♣ = 7. Il Natural 9 vince subito, senza pescare la terza carta!",
       "signatureRuleDetail": "10, J, Q, K = 0; asso = 1; 2–9 = valore della carta, modulo 10! Un 8 o un 9 con 2 carte («Natural») chiude subito la mano; altrimenti valgono regole fisse per la terza carta.",
       "signatureExample": "8♣ + 7♦ fa 15 → ultima cifra 5. Se peschi un 4 sali a 9!",
-      "scoringExample": "Il Giocatore paga 1:1, il Banco paga 1:1, il Pareggio paga 8:1.",
+      "scoringExample": "Il Giocatore paga 1:1, il Banco paga 1:1 meno il 5% di commissione (arrotondata per eccesso), il Pareggio paga 8:1.",
       "strategyTip": "Dal punto di vista matematico il Banco ha un piccolissimo vantaggio sul Giocatore, perché agisce per secondo e conosce già la terza carta del Giocatore.",
       "commonMistakes": [
         "Credere che 10/J/Q/K aggiungano 10 (valgono 0!).",
