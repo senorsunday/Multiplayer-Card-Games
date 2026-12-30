@@ -27,7 +27,7 @@
       "turnExample": "Combine um mês com uma carta da mão e vire 1 carta do monte. Se você tem 3 cartas do mesmo mês e a 4ª está na mesa, baixe as 3 de uma vez como 'Bomba'!",
       "signatureRuleDetail": "Ao chegar a 3 pontos (7 no Matgo de 2 jogadores), escolha 'Stop' (vencer agora) ou 'Go' (continuar por +1, +2, depois ×2 no 3º Go e ×4 no 4º!). Virar uma 3ª carta do mesmo mês forma um monte travado, o 'Ppeok'!",
       "signatureExample": "Você faz 4 pontos e pede 'Go nº 1', chega a 6 ('Go nº 2') e depois a 7 ('Go nº 3' = multiplicador ×2!): uma pontuação enorme!",
-      "scoringExample": "Luzes (3–15 pontos), Godori dos 3 pássaros (5), fitas (3), animais (5+), refugo (10+ Pi). Atenção às penalidades em dobro: 'Pi-bak' (adversário com menos de 6 de refugo) e 'Gwang-bak' (0 Luzes)!",
+      "scoringExample": "Luzes (3–15 pontos), Godori dos 3 pássaros (5), fitas (3), animais (5+), refugo (10+ Pi). Atenção às penalidades em dobro: 'Pi-bak' (adversário com menos de 5 de refugo) e 'Gwang-bak' (0 Luzes)!",
       "strategyTip": "Conte com cuidado o refugo ('Pi') do adversário: parar quando ele tem 5 ou menos dobra todo o seu ganho!",
       "commonMistakes": [
         "Pedir 'Go' quando falta 1 carta para um adversário parar antes de você (penalidade 'Go-bak'!).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Combine um mês com uma carta da mão, vire 1 carta do monte e siga jogando até todas as mãos acabarem (aqui não se encerra antes nem se pede Koi-Koi!).",
-      "signatureRuleDetail": "Cada brilhante (20), animal (10) e fita (5) pontua por si. ALÉM DISSO, cada Yaku de 3 cartas do Sakura que você completa tira 50 pontos de CADA adversário! A carta do Relâmpago de novembro ('Gaji') é curinga!",
-      "signatureExample": "Capturar o Grou do Pinheiro (20) + a Cortina da Cerejeira (20) + a Lua do Susuki (20) dá 60 pontos em cartas MAIS uma penalidade de Yaku de 50 pontos para cada rival!",
+      "signatureRuleDetail": "Cada brilhante (20), fita (10) e animal (5) pontua por si. ALÉM DISSO, cada Yaku de 3 cartas do Sakura que você completa tira 50 pontos de CADA adversário! A carta do Relâmpago de novembro ('Gaji') é curinga!",
+      "signatureExample": "Capturar o Grou do Pinheiro (20) + a Cortina da Cerejeira (20) + o Rouxinol da Ameixeira (5) dá 45 pontos em cartas MAIS uma penalidade de Yaku de 50 pontos para cada rival!",
       "scoringExample": "Some o valor das cartas que você capturou e desconte 50 pontos por Yaku dos adversários na mão.",
       "strategyTip": "Dê prioridade a bloquear os Yaku de 3 cartas dos adversários (olho em quem já tem 2 das 3!): um único Yaku muda o saldo em 100–150 pontos!",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "O jogador 1 vira Q♥, o jogador 2 vira 4♣, o jogador 3 vira Q♠: DUAS DAMAS! Bata em 'SNAP!' primeiro e leve os dois montes!",
-      "signatureRuleDetail": "Sempre que duas cartas de cima visíveis tiverem o mesmo valor, o mais rápido a tocar em SNAP leva os montes iguais! No modo 'Pelo anfitrião', os empates se decidem no milissegundo.",
-      "signatureExample": "Aparecem dois 7 ao mesmo tempo em lugares diferentes: o toque mais rápido leva todas as cartas que estão sob os dois 7!",
+      "turnExample": "O jogador 1 vira 4♣, o jogador 2 vira Q♥, o jogador 3 vira Q♠ logo em cima: DUAS DAMAS SEGUIDAS! Bata em 'SNAP!' primeiro e leve o monte inteiro!",
+      "signatureRuleDetail": "Sempre que a carta virada tiver o mesmo valor da anterior, o mais rápido a tocar em SNAP leva o monte inteiro! No modo 'Pelo anfitrião', os empates se decidem no milissegundo.",
+      "signatureExample": "Um 7 cai em cima de outro 7: o toque mais rápido leva todas as cartas do monte!",
       "scoringExample": "Para vencer, capture o baralho inteiro (ou tenha mais cartas quando o tempo da rodada acabar)!",
       "strategyTip": "Olhe SÓ para os valores: ignorar os naipes economiza milissegundos preciosos na sua reação!",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Declare 'Eu sou o Magistrado e pego +3 fichas!' mesmo sem ter um Magistrado. Qualquer um pode desafiar a sua alegação, ou deixar passar!",
-      "signatureRuleDetail": "Cada papel tem um poder ou um bloqueio próprio (por exemplo, a Condessa bloqueia o ataque da Sombra!). Perder um desafio ou sofrer um ataque vira para sempre 1 das suas 2 cartas de Influência!",
+      "turnExample": "Declare 'Eu sou o Tesoureiro e pego +3 fichas!' mesmo sem ter um Tesoureiro. Qualquer um pode desafiar a sua alegação, ou deixar passar!",
+      "signatureRuleDetail": "Cada papel tem um poder ou um bloqueio próprio (por exemplo, o Guardião bloqueia o ataque do Assassino!). Perder um desafio ou sofrer um ataque vira para sempre 1 das suas 2 cartas de Influência!",
       "signatureExample": "Você chega a 7 fichas e lança um Ataque Forçado, que não pode ser bloqueado: o rival tem de virar a última carta de Influência!",
       "scoringExample": "Vence o último jogador que ainda tiver pelo menos 1 carta de Influência fechada!",
-      "strategyTip": "Assuma cedo um papel convincente (como alegar o Magistrado no 1º turno) e acompanhe quais papéis já foram virados!",
+      "strategyTip": "Assuma cedo um papel convincente (como alegar o Tesoureiro no 1º turno) e acompanhe quais papéis já foram virados!",
       "commonMistakes": [
-        "Esquecer de olhar as cartas já viradas antes de blefar um papel (se os 3 Magistrados já saíram, pegam você na hora!).",
-        "Acumular 10 ou mais fichas (com 7 ou mais, você TEM de atacar!)."
+        "Esquecer de olhar as cartas já viradas antes de blefar um papel (se os 3 Tesoureiros já saíram, pegam você na hora!).",
+        "Acumular fichas até ter 10 (um ataque forçado custa 7, e com 10 ou mais você TEM de atacar!)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Você tem A♠ 9♠ 5♥ (20 em espadas). Compre o K♠ do descarte e solte o 5♥: agora são 30 em espadas! Bata na próxima vez!",
       "signatureRuleDetail": "Só se somam cartas do MESMO naipe (A=11, K/Q/J/10=10, 2–9=valor da carta). EXCEÇÃO: uma trinca de qualquer valor vale 30,5! Chegar a 31 encerra a mão na hora!",
       "signatureExample": "4♠ 4♥ 4♣ valem 30,5 e ganham de uma mão de 30 pontos num só naipe (A-K-9)!",
-      "scoringExample": "Depois de uma batida, a mão mais baixa perde 1 vida (se for a de quem bateu, mesmo empatada, ele perde 2!). Vence o último que restar.",
+      "scoringExample": "Depois de uma batida, a mão mais baixa perde 1 vida (se for só a de quem bateu, ele perde 2; se empatar, ele se salva!). Vence o último que restar.",
       "strategyTip": "Bata sem medo com 26–28 no começo da mão: os adversários têm só UMA compra para alcançar você!",
       "commonMistakes": [
         "Esquecer de bater com 28 ou mais e ser surpreendido por um 31.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Você tem A♥ K♥ 9♣ (21 em copas). Aumente depois de ver as cartas, ou continue 'no escuro' pela metade do preço!",
       "signatureRuleDetail": "Conta a sua maior soma num só naipe (A=11, K/Q/J/10=10, 6–9=valor da carta), dois ases (22) ou uma trinca (três ases = 33!). Quem empata na vitória vai para uma 'Svara', uma emocionante revanche pelo pote!",
-      "signatureExample": "A♠ 10♠ K♠ = 31 pontos, ganha de Q♥ J♥ 9♥ (29) e só perde para uma trinca ou três ases (33)!",
+      "signatureExample": "A♠ 10♠ K♠ = 31 pontos, ganha de Q♥ J♥ 9♥ (29) e só perde para três ases (33)!",
       "scoringExample": "O último que restar, ou o maior total na abertura, leva o pote de fichas.",
       "strategyTip": "Fique de olho em duas cartas do mesmo naipe com ás (como A♦ 10♦ = 21) e lembre-se de que dois ases de QUALQUER naipe valem 22!",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Saia com uma sequência de 4 cartas (5-6-7-8) ou com um 10♥ sozinho. Os naipes valem ♥ > ♦ > ♣ > ♠, então 2♥ é a carta simples mais forte!",
       "signatureRuleDetail": "Ao contrário do Grande Dois, vale QUALQUER sequência de 3 ou mais cartas (nunca com um 2!)! E quatro iguais, ou 3 ou mais pares seguidos (por exemplo, 66-77-88), podem CORTAR um poderoso 2!",
       "signatureExample": "O adversário solta, todo confiante, o 2♥ (a carta simples mais alta!). Você joga quatro 5 (bomba!), corta o 2♥ dele e assume o controle!",
-      "scoringExample": "Vence quem sair primeiro! Ficar com um 2 ou uma bomba na mão quando alguém vence custa pesados pontos de penalidade.",
+      "scoringExample": "Quem sair primeiro vence a mão e marca 1 ponto; as cartas que sobram aos outros não custam nada. Quem vencer 5 mãos primeiro ganha a partida!",
       "strategyTip": "Lembre-se: copas > ouros > paus > espadas. Até uma carta do mesmo valor ganha da anterior, se o naipe mais alto da sua jogada for superior!",
       "commonMistakes": [
         "Tentar pôr um 2 numa sequência (no Tiến Lên é proibido!).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "O adversário sai com a sequência 6-7-8-9-10. Você a supera com 7-8-9-10-J, ou solta quatro 5 (uma bomba!) para esmagar a combinação e tomar a saída!",
-      "signatureRuleDetail": "Ao contrário dos jogos de escalada em que dá para se segurar, o Pao De Kuai clássico obriga você a superar a jogada da mesa sempre que puder. E as bombas de quatro iguais ganham de qualquer combinação e ainda dão pontos de bônus na hora!",
+      "signatureRuleDetail": "Ao contrário dos jogos de escalada em que dá para se segurar, o Pao De Kuai clássico obriga você a superar a jogada da mesa sempre que puder. E as bombas de quatro iguais ganham de qualquer combinação!",
       "signatureExample": "Você se livra das 13 cartas antes que o jogador 3 jogue uma única carta: é um 'Spring', que dobra a penalidade dele!",
-      "scoringExample": "O primeiro a chegar a 0 cartas marca 1 ponto por carta que sobrar aos rivais (2× no Spring, mais os bônus das bombas).",
+      "scoringExample": "O primeiro a chegar a 0 cartas marca 1 ponto por carta que sobrar aos rivais (2× no Spring).",
       "strategyTip": "Livre-se cedo das cartas baixas soltas, como acompanhamento de trincas ou em sequências longas, e guarde o seu melhor 2 ou uma bomba para garantir a última saída!",
       "commonMistakes": [
         "Segurar uma carta mais alta que daria para jogar quando a regra obriga a superar.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "A Retourne é Q♥. Você tem Q♠-Q♦-Q♣: uma quadra imbatível, o 'Brélan Carré' de damas!",
-      "signatureRuleDetail": "Combine as suas 3 cartas com a Retourne comum! Com só 5 valores no baralho, trincas ('Brélan simples') e quadras ('Brélan Carré') se enfrentam o tempo todo, com all-in permitido!",
-      "signatureExample": "Ninguém tem um Brélan: o seu A♥ + K♥ + 9♥ (30 pontos em copas) ganha do A♠ + Q♠ + 8♠ do rival (29 pontos em espadas)!",
-      "scoringExample": "Brélan Carré (quadra) > Brélan simples (trinca, ases no topo) > maior soma num só naipe (A=11, K/Q=10, demais=valor da carta).",
+      "signatureRuleDetail": "Uma trinca na sua própria mão é um 'Brélan simples', e se a Retourne também combinar, um 'Brélan Carré'! Se ninguém tiver, decide o naipe com mais pontos entre as cartas de todos, e a carta mais alta dele leva o pote. O all-in é permitido!",
+      "signatureExample": "Ninguém tem um Brélan, e copas soma mais pontos entre as cartas de todos: o seu A♥ sozinho ganha do K♠ + Q♠ + 9♠ do rival!",
+      "scoringExample": "Brélan Carré (quadra) > Brélan simples (trinca, ases no topo) > a carta mais alta do naipe mais forte, contando as cartas de todos (A=11, K/Q=10, demais=valor da carta).",
       "strategyTip": "Um par do mesmo valor da Retourne já é um Brélan simples escondido: aposte sem medo contra quem só soma pontos num naipe!",
       "commonMistakes": [
-        "Esquecer que a Retourne se junta às suas cartas para formar um Brélan ou um Brélan Carré!",
+        "Contar um par mais a Retourne como Brélan: as três cartas têm de estar na sua própria mão!",
         "Dar valor demais à soma de 2 cartas de um naipe quando alguém aposta como se tivesse um Brélan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "Você tem uma Q♣ e a joga na 3ª vaza: na hora, quem tem a outra Q♣ sabe que você é o parceiro dele no Re!",
       "signatureRuleDetail": "São trunfos: 10♥ (Dulle) > todas as damas > todos os valetes > todos os ouros! No empate, ganha a carta jogada PRIMEIRO. Capturar o ás de ouros de um adversário (a 'Raposa') vale um ponto de bônus!",
       "signatureExample": "Uma vaza com dois ases e dois dez soma 42 pontos: um raro 'Doppelkopf' (+1 de bônus) para quem a ganha!",
-      "scoringExample": "240 pontos em cartas ao todo; o Re precisa de 121 ou mais para vencer (o Kontra vence com 120). Anunciar 'Re' ou 'Kontra' cedo dobra o valor.",
+      "scoringExample": "240 pontos em cartas ao todo; o Re precisa de 121 ou mais para vencer (o Kontra vence com 120). Anunciar 'Re' ou 'Kontra' cedo soma 2 pontos ao valor da mão.",
       "strategyTip": "Repare em quem dá 10 e ases a quais vazas: isso muitas vezes revela as duplas ocultas antes mesmo de aparecer a segunda Q♣!",
       "commonMistakes": [
         "Esquecer que o dez de copas (Dulle) é o maior trunfo de todo o baralho!",
@@ -2898,7 +2898,7 @@
       "turnExample": "Para apostar 5 vazas em segredo, descarte fechadas 1 carta de paus (3) + 1 de copas (2) + 1 de ouros (0) e jogue 9 vazas com as 9 cartas que restam!",
       "signatureRuleDetail": "As suas 3 cartas descartadas fechadas codificam a aposta exata: ♣=3, ♥=2, ♠=1, ♦=0 (dá para apostar de 0 a 9). No fim da mão, todos viram as 3 cartas ao mesmo tempo!",
       "signatureExample": "Só VOCÊ acerta a aposta exata de 4 vazas: marca 4 + 30 de bônus por ser o único = 34 pontos! (O bônus é de 20 se dois acertarem e de 10 se forem os três.)",
-      "scoringExample": "Joguem 9 mãos (um ciclo completo); vence o maior total acumulado. Apostar com as 3 cartas do mesmo naipe rende um ousado bônus de Declaração!",
+      "scoringExample": "Quem chegar primeiro a 100 pontos vence a partida. Um jogador pode mostrar a sua aposta por mais 30 pontos, ou jogar com a mão aberta por 60; se falhar, quem leva esse bônus são os dois adversários!",
       "strategyTip": "Equilibre a aposta com a força das 9 cartas com que você FICA: não descarte a sua única defesa em paus só para apostar 3!",
       "commonMistakes": [
         "Confundir os valores dos naipes (lembre-se: ♣=3, ♥=2, ♠=1, ♦=0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "A sua dupla aposta 110 em espadas. O adversário grita 'Coinche!', mas você tem J♠ (20), 9♠ (14), A♠ (11) e a Belote K♠+Q♠ (+20) e faz 126 pontos: uma enorme pontuação em dobro!",
       "signatureRuleDetail": "Ordem do trunfo: J(20)-9(14)-A(11)-10(10)-K(4)-Q(3). Aposte quantos pontos a dupla vai fazer, e lembre-se: é obrigatório cobrir o trunfo, a menos que o parceiro já esteja ganhando a vaza!",
       "signatureExample": "Você aposta '100 Sem Trunfo': cada ás vale 19 pontos (não há trunfo nenhum!), e uma mão com 4 ases vira uma vitória tranquila!",
-      "scoringExample": "Cumpra a aposta e marque aposta + pontos (×2 com Coinche, ×4 com Surcoinche); se falhar, os defensores marcam 162 + a aposta! Vence quem chegar primeiro a 1.000.",
+      "scoringExample": "Cumpra a aposta e marque aposta + pontos (a aposta vale ×2 com Coinche, ×4 com Surcoinche); se falhar, os defensores marcam 160 + a aposta! Vence quem chegar primeiro a 1.000.",
       "strategyTip": "Nunca aposte acima de 100 sem o par valete+9 de trunfo ou vários ases: levar um Coinche numa aposta fraca pode custar mais de 500 pontos!",
       "commonMistakes": [
         "Esquecer de anunciar Belote/Rebelote (K+Q de trunfo = +20), que conta para cumprir o contrato!",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "Você escolhe o trunfo e precisa de 5 vazas: olhe as suas 5 primeiras cartas (A♠, K♠, Q♠, 10♠, A♥), anuncie espadas, receba as outras 5 e tente 6 ou mais!",
-      "signatureRuleDetail": "Por cada vaza acima da sua cota, na mão seguinte você dá a um devedor uma carta qualquer, e ele tem de dar a você a melhor carta que tiver do mesmo naipe.",
-      "signatureExample": "Você precisava de 3 vazas e ganhou 5; quem dava precisava de 2 e não ganhou nenhuma. Na mão seguinte, você dá a ele duas cartas baixas e recebe as melhores dele nesses naipes.",
+      "signatureRuleDetail": "Por cada vaza acima da sua cota, no início da mão seguinte você tira às cegas uma carta da mão de quem ficou abaixo e devolve a carta que quiser.",
+      "signatureExample": "Você precisava de 3 vazas e ganhou 5; quem dava precisava de 2 e não ganhou nenhuma. Na mão seguinte, você tira duas cartas da mão dele, uma de cada vez, e devolve uma carta baixa por cada uma.",
       "scoringExample": "Some o que ficar acima ou abaixo da cota ao longo de várias mãos (vence o maior saldo!).",
       "strategyTip": "Se a sua cota é a de 2 vazas, de quem dá, não gaste ases brigando no começo: pegue 2 vazas fáceis e tente roubar uma 3ª, para tirar uma carta de quem precisa de 5!",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "O trunfo é copas. Você tem K♥ + A♠ + 3 cartas inúteis: fique na mão, descarte as 3, compre 3 novas do monte e saia com o seu maior trunfo!",
-      "signatureRuleDetail": "Antes da 1ª vaza, quem tem uma mão fraca pode desistir (perde só o ante). Quem fica troca cartas, É OBRIGADO a sair com A/K/Q de trunfo se tiver, a superar a carta mais alta ao seguir o naipe e a cortar quando não tiver o naipe!",
+      "signatureRuleDetail": "Antes da 1ª vaza, quem tem uma mão fraca pode desistir (perde só o ante). Quem fica troca cartas, É OBRIGADO a superar a carta mais alta ao seguir o naipe e a cortar quando não tiver o naipe! Quem tem três vazas garantidas deve sair com o seu trunfo mais alto.",
       "signatureExample": "O jogador 3 fica com 2 trunfos, perde as 5 vazas e leva o 'BOORAY!': tem de igualar o pote inteiro de 40 fichas para a próxima mão!",
       "scoringExample": "Quem faz mais vazas leva o pote de fichas; cada jogador que ficou e fez 0 vazas iguala o pote inteiro para a próxima mão!",
       "strategyTip": "Desista cedo de mãos fracas sem trunfos altos: evitar um Booray num pote enorme é o hábito nº 1 de quem ganha!",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Você tem o Bower Direito (J♥), o Bower Esquerdo (J♦), A♥, K♥ e A♠: aposte 'Little Pepper' (as 6 vazas!) e escolha copas como trunfo!",
       "signatureRuleDetail": "Aposte 1–5 vazas, 'Little Pepper' (6 vazas) ou 'Big Pepper' (6 vazas, em dobro)! Quem faz a maior aposta escolhe um trunfo (com os Bowers Direito e Esquerdo) OU sem trunfo (ases no topo, sem nenhum Bower)!",
-      "signatureExample": "A sua dupla ganha com uma aposta de 4 e faz 5 vazas (+5 pontos) rumo a 42; na mão seguinte, os adversários falham numa aposta de 5 (-5 pontos)!",
-      "scoringExample": "Cumprir a aposta marca as vazas ganhas (Little e Big Pepper dão grandes bônus!); falhar desconta o valor inteiro da aposta! Vence quem chegar primeiro a 42!",
+      "signatureExample": "A sua dupla aposta 4 e faz 5 vazas: 4 pontos para vocês e 1 para os adversários. Na mão seguinte, eles apostam 5 e fazem só 4 vazas: perdem 5 pontos!",
+      "scoringExample": "Uma aposta cumprida marca o valor apostado, por mais vazas que você faça além dela: Little Pepper vale 7 e Big Pepper 14. Se falhar, perde o mesmo! Vence quem chegar primeiro a 42!",
       "strategyTip": "Como se dão as 24 cartas, conte CADA trunfo (são 7: Bower Direito, Bower Esquerdo, A, K, Q, 10, 9). E lembre-se de que sem trunfo não há Bowers!",
       "commonMistakes": [
         "Esquecer que o Bower Esquerdo (o valete da mesma cor) pertence ao naipe de TRUNFO, e não ao naipe impresso!",
@@ -3481,7 +3481,7 @@
       "turnExample": "Você tem 10♠, 9♠, K♣, J♦! Bate ('Toep!') na 2ª vaza para subir a aposta de 1 para 2: o jogador 3 desiste na hora por 1 ponto de penalidade, e o jogador 2 continua e perde para o seu 10♠ na 4ª vaza!",
       "signatureRuleDetail": "Siga o naipe se puder (NÃO há trunfo!). As vazas 1–3 SÓ decidem quem sai na próxima: SÓ a 4ª vence a mão! A qualquer momento antes do fim da 4ª vaza, você pode bater ('Toep!') e somar +1 à aposta; quem não quiser pagar desiste na hora!",
       "signatureExample": "Para a 4ª vaza você só tem o J♣, mas bate na 3ª mesmo assim: é um blefe para todos desistirem, achando que você tem o imbatível 10♣!",
-      "scoringExample": "Quem perde leva pontos de penalidade iguais à aposta final (1 de base + 1 por batida); quem passa de 15 é eliminado!",
+      "scoringExample": "Quem perde leva pontos de penalidade iguais à aposta final (1 de base + 1 por batida). A partida acaba assim que alguém chega a 15 pontos, e vence o menor total!",
       "strategyTip": "Conte quais 10 já saíram: na 4ª vaza, sair com um naipe cujo 10 já foi jogado transforma o seu humilde 9 num monstro imbatível!",
       "commonMistakes": [
         "Jogar um ás achando que é a carta mais alta (no Toepen, 10 > 9 > 8 > 7 ganham TODOS do ás, do rei, da dama e do valete!).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Você tem A♣, 10♣ e 7♣ ('Molodka'!). Sai com AS TRÊS de paus de uma vez: o adversário tem de superar as 3 ao mesmo tempo ou descartar 3 cartas fechadas!",
-      "signatureRuleDetail": "Saia com 1, 2 ou 3 cartas do MESMO naipe de uma vez; os adversários têm de jogar o mesmo número de cartas e superar CADA uma para ganhar a vaza (senão, descartam fechado!). Ter 3 trunfos ('Bura!') ou 3 ases ('Moskva!') vence a mão na hora!",
+      "signatureRuleDetail": "Saia com 1, 2 ou 3 cartas do MESMO naipe de uma vez; os adversários têm de jogar o mesmo número de cartas e superar CADA uma para ganhar a vaza (senão, descartam fechado!). Ter 3 trunfos ('Bura!') vence a mão na hora, e com 3 ases é você quem sai!",
       "signatureExample": "As suas duas vazas têm um ás, um dez, um rei, uma dama e um valete: 30 pontos, falta um. Você ganha mais um rei (+4 = 34), anuncia '31!' e vence a mão!",
       "scoringExample": "A=11, 10=10, K=4, Q=3, J=2 (6–9 = 0). Anunciar corretamente 31 ou mais vence a mão; anunciar cedo demais, com ≤30, dá ao adversário uma penalidade em dobro!",
       "strategyTip": "Conte SÓ as cartas de pontos que você viu abertas nas vazas que GANHOU: nunca chute o valor das que o adversário descartou fechadas!",

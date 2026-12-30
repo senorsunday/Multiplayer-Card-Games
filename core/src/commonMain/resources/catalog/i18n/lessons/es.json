@@ -27,7 +27,7 @@
       "turnExample": "Empareja un mes con una carta de tu mano y voltea 1 carta del mazo. Si tienes 3 cartas del mismo mes y la 4.ª está en la mesa, ¡suelta las 3 de golpe como «Bomba»!",
       "signatureRuleDetail": "Al llegar a 3 puntos (7 en Matgo a 2 jugadores) eliges «Stop» (ganar ya) o «Go» (seguir jugando por +1, +2, luego ×2 en el 3.er Go y ×4 en el 4.º). Si al voltear sale la 3.ª carta del mismo mes, se forma un montón bloqueado: ¡«Ppeok»!",
       "signatureExample": "Llegas a 4 puntos y dices «Go» por 1.ª vez, subes a 6 (2.º Go) y alcanzas 7 (3.er Go = ¡multiplicador ×2!): una puntuación enorme.",
-      "scoringExample": "Brillantes (3–15 puntos), Godori o 3 pájaros (5), Cintas (3), Animales (5 o más), Morralla (10 Pi o más). Ojo con las penalizaciones dobles «Pi-bak» (rival con menos de 6 de Morralla) y «Gwang-bak» (rival con 0 Brillantes).",
+      "scoringExample": "Brillantes (3–15 puntos), Godori o 3 pájaros (5), Cintas (3), Animales (5 o más), Morralla (10 Pi o más). Ojo con las penalizaciones dobles «Pi-bak» (rival con menos de 5 de Morralla) y «Gwang-bak» (rival con 0 Brillantes).",
       "strategyTip": "Lleva bien la cuenta de la Morralla (Pi) de tu rival: si paras cuando tiene 5 o menos, cobras el doble.",
       "commonMistakes": [
         "Decir «Go» cuando a un rival le falta 1 carta para pararte (¡penalización «Go-bak»!).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Empareja una carta de tu mano con otra del mismo mes, voltea 1 carta del mazo y sigue jugando hasta que se agoten todas las manos (¡aquí no hay Stop ni Koi-Koi para terminar antes!).",
-      "signatureRuleDetail": "Cada Brillante (20), Animal (10) y Cinta (5) puntúa directamente, Y ADEMÁS cada Yaku de Sakura de 3 cartas que completes le resta 50 puntos a CADA rival. ¡La carta del Rayo de noviembre («Gaji») es comodín!",
-      "signatureExample": "Si capturas la Grulla del Pino (20) + la Cortina del Cerezo (20) + la Luna del Susuki (20), sumas 60 puntos en cartas Y ADEMÁS le restas 50 puntos por Yaku a cada rival.",
+      "signatureRuleDetail": "Cada Brillante (20), Cinta (10) y Animal (5) puntúa directamente, Y ADEMÁS cada Yaku de Sakura de 3 cartas que completes le resta 50 puntos a CADA rival. ¡La carta del Rayo de noviembre («Gaji») es comodín!",
+      "signatureExample": "Si capturas la Grulla del Pino (20) + la Cortina del Cerezo (20) + el Ruiseñor del Ciruelo (5), sumas 45 puntos en cartas Y ADEMÁS le restas 50 puntos por Yaku a cada rival.",
       "scoringExample": "Suma el valor de tus cartas capturadas y resta 50 puntos por cada Yaku que hayan completado tus rivales en la mano.",
       "strategyTip": "Da prioridad a bloquear los Yaku de 3 cartas de tus rivales (¡ojo cuando alguien ya tiene 2 de las 3!): un solo Yaku supone una diferencia neta de 100–150 puntos.",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "El jugador 1 voltea Q♥; el 2 voltea 4♣; el 3 voltea Q♠: ¡DOS DAMAS! Pulsa «¡SNAP!» antes que nadie para capturar los dos montones.",
-      "signatureRuleDetail": "Siempre que coincidan en valor dos cartas superiores a la vista, el más rápido en pulsar SNAP gana esos montones. El dispositivo del anfitrión arbitra y desempata hasta el milisegundo.",
-      "signatureExample": "Aparecen dos 7 a la vez en la mesa: el más rápido se lleva todas las cartas que hay bajo ambos 7.",
+      "turnExample": "El jugador 1 voltea 4♣; el 2 voltea Q♥; el 3 voltea Q♠ justo encima: ¡DOS DAMAS SEGUIDAS! Pulsa «¡SNAP!» antes que nadie para llevarte todo el montón.",
+      "signatureRuleDetail": "Siempre que la carta volteada tenga el mismo valor que la anterior, el más rápido en pulsar SNAP gana todo el montón. El dispositivo del anfitrión arbitra y desempata hasta el milisegundo.",
+      "signatureExample": "Un 7 cae justo encima de otro 7: el más rápido se lleva todas las cartas del montón.",
       "scoringExample": "¡Captura toda la baraja (o ten más cartas que nadie cuando se acabe el tiempo de la ronda) para ganar!",
       "strategyTip": "Fíjate SOLO en los valores: si ignoras los palos por completo, ganas unos milisegundos preciosos de reacción.",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Di «Soy el Magistrado: ¡tomo +3 fichas!» aunque no tengas un Magistrado. Cualquiera puede desafiarte, ¡o dejarlo pasar!",
-      "signatureRuleDetail": "Cada rol tiene su propio poder o bloqueo (p. ej., ¡la Condesa bloquea el ataque de la Sombra!). Si pierdes un desafío o te alcanza un ataque, 1 de tus 2 cartas de Influencia queda boca arriba para siempre.",
+      "turnExample": "Di «Soy el Tesorero: ¡tomo +3 fichas!» aunque no tengas un Tesorero. Cualquiera puede desafiarte, ¡o dejarlo pasar!",
+      "signatureRuleDetail": "Cada rol tiene su propio poder o bloqueo (p. ej., ¡el Guardián bloquea el ataque del Asesino!). Si pierdes un desafío o te alcanza un ataque, 1 de tus 2 cartas de Influencia queda boca arriba para siempre.",
       "signatureExample": "Llegas a 7 fichas y lanzas un Ataque forzado, que no se puede bloquear: ¡tu rival tiene que voltear su última carta de Influencia!",
       "scoringExample": "¡Gana el último jugador que conserve al menos 1 carta de Influencia boca abajo!",
-      "strategyTip": "Hazte pronto con un rol creíble (como declarar Magistrado en el primer turno) y lleva la cuenta de las cartas de rol que ya están boca arriba.",
+      "strategyTip": "Hazte pronto con un rol creíble (como declarar Tesorero en el primer turno) y lleva la cuenta de las cartas de rol que ya están boca arriba.",
       "commonMistakes": [
-        "No mirar las cartas boca arriba antes de fingir un rol (si ya cayeron los 3 Magistrados, ¡te descubren al instante!).",
-        "Acumular 10 fichas o más (¡con 7 o más DEBES atacar!)."
+        "No mirar las cartas boca arriba antes de fingir un rol (si ya cayeron los 3 Tesoreros, ¡te descubren al instante!).",
+        "Acumular fichas hasta tener 10 (un ataque forzado cuesta 7, ¡y con 10 o más DEBES atacar!)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Tienes A♠ 9♠ 5♥ (20 en Picas). Toma K♠ del descarte y suelta 5♥: ¡ahora tienes 30 en Picas! Golpea en tu próximo turno.",
       "signatureRuleDetail": "Solo se suman las cartas del MISMO palo (A = 11, K/Q/J/10 = 10, 2–9 = su valor), SALVO tres iguales de cualquier valor, que valen 30,5. ¡Si alguien llega a 31, la mano termina de inmediato!",
       "signatureExample": "4♠ 4♥ 4♣ valen 30,5 y ganan a una mano de 30 en un solo palo (A-K-9).",
-      "scoringExample": "Tras golpear, la mano más baja pierde 1 vida (si quien golpeó pierde o empata, ¡pierde 2!). Gana el último que quede.",
+      "scoringExample": "Tras golpear, la mano más baja pierde 1 vida (si solo quien golpeó tiene la más baja, pierde 2; ¡si empata, se salva!). Gana el último que quede.",
       "strategyTip": "Golpea sin miedo con 26–28 al principio de la mano: tus rivales solo pueden robar UNA vez para alcanzarte.",
       "commonMistakes": [
         "Olvidar golpear cuando tienes 28 o más y que te sorprenda un 31.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Tienes A♥ K♥ 9♣ (21 en Corazones). Sube con las cartas vistas, ¡o sigue «a oscuras», sin mirarlas, por la mitad de precio!",
       "signatureRuleDetail": "Cuenta tu suma más alta en un mismo palo (A = 11, K/Q/J/10 = 10, 6–9 = su valor), dos Ases (22) o tres iguales (tres Ases = ¡33!). Si hay empate, los ganadores se juegan el pozo en una emocionante «Svara».",
-      "signatureExample": "A♠ 10♠ K♠ = 31 puntos: gana a Q♥ J♥ 9♥ (29) y solo pierde contra tres iguales o tres Ases (33).",
+      "signatureExample": "A♠ 10♠ K♠ = 31 puntos: gana a Q♥ J♥ 9♥ (29) y solo pierde contra tres Ases (33).",
       "scoringExample": "El último jugador en pie o el total de Seka más alto se lleva el pozo de fichas.",
       "strategyTip": "Valora los Ases con otra carta de su palo (como A♦ 10♦ = 21) y recuerda que dos Ases de CUALQUIER palo cuentan 22.",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Sal con una escalera de 4 cartas (5-6-7-8) o con un 10♥ suelto. Los palos van ♥ > ♦ > ♣ > ♠, así que el 2♥ es la carta suelta más fuerte.",
       "signatureRuleDetail": "A diferencia del Gran Dos, vale CUALQUIER escalera de 3 cartas o más (¡nunca con un 2!). Y cuatro iguales, o 3 parejas seguidas o más (p. ej., 66-77-88), ¡pueden CORTAR un poderoso 2!",
       "signatureExample": "Tu rival suelta muy ufano el 2♥ (¡la carta suelta más alta!) y tú plantas cuatro 5 (¡Bomba!): cortas su 2♥ y tomas el control.",
-      "scoringExample": "¡Gana el primero que se quede sin cartas! Tener un 2 o una Bomba sin usar cuando alguien gana cuesta muchos puntos.",
+      "scoringExample": "¡El primero que se queda sin cartas gana la mano y suma 1 punto! Las cartas que les queden a los demás no cuestan nada. ¡Gana la partida el primero que gane 5 manos!",
       "strategyTip": "Recuerda: Corazones > Diamantes > Tréboles > Picas. Con el mismo valor también superas la carta anterior si tu palo es más alto.",
       "commonMistakes": [
         "Intentar meter un 2 en una escalera (¡en Tiến Lên está prohibido!).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "Tu rival sale con la escalera 6-7-8-9-10. La superas con 7-8-9-10-J, ¡o plantas cuatro 5 (una Bomba) para aplastarla y quedarte con la salida!",
-      "signatureRuleDetail": "En otros juegos de escalada puedes guardarte cartas; en el Pao De Kuai clásico es obligatorio superar la jugada si puedes. Y las Bombas de cuatro iguales aplastan cualquier combinación y dan puntos extra al instante.",
+      "signatureRuleDetail": "En otros juegos de escalada puedes guardarte cartas; en el Pao De Kuai clásico es obligatorio superar la jugada si puedes. Y las Bombas de cuatro iguales aplastan cualquier combinación.",
       "signatureExample": "Te deshaces de tus 13 cartas antes de que el jugador 3 juegue ni una: ¡es «Primavera», y su penalización se dobla!",
-      "scoringExample": "El primero que llega a 0 cartas gana 1 punto por cada una que les quede a los rivales (2× con Primavera, más los premios por Bombas).",
+      "scoringExample": "El primero que llega a 0 cartas gana 1 punto por cada una que les quede a los rivales (2× con Primavera).",
       "strategyTip": "Deshazte pronto de las cartas bajas incómodas con tríos con alas o escaleras largas, y guarda tu 2 más alto o una Bomba para asegurarte la última salida.",
       "commonMistakes": [
         "Guardarte una carta más alta cuando la regla te obliga a superar la jugada.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "La Retourne es Q♥. Tienes Q♠-Q♦-Q♣: ¡formas un imbatible «Brélan Carré» de Damas, cuatro iguales!",
-      "signatureRuleDetail": "Combina tus 3 cartas privadas con la Retourne común. Con solo 5 valores en la baraja, los tríos («Brélan simple») y los cuatro iguales («Brélan Carré») chocan constantemente, y puedes apostar todo lo que tengas en la mesa.",
-      "signatureExample": "Nadie tiene Brélan: tu A♥ + K♥ + 9♥ (30 puntos en Corazones) gana al A♠ + Q♠ + 8♠ de tu rival (29 puntos en Picas).",
-      "scoringExample": "Brélan Carré (cuatro iguales) > Brélan simple (tres iguales, los Ases los más altos) > total más alto en un solo palo (A = 11, K/Q = 10, las demás = su valor).",
+      "signatureRuleDetail": "Tres cartas iguales en tu propia mano son un «Brélan simple», y si la Retourne también coincide, ¡un «Brélan Carré»! Si nadie tiene ninguno, decide el palo con más puntos entre las cartas de todos, y su carta más alta se lleva el bote. ¡Puedes apostar todo lo que tengas en la mesa!",
+      "signatureExample": "Nadie tiene Brélan y los Corazones suman más puntos entre las cartas de todos: tu A♥ sin compañía gana al K♠ + Q♠ + 9♠ de tu rival.",
+      "scoringExample": "Brélan Carré (cuatro iguales) > Brélan simple (tres iguales, los Ases los más altos) > la carta más alta del palo más fuerte, contando las cartas de todos (A = 11, K/Q = 10, las demás = su valor).",
       "strategyTip": "Si tienes una pareja del mismo valor que la Retourne, ya tienes un Brélan simple escondido: apuesta con decisión contra las manos de puntos de un solo palo.",
       "commonMistakes": [
-        "¡Olvidar que la Retourne se une a tu mano para formar un Brélan o un Brélan Carré!",
+        "Contar una pareja más la Retourne como Brélan: ¡las tres cartas tienen que estar en tu propia mano!",
         "Dar demasiado valor a un total de 2 cartas del mismo palo cuando otro apuesta como si tuviera un Brélan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "Tienes una Q♣ y la juegas en la 3.ª baza: quien tiene la otra Q♣ sabe al instante que eres su compañero Re.",
       "signatureRuleDetail": "Triunfos: 10♥ (Dulle) > todas las Damas > todas las Jotas > todos los Diamantes. ¡Los empates son para la PRIMERA que se jugó! Capturar el As de Diamantes de un rival (el «Zorro») da un punto extra.",
       "signatureExample": "Una baza con dos Ases y dos Dieces suma 42 puntos: ¡un raro «Doppelkopf» (+1 punto) para quien la gana!",
-      "scoringExample": "240 puntos en cartas en total; Re necesita 121 o más para ganar (Kontra gana con 120). Anunciar «Re» o «Kontra» pronto dobla lo que se juega.",
+      "scoringExample": "240 puntos en cartas en total; Re necesita 121 o más para ganar (Kontra gana con 120). Anunciar «Re» o «Kontra» pronto suma 2 puntos al valor de la mano.",
       "strategyTip": "Fíjate en quién echa dieces y Ases en qué bazas: ¡a menudo delata a los compañeros ocultos antes de que caiga la segunda Q♣!",
       "commonMistakes": [
         "¡Olvidar que el Diez de Corazones (Dulle) es el triunfo más alto de toda la baraja!",
@@ -2898,7 +2898,7 @@
       "turnExample": "Para pujar 5 bazas en secreto, descarta boca abajo 1 Trébol (3) + 1 Corazón (2) + 1 Diamante (0), ¡y juega 9 bazas con las 9 cartas que te quedan!",
       "signatureRuleDetail": "Tus 3 descartes boca abajo dicen en código cuántas bazas pujas: ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0 (es decir, de 0 a 9). ¡Al final de la mano todos destapan a la vez sus 3 cartas de puja!",
       "signatureExample": "Solo TÚ aciertas tu puja exacta de 4 bazas: sumas 4 + 30 por ser el único = ¡34 puntos! (El premio es de 20 si aciertan dos y de 10 si aciertan los tres.)",
-      "scoringExample": "Se juegan 9 manos (un ciclo completo) y gana el total acumulado más alto. ¡Si tus 3 cartas de puja son del mismo palo, hay un premio extra por declaración!",
+      "scoringExample": "Gana la partida el primero que llegue a 100 puntos. Un jugador puede mostrar su puja por 30 puntos más, o jugar con la mano descubierta por 60; si falla, ¡ese premio se lo llevan sus dos rivales!",
       "strategyTip": "Equilibra tu puja con la fuerza de las 9 cartas que TE QUEDAS: no descartes tu único Trébol bueno solo para llegar a una puja de 3.",
       "commonMistakes": [
         "Confundir el valor de los palos (recuerda: ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "Tu equipo puja 110 en Picas. Un rival grita «¡Coinche!», pero tienes J♠ (20), 9♠ (14), A♠ (11) y la Belote K♠+Q♠ (+20): hacen 126 puntos ¡y cobran una fortuna al doble!",
       "signatureRuleDetail": "El orden de triunfo es J(20)-9(14)-A(11)-10(10)-K(4)-Q(3). Puja los puntos exactos que hará tu equipo, y recuerda que es obligatorio jugar un triunfo más alto, ¡salvo que tu compañero ya vaya ganando la baza!",
       "signatureExample": "Pujas «100 Sin triunfo»: cada As vale 19 puntos (¡no hay ningún triunfo!), y una mano con 4 Ases se convierte en una victoria clara.",
-      "scoringExample": "Si cumples, sumas la puja + tus puntos (×2 con Coinche, ×4 con Surcoinche); si fallas, los defensores se apuntan 162 + tu puja. ¡Gana el primero que llegue a 1000!",
+      "scoringExample": "Si cumples, sumas la puja + tus puntos (la puja vale ×2 con Coinche, ×4 con Surcoinche); si fallas, los defensores se apuntan 160 + tu puja. ¡Gana el primero que llegue a 1000!",
       "strategyTip": "No pujes nunca más de 100 sin la Jota y el 9 de triunfo o varios Ases de otros palos: ¡un Coinche sobre una puja floja puede costar 500 puntos o más!",
       "commonMistakes": [
         "Olvidar anunciar Belote/Rebelote (K+Q de triunfo = +20), ¡que cuenta para cumplir tu contrato!",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "Eliges triunfo y necesitas 5 bazas: miras tus 5 primeras cartas (A♠, K♠, Q♠, 10♠, A♥), cantas Picas, recibes las otras 5 ¡y vas a por 6 bazas o más!",
-      "signatureRuleDetail": "Por cada baza por encima de tu cuota, en la mano siguiente das una carta cualquiera a un deudor, y él tiene que darte su mejor carta del mismo palo.",
-      "signatureExample": "Necesitabas 3 bazas y ganaste 5; el repartidor necesitaba 2 y no ganó ninguna. En la mano siguiente le das dos cartas bajas y recibes sus mejores cartas de esos palos.",
+      "signatureRuleDetail": "Por cada baza por encima de tu cuota, al empezar la mano siguiente robas sin mirar una carta de la mano de un jugador que se quedó corto y le devuelves la que quieras.",
+      "signatureExample": "Necesitabas 3 bazas y ganaste 5; el repartidor necesitaba 2 y no ganó ninguna. En la mano siguiente robas dos cartas de su mano, una a una, y le devuelves una carta baja por cada una.",
       "scoringExample": "Lleva la cuenta de tus bazas por encima o por debajo de la cuota a lo largo de varias manos (¡gana el mejor saldo!).",
       "strategyTip": "Si te toca el puesto del repartidor, con cuota 2, no gastes Ases luchando al principio: gana 2 bazas fáciles e intenta robar una 3.ª para quitarle una carta a quien eligió triunfo con cuota 5.",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "Triunfan Corazones. Tienes K♥ + A♠ + 3 cartas sin valor: decides seguir, descartas esas 3, robas 3 nuevas del mazo ¡y sales con tu triunfo más alto!",
-      "signatureRuleDetail": "Antes de la 1.ª baza puedes retirarte con una mano floja (solo pierdes el ante). Quienes siguen cambian cartas, DEBEN salir con A/K/Q de triunfo si los tienen, DEBEN superar la carta más alta al asistir ¡y DEBEN fallar si no tienen el palo!",
+      "signatureRuleDetail": "Antes de la 1.ª baza puedes retirarte con una mano floja (solo pierdes el ante). Quienes siguen cambian cartas, DEBEN superar la carta más alta al asistir ¡y DEBEN fallar si no tienen el palo! Quien tiene tres bazas seguras debe salir con su triunfo más alto.",
       "signatureExample": "El jugador 3 sigue con 2 triunfos, pierde las 5 bazas y sufre un «¡BOORAY!»: ¡tiene que igualar todo el pozo de 40 fichas para la mano siguiente!",
       "scoringExample": "Quien gana más bazas se lleva el pozo de fichas; ¡cada jugador activo con 0 bazas iguala el pozo entero para la mano siguiente!",
       "strategyTip": "Retírate pronto con manos flojas sin triunfos altos: librarte de un Booray con un pozo enorme es la costumbre n.º 1 de los ganadores.",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Tienes el Bower Derecho (J♥), el Bower Izquierdo (J♦), A♥, K♥ y A♠: ¡pujas «Little Pepper» (las 6 bazas) y eliges Corazones como triunfo!",
       "signatureRuleDetail": "Puja 1–5 bazas, «Little Pepper» (6 bazas) o «Big Pepper» (6 bazas, ¡al doble!). Quien más puja elige cualquier palo de triunfo (con Bowers Derecho e Izquierdo) O Sin triunfo (¡Ases altos y sin Bowers!).",
-      "signatureExample": "Tu equipo gana una puja de 4 y hace 5 bazas (+5 puntos) camino de los 42; ¡en la mano siguiente, los rivales fallan una puja de 5 (-5 puntos)!",
-      "scoringExample": "Si cumples, sumas las bazas ganadas (¡Little y Big Pepper dan grandes premios!); si fallas, se te resta la puja entera. ¡Gana el primero que llegue a 42!",
+      "signatureExample": "Tu equipo puja 4 y hace 5 bazas: 4 puntos para vosotros y 1 para los rivales. En la mano siguiente ellos pujan 5 y solo hacen 4 bazas: ¡pierden 5 puntos!",
+      "scoringExample": "Una puja cumplida vale lo que pujaste, por muchas bazas que hagas de más: Little Pepper vale 7 y Big Pepper 14. ¡Si fallas, pierdes lo mismo! ¡Gana el primero que llegue a 42!",
       "strategyTip": "Como se reparten las 24 cartas, cuenta TODOS los triunfos (7 en total: Bower Derecho, Bower Izquierdo, A, K, Q, 10, 9), y recuerda que en Sin triunfo no hay Bowers.",
       "commonMistakes": [
         "Olvidar que el Bower Izquierdo (la otra Jota del mismo color) pertenece al palo de TRIUNFO y no al que lleva impreso.",
@@ -3481,7 +3481,7 @@
       "turnExample": "¡Tienes 10♠, 9♠, K♣ y J♦! Golpeas («¡Toep!») en la 2.ª baza para subir lo que se juega de 1 a 2: el jugador 3 se retira enseguida por 1 punto de penalización; el 2 sigue y pierde ante tu 10♠ en la 4.ª baza.",
       "signatureRuleDetail": "Asiste al palo si puedes (¡SIN triunfo!). Las bazas 1–3 SOLO deciden quién sale en la siguiente: ¡SOLO ganar la 4.ª gana la mano! En cualquier momento antes de que termine la 4.ª puedes golpear («¡Toep!») para sumar +1 a lo que se juega; quien no quiera pagar, se retira de inmediato.",
       "signatureExample": "Para la 4.ª baza solo te queda J♣, pero golpeas igualmente en la 3.ª: ¡es un farol para que todos se retiren creyendo que tienes el invencible 10♣!",
-      "scoringExample": "Los perdedores reciben tantos puntos de penalización como se jugaban al final (1 de base + 1 por golpe); ¡si pasas de 15 puntos, quedas eliminado!",
+      "scoringExample": "Los perdedores reciben tantos puntos de penalización como se jugaban al final (1 de base + 1 por golpe). La partida acaba en cuanto alguien llega a 15 puntos, ¡y gana el total más bajo!",
       "strategyTip": "Fíjate en qué 10 han salido ya: salir en la 4.ª baza con un palo sin su 10 convierte tu humilde 9 en un gigante imbatible.",
       "commonMistakes": [
         "Jugar un As creyendo que es la carta más alta (¡en Toepen, 10 > 9 > 8 > 7 ganan TODOS a As, Rey, Dama y Jota!).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Tienes A♣, 10♣ y 7♣ (¡«Molodka»!). Sales con LOS TRES Tréboles a la vez: ¡tu rival debe superar las 3 cartas o soltar 3 boca abajo!",
-      "signatureRuleDetail": "Sal con 1, 2 o 3 cartas de UN mismo palo a la vez; los rivales deben jugar el mismo número y superar TODAS para ganar la baza (si no, ¡sueltan cartas boca abajo!). Tener 3 triunfos («¡Bura!») o 3 Ases («¡Moskva!») gana la mano en el acto.",
+      "signatureRuleDetail": "Sal con 1, 2 o 3 cartas de UN mismo palo a la vez; los rivales deben jugar el mismo número y superar TODAS para ganar la baza (si no, ¡sueltan cartas boca abajo!). Tener 3 triunfos («¡Bura!») gana la mano en el acto, y 3 Ases te dan la salida.",
       "signatureExample": "En tus dos bazas hay un As, un Diez, un Rey, una Dama y una Jota: 30 puntos, falta uno. Ganas otro Rey (+4 = 34), cantas «¡31!» y la mano es tuya.",
       "scoringExample": "A = 11, 10 = 10, K = 4, Q = 3, J = 2 (6–9 = 0). Cantar 31 con 31 o más de verdad gana la mano; ¡hacerlo antes de tiempo, con ≤30, le da a tu rival una penalización doble!",
       "strategyTip": "Cuenta SOLO las cartas con puntos que viste boca arriba en las bazas que GANASTE: ¡no adivines nunca el valor de lo que tu rival soltó boca abajo!",

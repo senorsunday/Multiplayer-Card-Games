@@ -154,7 +154,7 @@ Also known as 31, Scat, Blitz, Schwimmen, Knack, Ride the Bus.
 
 **Scoring.** Your hand is worth its best suit (Ace 11, court cards 10) and three of a kind 30.5. The lowest hand loses a life, a knocker who is lowest loses two, and 31 costs everybody else one. A player without lives gets one last chance.
 
-> Lowest hand after a Knock loses 1 life (if the Knocker ties/loses, Knocker loses 2 lives!). Last survivor wins.
+> Lowest hand after a Knock loses 1 life (if the Knocker alone is lowest, the Knocker loses 2 lives; a Knocker who only ties is safe!). Last survivor wins.
 
 **Tip.** Knock aggressively with 26–28 early in a Deal—opponents only get ONE draw to catch you!
 

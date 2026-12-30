@@ -1172,7 +1172,7 @@ Central Asia & Eastern Europe's electric 36-card 3-card vying classic with dark/
 
 **Same-Suit Point Totals & Svara Ties.** Score your highest single-suit sum (A=11, K/Q/J/10=10, 6–9=face), two Aces (22), or three-of-a-kind (triple Aces = 33!). Tied winners trigger a dramatic 'Svara' rematch pot!
 
-> A♠ 10♠ K♠ = 31 points, beating Q♥ J♥ 9♥ (29) and losing only to three-of-a-kind or triple Aces (33)!
+> A♠ 10♠ K♠ = 31 points, beating Q♥ J♥ 9♥ (29) and losing only to triple Aces (33)!
 
 **Scoring.** Ace 11, court cards and Tens 10, the rest at face value, added up in one suit; two Aces 22 and three Aces 33. Level hands go on to a Svara, which players who had folded may buy into.
 
@@ -1638,19 +1638,19 @@ Revolutionary France's legendary 20-card vying classic (A, K, Q, 9, 8) famous fo
 
 > The Retourne card flips as Q♥. You hold Q♠-Q♦-Q♣—forming an unbeatable 4-of-a-kind 'Brélan Carré' of Queens!
 
-**20-Card Stripped Deck, Retourne Card & Table Stakes.** Combine your 3 private cards with the shared Retourne card! With only 5 ranks in the deck, 3-of-a-kind ('Simple Brélan') and 4-of-a-kind ('Brélan Carré') clash constantly, with full all-in Table Stakes!
+**20-Card Stripped Deck, Retourne Card & Table Stakes.** Three of a kind in your own hand is a 'Simple Brélan', and if the Retourne card matches it too, a 'Brélan Carré'! If nobody has one, the suit with the most points among everybody's cards decides, and its highest card takes the pot. Table Stakes allow a full all-in!
 
-> No one holds a Brélan: your A♥ + K♥ + 9♥ (30 points in Hearts) beats your rival's A♠ + Q♠ + 8♠ (29 points in Spades)!
+> No one holds a Brélan, and Hearts have the most points among everybody's cards: your lone A♥ beats your rival's K♠ + Q♠ + 9♠!
 
-**Scoring.** Brélan Carré (4-of-a-kind with Retourne) > Simple Brélan (3-of-a-kind) > High Point total (A=11, K/Q=10, pip=face) in best suit.
+**Scoring.** Brélan Carré (your three of a kind matched by the Retourne) > Simple Brélan (3-of-a-kind in hand) > the highest card in the suit with the most points among everybody's cards (A=11, K/Q=10, pip=face).
 
-> Brélan Carré (4-of-a-kind) > Simple Brélan (3-of-a-kind, Aces highest) > Highest Point total in one suit (A=11, K/Q=10, pip=face).
+> Brélan Carré (4-of-a-kind) > Simple Brélan (3-of-a-kind, Aces highest) > the highest card in the strongest suit, counted over everybody's cards (A=11, K/Q=10, pip=face).
 
 **Tip.** Whenever you hold a pair matching the face-up Retourne card, you already own a hidden Simple Brélan—value-bet boldly against single-suit point hands!
 
 **Avoid these mistakes:**
 
-- Forgetting the Retourne card can pair with your hand to create a Brélan or Brélan Carré!
+- Counting a pair and the Retourne card as a Brélan: all three cards have to be in your own hand!
 - Overvaluing a 2-card suit total when someone else is betting like they hold a Brélan.
 
 <details>

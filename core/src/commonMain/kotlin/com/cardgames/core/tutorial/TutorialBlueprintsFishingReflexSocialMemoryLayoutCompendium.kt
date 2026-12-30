@@ -28,7 +28,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleTitle = "Go Multipliers (×2 / ×4!) & Ppeok Stacks",
         signatureRuleDetail = "Reach 3 points (7 in 2p Matgo) to choose 'Stop' (win now) or 'Go' (keep playing for +1, +2, then ×2 on 3rd Go, ×4 on 4th Go!). Flipping a 3rd card of the same month creates a locked 'Ppeok' stack!",
         signatureExample = "You hit 4 points and call 'Go #1', push to 6 ('Go #2'), and hit 7 ('Go #3' = ×2 multiplier!)—scoring huge!",
-        scoringExample = "Brights (3–15 pts), Godori 3-Birds (5), Ribbons (3), Animals (5+), Chaff (10+ Pi). Watch for 'Pi-bak' (opponent <6 chaff) & 'Gwang-bak' (0 Brights) double penalties!",
+        scoringExample = "Brights (3–15 pts), Godori 3-Birds (5), Ribbons (3), Animals (5+), Chaff (10+ Pi). Watch for 'Pi-bak' (opponent <5 chaff) & 'Gwang-bak' (0 Brights) double penalties!",
         strategyTip = "Track opponent's Chaff ('Pi') count carefully—stopping when they have 5 or fewer Chaff doubles your entire payout!",
         commonMistakes = listOf("Calling 'Go' when an opponent is 1 card away from stopping you ('Go-bak' penalty!).", "Missing Double-Chaff cards (worth 2 Pi each!).")
     ),
@@ -76,8 +76,8 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         setupDetail = "48-card Hanafuda pack for 2 to 4 players: 8 cards each for two, 7 for three and 5 for four, with some cards face up on the table.",
         turnExample = "Match a Month card from hand, flip 1 stock card, and keep playing until all hands are exhausted (no early Stop/Koi-Koi!).",
         signatureRuleTitle = "Direct Card Values + 50-Point Yaku Deductions",
-        signatureRuleDetail = "Every Bright (20), Animal (10), and Ribbon (5) scores directly—AND each completed 3-card Sakura Yaku subtracts 50 points from EVERY opponent! The November Lightning card ('Gaji') is wild!",
-        signatureExample = "Capturing Pine Crane (20) + Cherry Curtain (20) + Susuki Moon (20) scores 60 card points PLUS a 50-point Yaku penalty against every rival!",
+        signatureRuleDetail = "Every Bright (20), Ribbon (10), and Animal (5) scores directly—AND each completed 3-card Sakura Yaku subtracts 50 points from EVERY opponent! The November Lightning card ('Gaji') is wild!",
+        signatureExample = "Capturing Pine Crane (20) + Cherry Curtain (20) + Plum Warbler (5) scores 45 card points PLUS a 50-point Yaku penalty against every rival!",
         scoringExample = "Sum your captured card values minus opponents' 50-pt Yaku penalties across the Deal.",
         strategyTip = "Prioritize blocking opponents' 3-card Yaku (watch closely when someone holds 2 of a 3-card set!)—one single Yaku swings 100–150 net points!",
         commonMistakes = listOf("Confusing Koi-Koi's Yaku list with Sakura's 3-card Yaku sets.", "Forgetting Chaff cards count 0 points directly in Sakura.")
@@ -175,11 +175,11 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Offering cards of different ranks: a bundle has to be all alike.", "Forgetting to ring the bell once you hold all nine.")
     ),
     "snap" to PresetTutorialBlueprint(
-        setupDetail = "52-card pack dealt evenly face-down to 2–12+ players. Flip cards into personal face-up piles in rapid turns.",
-        turnExample = "Seat 1 flips Q♥; Seat 2 flips 4♣; Seat 3 flips Q♠—MATCHING QUEENS! Slam 'SNAP!' first to capture both piles!",
+        setupDetail = "52-card pack dealt evenly face-down to 2–12+ players. In rapid turns, flip your top card onto one shared face-up pile in the middle.",
+        turnExample = "Seat 1 flips 4♣; Seat 2 flips Q♥; Seat 3 flips Q♠ on top of it—MATCHING QUEENS! Slam 'SNAP!' first to capture the whole pile!",
         signatureRuleTitle = "Instant Rank-Match Reflex Capture",
-        signatureRuleDetail = "Any time two visible top cards match in rank, the fastest player to tap SNAP wins the matched stacks! Host-Dealt arbitration resolves ties down to the millisecond.",
-        signatureExample = "Two 7s appear simultaneously across seats—fastest tap wins all cards under both 7s!",
+        signatureRuleDetail = "Any time a flipped card matches the rank of the card just before it, the fastest player to tap SNAP wins the whole pile! Host-Dealt arbitration resolves ties down to the millisecond.",
+        signatureExample = "A 7 lands on another 7—the fastest tap wins every card in the pile!",
         scoringExample = "Capture the entire deck (or hold the most cards when the round timer expires) to win!",
         strategyTip = "Scan ONLY the rank numbers—ignoring suits completely shaves precious milliseconds off your reaction time!",
         commonMistakes = listOf("Slapping on matching SUITS instead of matching RANKS.", "Hesitating to double-check while an opponent snaps first.")
@@ -247,14 +247,14 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         commonMistakes = listOf("Playing all your real target cards on Turn 1 and leaving yourself forced to bluff later.", "Calling Liar impulsively on Turn 1 without card-count evidence.")
     ),
     "court-intrigue" to PresetTutorialBlueprint(
-        setupDetail = "15-card Micro-Court pack (5 roles × 3 copies: Magistrate, Shadow, Captain, Envoy, Countess) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.",
-        turnExample = "Claim 'I am the Magistrate—taking +3 tokens!' even if you don't hold a Magistrate. Anyone may Challenge your claim—or let it pass!",
+        setupDetail = "15-card Micro-Court pack (5 roles × 3 copies: Treasurer, Assassin, Captain, Envoy, Warden) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.",
+        turnExample = "Claim 'I am the Treasurer—taking +3 tokens!' even if you don't hold a Treasurer. Anyone may Challenge your claim—or let it pass!",
         signatureRuleTitle = "Role Claims, Counter-Blocks & Influence Elimination",
-        signatureRuleDetail = "Every role has a signature power or block (e.g., Countess blocks Shadow's strike!). Losing a Challenge or getting struck flips 1 of your 2 Influence cards face-up forever!",
+        signatureRuleDetail = "Every role has a signature power or block (e.g., the Warden blocks the Assassin's strike!). Losing a Challenge or getting struck flips 1 of your 2 Influence cards face-up forever!",
         signatureExample = "You reach 7 tokens and launch an unblockable Forced Strike—forcing your rival to flip their last Influence card!",
         scoringExample = "Last player holding at least 1 face-down Influence card wins!",
-        strategyTip = "Establish a believable role early (like claiming Magistrate on Turn 1) and keep track of which role cards have already been flipped face-up!",
-        commonMistakes = listOf("Forgetting to check flipped face-up cards before bluffing a role (if all 3 Magistrates are dead, you'll be caught instantly!).", "Hoarding 10+ tokens (at 7+ tokens you MUST strike!).")
+        strategyTip = "Establish a believable role early (like claiming Treasurer on Turn 1) and keep track of which role cards have already been flipped face-up!",
+        commonMistakes = listOf("Forgetting to check flipped face-up cards before bluffing a role (if all 3 Treasurers are dead, you'll be caught instantly!).", "Hoarding tokens until you hold 10 (a Forced Strike costs 7, and at 10+ tokens you MUST strike!).")
     ),
     "royal-courier" to PresetTutorialBlueprint(
         setupDetail = "16-card Royal Courier pack (Ranks 1–8) for 2–6 players. Set 1 card aside face-down, then deal 1 private card to each seat.",
@@ -354,7 +354,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumTutorialBlueprints(): Map<
         signatureRuleTitle = "Single-Suit 31 (Blitz) & 30.5 Three-of-a-Kind",
         signatureRuleDetail = "Only cards of the SAME suit add together (A=11, K/Q/J/10=10, 2–9=face), EXCEPT three-of-a-kind (any rank!) scores 30.5! Hitting 31 ends the Deal immediately!",
         signatureExample = "Holding 4♠ 4♥ 4♣ scores 30.5—beating a 30-point single-suit hand (A-K-9)!",
-        scoringExample = "Lowest hand after a Knock loses 1 life (if the Knocker ties/loses, Knocker loses 2 lives!). Last survivor wins.",
+        scoringExample = "Lowest hand after a Knock loses 1 life (if the Knocker alone is lowest, the Knocker loses 2 lives; a Knocker who only ties is safe!). Last survivor wins.",
         strategyTip = "Knock aggressively with 26–28 early in a Deal—opponents only get ONE draw to catch you!",
         commonMistakes = listOf("Forgetting to Knock when holding 28+ and getting ambushed by an instant 31.", "Adding cards of two different suits together.")
     ),

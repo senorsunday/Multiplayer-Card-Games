@@ -1527,7 +1527,7 @@ Distinctive 105-card (2 decks + 1 Joker) 13-card Rummy with NO discard pile, wil
 
 **Goal.** Score the most cumulative points across 7 hands by melding sets/runs and stealing opponent wilds!
 
-**Setup.** 105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players (solo or 2v2). Notice: there is NO discard pile!
+**Setup.** 105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players, everyone for themselves. Notice: there is NO discard pile!
 
 **Your turn.** Draw 1 from the Stock (there is NO discard pile!); meld cards to the table or swap a natural card to steal any 2 or Joker used as a wild in an opponent's meld!
 
@@ -2096,7 +2096,7 @@ Sources: [Card Games Around the World (reprint of Playing Cards Around the World
 | :---: | :---: | :---: | :---: | :--- |
 | 2–6, best with 2 or 4 | 30–60 min | Hard | 13+ | ![](../assets/decks/five-suits.svg)<br>Five-Suit 65-Card Pack (Spades, Hearts, Diamonds, Clubs, Stars) |
 
-**Goal.** Race to 300 points (200 in 4–6 player partnerships) by scoring Flushes, Sequences, multi-Marriages, and 5-of-a-kind Zetemas!
+**Goal.** Race to 200 points by scoring Flushes, Sequences, multi-Marriages, and 5-of-a-kind Zetemas!
 
 **Setup.** 65-card pack: the usual 52 cards plus a second set of Spades. Six cards each, or five with 5 or 6 players. There are 13 piles, one for each rank.
 

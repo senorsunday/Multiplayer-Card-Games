@@ -318,15 +318,15 @@ Also known as Slap Snap.
 
 **Goal.** Win the entire deck by slapping matching ranks faster than everyone else.
 
-**Setup.** 52-card pack dealt evenly face-down to 2–12+ players. Flip cards into personal face-up piles in rapid turns.
+**Setup.** 52-card pack dealt evenly face-down to 2–12+ players. In rapid turns, flip your top card onto one shared face-up pile in the middle.
 
 **Your turn.** Take turns flipping your top card; slap immediately on any matching rank!
 
-> Seat 1 flips Q♥; Seat 2 flips 4♣; Seat 3 flips Q♠—MATCHING QUEENS! Slam 'SNAP!' first to capture both piles!
+> Seat 1 flips 4♣; Seat 2 flips Q♥; Seat 3 flips Q♠ on top of it—MATCHING QUEENS! Slam 'SNAP!' first to capture the whole pile!
 
-**Instant Rank-Match Reflex Capture.** Any time two visible top cards match in rank, the fastest player to tap SNAP wins the matched stacks! Host-Dealt arbitration resolves ties down to the millisecond.
+**Instant Rank-Match Reflex Capture.** Any time a flipped card matches the rank of the card just before it, the fastest player to tap SNAP wins the whole pile! Host-Dealt arbitration resolves ties down to the millisecond.
 
-> Two 7s appear simultaneously across seats—fastest tap wins all cards under both 7s!
+> A 7 lands on another 7—the fastest tap wins every card in the pile!
 
 **Scoring.** Fastest verified slap wins the pile; false slap burns a card.
 

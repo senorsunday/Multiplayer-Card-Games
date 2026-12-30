@@ -27,7 +27,7 @@
       "turnExample": "Associez une carte de votre main à une carte du même mois, puis retournez 1 carte du talon. Si vous avez 3 cartes d'un même mois et que la 4e est sur la table, posez les 3 d'un coup : c'est une « Bombe » !",
       "signatureRuleDetail": "À 3 points (7 en Matgo à 2 joueurs), choisissez « Stop » (gagner tout de suite) ou « Go » (continuer pour +1, +2, puis ×2 au 3e Go et ×4 au 4e Go !). Retourner une 3e carte du même mois crée une pile « Ppeok » bloquée !",
       "signatureExample": "À 4 points, vous annoncez « Go n°1 », vous montez à 6 (« Go n°2 »), puis à 7 (« Go n°3 » = multiplicateur ×2 !) : un score énorme !",
-      "scoringExample": "Brillants (3–15 pts), Godori aux 3 oiseaux (5), Rubans (3), Animaux (5+), cartes simples (10+ Pi). Attention aux pénalités qui doublent : « Pi-bak » (adversaire à moins de 6 cartes simples) et « Gwang-bak » (0 Brillant) !",
+      "scoringExample": "Brillants (3–15 pts), Godori aux 3 oiseaux (5), Rubans (3), Animaux (5+), cartes simples (10+ Pi). Attention aux pénalités qui doublent : « Pi-bak » (adversaire à moins de 5 cartes simples) et « Gwang-bak » (0 Brillant) !",
       "strategyTip": "Suivez de près le nombre de cartes simples (« Pi ») de l'adversaire : vous arrêter quand il en a 5 ou moins double tout votre gain !",
       "commonMistakes": [
         "Annoncer « Go » quand il ne manque qu'une carte à un adversaire pour vous arrêter (pénalité « Go-bak » !).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Associez une carte de votre main à une carte du même mois, retournez 1 carte du talon, et continuez jusqu'à ce que toutes les mains soient vides (pas d'arrêt anticipé ni de Koi-Koi !).",
-      "signatureRuleDetail": "Chaque Brillant (20), Animal (10) et Ruban (5) compte directement, ET chaque Yaku de 3 cartes complété à la Sakura retire 50 points à CHAQUE adversaire ! La carte Éclair de novembre (« Gaji ») est un joker !",
-      "signatureExample": "Prendre la Grue du Pin (20) + le Rideau du Cerisier (20) + la Lune du Susuki (20) donne 60 points de cartes, PLUS une pénalité de Yaku de 50 points pour chaque rival !",
+      "signatureRuleDetail": "Chaque Brillant (20), Ruban (10) et Animal (5) compte directement, ET chaque Yaku de 3 cartes complété à la Sakura retire 50 points à CHAQUE adversaire ! La carte Éclair de novembre (« Gaji ») est un joker !",
+      "signatureExample": "Prendre la Grue du Pin (20) + le Rideau du Cerisier (20) + le Rossignol du Prunier (5) donne 45 points de cartes, PLUS une pénalité de Yaku de 50 points pour chaque rival !",
       "scoringExample": "Additionnez la valeur de vos cartes prises et retirez 50 pts pour chaque Yaku adverse de la donne.",
       "strategyTip": "Bloquez en priorité les Yaku de 3 cartes adverses (méfiez-vous de qui en a déjà 2 sur 3 !) : un seul Yaku crée un écart net de 100 à 150 points !",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "Le joueur 1 retourne Q♥, le joueur 2 retourne 4♣, le joueur 3 retourne Q♠ : DEUX DAMES ! Criez « SNAP ! » le premier pour prendre les deux piles !",
-      "signatureRuleDetail": "Dès que deux cartes visibles au sommet des piles ont le même rang, le plus rapide à toucher SNAP gagne ces piles ! L'appareil de l'hôte départage les joueurs à la milliseconde près.",
-      "signatureExample": "Deux 7 apparaissent en même temps chez deux joueurs : le plus rapide gagne toutes les cartes qui sont sous les deux 7 !",
+      "turnExample": "Le joueur 1 retourne 4♣, le joueur 2 retourne Q♥, le joueur 3 retourne Q♠ par-dessus : DEUX DAMES DE SUITE ! Criez « SNAP ! » le premier pour prendre toute la pile !",
+      "signatureRuleDetail": "Dès qu'une carte retournée a le même rang que la précédente, le plus rapide à toucher SNAP gagne toute la pile ! L'appareil de l'hôte départage les joueurs à la milliseconde près.",
+      "signatureExample": "Un 7 tombe sur un autre 7 : le plus rapide gagne toutes les cartes de la pile !",
       "scoringExample": "Pour gagner, prenez tout le paquet (ou ayez le plus de cartes à la fin du temps de la manche) !",
       "strategyTip": "Ne regardez QUE les rangs : en oubliant les couleurs, vous gagnez de précieuses millisecondes !",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Annoncez « Je suis le Magistrat : je prends +3 jetons ! » même sans avoir de Magistrat. N'importe qui peut contester l'annonce, ou la laisser passer !",
-      "signatureRuleDetail": "Chaque rôle a son pouvoir ou son blocage (par ex. la Comtesse bloque l'attaque de l'Ombre !). Perdre une contestation ou subir une attaque retourne pour de bon 1 de vos 2 cartes d'Influence !",
+      "turnExample": "Annoncez « Je suis le Trésorier : je prends +3 jetons ! » même sans avoir de Trésorier. N'importe qui peut contester l'annonce, ou la laisser passer !",
+      "signatureRuleDetail": "Chaque rôle a son pouvoir ou son blocage (par ex. le Gardien bloque l'attaque de l'Assassin !). Perdre une contestation ou subir une attaque retourne pour de bon 1 de vos 2 cartes d'Influence !",
       "signatureExample": "À 7 jetons, vous lancez une Attaque forcée, impossible à bloquer : votre rival doit retourner sa dernière carte d'Influence !",
       "scoringExample": "Le dernier joueur à qui il reste au moins 1 carte d'Influence face cachée gagne !",
-      "strategyTip": "Installez tôt un rôle crédible (par ex. annoncer le Magistrat au 1er tour) et retenez quelles cartes de rôle sont déjà retournées !",
+      "strategyTip": "Installez tôt un rôle crédible (par ex. annoncer le Trésorier au 1er tour) et retenez quelles cartes de rôle sont déjà retournées !",
       "commonMistakes": [
-        "Bluffer un rôle sans regarder les cartes retournées (si les 3 Magistrats sont sortis, vous êtes démasqué aussitôt !).",
-        "Amasser 10 jetons ou plus (à partir de 7 jetons, vous DEVEZ attaquer !)."
+        "Bluffer un rôle sans regarder les cartes retournées (si les 3 Trésoriers sont sortis, vous êtes démasqué aussitôt !).",
+        "Amasser des jetons jusqu'à en avoir 10 (une frappe forcée coûte 7 jetons, et à partir de 10 vous DEVEZ frapper !)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Vous avez A♠ 9♠ 5♥ (20 à pique). Prenez K♠ à la défausse et jetez 5♥ : vous avez maintenant 30 à pique ! Frappez à votre prochain tour !",
       "signatureRuleDetail": "Seules les cartes de la MÊME couleur s'additionnent (A = 11, K/Q/J/10 = 10, de 2 à 9 = leur valeur), SAUF le brelan, qui vaut 30,5 quel que soit son rang ! Un 31 met aussitôt fin à la donne !",
       "signatureExample": "4♠ 4♥ 4♣ valent 30,5 : c'est mieux qu'une main à 30 points dans une couleur (A-K-9) !",
-      "scoringExample": "Après une frappe, la main la plus faible perd 1 vie (si celui qui a frappé est à égalité ou perd, il en perd 2 !). Le dernier survivant gagne.",
+      "scoringExample": "Après une frappe, la main la plus faible perd 1 vie (si celui qui a frappé est seul en bas, il en perd 2 ; à égalité, il est sauf !). Le dernier survivant gagne.",
       "strategyTip": "Frappez sans hésiter avec 26 à 28 en début de donne : vos adversaires n'ont plus qu'UNE pioche pour vous rattraper !",
       "commonMistakes": [
         "Oublier de frapper avec 28 ou plus et se faire surprendre par un 31 immédiat.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Vous avez A♥ K♥ 9♣ (21 à cœur). Relancez après avoir regardé, ou restez « dans le noir » (sans voir) à moitié prix !",
       "signatureRuleDetail": "Comptez votre plus haute somme dans une seule couleur (A = 11, K/Q/J/10 = 10, de 6 à 9 = leur valeur), deux as (22) ou un brelan (trois as = 33 !). Si les gagnants sont à égalité, une « Svara » rejoue le pot !",
-      "signatureExample": "A♠ 10♠ K♠ = 31 points : cela bat Q♥ J♥ 9♥ (29) et ne perd que contre un brelan ou trois as (33) !",
+      "signatureExample": "A♠ 10♠ K♠ = 31 points : cela bat Q♥ J♥ 9♥ (29) et ne perd que contre trois as (33) !",
       "scoringExample": "Le dernier en lice ou le plus haut total au Seka prend le pot de jetons.",
       "strategyTip": "Surveillez les as accompagnés dans leur couleur (comme A♦ 10♦ = 21) et souvenez-vous que deux as de N'IMPORTE QUELLES couleurs comptent 22 !",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Entamez avec une suite de 4 cartes (5-6-7-8) ou un 10♥ seul : les couleurs se classent ♥ > ♦ > ♣ > ♠, et 2♥ est la plus forte carte seule !",
       "signatureRuleDetail": "Contrairement au Grand Deux, TOUTE suite de 3 cartes ou plus (jamais avec un 2 !) est permise ! Et un carré ou au moins 3 paires qui se suivent (par ex. 66-77-88) peuvent COUPER un puissant 2 !",
       "signatureExample": "L'adversaire pose fièrement 2♥ (la plus forte carte seule !) ; vous plaquez quatre 5 (bombe !) pour couper son 2♥ et prendre la main !",
-      "scoringExample": "Le premier sorti gagne ! Garder un 2 ou une bombe inutilisée quand quelqu'un gagne coûte de lourdes pénalités.",
+      "scoringExample": "Le premier sorti gagne la donne et marque 1 point ; les cartes qui restent aux autres ne coûtent rien. Le premier à gagner 5 donnes remporte la partie !",
       "strategyTip": "Retenez cœur > carreau > trèfle > pique : même à rang égal, vous battez la carte précédente si votre couleur est plus forte !",
       "commonMistakes": [
         "Vouloir mettre un 2 dans une suite (les 2 sont interdits dans les suites au Tiến Lên !).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "L'adversaire entame la suite 6-7-8-9-10. Battez-la avec 7-8-9-10-J, ou plaquez quatre 5 (une bombe !) pour écraser la combinaison et prendre l'entame !",
-      "signatureRuleDetail": "Dans d'autres jeux d'escalade, vous pouvez garder vos cartes en réserve ; ici, le Pao De Kuai classique vous oblige à battre si vous le pouvez. Et les bombes de 4 cartes identiques écrasent toute combinaison en rapportant aussitôt des points de prime !",
+      "signatureRuleDetail": "Dans d'autres jeux d'escalade, vous pouvez garder vos cartes en réserve ; ici, le Pao De Kuai classique vous oblige à battre si vous le pouvez. Et les bombes de 4 cartes identiques écrasent toute combinaison !",
       "signatureExample": "Vous posez vos 13 cartes avant que le joueur 3 n'en ait joué une seule : c'est un « Printemps », qui double sa pénalité !",
-      "scoringExample": "Le premier à 0 carte gagne 1 point par carte restant aux rivaux (2× en cas de Printemps, plus les primes de bombes).",
+      "scoringExample": "Le premier à 0 carte gagne 1 point par carte restant aux rivaux (2× en cas de Printemps).",
       "strategyTip": "Écoulez tôt vos petites cartes gênantes avec un brelan accompagné ou une longue suite, et gardez votre plus fort 2 ou une bombe pour vous assurer la dernière entame !",
       "commonMistakes": [
         "Retenir une carte plus forte alors que la règle vous oblige à la jouer.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "La retourne est Q♥. Vous avez Q♠-Q♦-Q♣ : cela fait un « brelan carré » de dames, quatre cartes identiques, imbattable !",
-      "signatureRuleDetail": "Combinez vos 3 cartes avec la retourne commune ! Avec seulement 5 rangs dans le jeu, brelans simples (trois cartes identiques) et brelans carrés (quatre) s'affrontent sans cesse, et l'on peut faire tapis !",
-      "signatureExample": "Personne n'a de brelan : vos A♥ + K♥ + 9♥ (30 points à cœur) battent les A♠ + Q♠ + 8♠ de votre rival (29 points à pique) !",
-      "scoringExample": "Brelan carré (quatre cartes identiques) > brelan simple (trois, les as en tête) > plus haut total dans une couleur (A = 11, K/Q = 10, les autres = leur valeur).",
+      "signatureRuleDetail": "Trois cartes identiques dans votre main forment un « brelan simple », et si la retourne est du même rang, un « brelan carré » ! Si personne n'en a, la couleur qui totalise le plus de points parmi les cartes de tous décide, et sa plus haute carte emporte le pot. On peut faire tapis !",
+      "signatureExample": "Personne n'a de brelan, et cœur totalise le plus de points parmi les cartes de tous : votre A♥ seul bat les K♠ + Q♠ + 9♠ de votre rival !",
+      "scoringExample": "Brelan carré (quatre cartes identiques) > brelan simple (trois, les as en tête) > la plus haute carte de la couleur la plus forte, comptée sur les cartes de tous (A = 11, K/Q = 10, les autres = leur valeur).",
       "strategyTip": "Si vous avez une paire du même rang que la retourne, vous tenez déjà un brelan simple caché : misez hardiment contre les mains qui ne comptent que des points !",
       "commonMistakes": [
-        "Oublier que la retourne peut compléter votre main en brelan ou en brelan carré !",
+        "Compter une paire et la retourne comme un brelan : les trois cartes doivent être dans votre main !",
         "Surestimer un total de 2 cartes dans une couleur quand un autre mise comme s'il avait un brelan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "Vous avez une Q♣ et la jouez au 3e pli : l'autre joueur qui en a une sait aussitôt que vous êtes son partenaire Re !",
       "signatureRuleDetail": "Atouts : 10♥ (Dulle) > toutes les dames > tous les valets > tous les carreaux ! À égalité, la PREMIÈRE carte jouée gagne. Prendre l'as de carreau d'un adversaire (le « Renard ») rapporte un point de prime !",
       "signatureExample": "Un pli avec deux as et deux dix fait 42 points : un rare « Doppelkopf » (prime de +1) pour le gagnant !",
-      "scoringExample": "240 points de cartes en tout ; Re doit faire 121 ou plus pour gagner (Kontra gagne à 120). Annoncer tôt « Re » ou « Kontra » double l'enjeu.",
+      "scoringExample": "240 points de cartes en tout ; Re doit faire 121 ou plus pour gagner (Kontra gagne à 120). Annoncer tôt « Re » ou « Kontra » ajoute 2 points à la valeur de la donne.",
       "strategyTip": "Regardez qui donne des 10 et des as dans quels plis : cela révèle souvent les partenaires cachés avant même la seconde Q♣ !",
       "commonMistakes": [
         "Oublier que le dix de cœur (Dulle) est le plus fort atout de tout le jeu !",
@@ -2898,7 +2898,7 @@
       "turnExample": "Pour annoncer 5 plis en secret, écartez face cachée 1 trèfle (3) + 1 cœur (2) + 1 carreau (0), puis jouez 9 plis avec vos 9 cartes restantes !",
       "signatureRuleDetail": "Vos 3 cartes écartées face cachée codent exactement votre annonce : ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0 (de 0 à 9 plis). À la fin de la donne, tout le monde retourne ses 3 cartes en même temps !",
       "signatureExample": "VOUS êtes le seul à réussir votre annonce, de 4 plis exactement : 4 + 30 de prime de seul gagnant = 34 pts ! (20 si deux réussissent, 10 si les trois.)",
-      "scoringExample": "Jouez 9 donnes (un cycle complet) ; le total cumulé le plus élevé gagne. Déclarer ses 3 cartes d'annonce de la même couleur ajoute une prime audacieuse !",
+      "scoringExample": "Le premier à 100 points gagne la partie. Un joueur peut montrer son annonce pour 30 points de plus, ou jouer cartes sur table pour 60 ; s'il chute, ce sont ses deux adversaires qui touchent cette prime !",
       "strategyTip": "Accordez votre annonce à la force des 9 cartes que vous GARDEZ : n'écartez pas votre seule bonne carte à trèfle juste pour annoncer 3 !",
       "commonMistakes": [
         "Confondre la valeur des couleurs (retenez : ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "Votre équipe annonce 110 à pique. L'adversaire crie « Coinche ! ». Vous avez J♠ (20), 9♠ (14), A♠ (11) et la Belote K♠+Q♠ (+20), et vous faites 126 points : un gain énorme, doublé !",
       "signatureRuleDetail": "À l'atout : J (20)-9 (14)-A (11)-10 (10)-K (4)-Q (3). Annoncez les points exacts de votre équipe, et n'oubliez pas qu'il faut surcouper, sauf si votre partenaire est déjà maître du pli !",
       "signatureExample": "Vous annoncez « 100 Sans atout » : chaque as vaut 19 points (il n'y a aucun atout !), et une main à 4 as devient une victoire toute simple !",
-      "scoringExample": "Contrat réussi : l'annonce + vos points (×2 si l'on a coinché, ×4 si l'on a surcoinché) ; contrat chuté : la défense marque 162 + votre annonce ! La première équipe à 1 000 gagne.",
+      "scoringExample": "Contrat réussi : l'annonce + vos points (l'annonce compte ×2 si l'on a coinché, ×4 si l'on a surcoinché) ; contrat chuté : la défense marque 160 + votre annonce ! La première équipe à 1 000 gagne.",
       "strategyTip": "N'annoncez jamais plus de 100 sans le valet et le 9 d'atout ou plusieurs as : se faire coincher avec une annonce fragile peut coûter plus de 500 points !",
       "commonMistakes": [
         "Oublier d'annoncer Belote/Rebelote (K+Q d'atout = +20), qui compte pour réussir votre contrat !",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "C'est vous qui devez faire 5 plis : regardez vos 5 premières cartes (A♠, K♠, Q♠, 10♠, A♥), choisissez pique comme atout, puis recevez vos 5 dernières cartes et visez 6 plis ou plus !",
-      "signatureRuleDetail": "Pour chaque pli au-dessus de votre quota, vous donnez à la donne suivante une carte quelconque à un joueur en dette, et il doit vous rendre sa meilleure carte de la même couleur.",
-      "signatureExample": "Il vous fallait 3 plis et vous en avez 5 ; le donneur en voulait 2 et n'en a aucun. À la donne suivante, vous lui donnez deux petites cartes et recevez ses meilleures cartes de ces couleurs.",
+      "signatureRuleDetail": "Pour chaque pli au-dessus de votre quota, au début de la donne suivante, vous tirez une carte à l'aveugle dans la main d'un joueur resté en dessous et lui rendez celle de votre choix.",
+      "signatureExample": "Il vous fallait 3 plis et vous en avez 5 ; le donneur en voulait 2 et n'en a aucun. À la donne suivante, vous tirez deux cartes dans sa main, l'une après l'autre, et rendez une petite carte pour chacune.",
       "scoringExample": "Comptez les écarts +/- par rapport à votre quota au fil des donnes (le plus gros excédent net gagne !).",
       "strategyTip": "Si vous êtes le donneur, avec un quota de 2 plis, ne gâchez pas vos as au début : prenez 2 plis faciles et essayez d'en voler un 3e pour prendre une carte à celui qui doit en faire 5 !",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "L'atout est cœur. Vous avez K♥ + A♠ + 3 cartes sans valeur : restez, écartez ces 3 cartes, piochez-en 3 nouvelles au talon et entamez votre plus fort atout !",
-      "signatureRuleDetail": "Avant le 1er pli, les mains faibles peuvent se coucher (elles ne perdent que l'ante). Ceux qui restent tirent des cartes, DOIVENT entamer l'A, le K ou la Q d'atout s'ils l'ont, DOIVENT battre la plus forte carte jouée quand ils fournissent, et DOIVENT couper quand ils n'ont pas la couleur !",
+      "signatureRuleDetail": "Avant le 1er pli, les mains faibles peuvent se coucher (elles ne perdent que l'ante). Ceux qui restent tirent des cartes, DOIVENT battre la plus forte carte jouée quand ils fournissent, et DOIVENT couper quand ils n'ont pas la couleur ! Qui est sûr de trois plis doit entamer son plus fort atout.",
       "signatureExample": "Le joueur 3 reste avec 2 atouts, perd les 5 plis et finit « BOORAYED ! » : il doit verser l'équivalent du pot entier, 40 jetons, pour la donne suivante !",
       "scoringExample": "Le plus de plis gagne le pot de jetons ; chaque joueur resté avec 0 pli verse l'équivalent du pot entier pour la donne suivante !",
       "strategyTip": "Couchez tôt les mains faibles sans gros atout : ne pas finir Boorayed dans un pot géant, c'est l'habitude n°1 des gagnants !",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Vous avez le Right Bower (J♥), le Left Bower (J♦), A♥, K♥ et A♠ : annoncez « Little Pepper » (les 6 plis !) avec cœur comme atout !",
       "signatureRuleDetail": "Annoncez de 1 à 5 plis, « Little Pepper » (6 plis), ou « Big Pepper » (6 plis à enjeu doublé) ! Le plus offrant choisit une couleur d'atout (avec Right et Left Bowers) OU Sans atout (l'as est le plus fort, aucun Bower) !",
-      "signatureExample": "Votre équipe prend à 4 et fait 5 plis (+5 pts) sur la route des 42 ; à la donne suivante, les adversaires chutent sur une annonce de 5 (-5 pts) !",
-      "scoringExample": "Une annonce réussie rapporte les plis gagnés (Little et Big Pepper ont de grosses primes !) ; une annonce manquée est entièrement retirée ! Le premier camp à 42 gagne !",
+      "signatureExample": "Votre équipe annonce 4 et fait 5 plis : 4 points pour vous et 1 pour l'autre camp. À la donne suivante, ils annoncent 5 et ne font que 4 plis : ils perdent 5 points !",
+      "scoringExample": "Une annonce réussie rapporte sa propre valeur, quel que soit le nombre de plis en plus : Little Pepper vaut 7 et Big Pepper 14. Si vous chutez, vous perdez autant ! Le premier camp à 42 gagne !",
       "strategyTip": "Les 24 cartes sont toutes distribuées : comptez CHAQUE atout (7 en tout : Right Bower, Left Bower, A, K, Q, 10, 9), et n'oubliez pas qu'il n'y a aucun Bower à Sans atout !",
       "commonMistakes": [
         "Oublier que le Left Bower (l'autre valet de la même teinte) appartient à l'ATOUT, et non à la couleur imprimée sur la carte !",
@@ -3481,7 +3481,7 @@
       "turnExample": "Vous avez 10♠, 9♠, K♣, J♦ ! Au 2e pli, vous frappez (« Toep ! ») pour porter l'enjeu de 1 à 2 : le joueur 3 se couche aussitôt pour 1 point de pénalité, et le joueur 2 reste et perd contre votre 10♠ au 4e pli !",
       "signatureRuleDetail": "Fournissez si vous le pouvez (PAS d'atout !). Les plis 1 à 3 décident SEULEMENT qui entame ensuite : SEUL le 4e pli gagne la donne ! Tant qu'il n'est pas fini, vous pouvez frapper (« Toep ! ») pour ajouter +1 à l'enjeu ; qui ne veut pas payer se couche aussitôt !",
       "signatureExample": "Avec seulement J♣ pour le 4e pli, vous frappez quand même au 3e : la table se couche, persuadée que vous gardez l'invincible 10♣ !",
-      "scoringExample": "Les perdants prennent autant de points de pénalité que l'enjeu final (1 de base + 1 par frappe) ; au-delà de 15 points, vous êtes éliminé !",
+      "scoringExample": "Les perdants prennent autant de points de pénalité que l'enjeu final (1 de base + 1 par frappe). La partie s'arrête dès que quelqu'un atteint 15 points, et le total le plus bas gagne !",
       "strategyTip": "Retenez quels 10 sont déjà sortis : au 4e pli, entamer une couleur dont le 10 est parti rend votre humble 9 imbattable !",
       "commonMistakes": [
         "Jouer un as en le croyant le plus fort (au Toepen, 10 > 9 > 8 > 7 battent TOUS l'as, le roi, la dame et le valet !).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Vous avez A♣, 10♣ et 7♣ (« Molodka » !). Vous entamez LES TROIS trèfles d'un coup : l'adversaire doit battre les 3 cartes à la fois, ou en jeter 3 face cachée !",
-      "signatureRuleDetail": "Entamez 1, 2 ou 3 cartes d'UNE même couleur à la fois ; les adversaires jouent autant de cartes et doivent battre CHAQUE carte entamée pour gagner le pli (sinon, ils jettent des cartes face cachée !). Avoir 3 atouts (« Bura ! ») ou 3 as (« Moskva ! ») gagne la donne sur-le-champ !",
+      "signatureRuleDetail": "Entamez 1, 2 ou 3 cartes d'UNE même couleur à la fois ; les adversaires jouent autant de cartes et doivent battre CHAQUE carte entamée pour gagner le pli (sinon, ils jettent des cartes face cachée !). Avoir 3 atouts (« Bura ! ») gagne la donne sur-le-champ, et 3 as vous donnent l'entame !",
       "signatureExample": "Vos deux plis contiennent un as, un dix, un roi, une dame et un valet : 30 points, il en manque un. Vous gagnez encore un roi (+4 = 34) et annoncez « 31 ! » : la donne est à vous !",
       "scoringExample": "A = 11, 10 = 10, K = 4, Q = 3, J = 2 (6–9 = 0). Annoncer 31 ou plus à juste titre gagne la donne ; annoncer trop tôt, avec ≤30 points, donne une double pénalité à votre adversaire !",
       "strategyTip": "Ne comptez QUE les cartes à points que vous avez vraiment vues dans les plis que VOUS avez gagnés : ne devinez jamais la valeur des cartes jetées face cachée !",

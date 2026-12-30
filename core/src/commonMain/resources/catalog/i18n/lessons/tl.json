@@ -27,7 +27,7 @@
       "turnExample": "Magtugma ng buwan mula sa kamay + magbukas ng 1 baraha sa stock. Kung hawak mo ang 3 baraha ng iisang buwan at nasa mesa ang ika-4, sabay-sabay na ibagsak ang 3 bilang 'Bomb'!",
       "signatureRuleDetail": "Sa 3 puntos (7 sa 2-player Matgo), puwede kang mag-'Stop' (panalo na agad) o 'Go' (tuloy ang laro para sa +1, +2, tapos ×2 sa ika-3 Go at ×4 sa ika-4 Go!). Kapag ika-3 baraha ng iisang buwan ang nabuksan, nabubuo ang nakakandadong tumpok na 'Ppeok'!",
       "signatureExample": "Umabot ka sa 4 na puntos at tumawag ng 'Go #1', umakyat sa 6 ('Go #2'), at umabot sa 7 ('Go #3' = multiplier na ×2!): napakalaking puntos!",
-      "scoringExample": "Mga bright (3–15 puntos), Godori o 3 ibon (5), mga laso (3), mga hayop (5+), chaff (10+ Pi). Abangan ang dobleng parusa sa 'Pi-bak' (wala pang 6 na chaff ang kalaban) at 'Gwang-bak' (0 bright)!",
+      "scoringExample": "Mga bright (3–15 puntos), Godori o 3 ibon (5), mga laso (3), mga hayop (5+), chaff (10+ Pi). Abangan ang dobleng parusa sa 'Pi-bak' (wala pang 5 chaff ang kalaban) at 'Gwang-bak' (0 bright)!",
       "strategyTip": "Bantayan ang bilang ng chaff ('Pi') ng kalaban: kapag huminto ka habang 5 o mas kaunti ang chaff niya, doble ang buong bayad sa iyo!",
       "commonMistakes": [
         "Pagtawag ng 'Go' kahit 1 baraha na lang ang kulang ng kalaban para mapigilan ka (parusang 'Go-bak'!).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Magtugma ng buwan mula sa kamay, magbukas ng 1 baraha sa stock, at tuloy ang laro hanggang maubos ang lahat ng kamay (walang maagang Stop o Koi-Koi!).",
-      "signatureRuleDetail": "Tuwirang may puntos ang bawat bright (20), hayop (10) at laso (5). Bukod pa rito, bawat makumpletong Yaku ng Sakura na 3 baraha ay bawas na 50 puntos sa BAWAT kalaban! Wild ang barahang Kidlat ng Nobyembre ('Gaji')!",
-      "signatureExample": "Kapag nakuha mo ang Tagak ng Pino (20) + Kurtina ng Cherry (20) + Buwan ng Susuki (20), may 60 puntos ka sa baraha AT may parusang 50 puntos sa Yaku ang bawat kalaban!",
+      "signatureRuleDetail": "Tuwirang may puntos ang bawat bright (20), laso (10) at hayop (5). Bukod pa rito, bawat makumpletong Yaku ng Sakura na 3 baraha ay bawas na 50 puntos sa BAWAT kalaban! Wild ang barahang Kidlat ng Nobyembre ('Gaji')!",
+      "signatureExample": "Kapag nakuha mo ang Tagak ng Pino (20) + Kurtina ng Cherry (20) + Ibon ng Plum (5), may 45 puntos ka sa baraha AT may parusang 50 puntos sa Yaku ang bawat kalaban!",
       "scoringExample": "Pagsamahin ang halaga ng mga nakuha mong baraha, saka ibawas ang tig-50 parusa sa mga Yaku ng mga kalaban sa deal.",
       "strategyTip": "Unahing harangin ang mga Yaku na 3 baraha ng kalaban (bantayan ang may 2 na sa 3!). Ang isang Yaku ay katumbas ng 100–150 puntos na agwat!",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "Q♥ ang binuksan ng Upuan 1; 4♣ ang sa Upuan 2; Q♠ ang sa Upuan 3: MAGKATUGMANG REYNA! Unahang sumigaw ng 'SNAP!' para makuha ang dalawang tumpok!",
-      "signatureRuleDetail": "Tuwing magkaranggo ang dalawang nakabukas na baraha sa ibabaw, ang pinakamabilis na pumindot ng SNAP ang kukuha ng magkatugmang tumpok! Sa Host-Dealt, hanggang millisecond ang pagpapasya kapag halos sabay.",
-      "signatureExample": "Sabay lumabas ang dalawang 7 sa magkaibang puwesto: ang pinakamabilis na pindot ang kukuha ng lahat ng baraha sa ilalim ng dalawang 7!",
+      "turnExample": "4♣ ang binuksan ng Upuan 1; Q♥ ang sa Upuan 2; Q♠ ang ipinatong ng Upuan 3: MAGKASUNOD NA REYNA! Unahang sumigaw ng 'SNAP!' para makuha ang buong tumpok!",
+      "signatureRuleDetail": "Tuwing kapareho ng ranggo ng binuksang baraha ang sinundan nito, ang pinakamabilis na pumindot ng SNAP ang kukuha ng buong tumpok! Sa Host-Dealt, hanggang millisecond ang pagpapasya kapag halos sabay.",
+      "signatureExample": "Pumatong ang isang 7 sa isa pang 7: ang pinakamabilis na pindot ang kukuha ng lahat ng baraha sa tumpok!",
       "scoringExample": "Panalo ang makakuha ng buong deck (o ang may pinakamaraming baraha kapag naubos ang oras ng round)!",
       "strategyTip": "Ranggo LANG ang tingnan. Mas mabilis ang reaksiyon mo kung hindi mo papansinin ang mga suit!",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Sabihing 'Ako ang Mahistrado, kukuha ako ng +3 token!' kahit wala kang Mahistrado. Puwede kang hamunin ng kahit sino, o palampasin na lang ang sinabi mo!",
-      "signatureRuleDetail": "May sariling kapangyarihan o pangharang ang bawat papel (hal. hinaharang ng Kondesa ang atake ng Anino!). Kapag natalo ka sa hamon o tinamaan ka, bubuksan ang 1 sa 2 mong baraha ng Impluwensiya at hindi na ito maitatago ulit!",
+      "turnExample": "Sabihing 'Ako ang Ingat-yaman, kukuha ako ng +3 token!' kahit wala kang Ingat-yaman. Puwede kang hamunin ng kahit sino, o palampasin na lang ang sinabi mo!",
+      "signatureRuleDetail": "May sariling kapangyarihan o pangharang ang bawat papel (hal. hinaharang ng Tagapagbantay ang atake ng Mamamatay-tao!). Kapag natalo ka sa hamon o tinamaan ka, bubuksan ang 1 sa 2 mong baraha ng Impluwensiya at hindi na ito maitatago ulit!",
       "signatureExample": "Umabot ka sa 7 token at naglunsad ng Sapilitang Atake na hindi mahaharang, kaya napilitang buksan ng kalaban ang huli niyang baraha ng Impluwensiya!",
       "scoringExample": "Panalo ang huling manlalarong may kahit 1 pang nakataob na baraha ng Impluwensiya!",
-      "strategyTip": "Pumili agad ng papel na kapani-paniwala (gaya ng pag-angkin sa Mahistrado sa Unang Turno) at tandaan kung aling mga papel ang nabuksan na!",
+      "strategyTip": "Pumili agad ng papel na kapani-paniwala (gaya ng pag-angkin sa Ingat-yaman sa Unang Turno) at tandaan kung aling mga papel ang nabuksan na!",
       "commonMistakes": [
-        "Hindi pagtingin sa mga nakabukas na baraha bago mag-angkin ng papel (kung bukas na ang lahat ng 3 Mahistrado, huli ka agad!).",
-        "Pag-iipon ng 10+ token (sa 7+ token, DAPAT kang umatake!)."
+        "Hindi pagtingin sa mga nakabukas na baraha bago mag-angkin ng papel (kung bukas na ang lahat ng 3 Ingat-yaman, huli ka agad!).",
+        "Pag-iipon ng token hanggang umabot sa 10 (7 ang halaga ng Sapilitang Atake, at sa 10+ token, DAPAT kang umatake!)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Hawak mo ang A♠ 9♠ 5♥ (20 sa Espada). Kunin ang K♠ sa tapunan at itapon ang 5♥: 30 na ang Espada mo! Kumatok sa susunod mong turno!",
       "signatureRuleDetail": "Mga barahang IISA ang suit lang ang pinagsasama (A=11, K/Q/J/10=10, 2–9=ayon sa numero), MALIBAN sa tatlong magkakapareho (kahit anong ranggo!) na 30.5! Tapos agad ang deal kapag may 31!",
       "signatureExample": "30.5 ang 4♠ 4♥ 4♣, kaya talo nito ang kamay na 30 sa iisang suit (A-K-9)!",
-      "scoringExample": "Pagkatapos ng katok, nawawalan ng 1 buhay ang pinakamababang kamay (kung tabla o talo ang kumatok, 2 buhay ang bawas niya!). Panalo ang huling natitira.",
+      "scoringExample": "Pagkatapos ng katok, nawawalan ng 1 buhay ang pinakamababang kamay (kung ang kumatok lang ang pinakamababa, 2 buhay ang bawas niya; ligtas siya kapag tabla!). Panalo ang huling natitira.",
       "strategyTip": "Kumatok agad kapag may 26–28 ka sa simula ng deal. ISANG bunot na lang ang mga kalaban para makahabol!",
       "commonMistakes": [
         "Hindi pagkatok kahit may 28+ na, tapos biglang matatambangan ng 31.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Hawak mo ang A♥ K♥ 9♣ (21 sa Puso). Magtaas pagkakita ng baraha, o manatili 'sa dilim' (hindi tumitingin) sa kalahating halaga!",
       "signatureRuleDetail": "Bilangin ang pinakamataas mong suma sa iisang suit (A=11, K/Q/J/10=10, 6–9=ayon sa numero), dalawang Alas (22), o tatlong magkakapareho (tatlong Alas = 33!). Kapag tabla ang mga nanalo, may kapana-panabik na ulit para sa pot, ang 'Svara'!",
-      "signatureExample": "A♠ 10♠ K♠ = 31 puntos, talo nito ang Q♥ J♥ 9♥ (29), at tatlong magkakapareho o tatlong Alas (33) lang ang tatalo rito!",
+      "signatureExample": "A♠ 10♠ K♠ = 31 puntos, talo nito ang Q♥ J♥ 9♥ (29), at tatlong Alas (33) lang ang tatalo rito!",
       "scoringExample": "Kinukuha ng huling natitira o ng may pinakamataas na kabuuan sa Seka ang pot ng Play-Chips.",
       "strategyTip": "Pansinin ang Alas na may kasuit (gaya ng A♦ 10♦ = 21), at tandaang 22 ang dalawang Alas ng KAHIT ANONG suit!",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Manguna sa 4-barahang straight (5-6-7-8) o sa solong 10♥. ♥ > ♦ > ♣ > ♠ ang ayos ng suit, kaya 2♥ ang pinakamalakas na solo!",
       "signatureRuleDetail": "Hindi tulad ng Big Two, legal ang KAHIT ANONG 3+ na magkakasunod na baraha (hindi puwedeng may 2!). At kayang PUTULIN ang makapangyarihang 2 ng apat na magkakapareho o ng 3+ na magkakasunod na pares (hal. 66-77-88)!",
       "signatureExample": "Kampanteng ibinagsak ng kalaban ang 2♥ (pinakamataas na solo!). Itinira mo ang apat na 5 (Bomba!) para putulin ang 2♥ niya, at ikaw na ang mangunguna!",
-      "scoringExample": "Panalo ang unang makaubos! Mabigat ang parusa kung may hawak ka pang 2 o hindi nagamit na bomba kapag may nanalo na.",
+      "scoringExample": "Panalo sa deal ang unang makaubos at may 1 puntos siya; walang bawas ang mga barahang natira sa iba. Panalo sa laban ang unang manalo ng 5 deal!",
       "strategyTip": "Tandaan: Puso > Diyamante > Trebol > Espada. Kahit magkaranggo, panalo ka sa naunang baraha kung mas mataas ang suit mo!",
       "commonMistakes": [
         "Pagsama ng 2 sa straight (bawal ang 2 sa mga straight ng Tiến Lên!).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "Straight na 6-7-8-9-10 ang inilabas ng kalaban. Talunin ito ng 7-8-9-10-J, o ibagsak ang apat na 5 (Bomba!) para durugin ang kombinasyon at makuha ang pangunguna!",
-      "signatureRuleDetail": "Hindi tulad ng ibang akyatan na puwedeng magtago ng baraha, sa klasikong Pao De Kuai ay dapat mong talunin ang nakatira kung kaya mo. Tinatalo ng bombang apat na magkakapareho ang anumang kombinasyon at may bonus na puntos agad!",
+      "signatureRuleDetail": "Hindi tulad ng ibang akyatan na puwedeng magtago ng baraha, sa klasikong Pao De Kuai ay dapat mong talunin ang nakatira kung kaya mo. Tinatalo ng bombang apat na magkakapareho ang anumang kombinasyon!",
       "signatureExample": "Naubos mo ang lahat ng 13 baraha bago pa nakatira ng kahit isa ang Upuan 3: 'Spring' iyon, at doble ang parusa ng Upuan 3!",
-      "scoringExample": "Ang unang umabot sa 0 baraha ay may 1 puntos sa bawat barahang natira sa mga kalaban (2× sa Spring, dagdag ang mga bonus sa bomba).",
+      "scoringExample": "Ang unang umabot sa 0 baraha ay may 1 puntos sa bawat barahang natira sa mga kalaban (2× sa Spring).",
       "strategyTip": "Ilabas nang maaga ang mga alanganing mababang solo sa tatluhang may kasama o sa mahabang straight, at itabi ang pinakamataas na 2 o ang bomba para sigurado ang huling pangunguna!",
       "commonMistakes": [
         "Pagtatago ng mas mataas na barahang puwedeng itira kahit sapilitan ang pagtalo.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "Q♥ ang nabuksang Retourne. Hawak mo ang Q♠-Q♦-Q♣: buo na ang 'Brélan Carré' na apat na Reyna, na hindi matatalo!",
-      "signatureRuleDetail": "Pagsamahin ang 3 pribadong baraha mo at ang pinaghahatiang Retourne! 5 ranggo lang ang nasa deck, kaya madalas magbanggaan ang tatlong magkakapareho ('Simple Brélan') at apat na magkakapareho ('Brélan Carré'), at puwedeng mag-all-in!",
-      "signatureExample": "Walang may Brélan: tinalo ng A♥ + K♥ + 9♥ mo (30 puntos sa Puso) ang A♠ + Q♠ + 8♠ ng kalaban (29 na puntos sa Espada)!",
-      "scoringExample": "Brélan Carré (apat na magkakapareho) > Simple Brélan (tatlong magkakapareho, Alas ang pinakamataas) > pinakamataas na puntos sa iisang suit (A=11, K/Q=10, may numero=ayon sa numero).",
+      "signatureRuleDetail": "Ang tatlong magkakapareho sa sarili mong kamay ay 'Simple Brélan', at kung kapareho rin ang Retourne, 'Brélan Carré'! Kung walang mayroon, ang suit na may pinakamaraming puntos sa baraha ng lahat ang magpapasya, at ang pinakamataas na baraha nito ang kukuha ng pot. Puwedeng mag-all-in!",
+      "signatureExample": "Walang may Brélan, at Puso ang may pinakamaraming puntos sa baraha ng lahat: tinalo ng nag-iisang A♥ mo ang K♠ + Q♠ + 9♠ ng kalaban!",
+      "scoringExample": "Brélan Carré (apat na magkakapareho) > Simple Brélan (tatlong magkakapareho, Alas ang pinakamataas) > pinakamataas na baraha sa pinakamalakas na suit, bilang ang baraha ng lahat (A=11, K/Q=10, may numero=ayon sa numero).",
       "strategyTip": "Kapag may pares kang katugma ng nakabukas na Retourne, may nakatagong Simple Brélan ka na. Tumaya nang malaki laban sa mga kamay na puntos lang sa isang suit!",
       "commonMistakes": [
-        "Paglimot na puwedeng isama ang Retourne sa kamay mo para mabuo ang Brélan o Brélan Carré!",
+        "Pagbilang sa isang pares at Retourne bilang Brélan: dapat nasa sarili mong kamay ang tatlong baraha!",
         "Labis na pagtitiwala sa 2 barahang magkasuit kahit tumataya ang iba na parang may Brélan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "May isang Q♣ ka at itinira mo ito sa Ikatlong Trick. Nalaman agad ng isa pang may hawak ng Q♣ na ikaw ang kasosyo niya sa Re!",
       "signatureRuleDetail": "Mga trumpo: 10♥ (Dulle) > lahat ng Reyna > lahat ng Jack > lahat ng Diyamante! Kapag tabla, panalo ang UNANG itinira. May bonus na puntos ang paghuli sa Alas ng Diyamante ('Fox') ng kalaban!",
       "signatureExample": "Umabot sa 42 puntos ang trick na may dalawang Alas at dalawang 10: pambihirang 'Doppelkopf' (+1 bonus) para sa nanalo!",
-      "scoringExample": "240 ang kabuuang puntos ng baraha; 121+ ang kailangan ng Re para manalo (120 sa Kontra). Doble ang pusta kapag maagang inanunsiyo ang 'Re' o 'Kontra'.",
+      "scoringExample": "240 ang kabuuang puntos ng baraha; 121+ ang kailangan ng Re para manalo (120 sa Kontra). Dagdag na 2 puntos sa halaga ng deal kapag maagang inanunsiyo ang 'Re' o 'Kontra'.",
       "strategyTip": "Bantayan kung sino ang nagbibigay ng mga 10 at Alas sa aling trick. Madalas nitong ibinubunyag ang magkasosyo bago pa lumabas ang ikalawang Q♣!",
       "commonMistakes": [
         "Paglimot na 10 ng Puso (Dulle) ang pinakamataas na trumpo sa buong deck!",
@@ -2898,7 +2898,7 @@
       "turnExample": "Para lihim na tumawad ng 5 trick, itapon nang nakataob ang 1 Trebol (3) + 1 Puso (2) + 1 Diyamante (0), saka maglaro ng 9 na trick gamit ang 9 na natitirang baraha!",
       "signatureRuleDetail": "Ang 3 nakataob na tapon mo ang kodigo ng eksaktong tawad mo: ♣=3, ♥=2, ♠=1, ♦=0 (mula 0 hanggang 9 ang puwede). Sa dulo ng deal, sabay-sabay ibubukas ng lahat ang 3 barahang pantawad!",
       "signatureExample": "IKAW lang ang nakaabot sa eksaktong tawad mong 4 na trick: 4 + 30 na bonus sa nag-iisang nagtagumpay = 34 na puntos! (20 kung dalawa, 10 kung lahat ng tatlo.)",
-      "scoringExample": "Maglaro ng 9 na deal (isang buong ikot); panalo ang pinakamataas na naipong puntos. May dagdag na bonus sa Deklarasyon kapag iisang suit ang lahat ng 3 barahang pantawad!",
+      "scoringExample": "Panalo sa laban ang unang umabot sa 100 puntos. Puwedeng ipakita ng isang manlalaro ang tawad niya para sa dagdag na 30 puntos, o maglaro nang bukas ang kamay para sa 60; kapag nabigo, ang dalawang kalaban ang makakakuha ng bonus!",
       "strategyTip": "Timbangin ang tawad laban sa lakas ng 9 na barahang ITATABI mo. Huwag itapon ang nag-iisang Trebol na pangharang mo para lang makatawad ng 3!",
       "commonMistakes": [
         "Pagkalito sa halaga ng mga suit (tandaan: ♣=3, ♥=2, ♠=1, ♦=0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "Tumawad ang koponan mo ng 110 sa Espada. Sumigaw ang kalaban ng 'Coinche!' Hawak mo ang J♠ (20), 9♠ (14), A♠ (11), pati ang Belote na K♠+Q♠ (+20), at 126 puntos ang nakuha ninyo: napakalaking dobleng panalo!",
       "signatureRuleDetail": "J(20)-9(14)-A(11)-10(10)-K(4)-Q(3) ang ayos ng trumpo. Itawad ang puntos na kaya ng koponan, at tandaang sapilitang higitan ang trumpo maliban kung panalo na ang kasosyo mo sa trick!",
       "signatureExample": "Tumawad ka ng '100 na Walang Trumpo': tig-19 puntos ang Alas (walang trumpo!), kaya malinis na panalo ang kamay na may 4 na Alas!",
-      "scoringExample": "Kapag naabot, tawad + nakuhang puntos ang sa inyo (×2 sa Coinche, ×4 sa Surcoinche); kapag nabigo, 162 + tawad ninyo ang sa tagadepensa! Panalo ang unang umabot sa 1,000.",
+      "scoringExample": "Kapag naabot, tawad + nakuhang puntos ang sa inyo (×2 ang tawad sa Coinche, ×4 sa Surcoinche); kapag nabigo, 160 + tawad ninyo ang sa tagadepensa! Panalo ang unang umabot sa 1,000.",
       "strategyTip": "Huwag tumawad nang higit sa 100 kung wala ang Jack+9 ng trumpo o ilang Alas sa ibang suit. 500+ puntos ang puwedeng maging agwat kapag na-Coinche ang alanganing tawad!",
       "commonMistakes": [
         "Paglimot na ideklara ang Belote/Rebelote (K+Q ng trumpo = +20), na kabilang sa pag-abot ng kontrata!",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "Ikaw ang tagapili ng trumpo na 5 trick ang kailangan: tingnan ang unang 5 baraha (A♠, K♠, Q♠, 10♠, A♥), gawing trumpo ang Espada, tanggapin ang huling 5 baraha, at habulin ang 6+ trick!",
-      "signatureRuleDetail": "Sa bawat trick na lampas sa quota mo, bibigyan mo ang may utang ng kahit anong baraha sa susunod na deal, at dapat niyang ibigay sa iyo ang pinakamaganda niya sa parehong suit.",
-      "signatureExample": "3 trick ang kailangan mo at 5 ang napanalunan; 2 ang kailangan ng dealer at wala siyang nakuha. Sa susunod na deal, bibigyan mo siya ng dalawang mababa at kukunin ang pinakamaganda niya sa mga suit na iyon.",
+      "signatureRuleDetail": "Sa bawat trick na lampas sa quota mo, bubunot ka sa simula ng susunod na deal ng isang barahang hindi nakikita mula sa kamay ng kinapos, at magbabalik ka ng kahit anong baraha.",
+      "signatureExample": "3 trick ang kailangan mo at 5 ang napanalunan; 2 ang kailangan ng dealer at wala siyang nakuha. Sa susunod na deal, bubunot ka ng dalawang baraha sa kamay ng dealer, isa-isa, at magbabalik ng tig-isang mababa.",
       "scoringExample": "Itala ang naiipong +/- na lampas o kulang sa quota mo sa maraming deal (panalo ang pinakamataas na netong sobra!).",
       "strategyTip": "Kung ikaw ang dealer na 2 trick ang kailangan, huwag sayangin ang mga Alas sa simula. Kumuha ng 2 madaling trick at subukang magnakaw ng ika-3 para makasingil ng baraha sa tagapili na 5 ang kailangan!",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "Puso ang trumpo. Hawak mo ang K♥ + A♠ + 3 patapon. Manatili sa laro, itapon ang 3 patapon, bumunot ng 3 bago sa stock, at ilabas ang pinakamataas mong trumpo!",
-      "signatureRuleDetail": "Bago ang Unang Trick, puwedeng mag-fold ang mahihinang kamay (ante lang ang talo). Bubunot ng kapalit ang mga natira, DAPAT ilabas ang A/K/Q ng trumpo kung mayroon, DAPAT talunin ang pinakamataas na nakatira kapag sumusunod sa suit, at DAPAT mag-trumpo kapag wala nito!",
+      "signatureRuleDetail": "Bago ang Unang Trick, puwedeng mag-fold ang mahihinang kamay (ante lang ang talo). Bubunot ng kapalit ang mga natira, DAPAT talunin ang pinakamataas na nakatira kapag sumusunod sa suit, at DAPAT mag-trumpo kapag wala nito! Ang may tatlong siguradong trick ay dapat maglabas ng pinakamataas niyang trumpo.",
       "signatureExample": "Nanatili ang Upuan 3 na may 2 trumpo, natalo sa lahat ng 5 trick, at na-'BOORAY!' Dapat niyang tapatan ang buong pot na 40 chip para sa susunod na deal!",
       "scoringExample": "Sa may pinakamaraming trick ang pot ng Play-Chips; ang bawat nanatili na 0 ang trick ay tatapat sa buong pot para sa susunod na deal!",
       "strategyTip": "Mag-fold agad kapag walang mataas na trumpo. Ang pag-iwas na ma-Booray sa malaking pot ang #1 na gawi ng mga nananalo sa Booray!",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Hawak mo ang Right Bower (J♥), Left Bower (J♦), A♥, K♥ at A♠. Tumawad ka ng 'Little Pepper' (lahat ng 6 na trick!) at ginawang trumpo ang Puso!",
       "signatureRuleDetail": "Tumawad ng 1–5 trick, 'Little Pepper' (6 na trick), o 'Big Pepper' (6 na trick, dobleng pusta)! Ang pinakamataas ang pipili ng anumang suit ng trumpo (may Right at Left Bower) O Walang Trumpo (mataas ang Alas, walang Bower)!",
-      "signatureExample": "Nanalo ang koponan mo sa tawad na 4 at nakakuha ng 5 trick (+5 puntos) patungong 42; sa susunod na deal, nabigo ang mga kalaban sa tawad na 5 (-5 puntos)!",
-      "scoringExample": "Kapag naabot ang tawad, puntos ang mga trick na nakuha (malaki ang bonus ng Little/Big Pepper!); kapag nabigo, bawas ang buong tawad! Panalo ang unang umabot sa 42!",
+      "signatureExample": "Tumawad ng 4 ang koponan mo at nakakuha ng 5 trick: 4 na puntos sa inyo at 1 sa kalaban. Sa susunod na deal, tumawad sila ng 5 pero 4 na trick lang ang nakuha: bawas silang 5 puntos!",
+      "scoringExample": "Kasinglaki ng tawad ang puntos kapag naabot ito, gaano man karami ang sobrang trick: 7 ang Little Pepper at 14 ang Big Pepper. Kapag nabigo, ganoon din ang bawas! Panalo ang unang umabot sa 42!",
       "strategyTip": "Naibigay ang lahat ng 24 na baraha, kaya bilangin ang BAWAT trumpo (7 lahat: Right Bower, Left Bower, A, K, Q, 10, 9). Tandaan ding walang Bower kapag Walang Trumpo!",
       "commonMistakes": [
         "Paglimot na kabilang ang Left Bower (Jack na kakulay) sa suit ng TRUMPO, hindi sa nakalimbag nitong suit!",
@@ -3481,7 +3481,7 @@
       "turnExample": "Hawak mo ang 10♠, 9♠, K♣, J♦! Kumatok ka ('Toep!') sa Ikalawang Trick para itaas ang pusta mula 1 hanggang 2. Nag-fold agad ang Upuan 3 na may 1 puntos na parusa; nanatili ang Upuan 2 at natalo sa 10♠ mo sa Ikaapat na Trick!",
       "signatureRuleDetail": "Sundan ang suit kung kaya (WALANG trumpo!). Kung sino ang susunod na maglalabas LANG ang pinagpapasyahan ng trick 1–3; panalo sa ika-4 na trick LANG ang panalo sa deal! Bago matapos ang ika-4 na trick, puwedeng kumatok ('Toep!') para sa +1 sa pusta; mag-fold agad ang ayaw magbayad!",
       "signatureExample": "J♣ lang ang matitira sa iyo para sa Ikaapat na Trick, pero kumatok ka pa rin sa Ikatlo. Nag-fold ang mesa sa pag-aakalang hawak mo ang 10♣ na hindi matatalo!",
-      "scoringExample": "Puntos na parusa ng mga natalo ang huling pusta (1 simula + 1 bawat katok); tanggal ang lumampas sa 15 puntos!",
+      "scoringExample": "Puntos na parusa ng mga natalo ang huling pusta (1 simula + 1 bawat katok). Tapos ang laban kapag may umabot sa 15 puntos, at panalo ang may pinakamababang kabuuan!",
       "strategyTip": "Bantayan kung aling mga 10 ang lumabas na. Kapag inilabas mo sa Ikaapat na Trick ang suit na wala nang 10, hindi na matatalo ang hamak mong 9!",
       "commonMistakes": [
         "Pagtira ng Alas sa pag-aakalang ito ang pinakamataas (sa Toepen, tinatalo ng 10 > 9 > 8 > 7 ang Alas, Hari, Reyna at Jack!).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Hawak mo ang A♣, 10♣ at 7♣ ('Molodka'!). Inilabas mo ang LAHAT NG TATLONG Trebol nang sabay. Dapat talunin ng kalaban ang lahat ng 3 nang sabay-sabay o magtapon ng 3 barahang nakataob!",
-      "signatureRuleDetail": "Maglabas ng 1, 2 o 3 baraha ng IISANG suit nang sabay. Kasindami ang dapat itira ng kalaban at dapat niyang talunin ang BAWAT inilabas para makuha ang trick (kung hindi, magtatapon siya nang nakataob!). Panalo agad sa deal ang 3 trumpo ('Bura!') o 3 Alas ('Moskva!')!",
+      "signatureRuleDetail": "Maglabas ng 1, 2 o 3 baraha ng IISANG suit nang sabay. Kasindami ang dapat itira ng kalaban at dapat niyang talunin ang BAWAT inilabas para makuha ang trick (kung hindi, magtatapon siya nang nakataob!). Panalo agad sa deal ang 3 trumpo ('Bura!'), at ang may 3 Alas ang siyang mauuna!",
       "signatureExample": "Nasa dalawang trick mo ang Alas, 10, Hari, Reyna at Jack: 30 puntos, kulang ng isa. Nakakuha ka pa ng isang Hari (+4 = 34) at tumawag ng '31!' para malinis na makuha ang deal!",
       "scoringExample": "A=11, 10=10, K=4, Q=3, J=2 (6–9 = 0). Panalo sa deal ang tamang pagtawag ng 31+; dobleng parusa pabor sa kalaban kapag maaga kang tumawag na ≤30 pa lang!",
       "strategyTip": "Bilangin LANG ang mga barahang may puntos na nakita mo nang nakatihaya sa mga trick na NAPANALUNAN mo. Huwag hulaan ang halaga ng mga nakataob na tapon ng kalaban!",

@@ -83,7 +83,7 @@
       "scoringSummary": "Going out is worth 100 in each of the first three Deals, then 200, 300, 400 and 500. Everyone adds the cards they melded and takes off those left in hand.",
       "history": "Arlington is a distinctive 105-card (two 52-card decks + 1 Joker) 7-hand Rummy game published by Bicycle Cards—notable for having ZERO discard pile and letting players legally steal wild 2s and Jokers right out of opponents' melds!",
       "funFact": "Arlington Rummy is a classic mid-20th-century American home-game variant of Gin and Knock Rummy featured by card authorities like Sid Sackson and John Scarne.",
-      "setupDetail": "105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players (solo or 2v2). Notice: there is NO discard pile!",
+      "setupDetail": "105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players, everyone for themselves. Notice: there is NO discard pile!",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Zero Discard Pile, Stealing Opponent Wilds & Escalating 7-Hand Bonuses!", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "authors-literature": {
@@ -310,7 +310,7 @@
       "displayName": "Booray (Bourré)",
       "summary": "Louisiana Cajun 5-card trick-taking & Play-Chips draw classic where staying in and winning ZERO tricks gets you 'Boorayed'—forcing you to match the entire pot!",
       "objective": "Ante, decide whether to Fold or Stay & Draw back to 5 cards, then win the most tricks to sweep the pot—and NEVER take 0 tricks!",
-      "turnFlow": "Must follow suit, MUST beat the highest card played if able, and must trump when void; leader must lead A/K/Q of trump if held!",
+      "turnFlow": "Must follow suit, MUST beat the highest card played if able, and must trump when void; with three tricks that cannot be lost, you must lead your highest trump!",
       "scoringSummary": "Most tricks takes the Play-Chips pot; any active player taking 0 tricks is 'Boorayed' and must match the entire pot for the next Deal!",
       "history": "Booray (spelled Bourré in Cajun French, meaning 'stuffed') emerged across Acadiana in southern Louisiana as a high-energy fusion of 5-card Draw Poker's ante-and-draw decision with European trick-taking games like Rams and Loo.",
       "funFact": "Any player who stays in the hand and fails to win a single trick is 'Boorayed'—and must match the ENTIRE Play-Chips pot into the next Deal!",
@@ -322,7 +322,7 @@
       "summary": "Revolutionary France's legendary 20-card vying classic (A, K, Q, 9, 8) famous for its community 'Retourne' card and supreme 4-of-a-kind Brélan Carré!",
       "objective": "Win the Play-Chips pot by combining your 3 hole cards with the face-up Retourne card for a Brélan Carré (4-of-a-kind) or Simple Brélan!",
       "turnFlow": "Deal 3 cards each + 1 face-up Retourne card; bet, raise, or fold in classic vying rounds (table-stakes all-in permitted!).",
-      "scoringSummary": "Brélan Carré (4-of-a-kind with Retourne) > Simple Brélan (3-of-a-kind) > High Point total (A=11, K/Q=10, pip=face) in best suit.",
+      "scoringSummary": "Brélan Carré (your three of a kind matched by the Retourne) > Simple Brélan (3-of-a-kind in hand) > the highest card in the suit with the most points among everybody's cards (A=11, K/Q=10, pip=face).",
       "history": "Bouillotte (literally 'boiling kettle', evolved from 16th-century Brelan) became the signature gambling and salon vying game of Revolutionary and Napoleonic France—and an influential European cousin of American Poker!",
       "funFact": "Bouillotte was the sensational Parisian gambling craze of the French Revolution and Napoleonic era—so fashionable that 18th-century French cabinetmakers crafted special round marble-topped 'bouillotte tables' and brass lamps just for playing it!",
       "setupDetail": "Stripped 20-card pack (A, K, Q, 9, 8 in all 4 suits) dealt 3 cards each to 4 players plus 1 face-up community 'Retourne' card after posting antes.",
@@ -364,7 +364,7 @@
     "bura-thirty-one": {
       "displayName": "Bura (Ukrainian 31-Point Multi-Card Ace-Ten)",
       "summary": "High-wire 36-card Ukrainian & Eastern European 3-card trick-taker: lead 1, 2, or 3 cards of the same suit simultaneously, call instant-win 'Bura' (3 trumps), and claim 31+ captured points purely from memory!",
-      "objective": "Win the Deal instantly with 'Bura' (3 trumps) or '3 Aces', OR be first to mentally track and claim 31+ Ace-Ten points in your face-down trick pile!",
+      "objective": "Win the Deal instantly with 'Bura' (3 trumps), OR be first to mentally track and claim 31+ Ace-Ten points in your face-down trick pile!",
       "turnFlow": "Hold 3 cards from a 36-card deck (6–A); lead 1, 2, or 3 cards of ONE suit at once! Opponents must beat EVERY led card (higher same-suit or trump) to win the trick—or discard equal cards face-down without peeking—then refill back to 3 from Stock!",
       "scoringSummary": "A=11, 10=10, K=4, Q=3, J=2 (120 pts total); calling 31+ accurately wins the Deal, while a premature miscount (≤30) hands a double penalty to your opponent!",
       "history": "Bura (Бура — also nicknamed 'Thirty-One') is a fast, nerve-wracking 36-card Eastern European Ace-Ten trick-taking game renowned across Ukraine and neighboring countries for its simultaneous multi-card leads and strict mental point-counting without peeking at captured tricks.",
@@ -663,7 +663,7 @@
       "summary": "France's high-stakes competitive 32-card 2v2 auction Belote featuring numbered 80–160+ bids, All-Trump, No-Trump, and 'Coinche!' doubling!",
       "objective": "Outbid rivals (80 to 160, Capot, All-Trump, or No-Trump), survive any 'Coinche!' double, and hit 1,000 points first!",
       "turnFlow": "All 8 cards dealt up front; Trump J=20 & 9=14 lead Belote point rankings with forced overtrumping.",
-      "scoringSummary": "Making your bid scores your bid + captured points (doubled on Coinche, quadrupled on Surcoinche!); failing hands 162 + bid to defenders!",
+      "scoringSummary": "Making your bid scores the bid + captured points (a Coinche doubles the bid, a Surcoinche quadruples it!); failing hands 160 + bid to the defenders!",
       "history": "Belote Coinchée (or Belote Contrée) transformed France's national game Belote into a competitive auction classic where pairs bid exact point contracts (80 to 160, Capot, All-Trump, or No-Trump) and opponents can double by shouting 'Coinche!'",
       "funFact": "The word 'Coinche' originated in Marseille and Provence café culture—when doubled ('Coinché!') and redoubled ('Surcoinché!'), a single Deal can swing over 600 points!",
       "setupDetail": "32-card pack (7–A) dealt all 8 cards each to 4 players in 2v2 teams. Pairs auction in increments of 10 (starting at 80) naming a suit, All-Trump, or No-Trump—and rivals may shout 'Coinche!' to double!",
@@ -765,7 +765,7 @@
       "scoringSummary": "Failed challenge or targeted strike flips an influence card; last standing wins.",
       "history": "Court Intrigue honors the modern 15-card (5 roles × 3 copies) micro-deck bluffing genre popularized in 2012, where every player holds two hidden influence cards and may freely claim ANY role's power unless challenged!",
       "funFact": "Because only 15 cards exist in the entire deck, a single bold claim on Turn 1 often sets off a domino chain of counter-bluffs and challenges.",
-      "setupDetail": "15-card Micro-Court pack (5 roles × 3 copies: Magistrate, Shadow, Captain, Envoy, Countess) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.",
+      "setupDetail": "15-card Micro-Court pack (5 roles × 3 copies: Treasurer, Assassin, Captain, Envoy, Warden) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Role Claims, Counter-Blocks & Influence Elimination", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "crazy-eights": {
@@ -2129,7 +2129,7 @@
       "scoringSummary": "10 + bid points for exact bid; 0 points if over or under.",
       "history": "First popularized in the 1930s under names including Oh Hell, Oh Pshaw, Nomination Whist, and Blackout, Oh Hell fused exact-bid trick-taking with an elevator hand-size schedule (rising from 1 card to maximum and back down).",
       "funFact": "The famous 'Screw the Dealer' (Hook) rule forbids the sum of all bids from equaling the number of tricks, guaranteeing at least one player must miss their contract every Deal.",
-      "setupDetail": "Hand sizes rise and fall across Deals (e.g., 1 → 7 → 1). After dealing, flip one card face-up to set the trump suit for the Deal.",
+      "setupDetail": "Hand sizes fall and rise across Deals (e.g., 7 → 1 → 7). After dealing, flip one card face-up to set the trump suit for the Deal.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Exact Bidding & Screw the Dealer", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "oicho-kabu": {
@@ -2280,7 +2280,7 @@
       "summary": "Midwest America's turbo-charged 24-card partnership Bid Euchre featuring 6-card hands, No-Trump bids, and bold 'Little Pepper' & 'Big Pepper' sweep calls!",
       "objective": "Outbid opponents (1–5, Little Pepper, or Big Pepper) using all 24 Euchre cards, call Trump or No-Trump, and reach 42 points first!",
       "turnFlow": "All 24 cards (9–A) dealt (6 each!); Right & Left Bowers top the trump suit unless No-Trump is called!",
-      "scoringSummary": "Making bid scores tricks won (Little Pepper = 6/12, Big Pepper = double stakes!); getting set deducts the full bid!",
+      "scoringSummary": "A made bid scores the bid itself (Little Pepper 7, Big Pepper 14) and a missed one loses as much. Against bids of 1 to 5 the defenders score 1 point for every trick they take.",
       "history": "Pepper (a lively regional classic of Bid Euchre) deals out ALL 24 cards of a Euchre pack (6 cards each to 4 players) and adds an energetic auction culminating in 'Little Pepper' and double-stakes 'Big Pepper' sweep bids!",
       "funFact": "Bid Euchre (known as 'Pepper' in Iowa, Nebraska, and Ontario) grew out of 19th-century Midwest farm-community Euchre nights and remains a staple of county fairs and senior centers.",
       "setupDetail": "24-card Stripped Euchre pack (9–A) dealt completely (6 cards each!) to 4 players (2v2 partnerships) with zero kitty.",
@@ -2687,7 +2687,7 @@
       "summary": "Beloved 2–4 player Hawaiian 48-card Hanafuda fishing game featuring distinct Sakura Yaku sets and direct card point values.",
       "objective": "Score the highest total from captured card point values plus 50-point Yaku bonuses!",
       "turnFlow": "Match month cards from Hand and stock; play continues until all cards are played (no stop).",
-      "scoringSummary": "Brights 20, animals 10 and ribbons 5. Each yaku you complete takes 50 points from every opponent.",
+      "scoringSummary": "Brights 20, ribbons 10 and animals 5. Each yaku you complete takes 50 points from every opponent.",
       "history": "Sakura (also called Higobana) was brought to Hawaii by Japanese plantation immigrants from Kumamoto and Hiroshima in the late 1800s and blossomed into Hawaii's signature multi-player Hanafuda game—complete with Hawaiian English card nicknames and a wild 'Gaji' (Lightning) card.",
       "funFact": "Sakura (meaning 'Cherry Blossom') evolved among Japanese-American communities in Hawaii in the early 20th century as immigrant families adapted mainland Hanafuda into a welcoming social game.",
       "setupDetail": "48-card Hanafuda pack for 2 to 4 players: 8 cards each for two, 7 for three and 5 for four, with some cards face up on the table.",
@@ -3020,7 +3020,7 @@
       "scoringSummary": "Fastest verified slap wins the pile; false slap burns a card.",
       "history": "Snap originated in Victorian Britain in the 1860s (initially marketed with illustrated picture cards before transitioning seamlessly to standard 52-card decks), becoming one of the world's first and most universal children's and party reflex games.",
       "funFact": "In British English, shouting 'Snap!' entered everyday speech whenever two people accidentally say the exact same thing or wear the same outfit!",
-      "setupDetail": "52-card pack dealt evenly face-down to 2–12+ players. Flip cards into personal face-up piles in rapid turns.",
+      "setupDetail": "52-card pack dealt evenly face-down to 2–12+ players. In rapid turns, flip your top card onto one shared face-up pile in the middle.",
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Instant Rank-Match Reflex Capture", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "snip-snap-snorem": {
@@ -3598,7 +3598,7 @@
     "zetema": {
       "displayName": "Zetema (Victorian 65-Card Tableau Melding)",
       "summary": "1871 English masterpiece revived in Sid Sackson's A Gamut of Games & praised by David Parlett: a 65-card pack, 13-rank open Tableau, 5-card Zetemas, and 150-point multi-Marriage bursts!",
-      "objective": "Race to 300 points (200 in 4–6 player partnerships) by scoring Flushes, Sequences, multi-Marriages, and 5-of-a-kind Zetemas!",
+      "objective": "Race to 200 points by scoring Flushes, Sequences, multi-Marriages, and 5-of-a-kind Zetemas!",
       "turnFlow": "Refill Hand to 6 cards from Stock, optionally declare 1 meld (or multiple K+Q Marriages pulling Kings/Queens straight off the open Tableau!), then discard 1 card onto its matching rank pile!",
       "scoringSummary": "5-card Zetema (5th copy of a rank!) = 5–50 pts (Jacks=20, A/5=15); Marriages cascade 10 → 30 → 60 → 100 → 150 pts!",
       "history": "Zetema (Greek for 'The Quest', first published in Victorian England in 1871 and lovingly revived in Sid Sackson's A Gamut of Games) is one of history's most original card games—combining a 52-card pack plus an extra 13-card 5th suit (65 cards total!) in an intricate race of Marriage, Flush, Sequence, and Four-of-a-Kind melds!",
@@ -3608,7 +3608,7 @@
     },
     "zheng-shangyou": {
       "displayName": "Zheng Shangyou (Run Fast / Pao De Kuai)",
-      "summary": "China's ultra-fast 52-card climbing classic where 3♦ starts, bombs clear the table with instant bonuses, and every player races to go out first!",
+      "summary": "China's ultra-fast 52-card climbing classic where 3♦ starts, bombs beat every other combination, and every player races to go out first!",
       "objective": "Shed your entire Hand first—and avoid getting 'Spring-locked' without playing a single card!",
       "turnFlow": "Lead singles, pairs, 5+ straights, consecutive pairs, triples+wings, or 4-of-a-kind Bombs; you must beat if able!",
       "scoringSummary": "Winner collects 1 pt per rival leftover card (doubled on Spring if a rival never played!).",
