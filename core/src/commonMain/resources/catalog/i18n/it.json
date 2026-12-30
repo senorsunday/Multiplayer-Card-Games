@@ -183,10 +183,10 @@
     },
     "baccarat-punto-banco": {
       "displayName": "Baccarat (Punto Banco)",
-      "summary": "Elegante classico di confronto con le fiche per 2–14 giocatori: si cerca un Natural di 8 o 9, contando i punti modulo 10, e il banco passa da un giocatore all'altro.",
+      "summary": "Elegante classico di confronto con le fiche per 2–14 giocatori: si cerca un Natural di 8 o 9, contando i punti modulo 10, e tutti puntano contro la casa.",
       "objective": "Avere (o indovinare) la mano di due o tre carte la cui somma modulo 10 è più vicina a 9.",
       "turnFlow": "Punta le fiche su Giocatore, Banco o Pareggio; un 8 o un 9 con 2 carte è un Natural e vince subito.",
-      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=valore della carta (modulo 10); Giocatore paga 1:1, Banco paga 1:1, Pareggio paga 8:1.",
+      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=valore della carta (modulo 10); Giocatore paga 1:1, Banco paga 1:1 meno il 5% di commissione (arrotondata per eccesso), Pareggio paga 8:1.",
       "history": "Il baccarà (in un dialetto italiano «zero», perché figure e dieci valgono zero) arrivò in Francia dall'Italia intorno al 1490, sotto re Carlo VIII, e fiorì nei salotti francesi dell'Ottocento come Chemin de Fer e Baccarat Banque. Il moderno Punto Banco prese forma all'Avana negli anni '50, prima di diventare il gioco di carte da tavolo con il maggior volume di puntate a Macao.",
       "funFact": "In «Casino Royale», il romanzo del 1953 con cui Ian Fleming fece debuttare James Bond, la celebre sfida ad alta posta tra Bond e Le Chiffre si gioca allo Chemin de Fer, non a Texas Hold'em!",
       "setupDetail": "Sabot multimazzo da 52 carte per 2–14 giocatori. Punta Fiches di Gioco su Giocatore ('Punto'), Banco ('Banco') o Pareggio prima che vengano distribuite 2 carte per lato.",

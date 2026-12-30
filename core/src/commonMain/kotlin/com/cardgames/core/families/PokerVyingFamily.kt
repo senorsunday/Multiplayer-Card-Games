@@ -1726,13 +1726,13 @@ object PokerVyingFamily : GameFamilyEngine {
             related = setOf("seven-card-stud", "badugi")
         ),
         pokerPreset(
-            id = "baccarat-punto-banco", name = "Baccarat (Chemin de Fer)",
-            summary = "Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10 with rotating Player-Banker.",
+            id = "baccarat-punto-banco", name = "Baccarat (Punto Banco)",
+            summary = "Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10, with everyone betting against the house.",
             deckId = DeckSystemIds.FRENCH_52, minP = 2, maxP = 14, rec = setOf(4, 6, 8), region = "Western Europe",
-            houseRules = mapOf("holeCardsPerSeat" to "2", "rotatingPlayerBanker" to "true", "deckCopies" to "6"),
+            houseRules = mapOf("holeCardsPerSeat" to "2", "rotatingPlayerBanker" to "false", "deckCopies" to "6"),
             objective = "Hold (or back) the two- or three-card hand whose sum modulo 10 is closest to 9.",
             turnFlow = "Wager Play-Chips on Player, Banker, or Tie; 2-card 8 or 9 wins immediately as a Natural.",
-            scoring = "10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1, Tie pays 8:1.",
+            scoring = "10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1 less 5% commission (rounded up), Tie pays 8:1.",
             related = setOf("blackjack", "oicho-kabu")
         ),
         pokerPreset(

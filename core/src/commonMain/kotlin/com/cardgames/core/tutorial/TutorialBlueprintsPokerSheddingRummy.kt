@@ -148,7 +148,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleTitle = "Natural 8 / 9 & Zero-Value Tens/Faces",
         signatureRuleDetail = "10, J, Q, K = 0; Ace = 1; 2–9 = face value, taken modulo 10! A 2-card 8 or 9 ('Natural') ends the Deal immediately; otherwise fixed 3rd-card draw rules apply.",
         signatureExample = "A hand of 8♣ + 7♦ sums to 15 → final digit 5. Drawing a 4 improves it to 9!",
-        scoringExample = "Player wins pay 1:1; Banker wins pay 1:1; Ties pay 8:1.",
+        scoringExample = "Player wins pay 1:1; Banker wins pay 1:1 less 5% commission (rounded up); Ties pay 8:1.",
         strategyTip = "Mathematically, Banker has a tiny edge over Player because Banker acts second with full knowledge of the Player's 3rd card.",
         commonMistakes = listOf("Thinking 10/J/Q/K add 10 (they count 0!).", "Chasing the 8:1 Tie bet too often despite its much lower odds.")
     ),

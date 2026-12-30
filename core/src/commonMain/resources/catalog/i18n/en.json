@@ -98,11 +98,11 @@
       "tutorialStepTitles": ["Deck & Table Setup", "Core Turn Flow", "Eight 6-Card Half-Suits & Zero-Error Team Declarations", "Scoring & Winning", "Strategy & Live Practice"]
     },
     "baccarat-punto-banco": {
-      "displayName": "Baccarat (Chemin de Fer)",
-      "summary": "Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10 with rotating Player-Banker.",
+      "displayName": "Baccarat (Punto Banco)",
+      "summary": "Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10, with everyone betting against the house.",
       "objective": "Hold (or back) the two- or three-card hand whose sum modulo 10 is closest to 9.",
       "turnFlow": "Wager Play-Chips on Player, Banker, or Tie; 2-card 8 or 9 wins immediately as a Natural.",
-      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1, Tie pays 8:1.",
+      "scoringSummary": "10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1 less 5% commission (rounded up), Tie pays 8:1.",
       "history": "Baccarat ('zero' in Italian dialect, referring to face cards and tens counting zero) reached France from Italy around 1490 under King Charles VIII and flourished in 19th-century French salons as Chemin de Fer and Baccarat Banque. Modern Punto Banco crystallized in 1950s Havana before becoming the highest-volume table card game in Macau.",
       "funFact": "In Ian Fleming's 1953 debut James Bond novel 'Casino Royale', Bond's famous high-stakes duel with Le Chiffre was played at Chemin de Fer Baccarat—not Texas Hold'em!",
       "setupDetail": "Multi-deck 52-card shoe for 2–14 players. Wager Play-Chips on Player ('Punto'), Banker ('Banco'), or Tie before 2 cards are dealt to each side.",

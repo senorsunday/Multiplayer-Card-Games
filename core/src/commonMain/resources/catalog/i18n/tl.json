@@ -183,10 +183,10 @@
     },
     "baccarat-punto-banco": {
       "displayName": "Baccarat",
-      "summary": "Eleganteng paghahambing ng kamay para sa 2–14 na manlalaro gamit ang Play-Chips: habulin ang Natural na 8 o 9, huling digit lang ng suma ang binibilang, at umiikot sa mga manlalaro ang pagiging Banker.",
+      "summary": "Eleganteng paghahambing ng kamay para sa 2–14 na manlalaro gamit ang Play-Chips: habulin ang Natural na 8 o 9, huling digit lang ng suma ang binibilang, at lahat ay tumataya laban sa bahay.",
       "objective": "Hawakan (o tayaan) ang kamay na may dalawa o tatlong baraha na ang huling digit ng suma ay pinakamalapit sa 9.",
       "turnFlow": "Itaya ang Play-Chips sa Player, Banker o Tie; ang 8 o 9 sa 2 baraha ay Natural at panalo agad.",
-      "scoringSummary": "10/J/Q/K = 0, A = 1, 2–9 = ayon sa numero (huling digit lang ng suma); 1:1 ang bayad sa Player, 1:1 sa Banker at 8:1 sa Tie.",
+      "scoringSummary": "10/J/Q/K = 0, A = 1, 2–9 = ayon sa numero (huling digit lang ng suma); 1:1 ang bayad sa Player, 1:1 bawas ang 5% komisyon (ni-round pataas) sa Banker at 8:1 sa Tie.",
       "history": "Ang Baccarat ('sero' sa isang diyalektong Italyano, dahil sero ang bilang ng mga pigura at 10) ay nakarating sa Pransiya mula sa Italya noong mga 1490 sa panahon ni Haring Charles VIII. Umusbong ito sa mga salon ng Pransiya noong ika-19 na siglo bilang Chemin de Fer at Baccarat Banque. Nabuo ang modernong Punto Banco sa Havana noong dekada 1950, bago ito naging larong baraha na may pinakamalaking halaga ng taya sa mga mesa ng Macau.",
       "funFact": "Sa 'Casino Royale' ni Ian Fleming, ang unang nobela ni James Bond noong 1953, Chemin de Fer Baccarat ang nilaro sa sikat na duwelo nina Bond at Le Chiffre na may malalaking taya, hindi Texas Hold'em!",
       "setupDetail": "Maraming 52-barahang deck sa shoe para sa 2–14 manlalaro. Tumaya ng Play-Chips sa Player ('Punto'), Banker ('Banco'), o Tie bago magbigay ng tig-2 baraha sa bawat panig.",

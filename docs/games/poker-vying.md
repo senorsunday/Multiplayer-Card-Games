@@ -8,7 +8,7 @@ Betting, bluffing, and hand-comparison games using virtual Play-Chips across 52-
 
 ## Games
 
-[Texas Hold'em](#texas-holdem) · [Omaha (High & Hi-Lo)](#omaha-high--hi-lo) · [5-Card Draw](#5-card-draw) · [7-Card Stud](#7-card-stud) · [Short-Deck 6+ Hold'em](#short-deck-6-holdem) · [Teen Patti / 3-Card Brag](#teen-patti--3-card-brag) · [Badugi](#badugi) · [Truco](#truco) · [Blackjack (21)](#blackjack-21) · [Oicho-Kabu](#oicho-kabu) · [Mus](#mus) · [Chinese Poker (13-Card / Pusoy)](#chinese-poker-13-card--pusoy) · [Pineapple & Crazy Pineapple](#pineapple--crazy-pineapple) · [Razz (7-Card Stud Low)](#razz-7-card-stud-low) · [Baccarat (Chemin de Fer)](#baccarat-chemin-de-fer) · [Schwimmen (Knack / Blitz)](#schwimmen-knack--blitz) · [5-Card Omaha (PLO5) & Courchevel](#5-card-omaha-plo5--courchevel) · [2-7 Triple Draw Lowball](#2-7-triple-draw-lowball) · [5-Card Stud](#5-card-stud) · [Seka (3-Card Vying)](#seka-3-card-vying) · [Red Dog (Acey-Deucey)](#red-dog-acey-deucey) · [Omaha Hi-Lo (Eight-or-Better)](#omaha-hi-lo-eight-or-better) · [Three-Card Brag](#three-card-brag) · [Guts (Drop-or-Hold Showdown)](#guts-drop-or-hold-showdown) · [Seven-Card Stud Hi-Lo (8-or-Better)](#seven-card-stud-hi-lo-8-or-better) · [Island Five-Card Stud (vs. Dealer)](#island-five-card-stud-vs-dealer) · [In-Between (Yablon / Maverick)](#in-between-yablon--maverick) · [Bouillotte (18th-Century French Vying)](#bouillotte-18th-century-french-vying) · [Andar Bahar (Katti / Mangatha)](#andar-bahar-katti--mangatha) · [Manila Hold 'Em (32-Card Stripped Hold'em)](#manila-hold-em-32-card-stripped-holdem) · [Cincinnati Liz (Wild-Center 5+5 Poker)](#cincinnati-liz-wild-center-55-poker) · [Anaconda (Pass the Trash)](#anaconda-pass-the-trash) · [Bull Poker (High-Low Roll-Your-Own Stud)](#bull-poker-high-low-roll-your-own-stud) · [Sviten Special / Drawmaha (Celestial Poker)](#sviten-special--drawmaha-celestial-poker) · [Follow the Queen (Dynamic-Wild Stud)](#follow-the-queen-dynamic-wild-stud) · [Baseball Poker (3s & 9s Wild + 4s Extra Card)](#baseball-poker-3s--9s-wild--4s-extra-card) · [Iron Cross (Cross-Board Community Poker)](#iron-cross-cross-board-community-poker) · [Le Truc (French 3-Trick Vying Duel)](#le-truc-french-3-trick-vying-duel) · [Ochko (Ukrainian 36-Card Twenty-One)](#ochko-ukrainian-36-card-twenty-one) · [Kitti (Nine-Card Showdown)](#kitti-nine-card-showdown)
+[Texas Hold'em](#texas-holdem) · [Omaha (High & Hi-Lo)](#omaha-high--hi-lo) · [5-Card Draw](#5-card-draw) · [7-Card Stud](#7-card-stud) · [Short-Deck 6+ Hold'em](#short-deck-6-holdem) · [Teen Patti / 3-Card Brag](#teen-patti--3-card-brag) · [Badugi](#badugi) · [Truco](#truco) · [Blackjack (21)](#blackjack-21) · [Oicho-Kabu](#oicho-kabu) · [Mus](#mus) · [Chinese Poker (13-Card / Pusoy)](#chinese-poker-13-card--pusoy) · [Pineapple & Crazy Pineapple](#pineapple--crazy-pineapple) · [Razz (7-Card Stud Low)](#razz-7-card-stud-low) · [Baccarat (Punto Banco)](#baccarat-punto-banco) · [Schwimmen (Knack / Blitz)](#schwimmen-knack--blitz) · [5-Card Omaha (PLO5) & Courchevel](#5-card-omaha-plo5--courchevel) · [2-7 Triple Draw Lowball](#2-7-triple-draw-lowball) · [5-Card Stud](#5-card-stud) · [Seka (3-Card Vying)](#seka-3-card-vying) · [Red Dog (Acey-Deucey)](#red-dog-acey-deucey) · [Omaha Hi-Lo (Eight-or-Better)](#omaha-hi-lo-eight-or-better) · [Three-Card Brag](#three-card-brag) · [Guts (Drop-or-Hold Showdown)](#guts-drop-or-hold-showdown) · [Seven-Card Stud Hi-Lo (8-or-Better)](#seven-card-stud-hi-lo-8-or-better) · [Island Five-Card Stud (vs. Dealer)](#island-five-card-stud-vs-dealer) · [In-Between (Yablon / Maverick)](#in-between-yablon--maverick) · [Bouillotte (18th-Century French Vying)](#bouillotte-18th-century-french-vying) · [Andar Bahar (Katti / Mangatha)](#andar-bahar-katti--mangatha) · [Manila Hold 'Em (32-Card Stripped Hold'em)](#manila-hold-em-32-card-stripped-holdem) · [Cincinnati Liz (Wild-Center 5+5 Poker)](#cincinnati-liz-wild-center-55-poker) · [Anaconda (Pass the Trash)](#anaconda-pass-the-trash) · [Bull Poker (High-Low Roll-Your-Own Stud)](#bull-poker-high-low-roll-your-own-stud) · [Sviten Special / Drawmaha (Celestial Poker)](#sviten-special--drawmaha-celestial-poker) · [Follow the Queen (Dynamic-Wild Stud)](#follow-the-queen-dynamic-wild-stud) · [Baseball Poker (3s & 9s Wild + 4s Extra Card)](#baseball-poker-3s--9s-wild--4s-extra-card) · [Iron Cross (Cross-Board Community Poker)](#iron-cross-cross-board-community-poker) · [Le Truc (French 3-Trick Vying Duel)](#le-truc-french-3-trick-vying-duel) · [Ochko (Ukrainian 36-Card Twenty-One)](#ochko-ukrainian-36-card-twenty-one) · [Kitti (Nine-Card Showdown)](#kitti-nine-card-showdown)
 
 ## Texas Hold'em
 
@@ -859,9 +859,9 @@ Sources: [History of Poker](https://www.pagat.com/poker/history.html), David Par
 
 </details>
 
-## Baccarat (Chemin de Fer)
+## Baccarat (Punto Banco)
 
-Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10 with rotating Player-Banker.
+Glamorous 2–14 player Play-Chips comparing classic chasing a Natural 8 or 9 modulo 10, with everyone betting against the house.
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -881,9 +881,9 @@ Also known as Punto Banco, Chemin de Fer, Baccara.
 
 > A hand of 8♣ + 7♦ sums to 15 → final digit 5. Drawing a 4 improves it to 9!
 
-**Scoring.** 10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1, Tie pays 8:1.
+**Scoring.** 10/J/Q/K=0, A=1, 2–9=face value (mod 10); Player pays 1:1, Banker pays 1:1 less 5% commission (rounded up), Tie pays 8:1.
 
-> Player wins pay 1:1; Banker wins pay 1:1; Ties pay 8:1.
+> Player wins pay 1:1; Banker wins pay 1:1 less 5% commission (rounded up); Ties pay 8:1.
 
 **Tip.** Mathematically, Banker has a tiny edge over Player because Banker acts second with full knowledge of the Player's 3rd card.
 
@@ -900,7 +900,7 @@ The first choice is the normal rule.
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
 | Smallest Stake | 5, 1, 10, 25 | The least a Player may stake on a Deal. |
-| Chemin De Fer | On, Off | The dealing Player banks and may choose to draw. Off: Punto Banco, where everyone bets against the house and draws are fixed. |
+| Chemin De Fer | Off, On | The dealing Player banks and may choose to draw. Off: Punto Banco, where everyone bets against the house and draws are fixed. |
 | Banker Commission | On, Off | In Punto Banco a winning Banker bet pays 5% commission. |
 | Bankruptcy & Borrowing | Free Rebuy, Eliminate on Bust, Borrow from Bank, Borrow from Players / Bank | Choose elimination on bust, Bank loans, player-to-player loans, or free rebuys. |
 

@@ -1501,7 +1501,7 @@
       "turnExample": "6♥ + 3♠ = 9 ang Player (Natural na 9!). K♦ + 7♣ = 7 ang Banker. Panalo agad ang Natural na 9 nang hindi bumubunot ng ika-3 baraha!",
       "signatureRuleDetail": "10, J, Q, K = 0; Alas = 1; 2–9 = ayon sa numero, at huling digit lang ng suma ang binibilang! Tapos agad ang deal sa 2-barahang 8 o 9 ('Natural'); kung wala, sinusunod ang takdang tuntunin sa pagbunot ng ika-3 baraha.",
       "signatureExample": "15 ang suma ng 8♣ + 7♦ → huling digit na 5. Kapag nakabunot ng 4, magiging 9 ito!",
-      "scoringExample": "1:1 ang bayad sa panalo ng Player; 1:1 sa panalo ng Banker; 8:1 sa Tie.",
+      "scoringExample": "1:1 ang bayad sa panalo ng Player; 1:1 bawas ang 5% komisyon (ni-round pataas) sa panalo ng Banker; 8:1 sa Tie.",
       "strategyTip": "Ayon sa matematika, bahagyang lamang ang Banker sa Player dahil huli itong kumikilos at alam na nito ang ika-3 baraha ng Player.",
       "commonMistakes": [
         "Pag-aakalang 10 ang dagdag ng 10/J/Q/K (0 ang bilang nila!).",

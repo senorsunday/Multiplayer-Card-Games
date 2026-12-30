@@ -1501,7 +1501,7 @@
       "turnExample": "Le Joueur a 6♥ + 3♠ = 9 (9 naturel !). Le Banquier a K♦ + 7♣ = 7. Le 9 naturel gagne aussitôt, sans tirer de 3e carte !",
       "signatureRuleDetail": "10, J, Q, K = 0 ; as = 1 ; de 2 à 9 = leur valeur, le tout modulo 10 ! Un 8 ou un 9 en 2 cartes (« naturel ») met aussitôt fin à la donne ; sinon, des règles fixes décident de la 3e carte.",
       "signatureExample": "8♣ + 7♦ font 15 → chiffre final 5. Tirer un 4 porte la main à 9 !",
-      "scoringExample": "Joueur paie 1:1 ; Banquier paie 1:1 ; Égalité paie 8:1.",
+      "scoringExample": "Joueur paie 1:1 ; Banquier paie 1:1 moins 5 % de commission (arrondis au jeton supérieur) ; Égalité paie 8:1.",
       "strategyTip": "Mathématiquement, le Banquier a un tout petit avantage : il agit en second, en connaissant la 3e carte du Joueur.",
       "commonMistakes": [
         "Croire que 10/J/Q/K ajoutent 10 (ils comptent 0 !).",

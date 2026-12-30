@@ -1501,7 +1501,7 @@
       "turnExample": "O Jogador vira 6♥ + 3♠ = 9 (Natural de 9!). A Banca vira K♦ + 7♣ = 7. O Natural de 9 vence na hora, sem 3ª carta!",
       "signatureRuleDetail": "10, J, Q, K = 0; ás = 1; 2–9 = valor da carta, sempre em módulo 10! Um 8 ou um 9 com 2 cartas ('Natural') encerra a mão na hora; senão, valem regras fixas para a 3ª carta.",
       "signatureExample": "8♣ + 7♦ somam 15 → dígito final 5. Com um 4, a mão sobe para 9!",
-      "scoringExample": "Vitória do Jogador paga 1:1; vitória da Banca paga 1:1; Empate paga 8:1.",
+      "scoringExample": "Vitória do Jogador paga 1:1; vitória da Banca paga 1:1 menos 5% de comissão (arredondada para cima); Empate paga 8:1.",
       "strategyTip": "Matematicamente, a Banca tem uma pequena vantagem sobre o Jogador, porque joga depois e já conhece a 3ª carta dele.",
       "commonMistakes": [
         "Achar que 10/J/Q/K somam 10 (valem 0!).",

@@ -183,10 +183,10 @@
     },
     "baccarat-punto-banco": {
       "displayName": "Baccara (Punto Banco)",
-      "summary": "Un élégant jeu de comparaison aux jetons pour 2 à 14 joueurs, où l'on cherche un 8 ou un 9 naturel, modulo 10, avec un joueur-banquier qui change à tour de rôle.",
+      "summary": "Un élégant jeu de comparaison aux jetons pour 2 à 14 joueurs, où l'on cherche un 8 ou un 9 naturel, modulo 10 ; tout le monde mise contre la maison.",
       "objective": "Ayez (ou soutenez) la main de deux ou trois cartes dont la somme modulo 10 est la plus proche de 9.",
       "turnFlow": "Misez vos jetons sur Joueur, Banquier ou Égalité ; un 8 ou un 9 en 2 cartes est un naturel et gagne aussitôt.",
-      "scoringSummary": "10/J/Q/K = 0, A = 1, de 2 à 9 = leur valeur (modulo 10) ; Joueur paie 1:1, Banquier paie 1:1, Égalité paie 8:1.",
+      "scoringSummary": "10/J/Q/K = 0, A = 1, de 2 à 9 = leur valeur (modulo 10) ; Joueur paie 1:1, Banquier paie 1:1 moins 5 % de commission (arrondis au jeton supérieur), Égalité paie 8:1.",
       "history": "Le Baccara (« zéro » dans un dialecte italien, car les figures et les dix valent zéro) serait arrivé d'Italie en France vers 1490, sous Charles VIII, avant de prospérer dans les salons français du XIXe siècle sous les formes du Chemin de fer et du Baccara Banque. Le Punto Banco moderne a pris forme à La Havane dans les années 1950, puis est devenu le jeu de cartes qui brasse le plus d'argent aux tables de Macao.",
       "funFact": "Dans « Casino Royale », le premier roman de James Bond, écrit par Ian Fleming en 1953, le célèbre duel à gros enjeux entre Bond et Le Chiffre se joue au Baccara Chemin de fer, pas au Texas Hold'em !",
       "setupDetail": "Sabot multi-jeux de 52 cartes pour 2 à 14 joueurs. Misez des jetons sur le Joueur (« Punto »), le Banquier (« Banco ») ou l'Égalité avant que 2 cartes ne soient distribuées de chaque côté.",

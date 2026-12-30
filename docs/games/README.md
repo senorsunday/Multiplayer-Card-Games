@@ -42,7 +42,7 @@ How to play all 329 games, with tips, house rules and history. Each guide says w
 | [Anaconda (Pass the Trash)](poker-vying.md#anaconda-pass-the-trash) | 2–7 | 5, 6 | 30–60 min | Hard | 18+ |
 | [Andar Bahar (Katti / Mangatha)](poker-vying.md#andar-bahar-katti--mangatha) | 2–10 | 4, 6 | under 10 min | Easy | 18+ |
 | [Arlington (No-Discard 7-Hand Rummy)](rummy-melding.md#arlington-no-discard-7-hand-rummy) | 2–4 | 4 | 30–60 min | Hard | 10+ |
-| [Baccarat (Chemin de Fer)](poker-vying.md#baccarat-chemin-de-fer) | 2–14 | 4, 6, 8 | under 10 min | Easy | 18+ |
+| [Baccarat (Punto Banco)](poker-vying.md#baccarat-punto-banco) | 2–14 | 4, 6, 8 | under 10 min | Easy | 18+ |
 | [Badugi](poker-vying.md#badugi) | 2–8 | 4, 6 | 20–30 min | Hard | 18+ |
 | [Baloot](trick-taking.md#baloot) | 4 | 4 | 20–30 min | Hard | 13+ |
 | [Barbu](compendium.md#barbu) | 4 | 4 | 60+ min | Expert | 13+ |
