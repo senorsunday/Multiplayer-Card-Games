@@ -107,8 +107,10 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
             CanastaKind.CLASSIC -> c.size >= rule("canastasToGoOut", if (n == 2) 2 else 1)
             CanastaKind.SAMBA -> c.size >= 2
             CanastaKind.BOLIVIA -> c.size >= 2 && c.any { it.run }
-            CanastaKind.HAND_AND_FOOT -> c.any { clean(it) } && c.any { !clean(it) }
-            else -> tookPot[t] && c.any { clean(it) }
+            // Both partners must have reached their second hand.
+            CanastaKind.HAND_AND_FOOT -> (teams?.get(t) ?: listOf(t)).all { second[it].isEmpty() } && c.any { clean(it) } && c.any { !clean(it) }
+            // Clean or dirty: any finished canastra lets a side go out.
+            else -> tookPot[t] && c.isNotEmpty()
         }
     }
 
@@ -354,7 +356,7 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
             if (kind == CanastaKind.CLASSIC || three) { val r = reds * 100 + if (reds == (if (three) 6 else 4)) 400 else 0; k += if (melds[t].isEmpty()) -r else r }
             if (kind == CanastaKind.TRANCA) k += if (canastas(t).isEmpty()) -reds * 100 else reds * 100
             for (x in seats) {
-                k -= hands[x].sumOf { if (foot && redThree(it)) 300 else worth(it) } + second[x].sumOf { if (redThree(it)) 300 else worth(it) }
+                k -= hands[x].sumOf { if (foot && redThree(it)) 300 else if (kind == CanastaKind.BOLIVIA && blackThree(it)) 100 else worth(it) } + second[x].sumOf { if (redThree(it)) 300 else worth(it) }
             }
             if (wentOut in seats) k += if (kind == CanastaKind.CLASSIC && !meldedBefore[t] && n == 2) 200 else if (three) 200 else 100
             // A side that never picked up its second hand pays for it.
