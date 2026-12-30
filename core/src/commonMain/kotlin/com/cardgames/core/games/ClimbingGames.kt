@@ -347,7 +347,7 @@ class TienLenGame(s: GameSetup) : ClimbGame(s) {
 class ZhengGame(s: GameSetup) : ClimbGame(s) {
     init {
         dealAll(s.deck.toMutableList())
-        turn = s.carry.toIntOrNull() ?: (0 until n).first { x -> hands[x].any { it.rank == 3 && it.suit == "HEARTS" } }
+        turn = s.carry.toIntOrNull() ?: (0 until n).first { x -> hands[x].any { it.rank == 3 && it.suit == "DIAMONDS" } }
     }
     override fun order(c: Card) = twoHigh(c)
     override val mustBeat get() = rule("mustBeatIfAble", true)
