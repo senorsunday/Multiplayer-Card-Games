@@ -962,8 +962,8 @@
       "false": "Desativado: todas as cartas somam seu valor normal."
     },
     "redKingsNegativeOne": {
-      "true": "Ativado: Reis vermelhos (K♥, K♦) valem -1 ponto em vez de 0 (Cambio/Tamalou).",
-      "false": "Desativado: todos os Reis seguem o valor padrão de Golf."
+      "true": "Ativado: Reis vermelhos (K♥, K♦) valem -1 ponto em vez de 13.",
+      "false": "Desativado: todos os Reis valem 13 pontos."
     },
     "snapDiscardEnabled": {
       "true": "Ativado: descarte imediatamente uma carta igual ao topo do descarte fora da sua vez.",

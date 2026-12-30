@@ -22,7 +22,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         commonMistakes = listOf("Forgetting to watch for an opponent trying to Shoot the Moon until they already hold 10 Hearts.", "Keeping unprotected K♠ or A♠.")
     ),
     "oh-hell" to PresetTutorialBlueprint(
-        setupDetail = "Hand sizes rise and fall across Deals (e.g., 1 → 7 → 1). After dealing, flip one card face-up to set the trump suit for the Deal.",
+        setupDetail = "Hand sizes fall and rise across Deals (e.g., 7 → 1 → 7). After dealing, flip one card face-up to set the trump suit for the Deal.",
         turnExample = "In a 5-card Deal with ♦ as trump, bid your exact trick target (say 2), then play 5 standard follow-suit tricks.",
         signatureRuleTitle = "Exact Bidding & Screw the Dealer",
         signatureRuleDetail = "You ONLY score if you win the EXACT number of tricks you bid—one over or one under scores 0! Under Screw the Dealer, the Dealer cannot make total bids equal total tricks.",
@@ -217,7 +217,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Hidden Teams + Dulle (10♥) & Fox Capture",
         signatureRuleDetail = "Trumps are 10♥ (Dulle) > all Queens > all Jacks > all Diamonds! Ties go to the FIRST card played. Capturing an opponent's Ace of Diamonds ('Fox') earns a bonus point!",
         signatureExample = "A trick containing two Aces and two Tens totals 42 points—scoring a rare 'Doppelkopf' (+1 bonus) for the winner!",
-        scoringExample = "240 total card points; Re needs 121+ to win (Kontra wins at 120). Announcing 'Re' or 'Kontra' early doubles the stakes.",
+        scoringExample = "240 total card points; Re needs 121+ to win (Kontra wins at 120). Announcing 'Re' or 'Kontra' early adds 2 points to what the Deal is worth.",
         strategyTip = "Pay attention to who 'smears' (dumps 10s and Aces) into which tricks—it often reveals hidden partnerships before the second Q♣ even drops!",
         commonMistakes = listOf("Forgetting that the Ten of Hearts (Dulle) is the highest trump in the entire deck!", "Holding both Q♣ without remembering you can declare a Wedding ('Hochzeit') to find a partner.")
     ),
@@ -277,7 +277,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Secret Suit-Coded 3-Card Bidding",
         signatureRuleDetail = "Your 3 face-down discards encode your exact trick bid: ♣=3, ♥=2, ♠=1, ♦=0 (allowing bids from 0 to 9). At Deal end, everyone flips their 3 bid cards simultaneously!",
         signatureExample = "Only YOU hit your exact bid of 4 tricks: you score 4 + 30 sole-winner bonus = 34 pts! (20 bonus if two succeed, 10 if all three.)",
-        scoringExample = "Play 9 Deals (one full cycle); highest cumulative score wins. Declaring all 3 bid cards as a single suit adds a bold Declaration bonus!",
+        scoringExample = "The first to 100 points wins the Match. One player may show their bid for 30 more points, or play with an open hand for 60; if they miss it, both opponents get that bonus instead!",
         strategyTip = "Balance your bid against the strength of the 9 cards you KEEP—don't discard your only Club stopper just to make a bid of 3!",
         commonMistakes = listOf("Mixing up the suit values (remember: alphabetical-ish ♣=3, ♥=2, ♠=1, ♦=0).", "Playing too aggressively when you're already at your hidden bid target.")
     ),
@@ -507,7 +507,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Auction Bidding (80–160, All-Trump, No-Trump) & 'Coinche!' Doubling",
         signatureRuleDetail = "Trump order is J(20)-9(14)-A(11)-10(10)-K(4)-Q(3). Bid exact team points—and remember forced overtrumping applies unless your partner is already winning the trick!",
         signatureExample = "You bid '100 No-Trump': Aces are worth 19 points each (no trumps at all!), turning a 4-Ace hand into a clean victory!",
-        scoringExample = "Make your bid to score bid + points (×2 Coinche, ×4 Surcoinche); fail and defenders bank 162 + your bid! First to 1,000 wins.",
+        scoringExample = "Make your bid to score bid + points (the bid counts ×2 after a Coinche, ×4 after a Surcoinche); fail and the defenders bank 160 + your bid! First to 1,000 wins.",
         strategyTip = "Never bid over 100 without either the Trump Jack+9 pair or multiple side Aces—getting Coinched on a thin bid can swing 500+ points!",
         commonMistakes = listOf("Forgetting to declare Belote/Rebelote (Trump K+Q = +20) which counts toward making your contract!", "Coinching an opponent's 80 or 90 bid without at least 3 sure defensive tricks.")
     ),
@@ -525,8 +525,8 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         setupDetail = "30-card pack (8–A in all 4 suits plus 7♠ and 7♥) dealt 10 cards each to 3 players! Seat quotas rotate clockwise every Deal: Trump-Caller needs 5 tricks, Second needs 3, Dealer needs 2.",
         turnExample = "You are the 5-trick Caller: look at your first 5 cards (A♠, K♠, Q♠, 10♠, A♥), call Spades as trump, then receive your final 5 cards and push for 6+ tricks!",
         signatureRuleTitle = "Quotas and Debts",
-        signatureRuleDetail = "For each trick above your quota you hand a debtor any card in the next Deal, and they have to give you their best card of the same suit.",
-        signatureExample = "You needed 3 tricks and won 5, the dealer needed 2 and won none. In the next Deal you give the dealer two low cards and get their best cards of those suits.",
+        signatureRuleDetail = "For each trick above your quota you draw a card unseen from the hand of a player who fell short, at the start of the next Deal, and give back any card you like.",
+        signatureExample = "You needed 3 tricks and won 5, the dealer needed 2 and won none. In the next Deal you draw two cards from the dealer's hand, one at a time, and give back a low card for each.",
         scoringExample = "Track running +/- above/below your quota across multi-Deal rounds (highest net surplus wins!).",
         strategyTip = "If you have the 2-trick Dealer seat, don't waste Aces fighting early—snatch 2 easy tricks and try to steal a 3rd to pull a card from the 5-trick Caller!",
         commonMistakes = listOf("Forgetting 7♦ and 7♣ are NOT in the deck (only 7♠ and 7♥ are included!).", "Playing passively when you have a +1 surplus—pushing to +2 pulls TWO cards next Deal!")
@@ -675,7 +675,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         setupDetail = "52-card pack for 2–7 players. Everyone antes into the Play-Chips pot, receives 5 cards, and the dealer's 5th card flips face-up to set Trump!",
         turnExample = "Hearts are trump. You hold K♥ + A♠ + 3 junk cards—you Stay in, discard the 3 junk cards, draw 3 fresh cards from the Stock, and lead your highest trump!",
         signatureRuleTitle = "Fold-or-Draw Tension, Mandatory Heading & Getting 'Boorayed!'",
-        signatureRuleDetail = "Before Trick 1, weak hands may Fold (losing only the ante). Active players draw replacements, MUST lead A/K/Q of trump if held, MUST beat the highest card played when following suit, and MUST trump when void!",
+        signatureRuleDetail = "Before Trick 1, weak hands may Fold (losing only the ante). Active players draw replacements, MUST beat the highest card played when following suit, and MUST trump when void! Whoever is certain of three tricks must lead their highest trump.",
         signatureExample = "Seat 3 stays in with 2 trumps, loses all 5 tricks, and gets 'BOORAYED!'—forced to match the entire 40-chip pot into the next Deal!",
         scoringExample = "Most tricks wins the Play-Chips pot; every active player who takes 0 tricks matches the whole pot for the next Deal!",
         strategyTip = "Fold weak hands with zero high trumps early—saving yourself from getting Boorayed into a giant pot is the #1 winning habit in Booray!",
@@ -736,8 +736,8 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         turnExample = "You hold Right Bower (J♥), Left Bower (J♦), A♥, K♥, and A♠—you bid 'Little Pepper' (all 6 tricks!) and name Hearts trump!",
         signatureRuleTitle = "6-Card Full-Deck Bidding, No-Trump & Little/Big Pepper Calls!",
         signatureRuleDetail = "Bid 1–5 tricks, 'Little Pepper' (6 tricks), or double-stakes 'Big Pepper' (6 tricks)! High bidder names any Trump suit (with Right & Left Bowers) OR No-Trump (Aces high, zero Bowers)!",
-        signatureExample = "Your team wins a 4-bid and sweeps 5 tricks (+5 pts) toward 42; next Deal, opponents get set on a 5-bid (-5 pts)!",
-        scoringExample = "Making bid scores tricks won (Little/Big Pepper score huge bonuses!); failing your bid deducts the full bid value! First to 42 wins!",
+        signatureExample = "Your team bids 4 and takes 5 tricks: 4 points for you and 1 for the other side. In the next Deal they bid 5 and take only 4 tricks: they lose 5 points!",
+        scoringExample = "A made bid scores the bid itself, however many tricks you take beyond it: Little Pepper is worth 7 and Big Pepper 14. Miss it and you lose the same! First to 42 wins!",
         strategyTip = "With all 24 cards dealt, count EVERY single trump (7 trumps total: Right Bower, Left Bower, A, K, Q, 10, 9)—and remember No-Trump removes Bowers completely!",
         commonMistakes = listOf("Forgetting the Left Bower (same-color Jack) belongs to the TRUMP suit, not its printed suit!", "Bidding Little Pepper with an unprotected side loser when rivals can lead your weak suit.")
     ),
@@ -807,7 +807,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         signatureRuleTitle = "Inverted Ranks (10 High, J Low!), Only Trick 4 Counts & Bold Knocking!",
         signatureRuleDetail = "Follow suit if able (NO trumps!). Tricks 1–3 ONLY decide who leads next—ONLY winning Trick 4 wins the Deal! At any point before Trick 4 finishes, you may Knock ('Toep!') to add +1 to the stakes; anyone unwilling to pay folds immediately!",
         signatureExample = "Holding only J♣ on Trick 4, you Knock on Trick 3 anyway—bluffing the table into folding because they think you're sitting on the invincible 10♣!",
-        scoringExample = "Losers take penalty points equal to the final stake (1 base + 1 per Knock); crossing 15 points eliminates you!",
+        scoringExample = "Losers take penalty points equal to the final stake (1 base + 1 per Knock). The Match ends as soon as somebody reaches 15 points, and the lowest total wins!",
         strategyTip = "Track which 10s have already dropped—leading a suit whose 10 is gone on Trick 4 turns your humble 9 into an unbeatable monster!",
         commonMistakes = listOf("Playing an Ace thinking it's the highest card (in Toepen, 10 > 9 > 8 > 7 ALL beat Ace, King, Queen, and Jack!).", "Knocking twice in a row (you cannot re-knock until another player knocks back!).")
     ),
@@ -905,7 +905,7 @@ internal fun trickTakingTutorialBlueprints(): Map<String, PresetTutorialBlueprin
         setupDetail = "36-card pack (6–A) for 2–3 players: deal 3 cards each and flip 1 card crosswise under the Stock to set Trump. Your captured tricks stay FACE DOWN—you must count your own points strictly in your head!",
         turnExample = "You hold A♣, 10♣, and 7♣ ('Molodka'!). You lead ALL THREE Clubs at once—forcing your opponent to beat all 3 cards simultaneously or dump 3 cards face-down!",
         signatureRuleTitle = "Multi-Card Same-Suit Leads, Instant 'Bura' & Secret 31-Point Count!",
-        signatureRuleDetail = "Lead 1, 2, or 3 cards of ONE suit at once; opponents must play the same number of cards and beat EVERY led card to capture the trick (otherwise they throw cards face-down!). Holding 3 Trumps ('Bura!') or 3 Aces ('Moskva!') wins the Deal on the spot!",
+        signatureRuleDetail = "Lead 1, 2, or 3 cards of ONE suit at once; opponents must play the same number of cards and beat EVERY led card to capture the trick (otherwise they throw cards face-down!). Holding 3 Trumps ('Bura!') wins the Deal on the spot, and 3 Aces take over the lead!",
         signatureExample = "Your two tricks hold an Ace, a Ten, a King, a Queen and a Jack: 30 points, one short. You win one more King (+4 = 34) and call '31!' to claim the Deal cleanly!",
         scoringExample = "A=11, 10=10, K=4, Q=3, J=2 (6–9 = 0). Calling 31+ accurately wins the Deal; calling early with ≤30 points hands your opponent a double penalty!",
         strategyTip = "Track ONLY the point cards you actually saw face-up in tricks you WON—never guess the value of face-down discards your opponent buried!",

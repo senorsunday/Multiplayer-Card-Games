@@ -27,7 +27,7 @@
       "turnExample": "Triff einen Monat mit einer Handkarte und deck 1 Karte vom Stapel auf. Hast du 3 Karten desselben Monats und die 4. liegt auf dem Tisch, knall alle 3 auf einmal als „Bombe“ hin!",
       "signatureRuleDetail": "Ab 3 Punkten (7 im 2-Spieler-Matgo) wählst du „Stop“ (jetzt gewinnen) oder „Go“ (weiterspielen für +1, +2, dann ×2 beim 3. Go und ×4 beim 4. Go!). Deckst du eine 3. Karte desselben Monats auf, entsteht ein gesperrter „Ppeok“-Stapel!",
       "signatureExample": "Du hast 4 Punkte und sagst „Go Nr. 1“, kommst auf 6 („Go Nr. 2“) und dann auf 7 („Go Nr. 3“ = Multiplikator ×2!) – das bringt richtig viel!",
-      "scoringExample": "Lichter (3–15 Punkte), Godori mit 3 Vögeln (5), Bänder (3), Tiere (ab 5), einfache Karten (ab 10 Pi). Achte auf die Strafen, die verdoppeln: „Pi-bak“ (Gegner hat unter 6 einfache Karten) & „Gwang-bak“ (0 Lichter)!",
+      "scoringExample": "Lichter (3–15 Punkte), Godori mit 3 Vögeln (5), Bänder (3), Tiere (ab 5), einfache Karten (ab 10 Pi). Achte auf die Strafen, die verdoppeln: „Pi-bak“ (Gegner hat unter 5 einfache Karten) & „Gwang-bak“ (0 Lichter)!",
       "strategyTip": "Zähl die einfachen Karten („Pi“) deines Gegners genau mit – stoppst du, solange er höchstens 5 davon hat, verdoppelt sich dein ganzer Gewinn!",
       "commonMistakes": [
         "„Go“ sagen, obwohl einem Gegner nur noch 1 Karte fehlt, um dich zu stoppen („Go-bak“-Strafe!).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Kombiniere eine Handkarte mit ihrem Monat, deck 1 Karte vom Stapel auf und spiel weiter, bis alle Hände leer sind (kein vorzeitiges Stop oder Koi-Koi!).",
-      "signatureRuleDetail": "Jedes Licht (20), Tier (10) und Band (5) zählt direkt – UND jedes vollendete Sakura-Yaku aus 3 Karten zieht JEDEM Gegner 50 Punkte ab! Die Blitz-Karte des Novembers („Gaji“) ist eine Wildkarte!",
-      "signatureExample": "Fängst du Kiefern-Kranich (20) + Kirsch-Vorhang (20) + Susuki-Mond (20), sind das 60 Kartenpunkte UND 50 Punkte Yaku-Abzug für jeden Gegner!",
+      "signatureRuleDetail": "Jedes Licht (20), Band (10) und Tier (5) zählt direkt – UND jedes vollendete Sakura-Yaku aus 3 Karten zieht JEDEM Gegner 50 Punkte ab! Die Blitz-Karte des Novembers („Gaji“) ist eine Wildkarte!",
+      "signatureExample": "Fängst du Kiefern-Kranich (20) + Kirsch-Vorhang (20) + Pflaumen-Grasmücke (5), sind das 45 Kartenpunkte UND 50 Punkte Yaku-Abzug für jeden Gegner!",
       "scoringExample": "Zähl die Werte deiner gefangenen Karten zusammen und zieh für jedes gegnerische Yaku der Runde 50 Punkte ab.",
       "strategyTip": "Das Wichtigste ist, 3-Karten-Yaku der Gegner zu blockieren (pass gut auf, wenn jemand schon 2 der 3 Karten hat!) – ein einziges Yaku macht 100–150 Punkte Unterschied!",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "Platz 1 deckt Q♥ auf, Platz 2 4♣, Platz 3 Q♠ – ZWEI DAMEN! Hau als Erster drauf („SNAP!“) und nimm beide Stapel!",
-      "signatureRuleDetail": "Sobald zwei sichtbare oberste Karten den gleichen Rang haben, gewinnt der Schnellste, der auf SNAP tippt, die beiden Stapel! Bei Host-Verteilung wird ein Gleichstand auf die Millisekunde genau entschieden.",
-      "signatureExample": "Vor zwei Spielern liegt gleichzeitig eine 7 – wer am schnellsten tippt, gewinnt alle Karten unter beiden 7en!",
+      "turnExample": "Platz 1 deckt 4♣ auf, Platz 2 Q♥, Platz 3 legt Q♠ direkt darauf – ZWEI DAMEN HINTEREINANDER! Hau als Erster drauf („SNAP!“) und nimm den ganzen Stapel!",
+      "signatureRuleDetail": "Sobald eine aufgedeckte Karte den gleichen Rang hat wie die davor, gewinnt der Schnellste, der auf SNAP tippt, den ganzen Stapel! Bei Host-Verteilung wird ein Gleichstand auf die Millisekunde genau entschieden.",
+      "signatureExample": "Eine 7 landet auf einer anderen 7 – wer am schnellsten tippt, gewinnt alle Karten im Stapel!",
       "scoringExample": "Hol dir das ganze Deck (oder hab die meisten Karten, wenn die Zeit abläuft) und gewinn!",
       "strategyTip": "Schau NUR auf die Ränge – wer die Farben ganz ausblendet, reagiert wertvolle Millisekunden schneller!",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Behaupte „Ich bin der Magistrat und nehme +3 Marken!“, auch wenn du gar keinen Magistrat hast. Jeder darf das anzweifeln – oder durchgehen lassen!",
-      "signatureRuleDetail": "Jede Rolle hat eine eigene Aktion oder einen Block (z. B. blockt die Gräfin den Angriff des Schattens!). Verlierst du beim Anzweifeln oder wirst getroffen, wird 1 deiner 2 Einflusskarten für immer aufgedeckt!",
+      "turnExample": "Behaupte „Ich bin der Schatzmeister und nehme +3 Marken!“, auch wenn du gar keinen Schatzmeister hast. Jeder darf das anzweifeln – oder durchgehen lassen!",
+      "signatureRuleDetail": "Jede Rolle hat eine eigene Aktion oder einen Block (z. B. blockt der Wächter den Angriff des Attentäters!). Verlierst du beim Anzweifeln oder wirst getroffen, wird 1 deiner 2 Einflusskarten für immer aufgedeckt!",
       "signatureExample": "Du erreichst 7 Marken und startest einen unblockbaren Zwangsschlag – dein Gegner muss seine letzte Einflusskarte aufdecken!",
       "scoringExample": "Wer als Letzter noch mindestens 1 verdeckte Einflusskarte hat, gewinnt!",
-      "strategyTip": "Bau früh eine glaubwürdige Rolle auf (behaupte z. B. im 1. Zug den Magistrat) und merk dir, welche Rollenkarten schon offen liegen!",
+      "strategyTip": "Bau früh eine glaubwürdige Rolle auf (behaupte z. B. im 1. Zug den Schatzmeister) und merk dir, welche Rollenkarten schon offen liegen!",
       "commonMistakes": [
-        "Eine Rolle bluffen, ohne vorher die offenen Karten zu prüfen (liegen schon alle 3 Magistrate offen, fliegst du sofort auf!).",
-        "10 oder mehr Marken horten (ab 7 Marken MUSST du zuschlagen!)."
+        "Eine Rolle bluffen, ohne vorher die offenen Karten zu prüfen (liegen schon alle 3 Schatzmeister offen, fliegst du sofort auf!).",
+        "Marken horten, bis du 10 hast (ein erzwungener Schlag kostet 7, und ab 10 Marken MUSST du zuschlagen!)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Du hast A♠ 9♠ 5♥ (20 in Pik). Nimm K♠ von der Ablage, wirf 5♥ ab – jetzt hast du 30 in Pik! Klopf in deinem nächsten Zug!",
       "signatureRuleDetail": "Nur Karten DERSELBEN Farbe werden zusammengezählt (A = 11, K/D/B/10 = 10, 2–9 = Zahlenwert). AUSNAHME: Ein Drilling (egal welcher Rang!) zählt 30,5! Mit 31 ist die Runde sofort zu Ende!",
       "signatureExample": "4♠ 4♥ 4♣ zählen 30,5 – und schlagen damit 30 Punkte in einer Farbe (A-K-9)!",
-      "scoringExample": "Nach dem Klopfen verliert das niedrigste Blatt 1 Leben (liegt der Klopfer gleichauf oder ganz unten, verliert er 2 Leben!). Wer zuletzt übrig ist, gewinnt.",
+      "scoringExample": "Nach dem Klopfen verliert das niedrigste Blatt 1 Leben (liegt der Klopfer allein ganz unten, verliert er 2 Leben; bei Gleichstand passiert ihm nichts!). Wer zuletzt übrig ist, gewinnt.",
       "strategyTip": "Klopf früh in der Runde ruhig schon mit 26–28 – die Gegner haben nur noch EINEN Zug, um dich einzuholen!",
       "commonMistakes": [
         "Mit 28 oder mehr nicht klopfen und dann von einer plötzlichen 31 überrascht werden.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Du hast A♥ K♥ 9♣ (21 in Herz). Erhöh mit angesehenen Karten – oder bleib „im Dunkeln“ (blind) zum halben Preis!",
       "signatureRuleDetail": "Es zählt deine höchste Summe in einer Farbe (A = 11, K/D/B/10 = 10, 6–9 = Zahlenwert), zwei Asse (22) oder ein Drilling (drei Asse = 33!). Bei Gleichstand der Sieger folgt eine spannende „Svara“ um den Pot!",
-      "signatureExample": "A♠ 10♠ K♠ = 31 Punkte: Das schlägt Q♥ J♥ 9♥ (29) und verliert nur gegen einen Drilling oder drei Asse (33)!",
+      "signatureExample": "A♠ 10♠ K♠ = 31 Punkte: Das schlägt Q♥ J♥ 9♥ (29) und verliert nur gegen drei Asse (33)!",
       "scoringExample": "Wer als Letzter übrig bleibt oder die höchste Seka-Summe hat, gewinnt den Pot aus Spielchips.",
       "strategyTip": "Achte auf ein Ass mit einer zweiten Karte derselben Farbe (z. B. A♦ 10♦ = 21), und denk daran, dass zwei Asse in BELIEBIGEN Farben 22 zählen!",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Spiel eine Straße aus 4 Karten (5-6-7-8) aus oder eine einzelne 10♥ – die Farben gehen ♥ > ♦ > ♣ > ♠, also ist 2♥ die stärkste Einzelkarte!",
       "signatureRuleDetail": "Anders als bei Big Two ist JEDE Folge ab 3 Karten erlaubt (aber nie mit einer 2!). Und ein Vierling oder mindestens 3 aufeinanderfolgende Paare (z. B. 66-77-88) können eine mächtige 2 vom Tisch schlagen!",
       "signatureExample": "Dein Gegner legt siegessicher 2♥ (die höchste Einzelkarte!) – du knallst vier 5en hin (Bombe!), schlägst die 2♥ und übernimmst das Ausspiel!",
-      "scoringExample": "Wer zuerst fertig ist, gewinnt! Wer dann noch eine 2 oder eine ungenutzte Bombe hat, bekommt viele Strafpunkte.",
+      "scoringExample": "Wer zuerst fertig ist, gewinnt die Runde und bekommt 1 Punkt; Restkarten der anderen kosten nichts. Wer zuerst 5 Runden gewonnen hat, gewinnt die Partie!",
       "strategyTip": "Denk an die Reihenfolge Herz > Karo > Kreuz > Pik – auch mit dem gleichen Rang schlägst du die vorige Karte, wenn deine höchste Farbe besser ist!",
       "commonMistakes": [
         "Eine 2 in eine Straße einbauen wollen (bei Tiến Lên sind 2en in Straßen verboten!).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "Dein Gegner spielt die Straße 6-7-8-9-10 aus. Du schlägst sie mit 7-8-9-10-B – oder knallst vier 5en hin (eine Bombe!) und holst dir das Ausspiel!",
-      "signatureRuleDetail": "Bei anderen Kletterspielen darfst du dich zurückhalten, beim klassischen Pao De Kuai musst du überbieten, wenn du kannst – und Bomben aus vier Gleichen schlagen jede Kombination und bringen sofort Bonuspunkte!",
+      "signatureRuleDetail": "Bei anderen Kletterspielen darfst du dich zurückhalten, beim klassischen Pao De Kuai musst du überbieten, wenn du kannst – und Bomben aus vier Gleichen schlagen jede Kombination!",
       "signatureExample": "Du bist alle 13 Karten los, bevor Platz 3 auch nur eine gespielt hat – das ist ein „Frühling“, und Platz 3 zahlt für seine Karten doppelt!",
-      "scoringExample": "Wer zuerst 0 Karten hat, bekommt 1 Punkt pro Restkarte der Gegner (2× beim Frühling, dazu Bomben-Boni).",
+      "scoringExample": "Wer zuerst 0 Karten hat, bekommt 1 Punkt pro Restkarte der Gegner (2× beim Frühling).",
       "strategyTip": "Werde lästige niedrige Einzelkarten früh als Beikarten zu Drillingen oder in langen Straßen los und heb deine höchste 2 oder eine Bombe auf, um dir das letzte Ausspiel zu sichern!",
       "commonMistakes": [
         "Eine höhere Karte zurückhalten, obwohl der Überbietzwang verlangt, dass du sie spielst.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "Die Retourne ist Q♥. Du hast Q♠-Q♦-Q♣ – das ist ein unschlagbarer Vierling, der „Brélan Carré“ aus Damen!",
-      "signatureRuleDetail": "Verbinde deine 3 eigenen Karten mit der gemeinsamen Retourne! Mit nur 5 Rängen im Deck treffen Drillinge („einfacher Brélan“) und Vierlinge („Brélan Carré“) ständig aufeinander, und All-in nach Table Stakes ist erlaubt!",
-      "signatureExample": "Niemand hat einen Brélan: Deine A♥ + K♥ + 9♥ (30 Punkte in Herz) schlagen A♠ + Q♠ + 8♠ (29 Punkte in Pik) deines Gegners!",
-      "scoringExample": "Brélan Carré (Vierling) > einfacher Brélan (Drilling, Asse am höchsten) > höchste Punktsumme in einer Farbe (A = 11, K/D = 10, Zahlen = Zahlenwert).",
+      "signatureRuleDetail": "Ein Drilling auf der eigenen Hand ist ein „einfacher Brélan“, und wenn die Retourne dazu passt, ein „Brélan Carré“! Hat niemand einen, entscheidet die Farbe mit den meisten Punkten unter allen Karten, und ihre höchste Karte holt den Pott. All-in nach Table Stakes ist erlaubt!",
+      "signatureExample": "Niemand hat einen Brélan, und Herz hat unter allen Karten die meisten Punkte: Dein einzelnes A♥ schlägt K♠ + Q♠ + 9♠ deines Gegners!",
+      "scoringExample": "Brélan Carré (Vierling) > einfacher Brélan (Drilling, Asse am höchsten) > die höchste Karte der stärksten Farbe, über alle Karten gezählt (A = 11, K/D = 10, Zahlen = Zahlenwert).",
       "strategyTip": "Hast du ein Paar im Rang der offenen Retourne, hast du schon einen versteckten einfachen Brélan – setz mutig gegen Hände, die nur Farbpunkte haben!",
       "commonMistakes": [
-        "Vergessen, dass die Retourne mit deiner Hand einen Brélan oder Brélan Carré bilden kann!",
+        "Ein Paar und die Retourne für einen Brélan halten: Alle drei Karten müssen auf deiner eigenen Hand sein!",
         "Eine Farbsumme aus 2 Karten überschätzen, wenn jemand setzt, als hätte er einen Brélan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "Du hast eine Q♣ und spielst sie im 3. Stich – sofort weiß der Spieler mit der anderen Q♣, dass du sein Re-Partner bist!",
       "signatureRuleDetail": "Trümpfe sind 10♥ (Dulle) > alle Damen > alle Buben > alle Karos! Bei zwei gleichen Karten gewinnt die ZUERST gespielte. Fängst du das Karo-Ass („Fuchs“) eines Gegners, gibt es einen Sonderpunkt!",
       "signatureExample": "Ein Stich mit zwei Assen und zwei Zehnen zählt 42 Augen – ein seltener „Doppelkopf“ (+1 Sonderpunkt) für den Gewinner!",
-      "scoringExample": "Insgesamt 240 Augen; Re braucht 121 zum Sieg (Kontra gewinnt mit 120). Früh „Re“ oder „Kontra“ anzusagen verdoppelt den Spielwert.",
+      "scoringExample": "Insgesamt 240 Augen; Re braucht 121 zum Sieg (Kontra gewinnt mit 120). Früh „Re“ oder „Kontra“ anzusagen erhöht den Spielwert um 2 Punkte.",
       "strategyTip": "Achte darauf, wer in welche Stiche „schmiert“ (10en und Asse hineingibt) – das verrät die geheimen Parteien oft schon, bevor die zweite Q♣ fällt!",
       "commonMistakes": [
         "Vergessen, dass die Herz-10 (Dulle) der höchste Trumpf im ganzen Deck ist!",
@@ -2898,7 +2898,7 @@
       "turnExample": "Um heimlich 5 Stiche zu bieten, leg 1 Kreuz (3) + 1 Herz (2) + 1 Karo (0) verdeckt ab – und spiel mit den übrigen 9 Karten 9 Stiche!",
       "signatureRuleDetail": "Deine 3 verdeckt abgelegten Karten verschlüsseln dein genaues Gebot: ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0 (Gebote von 0 bis 9 sind möglich). Am Ende der Runde decken alle ihre 3 Karten gleichzeitig auf!",
       "signatureExample": "Nur DU triffst dein Gebot von 4 Stichen genau: 4 + 30 Bonus für den einzigen Sieger = 34 Punkte! (20 Bonus bei zweien, 10 bei allen dreien.)",
-      "scoringExample": "Gespielt werden 9 Runden (ein voller Zyklus); die höchste Gesamtsumme gewinnt. Wer sein Gebot offen ansagt und dafür 3 Karten einer einzigen Farbe zeigt, bekommt einen kühnen Zusatzbonus!",
+      "scoringExample": "Wer zuerst 100 Punkte hat, gewinnt die Partie. Ein Spieler darf sein Gebot für 30 Extrapunkte zeigen oder für 60 mit offener Hand spielen; scheitert er, bekommen stattdessen beide Gegner diesen Bonus!",
       "strategyTip": "Stimm dein Gebot auf die Stärke der 9 Karten ab, die du BEHÄLTST – leg nicht deinen einzigen Kreuz-Stopper ab, nur um 3 bieten zu können!",
       "commonMistakes": [
         "Die Werte der Farben verwechseln (merk dir ♣ = 3, ♥ = 2, ♠ = 1, ♦ = 0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "Dein Team bietet 110 in Pik. Ein Gegner ruft „Coinche!“ – du hast J♠ (20), 9♠ (14), A♠ (11) und dazu die Belote K♠+Q♠ (+20), ihr holt 126 Punkte und bekommt einen gewaltigen verdoppelten Gewinn!",
       "signatureRuleDetail": "Rangfolge in Trumpf: B(20)-9(14)-A(11)-10(10)-K(4)-D(3). Biete so viele Punkte, wie dein Team holt – und denk daran, dass du übertrumpfen musst, außer dein Partner gewinnt den Stich schon!",
       "signatureExample": "Du bietest „100 Ohne Trumpf“: Asse sind je 19 Punkte wert (es gibt gar keinen Trumpf!), und mit 4 Assen gewinnst du glatt!",
-      "scoringExample": "Erfülltes Gebot = Gebot + Punkte (×2 bei Coinche, ×4 bei Surcoinche); scheitert ihr, bekommen die Verteidiger 162 + euer Gebot! Wer zuerst 1.000 hat, gewinnt.",
+      "scoringExample": "Erfülltes Gebot = Gebot + Punkte (das Gebot zählt ×2 bei Coinche, ×4 bei Surcoinche); scheitert ihr, bekommen die Verteidiger 160 + euer Gebot! Wer zuerst 1.000 hat, gewinnt.",
       "strategyTip": "Biete nie über 100, ohne Trumpfbube+9 oder mehrere Asse in Nebenfarben zu haben – eine Coinche auf ein wackliges Gebot kann über 500 Punkte ausmachen!",
       "commonMistakes": [
         "Vergessen, Belote/Rebelote (Trumpf K+D = +20) anzusagen, die für dein Gebot mitzählt!",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "Du bist der Trumpfansager mit Soll 5: Sieh dir deine ersten 5 Karten an (A♠, K♠, Q♠, 10♠, A♥), mach Pik zu Trumpf, nimm deine letzten 5 Karten und geh auf 6 oder mehr Stiche!",
-      "signatureRuleDetail": "Für jeden Stich über deinem Soll gibst du in der nächsten Runde einem Schuldner eine beliebige Karte, und er muss dir seine beste Karte derselben Farbe geben.",
-      "signatureExample": "Du brauchtest 3 Stiche und hast 5, der Geber brauchte 2 und hat keinen. In der nächsten Runde gibst du dem Geber zwei niedrige Karten und bekommst seine besten Karten dieser Farben.",
+      "signatureRuleDetail": "Für jeden Stich über deinem Soll ziehst du zu Beginn der nächsten Runde verdeckt eine Karte aus der Hand eines Spielers, der sein Soll verfehlt hat, und gibst ihm eine beliebige zurück.",
+      "signatureExample": "Du brauchtest 3 Stiche und hast 5, der Geber brauchte 2 und hat keinen. In der nächsten Runde ziehst du nacheinander zwei Karten aus der Hand des Gebers und gibst für jede eine niedrige zurück.",
       "scoringExample": "Zählt über mehrere Runden Plus und Minus gegenüber dem Soll zusammen (der höchste Überschuss gewinnt!).",
       "strategyTip": "Bist du der Geber mit Soll 2, verschwende keine Asse in frühen Kämpfen – nimm 2 leichte Stiche und versuch, einen 3. zu klauen, um dem Trumpfansager mit Soll 5 eine Karte abzunehmen!",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "Herz ist Trumpf. Du hast K♥ + A♠ + 3 schlechte Karten – du bleibst dabei, wirfst die 3 schlechten ab, ziehst 3 neue vom Stapel und spielst deinen höchsten Trumpf aus!",
-      "signatureRuleDetail": "Vor dem 1. Stich darf man mit schwachen Blättern aussteigen (und verliert nur den Grundeinsatz). Wer dabei ist, tauscht Karten, MUSS A/K/D in Trumpf ausspielen, wenn er sie hat, MUSS beim Bedienen die höchste gespielte Karte überbieten und MUSS trumpfen, wenn er nicht bedienen kann!",
+      "signatureRuleDetail": "Vor dem 1. Stich darf man mit schwachen Blättern aussteigen (und verliert nur den Grundeinsatz). Wer dabei ist, tauscht Karten, MUSS beim Bedienen die höchste gespielte Karte überbieten und MUSS trumpfen, wenn er nicht bedienen kann! Wem drei Stiche sicher sind, der muss mit seinem höchsten Trumpf ausspielen.",
       "signatureExample": "Platz 3 bleibt mit 2 Trümpfen dabei, verliert alle 5 Stiche und ist „BOORAYED!“ – für die nächste Runde muss er den ganzen Pot von 40 Chips stellen!",
       "scoringExample": "Die meisten Stiche gewinnen den Pot aus Spielchips; jeder, der mitspielt und 0 Stiche macht, stellt für die nächste Runde den ganzen Pot!",
       "strategyTip": "Steig mit schwachen Blättern ohne hohen Trumpf früh aus – dich vor einem „boorayed“ bei riesigem Pot zu schützen, ist die wichtigste Gewohnheit der Sieger!",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Du hast den Rechten Bauern (J♥), den Linken Bauern (J♦), A♥, K♥ und A♠ – du bietest „Little Pepper“ (alle 6 Stiche!) und nennst Herz als Trumpf!",
       "signatureRuleDetail": "Biete 1–5 Stiche, „Little Pepper“ (6 Stiche) oder „Big Pepper“ (6 Stiche mit doppeltem Einsatz)! Der Höchstbietende nennt eine beliebige Trumpffarbe (mit Rechtem & Linkem Bauern) ODER Ohne Trumpf (Asse hoch, keine Bauern)!",
-      "signatureExample": "Dein Team gewinnt ein Gebot von 4 und macht 5 Stiche (+5 Punkte) auf dem Weg zu 42; in der nächsten Runde scheitern die Gegner mit einem Gebot von 5 (-5 Punkte)!",
-      "scoringExample": "Ein erfülltes Gebot bringt die gemachten Stiche (Little/Big Pepper bringen riesige Boni!); ein verfehltes kostet das volle Gebot! Wer zuerst 42 hat, gewinnt!",
+      "signatureExample": "Dein Team bietet 4 und macht 5 Stiche: 4 Punkte für euch und 1 für die Gegner. In der nächsten Runde bieten sie 5 und machen nur 4 Stiche: Sie verlieren 5 Punkte!",
+      "scoringExample": "Ein erfülltes Gebot bringt genau seinen Wert, egal wie viele Stiche du darüber machst: Little Pepper zählt 7 und Big Pepper 14. Verfehlst du es, verlierst du ebenso viel! Wer zuerst 42 hat, gewinnt!",
       "strategyTip": "Alle 24 Karten sind verteilt, also zähl JEDEN Trumpf mit (zusammen 7: Rechter Bauer, Linker Bauer, A, K, D, 10, 9) – und denk daran, dass es bei Ohne Trumpf gar keine Bauern gibt!",
       "commonMistakes": [
         "Vergessen, dass der Linke Bauer (Bube gleicher Kartenfarbe) zur TRUMPFFARBE gehört und nicht zu seiner aufgedruckten Farbe!",
@@ -3481,7 +3481,7 @@
       "turnExample": "Du hast 10♠, 9♠, K♣, J♦! Du klopfst im 2. Stich („Toep!“) und erhöhst den Einsatz von 1 auf 2 – Platz 3 steigt sofort für 1 Strafpunkt aus, Platz 2 bleibt dabei und verliert im 4. Stich gegen deine 10♠!",
       "signatureRuleDetail": "Bediene die Farbe, wenn du kannst (KEIN Trumpf!). Die Stiche 1–3 entscheiden NUR, wer als Nächster ausspielt – gewonnen wird die Runde NUR mit Stich 4! Bis Stich 4 zu Ende ist, darfst du jederzeit klopfen („Toep!“) und den Einsatz um +1 erhöhen; wer nicht mitgehen will, steigt sofort aus!",
       "signatureExample": "Für den 4. Stich hast du nur J♣, klopfst im 3. aber trotzdem – die anderen glauben, du hättest die unschlagbare 10♣, und steigen aus!",
-      "scoringExample": "Die Verlierer bekommen so viele Strafpunkte, wie der Einsatz am Ende beträgt (1 + 1 pro Klopfen); über 15 Punkten scheidest du aus!",
+      "scoringExample": "Die Verlierer bekommen so viele Strafpunkte, wie der Einsatz am Ende beträgt (1 + 1 pro Klopfen). Die Partie endet, sobald jemand 15 Punkte erreicht, und die niedrigste Summe gewinnt!",
       "strategyTip": "Merk dir, welche 10en schon gefallen sind – spielst du im 4. Stich eine Farbe aus, deren 10 weg ist, wird deine bescheidene 9 zum unschlagbaren Monster!",
       "commonMistakes": [
         "Ein Ass spielen und es für die höchste Karte halten (bei Toepen schlagen 10 > 9 > 8 > 7 ALLE das Ass, den König, die Dame und den Buben!).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Du hast A♣, 10♣ und 7♣ („Molodka“!). Du spielst ALLE DREI Kreuz auf einmal aus – dein Gegner muss alle 3 zugleich schlagen oder 3 Karten verdeckt abwerfen!",
-      "signatureRuleDetail": "Spiel 1, 2 oder 3 Karten EINER Farbe auf einmal aus; der Gegner muss gleich viele Karten spielen und JEDE ausgespielte schlagen, um den Stich zu holen (sonst wirft er verdeckt ab!). Mit 3 Trümpfen („Bura!“) oder 3 Assen („Moskva!“) gewinnst du die Runde auf der Stelle!",
+      "signatureRuleDetail": "Spiel 1, 2 oder 3 Karten EINER Farbe auf einmal aus; der Gegner muss gleich viele Karten spielen und JEDE ausgespielte schlagen, um den Stich zu holen (sonst wirft er verdeckt ab!). Mit 3 Trümpfen („Bura!“) gewinnst du die Runde auf der Stelle, und mit 3 Assen übernimmst du das Ausspiel!",
       "signatureExample": "In deinen zwei Stichen liegen ein Ass, eine Zehn, ein König, eine Dame und ein Bube: 30 Punkte, einer zu wenig. Du gewinnst noch einen König (+4 = 34), rufst „31!“ und holst die Runde sauber!",
       "scoringExample": "A = 11, 10 = 10, K = 4, D = 3, B = 2 (6–9 = 0). Meldest du zu Recht 31 oder mehr, gewinnst du die Runde; meldest du mit höchstens 30 Punkten zu früh, schenkst du dem Gegner die doppelte Strafe!",
       "strategyTip": "Zähl NUR die Punktkarten, die du in deinen GEWONNENEN Stichen wirklich offen gesehen hast – rate nie, was dein Gegner verdeckt abgeworfen hat!",

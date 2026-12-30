@@ -1319,7 +1319,7 @@ object SheddingClimbingFamily : GameFamilyEngine {
             setOf("big-two", "tien-len", "chinese-poker")
         ),
         sheddingPreset(
-            "zheng-shangyou", "Zheng Shangyou (Run Fast / Pao De Kuai)", "China's ultra-fast 52-card climbing classic where 3♦ starts, bombs clear the table with instant bonuses, and every player races to go out first!",
+            "zheng-shangyou", "Zheng Shangyou (Run Fast / Pao De Kuai)", "China's ultra-fast 52-card climbing classic where 3♦ starts, bombs beat every other combination, and every player races to go out first!",
             DeckSystemIds.FRENCH_52, 3, 4, setOf(3, 4), "East Asia", setOf("Free-for-All"), setOf("Melding"),
             mapOf("mode" to "COMBO_CLIMBING", "twoIsHighest" to "true", "fourOfAKindIsBomb" to "true", "mustBeatIfAble" to "true"),
             "Shed your entire Hand first—and avoid getting 'Spring-locked' without playing a single card!", "Lead singles, pairs, 5+ straights, consecutive pairs, triples+wings, or 4-of-a-kind Bombs; you must beat if able!", "Winner collects 1 pt per rival leftover card (doubled on Spring if a rival never played!).",

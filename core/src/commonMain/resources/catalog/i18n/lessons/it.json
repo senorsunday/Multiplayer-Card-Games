@@ -27,7 +27,7 @@
       "turnExample": "Abbina una carta della mano a una dello stesso mese e scopri 1 carta dal mazzo. Se hai in mano 3 carte dello stesso mese e la quarta è in tavola, calale tutte e 3 insieme: è una «Bomba»!",
       "signatureRuleDetail": "Arrivato a 3 punti (7 nel Matgo a 2) puoi scegliere «Stop» (vinci subito) o «Go» (continui per +1, +2, poi ×2 al 3° Go e ×4 al 4° Go!). Se scopri la terza carta di uno stesso mese si forma un mucchio bloccato, il «Ppeok»!",
       "signatureExample": "Arrivi a 4 punti e dichiari «Go n. 1», sali a 6 («Go n. 2») e poi a 7 («Go n. 3» = moltiplicatore ×2!): un punteggio enorme!",
-      "scoringExample": "Luci (3–15 pt), Godori dei 3 uccelli (5), Nastri (3), Animali (5+), Carte semplici (10+ Pi). Occhio alle penalità che raddoppiano: «Pi-bak» (avversario con meno di 6 carte semplici) e «Gwang-bak» (0 Luci)!",
+      "scoringExample": "Luci (3–15 pt), Godori dei 3 uccelli (5), Nastri (3), Animali (5+), Carte semplici (10+ Pi). Occhio alle penalità che raddoppiano: «Pi-bak» (avversario con meno di 5 carte semplici) e «Gwang-bak» (0 Luci)!",
       "strategyTip": "Conta bene le carte semplici («Pi») dell'avversario: se ti fermi quando ne ha 5 o meno, la tua vincita raddoppia!",
       "commonMistakes": [
         "Dichiarare «Go» quando a un avversario manca 1 carta per fermarti (penalità «Go-bak»!).",
@@ -80,8 +80,8 @@
     },
     "sakura-hanafuda": {
       "turnExample": "Abbina una carta della mano a una dello stesso mese, scopri 1 carta dal mazzo e continua finché le mani non sono tutte vuote (niente Stop o Koi-Koi anticipati!).",
-      "signatureRuleDetail": "Ogni Luminosa (20), Animale (10) e Nastro (5) dà subito i suoi punti, E ogni Yaku Sakura da 3 carte completato toglie 50 punti a OGNI avversario! La carta del Fulmine di novembre («Gaji») è un jolly!",
-      "signatureExample": "Se prendi la Gru del Pino (20) + la Tenda del Ciliegio (20) + la Luna del Susuki (20) segni 60 punti di carte E OGNI rivale perde 50 punti per lo Yaku!",
+      "signatureRuleDetail": "Ogni Luminosa (20), Nastro (10) e Animale (5) dà subito i suoi punti, E ogni Yaku Sakura da 3 carte completato toglie 50 punti a OGNI avversario! La carta del Fulmine di novembre («Gaji») è un jolly!",
+      "signatureExample": "Se prendi la Gru del Pino (20) + la Tenda del Ciliegio (20) + l'Usignolo del Prugno (5) segni 45 punti di carte E OGNI rivale perde 50 punti per lo Yaku!",
       "scoringExample": "Somma il valore delle carte prese e sottrai 50 pt per ogni Yaku fatto dagli avversari nella mano.",
       "strategyTip": "Pensa prima di tutto a bloccare gli Yaku da 3 carte degli avversari (occhio a chi ha già 2 carte su 3!): un solo Yaku sposta 100–150 punti netti!",
       "commonMistakes": [
@@ -189,9 +189,9 @@
       ]
     },
     "snap": {
-      "turnExample": "Il giocatore 1 scopre Q♥, il 2 scopre 4♣, il 3 scopre Q♠: DUE DONNE! Batti «SNAP!» per primo e prendi entrambe le pile!",
-      "signatureRuleDetail": "Ogni volta che due carte visibili in cima hanno lo stesso valore, il più veloce a toccare SNAP vince le due pile! A parità decide il dispositivo dell'host, al millesimo di secondo.",
-      "signatureExample": "Due 7 compaiono insieme davanti a due giocatori: il più veloce vince tutte le carte sotto entrambi i 7!",
+      "turnExample": "Il giocatore 1 scopre 4♣, il 2 scopre Q♥, il 3 scopre Q♠ subito sopra: DUE DONNE DI FILA! Batti «SNAP!» per primo e prendi tutta la pila!",
+      "signatureRuleDetail": "Ogni volta che la carta scoperta ha lo stesso valore di quella prima, il più veloce a toccare SNAP vince tutta la pila! A parità decide il dispositivo dell'host, al millesimo di secondo.",
+      "signatureExample": "Un 7 cade sopra un altro 7: il più veloce vince tutte le carte della pila!",
       "scoringExample": "Vinci se prendi tutto il mazzo (o se hai più carte quando scade il tempo)!",
       "strategyTip": "Guarda SOLO i valori: ignorando del tutto i semi guadagni millisecondi preziosi!",
       "commonMistakes": [
@@ -266,14 +266,14 @@
       ]
     },
     "court-intrigue": {
-      "turnExample": "Dichiara «Sono il Magistrato: prendo +3 gettoni!» anche se non hai un Magistrato. Chiunque può contestare la dichiarazione, oppure lasciarla passare!",
-      "signatureRuleDetail": "Ogni ruolo ha un potere o un blocco tutto suo (per esempio la Contessa blocca il colpo dell'Ombra!). Se perdi una sfida o vieni colpito, scopri per sempre 1 delle tue 2 carte Influenza!",
+      "turnExample": "Dichiara «Sono il Tesoriere: prendo +3 gettoni!» anche se non hai un Tesoriere. Chiunque può contestare la dichiarazione, oppure lasciarla passare!",
+      "signatureRuleDetail": "Ogni ruolo ha un potere o un blocco tutto suo (per esempio il Guardiano blocca il colpo dell'Assassino!). Se perdi una sfida o vieni colpito, scopri per sempre 1 delle tue 2 carte Influenza!",
       "signatureExample": "Arrivi a 7 gettoni e lanci un Colpo forzato, che non si può bloccare: il rivale deve scoprire la sua ultima carta Influenza!",
       "scoringExample": "Vince l'ultimo giocatore con almeno 1 carta Influenza ancora coperta!",
-      "strategyTip": "Costruisciti presto un ruolo credibile (per esempio dichiara il Magistrato al primo turno) e ricorda quali ruoli sono già stati scoperti!",
+      "strategyTip": "Costruisciti presto un ruolo credibile (per esempio dichiara il Tesoriere al primo turno) e ricorda quali ruoli sono già stati scoperti!",
       "commonMistakes": [
-        "Bluffare su un ruolo senza guardare le carte già scoperte (se tutti e 3 i Magistrati sono fuori, ti scoprono all'istante!).",
-        "Accumulare 10 o più gettoni (con 7 o più DEVI colpire!)."
+        "Bluffare su un ruolo senza guardare le carte già scoperte (se tutti e 3 i Tesorieri sono fuori, ti scoprono all'istante!).",
+        "Accumulare gettoni fino ad averne 10 (un colpo forzato ne costa 7, e con 10 o più DEVI colpire!)."
       ]
     },
     "royal-courier": {
@@ -379,7 +379,7 @@
       "turnExample": "Hai A♠ 9♠ 5♥ (20 a picche). Prendi il K♠ dagli scarti e scarta il 5♥: ora hai 30 a picche! Al prossimo turno bussa!",
       "signatureRuleDetail": "Si sommano solo le carte dello STESSO seme (A=11, K/Q/J/10=10, 2–9=valore), ma un tris di qualsiasi valore vale 30,5! Se fai 31 la mano finisce subito!",
       "signatureExample": "Con 4♠ 4♥ 4♣ hai 30,5: batti un 30 in un solo seme (A-K-9)!",
-      "scoringExample": "Dopo che qualcuno ha bussato, la mano più bassa perde 1 vita (se chi ha bussato pareggia o perde, ne perde 2!). Vince l'ultimo rimasto.",
+      "scoringExample": "Dopo che qualcuno ha bussato, la mano più bassa perde 1 vita (se è da solo ultimo chi ha bussato, ne perde 2; se pareggia è salvo!). Vince l'ultimo rimasto.",
       "strategyTip": "All'inizio della mano bussa con decisione già a 26–28: gli avversari hanno UNA sola pescata per raggiungerti!",
       "commonMistakes": [
         "Non bussare con 28 o più e farsi sorprendere da un 31 immediato.",
@@ -1555,7 +1555,7 @@
     "seka-three-card": {
       "turnExample": "Hai A♥ K♥ 9♣ (21 a cuori). Rilancia a carte viste, oppure resta «al buio» a metà prezzo!",
       "signatureRuleDetail": "Conta la somma più alta in un solo seme (A=11, K/Q/J/10=10, 6–9=valore), due assi (22) o un tris (tre assi = 33!). Se i vincitori sono pari parte la «Svara», una rivincita per il piatto!",
-      "signatureExample": "A♠ 10♠ K♠ = 31 punti: batte Q♥ J♥ 9♥ (29) e perde solo contro un tris o tre assi (33)!",
+      "signatureExample": "A♠ 10♠ K♠ = 31 punti: batte Q♥ J♥ 9♥ (29) e perde solo contro tre assi (33)!",
       "scoringExample": "L'ultimo rimasto, o il totale più alto, prende il piatto di fiche.",
       "strategyTip": "Occhio all'asso con un'altra carta dello stesso seme (come A♦ 10♦ = 21), e ricorda che due assi di QUALSIASI seme valgono 22!",
       "commonMistakes": [
@@ -1622,7 +1622,7 @@
       "turnExample": "Esci con una scala di 4 carte (5-6-7-8) o con un 10♥ singolo: i semi vanno ♥ > ♦ > ♣ > ♠, quindi il 2♥ è la carta singola più forte!",
       "signatureRuleDetail": "A differenza del Big Two vale QUALSIASI scala di 3 o più carte (mai con un 2!). E quattro carte uguali, o almeno 3 coppie consecutive (per esempio 66-77-88), possono TAGLIARE un potente 2!",
       "signatureExample": "L'avversario gioca tutto fiero il 2♥ (la carta singola più alta!) e tu cali quattro 5 (Bomba!): tagli il suo 2♥ e prendi il controllo!",
-      "scoringExample": "Vince il primo che finisce! Se quando qualcuno vince hai ancora un 2 o una Bomba non usata, paghi molti punti di penalità.",
+      "scoringExample": "Il primo che finisce vince la mano e segna 1 punto; le carte rimaste agli altri non costano nulla. Vince la partita chi arriva per primo a 5 mani vinte!",
       "strategyTip": "Ricorda: cuori > quadri > fiori > picche. A parità di valore batti la carta precedente se il tuo seme è più alto!",
       "commonMistakes": [
         "Voler mettere un 2 in una scala (nel Tiến Lên è vietato!).",
@@ -1983,9 +1983,9 @@
     },
     "zheng-shangyou": {
       "turnExample": "L'avversario esce con la scala 6-7-8-9-10. Tu la batti con 7-8-9-10-J, oppure cali quattro 5 (una Bomba!), schiacci la combinazione e prendi l'uscita!",
-      "signatureRuleDetail": "In altri giochi di scalata puoi trattenere le carte; nel Pao De Kuai classico, se puoi battere la giocata, DEVI farlo. E le Bombe di 4 carte uguali battono qualsiasi combinazione e danno subito punti extra!",
+      "signatureRuleDetail": "In altri giochi di scalata puoi trattenere le carte; nel Pao De Kuai classico, se puoi battere la giocata, DEVI farlo. E le Bombe di 4 carte uguali battono qualsiasi combinazione!",
       "signatureExample": "Finisci tutte e 13 le carte prima che il giocatore 3 ne giochi anche solo una: è «Primavera», e la sua penalità raddoppia!",
-      "scoringExample": "Il primo che arriva a 0 carte vince 1 punto per ogni carta rimasta ai rivali (2× con la Primavera, più i bonus delle Bombe).",
+      "scoringExample": "Il primo che arriva a 0 carte vince 1 punto per ogni carta rimasta ai rivali (2× con la Primavera).",
       "strategyTip": "Liberati presto delle carte singole basse con tris+ali o scale lunghe, e tieni il 2 più alto o una Bomba per assicurarti l'ultima uscita!",
       "commonMistakes": [
         "Trattenere una carta più alta giocabile quando la regola ti obbliga a giocarla.",
@@ -2082,12 +2082,12 @@
     },
     "bouillotte": {
       "turnExample": "La Retourne è la Q♥. Tu hai Q♠-Q♦-Q♣: è un «Brélan Carré» di donne, quattro carte uguali, imbattibile!",
-      "signatureRuleDetail": "Unisci le tue 3 carte private alla Retourne comune! Con soli 5 valori nel mazzo, tre carte uguali («Brélan semplice») e quattro («Brélan Carré») si scontrano di continuo, e si può andare all-in!",
-      "signatureExample": "Nessuno ha un Brélan: i tuoi A♥ + K♥ + 9♥ (30 punti a cuori) battono A♠ + Q♠ + 8♠ del rivale (29 punti a picche)!",
-      "scoringExample": "Brélan Carré (quattro uguali) > Brélan semplice (tre uguali, assi i più alti) > totale più alto in un solo seme (A=11, K/Q=10, le altre=valore).",
+      "signatureRuleDetail": "Tre carte uguali nella tua mano sono un «Brélan semplice», e se anche la Retourne è uguale, un «Brélan Carré»! Se nessuno ne ha, decide il seme con più punti fra le carte di tutti, e la sua carta più alta vince il piatto. Si può andare all-in!",
+      "signatureExample": "Nessuno ha un Brélan e cuori ha più punti fra le carte di tutti: il tuo solo A♥ batte K♠ + Q♠ + 9♠ del rivale!",
+      "scoringExample": "Brélan Carré (quattro uguali) > Brélan semplice (tre uguali, assi i più alti) > la carta più alta del seme più forte, contando le carte di tutti (A=11, K/Q=10, le altre=valore).",
       "strategyTip": "Se hai una coppia dello stesso valore della Retourne, hai già un Brélan semplice nascosto: punta forte contro chi ha solo punti in un seme!",
       "commonMistakes": [
-        "Dimenticare che la Retourne può unirsi alla tua mano e fare un Brélan o un Brélan Carré!",
+        "Contare una coppia più la Retourne come Brélan: le tre carte devono essere tutte nella tua mano!",
         "Dare troppo valore a un totale di 2 carte dello stesso seme quando un altro punta come se avesse un Brélan."
       ]
     },
@@ -2832,7 +2832,7 @@
       "turnExample": "Hai una Q♣ e la giochi nella presa 3: chi ha l'altra Q♣ capisce subito che siete compagni Re!",
       "signatureRuleDetail": "Le briscole sono 10♥ (Dulle) > tutte le donne > tutti i fanti > tutti i quadri! A parità vince la carta giocata per PRIMA. Prendere l'asso di quadri di un avversario (la «Volpe») dà un punto extra!",
       "signatureExample": "Una presa con due assi e due dieci vale 42 punti: chi la vince segna un raro «Doppelkopf» (+1 di bonus)!",
-      "scoringExample": "240 punti in tutto; al Re ne servono almeno 121 per vincere (al Kontra 120). Annunciare presto «Re» o «Kontra» raddoppia la posta.",
+      "scoringExample": "240 punti in tutto; al Re ne servono almeno 121 per vincere (al Kontra 120). Annunciare presto «Re» o «Kontra» aggiunge 2 punti al valore della mano.",
       "strategyTip": "Guarda chi «carica» (mette 10 e assi) in quali prese: spesso rivela i compagni segreti prima ancora che esca la seconda Q♣!",
       "commonMistakes": [
         "Dimenticare che il dieci di cuori (Dulle) è la briscola più alta di tutto il mazzo!",
@@ -2898,7 +2898,7 @@
       "turnExample": "Per dichiarare in segreto 5 prese metti coperti 1 fiori (3) + 1 cuori (2) + 1 quadri (0). Ora giochi 9 prese con le 9 carte rimaste!",
       "signatureRuleDetail": "Le tue 3 carte coperte indicano quante prese dichiari: ♣=3, ♥=2, ♠=1, ♦=0 (da 0 a 9 prese). A fine mano tutti scoprono insieme le loro 3 carte!",
       "signatureExample": "Solo TU fai esattamente le 4 prese dichiarate: segni 4 + 30 di bonus = 34 pt! (Bonus di 20 se ci riescono in due, di 10 se tutti e tre.)",
-      "scoringExample": "Si giocano 9 mani (un ciclo completo); vince il totale più alto. Se le 3 carte sono tutte dello stesso seme e lo dichiari, c'è un ricco bonus!",
+      "scoringExample": "Vince la partita chi arriva per primo a 100 punti. Un giocatore può mostrare la sua dichiarazione per 30 punti in più, o giocare a carte scoperte per 60; se fallisce, il bonus va ai due avversari!",
       "strategyTip": "Accorda la dichiarazione con la forza delle 9 carte che TIENI: non scartare il tuo unico fiori forte solo per dichiarare 3!",
       "commonMistakes": [
         "Confondere il valore dei semi (ricorda: ♣=3, ♥=2, ♠=1, ♦=0).",
@@ -3151,7 +3151,7 @@
       "turnExample": "La tua coppia dichiara 110 a picche. L'avversario grida «Coinche!»: tu hai J♠ (20), 9♠ (14), A♠ (11) e la Belote K♠+Q♠ (+20), fate 126 punti e il punteggio raddoppiato è enorme!",
       "signatureRuleDetail": "Ordine della briscola: J(20)-9(14)-A(11)-10(10)-K(4)-Q(3). Dichiara i punti della coppia, e ricorda che devi superare le briscole già giocate, a meno che il compagno non stia già vincendo la presa!",
       "signatureExample": "Dichiari «100 senza briscola»: gli assi valgono 19 punti l'uno e una mano con 4 assi diventa una vittoria sicura!",
-      "scoringExample": "Se mantieni la dichiarazione segni quella + i punti (×2 Coinche, ×4 Surcoinche); se fallisci i difensori segnano 162 + la tua dichiarazione! Vince chi arriva per primo a 1.000.",
+      "scoringExample": "Se mantieni la dichiarazione segni quella + i punti (la dichiarazione vale ×2 con Coinche, ×4 con Surcoinche); se fallisci i difensori segnano 160 + la tua dichiarazione! Vince chi arriva per primo a 1.000.",
       "strategyTip": "Non dichiarare mai più di 100 senza la coppia fante+9 di briscola o più assi negli altri semi: un Coinche su una dichiarazione debole può costare più di 500 punti!",
       "commonMistakes": [
         "Dimenticare di dichiarare Belote/Rebelote (K+Q di briscola = +20), che conta per il contratto!",
@@ -3171,8 +3171,8 @@
     },
     "teen-do-paanch": {
       "turnExample": "Scegli tu la briscola e ti servono 5 prese: guarda le prime 5 carte (A♠, K♠, Q♠, 10♠, A♥), chiama picche, poi ricevi le ultime 5 e punta ad almeno 6 prese!",
-      "signatureRuleDetail": "Per ogni presa oltre la tua quota, nella mano successiva dai una carta qualsiasi a chi è in debito, e lui deve darti la sua carta migliore dello stesso seme.",
-      "signatureExample": "Ti servivano 3 prese e ne hai fatte 5; al mazziere ne servivano 2 e non ne ha fatta nessuna. Nella prossima mano gli dai due carte basse e ricevi le sue migliori di quei semi.",
+      "signatureRuleDetail": "Per ogni presa oltre la tua quota, all'inizio della mano successiva peschi alla cieca una carta dalla mano di chi è rimasto sotto e gli restituisci quella che vuoi.",
+      "signatureExample": "Ti servivano 3 prese e ne hai fatte 5; al mazziere ne servivano 2 e non ne ha fatta nessuna. Nella prossima mano peschi due carte dalla sua mano, una alla volta, e per ognuna gli rendi una carta bassa.",
       "scoringExample": "Tieni il conto di + e - rispetto alla quota per più mani (vince il saldo più alto!).",
       "strategyTip": "Se sei il mazziere con quota 2, non sprecare subito gli assi: prendi 2 prese facili e prova a rubarne una terza per portare via una carta a chi doveva farne 5!",
       "commonMistakes": [
@@ -3336,7 +3336,7 @@
     },
     "booray-bourre": {
       "turnExample": "La briscola è cuori. Hai K♥ + A♠ + 3 cartacce: resti in gioco, scarti le 3 cartacce, peschi 3 carte nuove dal mazzo ed esci con la briscola più alta!",
-      "signatureRuleDetail": "Prima della presa 1 chi ha una mano debole può lasciare (perde solo l'ante). Chi resta cambia le carte, DEVE uscire con A/K/Q di briscola se li ha, DEVE battere la carta più alta quando risponde al seme e DEVE tagliare se non ha il seme!",
+      "signatureRuleDetail": "Prima della presa 1 chi ha una mano debole può lasciare (perde solo l'ante). Chi resta cambia le carte, DEVE battere la carta più alta quando risponde al seme e DEVE tagliare se non ha il seme! Chi ha tre prese sicure deve uscire con la sua briscola più alta.",
       "signatureExample": "Il giocatore 3 resta con 2 briscole, perde tutte e 5 le prese ed è «BOORAYED!»: per la mano dopo deve versare quanto l'intero piatto, 40 fiche!",
       "scoringExample": "Chi fa più prese vince il piatto di fiche; chi è in gioco e fa 0 prese versa l'equivalente dell'intero piatto per la mano dopo!",
       "strategyTip": "Lascia presto le mani deboli senza briscole alte: evitare un «Boorayed» in un piatto gigante è l'abitudine vincente numero 1!",
@@ -3403,8 +3403,8 @@
     "pepper-bid-euchre": {
       "turnExample": "Hai il Bower destro (J♥), il Bower sinistro (J♦), A♥, K♥ e A♠: dichiari «Little Pepper» (tutte e 6 le prese!) e scegli briscola cuori!",
       "signatureRuleDetail": "Dichiara 1–5 prese, «Little Pepper» (6 prese) o «Big Pepper» (6 prese a posta doppia)! Chi offre di più sceglie un seme di briscola (con Bower destro e sinistro) OPPURE senza briscola (assi alti, niente Bower)!",
-      "signatureExample": "La tua coppia dichiara 4 e fa 5 prese (+5 pt) verso i 42; nella mano dopo gli avversari falliscono un 5 (-5 pt)!",
-      "scoringExample": "Se la dichiarazione riesce segni le prese fatte (Little/Big Pepper danno bonus enormi!); se fallisce perdi l'intero valore dichiarato! Vince chi arriva per primo a 42!",
+      "signatureExample": "La tua coppia dichiara 4 e fa 5 prese: 4 punti per voi e 1 per gli avversari. Nella mano dopo loro dichiarano 5 e fanno solo 4 prese: perdono 5 punti!",
+      "scoringExample": "Una dichiarazione riuscita vale quanto hai dichiarato, per quante prese in più tu faccia: Little Pepper vale 7 e Big Pepper 14. Se fallisci perdi altrettanto! Vince chi arriva per primo a 42!",
       "strategyTip": "Le 24 carte sono tutte in gioco, quindi conta OGNI briscola (7 in tutto: Bower destro, Bower sinistro, A, K, Q, 10, 9). E ricorda che senza briscola i Bower non esistono!",
       "commonMistakes": [
         "Dimenticare che il Bower sinistro (il fante dello stesso colore) è una BRISCOLA e non del seme stampato!",
@@ -3481,7 +3481,7 @@
       "turnExample": "Hai 10♠, 9♠, K♣, J♦! Nella presa 2 bussi («Toep!») e porti la posta da 1 a 2: il giocatore 3 lascia subito e prende 1 punto di penalità, il 2 resta e nella presa 4 perde contro il tuo 10♠!",
       "signatureRuleDetail": "Rispondi al seme se puoi (NIENTE briscola!). Le prese 1–3 decidono SOLO chi esce dopo: vince la mano SOLO chi vince la presa 4! Prima che finisca puoi bussare («Toep!») e aggiungere +1 alla posta; chi non vuole pagare lascia subito!",
       "signatureExample": "Per la presa 4 ti resta solo il J♣, ma nella presa 3 bussi lo stesso: il bluff fa lasciare tutti, convinti che tu abbia l'imbattibile 10♣!",
-      "scoringExample": "Chi perde prende tanti punti di penalità quanta è la posta finale (1 base + 1 per ogni bussata); se superi 15 punti sei eliminato!",
+      "scoringExample": "Chi perde prende tanti punti di penalità quanta è la posta finale (1 base + 1 per ogni bussata). La partita finisce appena qualcuno arriva a 15 punti, e vince il totale più basso!",
       "strategyTip": "Ricorda quali 10 sono già usciti: se nella presa 4 esci in un seme senza più il 10, il tuo umile 9 diventa imbattibile!",
       "commonMistakes": [
         "Giocare un asso credendo che sia la carta più alta (nel Toepen 10 > 9 > 8 > 7 battono TUTTI asso, re, donna e fante!).",
@@ -3589,7 +3589,7 @@
     },
     "bura-thirty-one": {
       "turnExample": "Hai A♣, 10♣ e 7♣ («Molodka»!). Esci con TUTTI E TRE i fiori insieme: l'avversario deve battere tutte e 3 le carte o scartarne 3 coperte!",
-      "signatureRuleDetail": "Esci con 1, 2 o 3 carte di UN solo seme insieme; l'avversario deve giocarne altrettante e battere OGNI carta per vincere la presa (altrimenti le scarta coperte!). Con 3 briscole («Bura!») o 3 assi («Moskva!») vinci la mano sul momento!",
+      "signatureRuleDetail": "Esci con 1, 2 o 3 carte di UN solo seme insieme; l'avversario deve giocarne altrettante e battere OGNI carta per vincere la presa (altrimenti le scarta coperte!). Con 3 briscole («Bura!») vinci la mano sul momento, e con 3 assi prendi tu l'uscita!",
       "signatureExample": "Nelle tue due prese ci sono un asso, un dieci, un re, una donna e un fante: 30 punti, ne manca uno. Vinci un altro re (+4 = 34), chiami «31!» e la mano è tua!",
       "scoringExample": "A=11, 10=10, K=4, Q=3, J=2 (6–9 = 0). Chi dichiara correttamente 31 o più vince la mano; chi lo fa troppo presto con ≤30 punti regala all'avversario una penalità doppia!",
       "strategyTip": "Conta SOLO le carte da punti che hai visto davvero scoperte nelle prese che hai VINTO: non tirare mai a indovinare il valore degli scarti coperti dell'avversario!",

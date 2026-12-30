@@ -153,7 +153,7 @@ Also known as Go Stop, Hwatu, Godori, Matgo, Korean Hanafuda.
 
 **Scoring.** Brights, Godori (3 birds), Ribbons, and Junk (Pi) score with Go & Bak multipliers.
 
-> Brights (3–15 pts), Godori 3-Birds (5), Ribbons (3), Animals (5+), Chaff (10+ Pi). Watch for 'Pi-bak' (opponent &lt;6 chaff) & 'Gwang-bak' (0 Brights) double penalties!
+> Brights (3–15 pts), Godori 3-Birds (5), Ribbons (3), Animals (5+), Chaff (10+ Pi). Watch for 'Pi-bak' (opponent &lt;5 chaff) & 'Gwang-bak' (0 Brights) double penalties!
 
 **Tip.** Track opponent's Chaff ('Pi') count carefully—stopping when they have 5 or fewer Chaff doubles your entire payout!
 
@@ -451,11 +451,11 @@ Beloved 2–4 player Hawaiian 48-card Hanafuda fishing game featuring distinct S
 
 > Match a Month card from hand, flip 1 stock card, and keep playing until all hands are exhausted (no early Stop/Koi-Koi!).
 
-**Direct Card Values + 50-Point Yaku Deductions.** Every Bright (20), Animal (10), and Ribbon (5) scores directly—AND each completed 3-card Sakura Yaku subtracts 50 points from EVERY opponent! The November Lightning card ('Gaji') is wild!
+**Direct Card Values + 50-Point Yaku Deductions.** Every Bright (20), Ribbon (10), and Animal (5) scores directly—AND each completed 3-card Sakura Yaku subtracts 50 points from EVERY opponent! The November Lightning card ('Gaji') is wild!
 
-> Capturing Pine Crane (20) + Cherry Curtain (20) + Susuki Moon (20) scores 60 card points PLUS a 50-point Yaku penalty against every rival!
+> Capturing Pine Crane (20) + Cherry Curtain (20) + Plum Warbler (5) scores 45 card points PLUS a 50-point Yaku penalty against every rival!
 
-**Scoring.** Brights 20, animals 10 and ribbons 5. Each yaku you complete takes 50 points from every opponent.
+**Scoring.** Brights 20, ribbons 10 and animals 5. Each yaku you complete takes 50 points from every opponent.
 
 > Sum your captured card values minus opponents' 50-pt Yaku penalties across the Deal.
 

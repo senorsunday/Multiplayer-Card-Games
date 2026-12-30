@@ -288,7 +288,7 @@ Also known as Thirteen, 13, Killer 13, Vietnamese Poker, Southern Poker.
 
 **Scoring.** 2 of Hearts is highest single; 4-of-a-kind bombs chop 2s.
 
-> First out wins! Holding a 2 or unused Bomb when someone wins incurs heavy penalty points.
+> First out wins the Deal and scores 1 point; cards left in the other hands cost nothing. The first to win 5 Deals wins the Match!
 
 **Tip.** Remember Hearts > Diamonds > Clubs > Spades—even matching the same rank beats the prior card if your top suit is higher!
 
@@ -1105,7 +1105,7 @@ Sources: [Pagat.com — Card Games Rules & Reference Archive](https://www.pagat.
 
 ## Zheng Shangyou (Run Fast / Pao De Kuai)
 
-China's ultra-fast 52-card climbing classic where 3♦ starts, bombs clear the table with instant bonuses, and every player races to go out first!
+China's ultra-fast 52-card climbing classic where 3♦ starts, bombs beat every other combination, and every player races to go out first!
 
 | Players | Time | Level | Age | Cards |
 | :---: | :---: | :---: | :---: | :--- |
@@ -1121,13 +1121,13 @@ Also known as Run Fast, Pao De Kuai.
 
 > Opponent leads 6-7-8-9-10 straight. You beat it with 7-8-9-10-J—or slam down four 5s (a Bomb!) to crush the combo and seize the lead!
 
-**Mandatory Beat ('Run Fast') + Bombs & Spring Doubles.** Unlike casual climbing games where you can sandbag, classic Pao De Kuai requires you to beat the active play if able—and 4-of-a-kind Bombs smash any combo while awarding instant bonus points!
+**Mandatory Beat ('Run Fast') + Bombs & Spring Doubles.** Unlike casual climbing games where you can sandbag, classic Pao De Kuai requires you to beat the active play if able—and 4-of-a-kind Bombs smash any combo!
 
 > You shed all 13 cards before Seat 3 ever plays a single card—triggering a 'Spring' that doubles Seat 3's card penalty!
 
 **Scoring.** Winner collects 1 pt per rival leftover card (doubled on Spring if a rival never played!).
 
-> First player to 0 cards wins 1 point per rival leftover card (2× on Spring, plus Bomb bonuses).
+> First player to 0 cards wins 1 point per rival leftover card (2× on Spring).
 
 **Tip.** Clear out awkward low singles via Triple+Wings or long Straights early, saving your highest 2 or Bomb to guarantee the final lead!
 

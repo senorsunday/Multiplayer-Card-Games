@@ -1875,7 +1875,7 @@ object PokerVyingFamily : GameFamilyEngine {
             houseRules = mapOf("holeCardsPerSeat" to "3", "communityCards" to "1", "ante" to "5"),
             objective = "Win the Play-Chips pot by combining your 3 hole cards with the face-up Retourne card for a Brélan Carré (4-of-a-kind) or Simple Brélan!",
             turnFlow = "Deal 3 cards each + 1 face-up Retourne card; bet, raise, or fold in classic vying rounds (table-stakes all-in permitted!).",
-            scoring = "Brélan Carré (4-of-a-kind with Retourne) > Simple Brélan (3-of-a-kind) > High Point total (A=11, K/Q=10, pip=face) in best suit.",
+            scoring = "Brélan Carré (your three of a kind matched by the Retourne) > Simple Brélan (3-of-a-kind in hand) > the highest card in the suit with the most points among everybody's cards (A=11, K/Q=10, pip=face).",
             related = setOf("three-card-brag", "five-card-draw", "seka-three-card")
         ),
         pokerPreset(

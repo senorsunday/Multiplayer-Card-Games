@@ -197,7 +197,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         turnExample = "You hold A♥ K♥ 9♣ (21 Hearts). Raise in the light—or stay 'in the dark' (blind) at half cost!",
         signatureRuleTitle = "Same-Suit Point Totals & Svara Ties",
         signatureRuleDetail = "Score your highest single-suit sum (A=11, K/Q/J/10=10, 6–9=face), two Aces (22), or three-of-a-kind (triple Aces = 33!). Tied winners trigger a dramatic 'Svara' rematch pot!",
-        signatureExample = "A♠ 10♠ K♠ = 31 points, beating Q♥ J♥ 9♥ (29) and losing only to three-of-a-kind or triple Aces (33)!",
+        signatureExample = "A♠ 10♠ K♠ = 31 points, beating Q♥ J♥ 9♥ (29) and losing only to triple Aces (33)!",
         scoringExample = "Last standing player or highest Seka total takes the Play-Chips pot.",
         strategyTip = "Keep an eye on 2-card suited Aces (like A♦ 10♦ = 21) and remember that two Aces of ANY suit count 22!",
         commonMistakes = listOf("Adding cards of DIFFERENT suits together—only matching suits (or Pairs of Aces / Triples) combine!", "Forgetting Aces count 11.")
@@ -260,7 +260,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         signatureRuleTitle = "3+ Card Straights & Chopping 2s with Bombs",
         signatureRuleDetail = "Unlike Big Two, ANY consecutive run of 3+ cards (never including a 2!) is legal! And 4-of-a-kind or 3+ consecutive pairs (e.g., 66-77-88) can CHOP a mighty 2 right off the table!",
         signatureExample = "Opponent smugly drops 2♥ (highest single!)—you slam down four 5s (Bomb!) to chop their 2♥ and seize control!",
-        scoringExample = "First out wins! Holding a 2 or unused Bomb when someone wins incurs heavy penalty points.",
+        scoringExample = "First out wins the Deal and scores 1 point; cards left in the other hands cost nothing. The first to win 5 Deals wins the Match!",
         strategyTip = "Remember Hearts > Diamonds > Clubs > Spades—even matching the same rank beats the prior card if your top suit is higher!",
         commonMistakes = listOf("Trying to include a 2 inside a straight (2s are forbidden in Tiến Lên straights!).", "Confusing Big Two's Spades-high suit order with Tiến Lên's Hearts-high order.")
     ),
@@ -590,9 +590,9 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "52-card pack dealt evenly to 3–4 players. The holder of 3♦ leads the opening combination (usually containing 3♦).",
         turnExample = "Opponent leads 6-7-8-9-10 straight. You beat it with 7-8-9-10-J—or slam down four 5s (a Bomb!) to crush the combo and seize the lead!",
         signatureRuleTitle = "Mandatory Beat ('Run Fast') + Bombs & Spring Doubles",
-        signatureRuleDetail = "Unlike casual climbing games where you can sandbag, classic Pao De Kuai requires you to beat the active play if able—and 4-of-a-kind Bombs smash any combo while awarding instant bonus points!",
+        signatureRuleDetail = "Unlike casual climbing games where you can sandbag, classic Pao De Kuai requires you to beat the active play if able—and 4-of-a-kind Bombs smash any combo!",
         signatureExample = "You shed all 13 cards before Seat 3 ever plays a single card—triggering a 'Spring' that doubles Seat 3's card penalty!",
-        scoringExample = "First player to 0 cards wins 1 point per rival leftover card (2× on Spring, plus Bomb bonuses).",
+        scoringExample = "First player to 0 cards wins 1 point per rival leftover card (2× on Spring).",
         strategyTip = "Clear out awkward low singles via Triple+Wings or long Straights early, saving your highest 2 or Bomb to guarantee the final lead!",
         commonMistakes = listOf("Holding back a playable higher card when mandatory-beat rules require you to play it.", "Breaking up a 4-of-a-kind Bomb unnecessarily early in the Deal.")
     ),
@@ -680,11 +680,11 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         setupDetail = "Stripped 20-card pack (A, K, Q, 9, 8 in all 4 suits) dealt 3 cards each to 4 players plus 1 face-up community 'Retourne' card after posting antes.",
         turnExample = "The Retourne card flips as Q♥. You hold Q♠-Q♦-Q♣—forming an unbeatable 4-of-a-kind 'Brélan Carré' of Queens!",
         signatureRuleTitle = "20-Card Stripped Deck, Retourne Card & Table Stakes",
-        signatureRuleDetail = "Combine your 3 private cards with the shared Retourne card! With only 5 ranks in the deck, 3-of-a-kind ('Simple Brélan') and 4-of-a-kind ('Brélan Carré') clash constantly, with full all-in Table Stakes!",
-        signatureExample = "No one holds a Brélan: your A♥ + K♥ + 9♥ (30 points in Hearts) beats your rival's A♠ + Q♠ + 8♠ (29 points in Spades)!",
-        scoringExample = "Brélan Carré (4-of-a-kind) > Simple Brélan (3-of-a-kind, Aces highest) > Highest Point total in one suit (A=11, K/Q=10, pip=face).",
+        signatureRuleDetail = "Three of a kind in your own hand is a 'Simple Brélan', and if the Retourne card matches it too, a 'Brélan Carré'! If nobody has one, the suit with the most points among everybody's cards decides, and its highest card takes the pot. Table Stakes allow a full all-in!",
+        signatureExample = "No one holds a Brélan, and Hearts have the most points among everybody's cards: your lone A♥ beats your rival's K♠ + Q♠ + 9♠!",
+        scoringExample = "Brélan Carré (4-of-a-kind) > Simple Brélan (3-of-a-kind, Aces highest) > the highest card in the strongest suit, counted over everybody's cards (A=11, K/Q=10, pip=face).",
         strategyTip = "Whenever you hold a pair matching the face-up Retourne card, you already own a hidden Simple Brélan—value-bet boldly against single-suit point hands!",
-        commonMistakes = listOf("Forgetting the Retourne card can pair with your hand to create a Brélan or Brélan Carré!", "Overvaluing a 2-card suit total when someone else is betting like they hold a Brélan.")
+        commonMistakes = listOf("Counting a pair and the Retourne card as a Brélan: all three cards have to be in your own hand!", "Overvaluing a 2-card suit total when someone else is betting like they hold a Brélan.")
     ),
     "daifugo-tycoon" to PresetTutorialBlueprint(
         setupDetail = "54-card pack (with 2 Jokers) dealt completely to 3–8 players. Normal rank order runs 3 (lowest) up to 2, then Joker (highest).",
@@ -927,7 +927,7 @@ internal fun pokerSheddingRummyTutorialBlueprints(): Map<String, PresetTutorialB
         commonMistakes = listOf("Holding onto an Ace (15 pts!) when a rival drops to 1 card.", "Forgetting that in Hollywood Eights, Eights count 20 points (not 50) and Aces count 15!")
     ),
     "arlington-rummy" to PresetTutorialBlueprint(
-        setupDetail = "105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players (solo or 2v2). Notice: there is NO discard pile!",
+        setupDetail = "105-card pack (two 52-card decks + 1 Joker; all 2s & Joker wild!) dealt 13 cards each to 2–4 players, everyone for themselves. Notice: there is NO discard pile!",
         turnExample = "An opponent melded 9♠-10♠-2♥(wild)-Q♠ on the table. You hold the natural J♠—swap your J♠ straight into their meld to STEAL their wild 2♥ into your hand and go out!",
         signatureRuleTitle = "Zero Discard Pile, Stealing Opponent Wilds & Escalating 7-Hand Bonuses!",
         signatureRuleDetail = "Draw 1 card from the Stock each turn—you NEVER discard! Reduce your hand strictly by melding sets/runs, laying off, or swapping a natural card to steal any 2 or Joker acting as a wild in an opponent's meld!",

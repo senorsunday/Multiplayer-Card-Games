@@ -135,13 +135,13 @@ Also known as 15 Card Deduction, Court Bluff, Influence Bluff.
 
 **Goal.** Eliminate rival Court influences through bluffing, blocks, and challenges.
 
-**Setup.** 15-card Micro-Court pack (5 roles × 3 copies: Magistrate, Shadow, Captain, Envoy, Countess) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.
+**Setup.** 15-card Micro-Court pack (5 roles × 3 copies: Treasurer, Assassin, Captain, Envoy, Warden) for 2–6 players. Deal 2 hidden Influence cards + 2 starting tokens each.
 
 **Your turn.** Hold 2 hidden role cards; claim any role's action—opponents may challenge or block.
 
-> Claim 'I am the Magistrate—taking +3 tokens!' even if you don't hold a Magistrate. Anyone may Challenge your claim—or let it pass!
+> Claim 'I am the Treasurer—taking +3 tokens!' even if you don't hold a Treasurer. Anyone may Challenge your claim—or let it pass!
 
-**Role Claims, Counter-Blocks & Influence Elimination.** Every role has a signature power or block (e.g., Countess blocks Shadow's strike!). Losing a Challenge or getting struck flips 1 of your 2 Influence cards face-up forever!
+**Role Claims, Counter-Blocks & Influence Elimination.** Every role has a signature power or block (e.g., the Warden blocks the Assassin's strike!). Losing a Challenge or getting struck flips 1 of your 2 Influence cards face-up forever!
 
 > You reach 7 tokens and launch an unblockable Forced Strike—forcing your rival to flip their last Influence card!
 
@@ -149,12 +149,12 @@ Also known as 15 Card Deduction, Court Bluff, Influence Bluff.
 
 > Last player holding at least 1 face-down Influence card wins!
 
-**Tip.** Establish a believable role early (like claiming Magistrate on Turn 1) and keep track of which role cards have already been flipped face-up!
+**Tip.** Establish a believable role early (like claiming Treasurer on Turn 1) and keep track of which role cards have already been flipped face-up!
 
 **Avoid these mistakes:**
 
-- Forgetting to check flipped face-up cards before bluffing a role (if all 3 Magistrates are dead, you'll be caught instantly!).
-- Hoarding 10+ tokens (at 7+ tokens you MUST strike!).
+- Forgetting to check flipped face-up cards before bluffing a role (if all 3 Treasurers are dead, you'll be caught instantly!).
+- Hoarding tokens until you hold 10 (a Forced Strike costs 7, and at 10+ tokens you MUST strike!).
 
 <details>
 <summary>House rules</summary>
@@ -178,7 +178,7 @@ The first choice is the normal rule.
 **Global, 2012 Micro-Deck Tradition.** Court Intrigue honors the modern 15-card (5 roles × 3 copies) micro-deck bluffing genre popularized in 2012, where every player holds two hidden influence cards and may freely claim ANY role's power unless challenged!
 
 - Because only 15 cards exist in the entire deck, a single bold claim on Turn 1 often sets off a domino chain of counter-bluffs and challenges.
-- Our MIT-original 15-card Court deck uses five clean roles—Magistrate, Shadow, Captain, Envoy, and Countess—playable in 5 minutes.
+- Our MIT-original 15-card Court deck uses five clean roles—Treasurer, Assassin, Captain, Envoy, and Warden—playable in 5 minutes.
 
 Sources: [Pagat.com Traditional Card Games & Classification Index](https://www.pagat.com/sitemap/), John McLeod, 1995–present; [The Penguin Book of Card Games](https://www.parlettgames.uk/books/), David Parlett (Penguin Books), 2008
 

@@ -148,7 +148,7 @@ Also known as Oh Pshaw, Blackout, Up and Down the River, German Bridge, Nominati
 
 **Goal.** Win the exact number of tricks you bid each Deal.
 
-**Setup.** Hand sizes rise and fall across Deals (e.g., 1 → 7 → 1). After dealing, flip one card face-up to set the trump suit for the Deal.
+**Setup.** Hand sizes fall and rise across Deals (e.g., 7 → 1 → 7). After dealing, flip one card face-up to set the trump suit for the Deal.
 
 **Your turn.** Turn up trump, bid in order (Dealer may not make bids equal tricks), then play tricks.
 
@@ -1278,7 +1278,7 @@ Also known as Doko, Double Head.
 
 **Scoring.** A=11, 10=10, K=4, Q=3, J=2; special bonuses for Fox capture, Karlchen, and Doppelkopf (40+ trick).
 
-> 240 total card points; Re needs 121+ to win (Kontra wins at 120). Announcing 'Re' or 'Kontra' early doubles the stakes.
+> 240 total card points; Re needs 121+ to win (Kontra wins at 120). Announcing 'Re' or 'Kontra' early adds 2 points to what the Deal is worth.
 
 **Tip.** Pay attention to who 'smears' (dumps 10s and Aces) into which tricks—it often reveals hidden partnerships before the second Q♣ even drops!
 
@@ -1628,7 +1628,7 @@ Also known as Parlett 99, Three Card Bid Trick.
 
 **Scoring.** 1 pt/trick + 30 bonus if only 1 player makes bid (20 if two, 10 if all three).
 
-> Play 9 Deals (one full cycle); highest cumulative score wins. Declaring all 3 bid cards as a single suit adds a bold Declaration bonus!
+> The first to 100 points wins the Match. One player may show their bid for 30 more points, or play with an open hand for 60; if they miss it, both opponents get that bonus instead!
 
 **Tip.** Balance your bid against the strength of the 9 cards you KEEP—don't discard your only Club stopper just to make a bid of 3!
 
@@ -2963,9 +2963,9 @@ France's high-stakes competitive 32-card 2v2 auction Belote featuring numbered 8
 
 > You bid '100 No-Trump': Aces are worth 19 points each (no trumps at all!), turning a 4-Ace hand into a clean victory!
 
-**Scoring.** Making your bid scores your bid + captured points (doubled on Coinche, quadrupled on Surcoinche!); failing hands 162 + bid to defenders!
+**Scoring.** Making your bid scores the bid + captured points (a Coinche doubles the bid, a Surcoinche quadruples it!); failing hands 160 + bid to the defenders!
 
-> Make your bid to score bid + points (×2 Coinche, ×4 Surcoinche); fail and defenders bank 162 + your bid! First to 1,000 wins.
+> Make your bid to score bid + points (the bid counts ×2 after a Coinche, ×4 after a Surcoinche); fail and the defenders bank 160 + your bid! First to 1,000 wins.
 
 **Tip.** Never bid over 100 without either the Trump Jack+9 pair or multiple side Aces—getting Coinched on a thin bid can swing 500+ points!
 
@@ -3075,9 +3075,9 @@ India & Nepal's iconic 30-card 3-player trick-taking game with rotating 5/3/2 tr
 
 > You are the 5-trick Caller: look at your first 5 cards (A♠, K♠, Q♠, 10♠, A♥), call Spades as trump, then receive your final 5 cards and push for 6+ tricks!
 
-**Quotas and Debts.** For each trick above your quota you hand a debtor any card in the next Deal, and they have to give you their best card of the same suit.
+**Quotas and Debts.** For each trick above your quota you draw a card unseen from the hand of a player who fell short, at the start of the next Deal, and give back any card you like.
 
-> You needed 3 tricks and won 5, the dealer needed 2 and won none. In the next Deal you give the dealer two low cards and get their best cards of those suits.
+> You needed 3 tricks and won 5, the dealer needed 2 and won none. In the next Deal you draw two cards from the dealer's hand, one at a time, and give back a low card for each.
 
 **Scoring.** Every trick above or below your quota is a point up or down. In the next Deal you may take as many cards from the players who fell short as you were above.
 
@@ -3920,11 +3920,11 @@ Louisiana Cajun 5-card trick-taking & Play-Chips draw classic where staying in a
 
 **Setup.** 52-card pack for 2–7 players. Everyone antes into the Play-Chips pot, receives 5 cards, and the dealer's 5th card flips face-up to set Trump!
 
-**Your turn.** Must follow suit, MUST beat the highest card played if able, and must trump when void; leader must lead A/K/Q of trump if held!
+**Your turn.** Must follow suit, MUST beat the highest card played if able, and must trump when void; with three tricks that cannot be lost, you must lead your highest trump!
 
 > Hearts are trump. You hold K♥ + A♠ + 3 junk cards—you Stay in, discard the 3 junk cards, draw 3 fresh cards from the Stock, and lead your highest trump!
 
-**Fold-or-Draw Tension, Mandatory Heading & Getting 'Boorayed!'.** Before Trick 1, weak hands may Fold (losing only the ante). Active players draw replacements, MUST lead A/K/Q of trump if held, MUST beat the highest card played when following suit, and MUST trump when void!
+**Fold-or-Draw Tension, Mandatory Heading & Getting 'Boorayed!'.** Before Trick 1, weak hands may Fold (losing only the ante). Active players draw replacements, MUST beat the highest card played when following suit, and MUST trump when void! Whoever is certain of three tricks must lead their highest trump.
 
 > Seat 3 stays in with 2 trumps, loses all 5 tricks, and gets 'BOORAYED!'—forced to match the entire 40-chip pot into the next Deal!
 
@@ -4263,11 +4263,11 @@ Midwest America's turbo-charged 24-card partnership Bid Euchre featuring 6-card 
 
 **6-Card Full-Deck Bidding, No-Trump & Little/Big Pepper Calls.** Bid 1–5 tricks, 'Little Pepper' (6 tricks), or double-stakes 'Big Pepper' (6 tricks)! High bidder names any Trump suit (with Right & Left Bowers) OR No-Trump (Aces high, zero Bowers)!
 
-> Your team wins a 4-bid and sweeps 5 tricks (+5 pts) toward 42; next Deal, opponents get set on a 5-bid (-5 pts)!
+> Your team bids 4 and takes 5 tricks: 4 points for you and 1 for the other side. In the next Deal they bid 5 and take only 4 tricks: they lose 5 points!
 
-**Scoring.** Making bid scores tricks won (Little Pepper = 6/12, Big Pepper = double stakes!); getting set deducts the full bid!
+**Scoring.** A made bid scores the bid itself (Little Pepper 7, Big Pepper 14) and a missed one loses as much. Against bids of 1 to 5 the defenders score 1 point for every trick they take.
 
-> Making bid scores tricks won (Little/Big Pepper score huge bonuses!); failing your bid deducts the full bid value! First to 42 wins!
+> A made bid scores the bid itself, however many tricks you take beyond it: Little Pepper is worth 7 and Big Pepper 14. Miss it and you lose the same! First to 42 wins!
 
 **Tip.** With all 24 cards dealt, count EVERY single trump (7 trumps total: Right Bower, Left Bower, A, K, Q, 10, 9)—and remember No-Trump removes Bowers completely!
 
@@ -4666,7 +4666,7 @@ The Netherlands' electric 32-card 4-card bluffing classic where 10 > 9 > 8 > 7 >
 
 **Scoring.** Winner of Trick 4 takes 0 penalties; folders take the current stake; losers at Trick 4 take the full raised stake!
 
-> Losers take penalty points equal to the final stake (1 base + 1 per Knock); crossing 15 points eliminates you!
+> Losers take penalty points equal to the final stake (1 base + 1 per Knock). The Match ends as soon as somebody reaches 15 points, and the lowest total wins!
 
 **Tip.** Track which 10s have already dropped—leading a suit whose 10 is gone on Trick 4 turns your humble 9 into an unbeatable monster!
 
@@ -5222,7 +5222,7 @@ High-wire 36-card Ukrainian & Eastern European 3-card trick-taker: lead 1, 2, or
 | :---: | :---: | :---: | :---: | :--- |
 | 2–3, best with 2 | under 10 min | Medium | 10+ | ![](../assets/decks/french.svg)<br>Stripped 36-Card Pack (6–A) |
 
-**Goal.** Win the Deal instantly with 'Bura' (3 trumps) or '3 Aces', OR be first to mentally track and claim 31+ Ace-Ten points in your face-down trick pile!
+**Goal.** Win the Deal instantly with 'Bura' (3 trumps), OR be first to mentally track and claim 31+ Ace-Ten points in your face-down trick pile!
 
 **Setup.** 36-card pack (6–A) for 2–3 players: deal 3 cards each and flip 1 card crosswise under the Stock to set Trump. Your captured tricks stay FACE DOWN—you must count your own points strictly in your head!
 
@@ -5230,7 +5230,7 @@ High-wire 36-card Ukrainian & Eastern European 3-card trick-taker: lead 1, 2, or
 
 > You hold A♣, 10♣, and 7♣ ('Molodka'!). You lead ALL THREE Clubs at once—forcing your opponent to beat all 3 cards simultaneously or dump 3 cards face-down!
 
-**Multi-Card Same-Suit Leads, Instant 'Bura' & Secret 31-Point Count.** Lead 1, 2, or 3 cards of ONE suit at once; opponents must play the same number of cards and beat EVERY led card to capture the trick (otherwise they throw cards face-down!). Holding 3 Trumps ('Bura!') or 3 Aces ('Moskva!') wins the Deal on the spot!
+**Multi-Card Same-Suit Leads, Instant 'Bura' & Secret 31-Point Count.** Lead 1, 2, or 3 cards of ONE suit at once; opponents must play the same number of cards and beat EVERY led card to capture the trick (otherwise they throw cards face-down!). Holding 3 Trumps ('Bura!') wins the Deal on the spot, and 3 Aces take over the lead!
 
 > Your two tricks hold an Ace, a Ten, a King, a Queen and a Jack: 30 points, one short. You win one more King (+4 = 34) and call '31!' to claim the Deal cleanly!
 

@@ -254,7 +254,7 @@ internal fun fishingReflexSocialMemoryLayoutCompendiumHistories(): Map<String, G
         history = "Court Intrigue honors the modern 15-card (5 roles × 3 copies) micro-deck bluffing genre popularized in 2012, where every player holds two hidden influence cards and may freely claim ANY role's power unless challenged!",
         funFacts = listOf(
             "Because only 15 cards exist in the entire deck, a single bold claim on Turn 1 often sets off a domino chain of counter-bluffs and challenges.",
-            "Our MIT-original 15-card Court deck uses five clean roles—Magistrate, Shadow, Captain, Envoy, and Countess—playable in 5 minutes."
+            "Our MIT-original 15-card Court deck uses five clean roles—Treasurer, Assassin, Captain, Envoy, and Warden—playable in 5 minutes."
         ),
         sources = listOf(HistoricalSources.PAGAT_SITEMAP, HistoricalSources.PARLETT_PENGUIN)
     ),
