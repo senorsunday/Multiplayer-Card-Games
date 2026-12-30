@@ -19,7 +19,8 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
         minRun = if (kind == ContractKind.TELEFUNKEN) 7 else 4,
         maxRun = if (kind == ContractKind.TELEFUNKEN) 14 else 13,
         maxWild = if (kind == ContractKind.CARIOCA || kind == ContractKind.TELEFUNKEN) 1 else 2,
-        minNatural = 2
+        minNatural = 2,
+        sparseWilds = kind == ContractKind.KALOOKI
     )
     private class Down(val owner: Int, var meld: MeldRules.Meld)
     private val table = mutableListOf<Down>()
@@ -86,6 +87,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
             }
             val (run, size) = wants[i]
             for (m in candidates(run, size, left, jokers)) {
+                if (meldRules.meld(m) == null) continue
                 // Kalooki wants every set a new rank and every run a new suit.
                 val twin = got.withIndex().any { (k, o) -> wants[k].first == run && (if (run) o.first { it.suit != "JOKER" }.suit == m.first { it.suit != "JOKER" }.suit else o[0].rank == m[0].rank) }
                 if (twin && kind != ContractKind.CONTINENTAL && kind != ContractKind.SHANGHAI) continue
@@ -111,7 +113,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     private fun lays(x: Int): List<Opt> = buildList {
         if (!open[x]) { fill(hands[x])?.let { f -> add(Opt("DOWN", Msg("layContract", f.flatten()), strong = true)) }; return@buildList }
         for (c in hands[x]) table.forEachIndexed { i, d -> if (meldRules.extend(d.meld, c) != null) add(Opt("ADD:${c.id}:$i", Msg("addToMeld", d.meld.cards), listOf(c), button = false)) }
-        if (moreMelds) meldRules.arrange(hands[x], 1500, ::cost).first.forEach { add(Opt("MELD", Msg("layMeld", it), it, button = true)) }
+        if (moreMelds) meldRules.arrange(hands[x], 1500, ::cost).first.filter { meldRules.meld(it) != null }.forEach { add(Opt("MELD", Msg("layMeld", it), it, button = true)) }
     }
 
     private val moreMelds get() = kind == ContractKind.KALOOKI || kind == ContractKind.TELEFUNKEN

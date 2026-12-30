@@ -28,6 +28,8 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
     override fun inPlay(seat: Int) = seat !in s.sittingOut && !(scala && goal > 0 && s.scores[seat] >= goal)
 
     init {
+        // Arlington: the two packs share a single Joker.
+        if (arlington) stock.filter { it.suit == "JOKER" }.drop(1).let { stock -= it.toSet() }
         dealFrom(stock, if (five) (if (n == 2) 13 else 7) else 13)
         if (!arlington) discard += stock.removeAt(stock.size - 1)
         turn = nextSeat(dealer)

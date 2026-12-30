@@ -165,9 +165,9 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
             return finish(w, if (by >= 0 && fighters.size > 1) 3 else 0)
         }
         val low = (0 until n).minOf { load(it) }
-        if (by >= 0 && load(by) > low) {
-            // A failed stop pays for everybody.
-            val w = (0 until n).filter { load(it) == low }.minBy { (it - by + n) % n }
+        if (by >= 0 && (0 until n).any { it != by && load(it) <= load(by) }) {
+            // A stop that somebody ties or beats has failed, and pays for everybody.
+            val w = (0 until n).filter { it != by && load(it) == low }.minBy { (it - by + n) % n }
             val sum = (0 until n).filter { it != w }.sumOf { load(it) }
             points[w] = sum
             points[by] = -sum
