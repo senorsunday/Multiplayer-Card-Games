@@ -170,6 +170,9 @@ abstract class TableGame(val s: GameSetup) {
     /** Cards shown for [seat] once the Deal is over. */
     open fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat] to null
 
+    /** [cards] laid out into melds, for explaining a hand; null in a game without melds. */
+    open fun layOut(cards: List<Card>): HandLayout? = null
+
     open val trump: String? get() = null
     open val phase: GamePhase get() = GamePhase.PLAYING
 

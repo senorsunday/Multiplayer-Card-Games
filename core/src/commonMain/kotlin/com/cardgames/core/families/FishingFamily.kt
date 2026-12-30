@@ -173,11 +173,15 @@ object FishingEngine {
         if (ribbons.count { it.attr("subtype") == "BLUE" } >= 3) yaku += YakuMatch("Cheongdan (Blue Ribbons)", 3)
         if (ribbons.count { it.rank in setOf(4, 5, 7) } >= 3) yaku += YakuMatch("Chodan (Grass Ribbons)", 3)
 
-        if (animals.size >= 5) yaku += YakuMatch("Yeol (Animals)", 1 + (animals.size - 5))
+        // The Willow lightning card and one Paulownia card are double junk (Ssangpi).
+        val junk = chaff.size + chaff.count { it.attr("subtype") == "LIGHTNING" || it.displayName == "Paulownia Chaff 1" }
+        // The sake cup is an animal or two junk, whichever is better.
+        val cup = "SAKE_CUP" in subtypes && maxOf(animals.size - 5, 0) + maxOf(junk - 7, 0) > maxOf(animals.size - 4, 0) + maxOf(junk - 9, 0)
+        val beasts = animals.size - if (cup) 1 else 0
+        val pi = junk + if (cup) 2 else 0
+        if (beasts >= 5) yaku += YakuMatch("Yeol (Animals)", beasts - 4)
         if (ribbons.size >= 5) yaku += YakuMatch("Tti (Ribbons)", 1 + (ribbons.size - 5))
-        // The Willow lightning card is a double junk (Ssangpi).
-        val junk = chaff.size + chaff.count { it.attr("subtype") == "LIGHTNING" }
-        if (junk >= 10) yaku += YakuMatch("Pi (Junk)", 1 + (junk - 10))
+        if (pi >= 10) yaku += YakuMatch("Pi (Junk)", pi - 9)
         return yaku
     }
 

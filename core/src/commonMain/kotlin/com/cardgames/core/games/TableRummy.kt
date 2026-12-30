@@ -198,6 +198,7 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
     override fun status(viewer: Int) = Msg("handTotalStatus", SeatRef(turn), hands[viewer].sumOf { worth(it) })
     override fun rows(viewer: Int) = table.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).map { SeatRow(it, emptyList(), if (inPlay(it)) Msg("cardCount", hands[it].size) else Msg("outNote")) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", hands[seat].sumOf { worth(it) })
+    override fun layOut(cards: List<Card>) = melds.layOut(cards) { worth(it) }
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
         "OPEN" -> 200.0
         "MELD" -> 100.0 + opt.cards.sumOf { worth(it) } - opt.cards.count { isWild(it) } * 5
@@ -292,6 +293,7 @@ class TonkGame(s: GameSetup) : RummyBase(s) {
     override fun status(viewer: Int) = Msg("handTotalStatus", SeatRef(turn), load(viewer))
     override fun rows(viewer: Int) = spreads.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", load(seat))
+    override fun layOut(cards: List<Card>) = melds.layOut(cards, ::pips)
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
         "DROP" -> { val limit = 6.0 + (0 until n).filter { it != seat }.minOf { hands[it].size } * 1.6; limit - load(seat) }
         "SPREAD", "HIT" -> 80.0
@@ -317,6 +319,8 @@ class ConquianGame(s: GameSetup) : TableGame(s) {
     private var forced = false
 
     init { dealFrom(stock, 10); turn = nextSeat(dealer); turnUp() }
+
+    override fun layOut(cards: List<Card>) = melds.layOut(cards, null)
 
     private fun turnUp() {
         if (stock.isEmpty()) { log("deadHand"); over = true; return }

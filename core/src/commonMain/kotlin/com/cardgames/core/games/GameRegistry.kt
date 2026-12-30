@@ -1,7 +1,11 @@
 package com.cardgames.core.games
 
+import com.cardgames.core.catalog.PresetMetadata
+import com.cardgames.core.deck.Card
+import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.HouseRuleSpec
 import com.cardgames.core.model.Ruleset
+import kotlin.random.Random
 
 /** How a preset with its own rules is dealt: [packs] copies of its deck, and the factory for a Deal. */
 class GameSpec(
@@ -73,6 +77,22 @@ object GameRegistry {
 
     fun spec(presetId: String): GameSpec? = specs[presetId]
     fun has(presetId: String): Boolean = presetId in specs
+
+    /** A table of its own per Ruleset, only there to read hands by its rules. The last one is kept, since hands are read again and again. */
+    private var reader: Pair<Ruleset, TableGame>? = null
+
+    /** [cards] laid out by the rules of [preset] as [rules] sets them, for explaining a hand; null when the game has no melds. */
+    fun layOut(preset: PresetMetadata, rules: Ruleset, cards: List<Card>): HandLayout? {
+        val spec = specs[preset.id] ?: return null
+        val game = reader?.takeIf { it.first == rules }?.second ?: run {
+            val n = preset.minPlayers.coerceAtLeast(2)
+            val deck = DeckSystems.get(spec.deck?.invoke(rules, n) ?: preset.defaultRuleset.deckSystemId)
+            val packs = (0 until spec.packs(rules, n)).flatMap { deck.buildSinglePack(it, it * 200) }
+            spec.create(GameSetup(preset.id, rules, n, packs, 0, 1, List(n) { 0 }, "", List(n) { 0L }, emptySet(), emptySet(), Random(1))).also { reader = rules to it }
+        }
+        return game.layOut(cards)
+    }
+
     fun handColumns(presetId: String): Int? = specs[presetId]?.handColumns
     /** The catalog games among them. */
     val presetIds: Set<String> get() = specs.keys - builtGames.keys

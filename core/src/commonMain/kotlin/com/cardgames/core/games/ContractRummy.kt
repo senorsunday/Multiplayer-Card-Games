@@ -216,6 +216,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     }
     override fun rows(viewer: Int) = table.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).filter { x -> table.none { it.owner == x } }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", hands[seat].sumOf { cost(it) })
+    override fun layOut(cards: List<Card>) = meldRules.layOut(cards, ::cost)
 
     private fun use(c: Card, hand: List<Card>): Double {
         if (c.suit == "JOKER") return 40.0
@@ -376,6 +377,11 @@ class KowahGame(s: GameSetup) : RummyBase(s) {
     }
 
     override val recycle get() = false
+    /** Only threes of a kind go together in Kowah. */
+    override fun layOut(cards: List<Card>): HandLayout {
+        val threes = cards.groupBy { it.rank }.values.flatMap { g -> g.chunked(3).filter { it.size == 3 } }
+        return HandLayout(threes.map { MeldRules.Meld(false, it) }, cards - threes.flatten().toSet(), null)
+    }
     private fun same(a: Card, b: Card) = a.rank == b.rank && a.suit == b.suit
 
     /** Pairs [hand] could show, when the other six cards are two threes of a kind. */

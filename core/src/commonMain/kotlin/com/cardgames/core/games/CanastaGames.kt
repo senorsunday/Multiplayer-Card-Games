@@ -195,6 +195,12 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
         return out
     }
 
+    override fun layOut(cards: List<Card>): HandLayout {
+        val got = plan(cards, everything = true)
+        val rest = cards - got.flatten().toSet()
+        return HandLayout(got.map { MeldRules.Meld(asMeld(it)!!.run, it) }, rest, value(rest))
+    }
+
     /** Several melds laid together to reach the opening minimum. */
     private fun opener(x: Int, fixed: List<List<Card>> = emptyList(), from: List<Card> = hands[x]): List<List<Card>>? {
         val t = side(x)
