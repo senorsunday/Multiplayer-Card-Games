@@ -367,7 +367,7 @@ private val partnersRule = GameRules.flag("partnersAtFour", true, "Partners At F
 private fun sweepRule(on: Int) = GameRules.pick("scopaSweepBonus", on, listOf(0, 1), "Sweep Bonus", "Points for clearing the table.")
 
 internal val fishingGames: Map<String, GameSpec> = mapOf(
-    "casino" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "buildingEnabled"), houseRules = listOf(sweepRule(0), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.CLASSIC) },
+    "casino" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "buildingEnabled"), houseRules = listOf(sweepRule(1), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.CLASSIC) },
     "royal-casino" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "royalNumericValues"), houseRules = listOf(sweepRule(1), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.ROYAL) },
     "cassino-build" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "spadePointEach"), houseRules = listOf(sweepRule(1), partnersRule, GameRules.target(61, 61, 121))) { CasinoGame(it, CasinoKind.SPADE) },
     "casino-south-africa" to GameSpec(drops = setOf("initialHandSize", "initialTableSize", "compoundBuildsEnabled"), houseRules = listOf(sweepRule(0), partnersRule, GameRules.target(21, 11, 21))) { CasinoGame(it, CasinoKind.SOUTH_AFRICAN) },

@@ -540,7 +540,10 @@ class PayPotGame(s: GameSetup, private val sameRank: Boolean) : TableGame(s) {
 
     init {
         dealAll(s.deck.toMutableList())
-        for (x in 0 until n) points[x] = -1
+        // Whoever was dealt a card less than the others pays one more to begin with.
+        val most = hands.maxOf { it.size }
+        for (x in 0 until n) { points[x] = if (!sameRank && hands[x].size < most) -2 else -1 }
+        pot = -points.sum()
         turn = nextSeat(dealer)
     }
 

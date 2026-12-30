@@ -292,7 +292,7 @@ The first choice is the normal rule.
 
 | Rule | Choices | What it changes |
 | :--- | :--- | :--- |
-| Sweep Bonus | +0 pts, +1 pt | Points for clearing the table. |
+| Sweep Bonus | +1 pt, +0 pts | Points for clearing the table. |
 | Partners At Four | On, Off | With four Players, opposite Seats play as partners. |
 | Match Target | 21, 11 | Total score that ends the Match. 0 plays on until you stop. |
 | Deal Limit | Off, 4, 8, 12, 20 | The Match ends after this many Deals at the latest, and the leader wins. A tie for first place plays another Deal. |
