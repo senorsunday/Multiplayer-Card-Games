@@ -404,6 +404,14 @@ fun NumberStepper(
     modifier: Modifier = Modifier,
     description: String? = null
 ) {
+    // A second quick press can come before the first one's value is drawn, and still counts from there.
+    var latest by remember(value) { mutableStateOf(value) }
+    fun step(by: Int) {
+        val next = latest + by
+        if (next !in range) return
+        latest = next
+        onChange(next)
+    }
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -411,7 +419,7 @@ fun NumberStepper(
     ) {
         HintLabel(label, description, Modifier.weight(1f))
         FilledTonalIconButton(
-            onClick = { onChange(value - 1) },
+            onClick = { step(-1) },
             enabled = value > range.first,
             modifier = Modifier.size(48.dp)
         ) { Icon(AppIcons.Remove, contentDescription = decreaseLabel) }
@@ -427,7 +435,7 @@ fun NumberStepper(
                 }
         )
         FilledTonalIconButton(
-            onClick = { onChange(value + 1) },
+            onClick = { step(1) },
             enabled = value < range.last,
             modifier = Modifier.size(48.dp)
         ) { Icon(Icons.Rounded.Add, contentDescription = increaseLabel) }

@@ -73,13 +73,18 @@ test('a hint shows when asked for, until it is closed or the player moves', asyn
 });
 
 test('each button at Booray does what it says', async ({ page }) => {
-  await openLobby(page, 'Booray (Bourré)');
-  await startTable(page);
-  await expect.poll(async () => (await cards(page)).length).toBe(5);
   // Keeping all cards is offered beside changing the poor ones, and a table that shows both must go on working.
   const CHANGE = /^Stay and change \d cards$/;
+  // About one hand in eighty has no poor cards to change: then deal at another table.
+  for (let tables = 0; tables < 3; tables++) {
+    if (tables) await openHome(page);
+    await openLobby(page, 'Booray (Bourré)');
+    await startTable(page);
+    await expect.poll(async () => (await cards(page)).length).toBe(5);
+    await expectToSee(page, 'Stay and keep all cards');
+    if ((await find(page, CHANGE)).length) break;
+  }
   await expectToSee(page, CHANGE);
-  await expectToSee(page, 'Stay and keep all cards');
   const before = await cards(page);
   const [button] = await find(page, CHANGE);
   const changed = Number(button.text.match(/\d/)[0]);
