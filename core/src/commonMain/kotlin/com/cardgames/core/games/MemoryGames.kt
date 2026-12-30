@@ -53,7 +53,9 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
     private fun worth(c: Card): Int = when {
         c.suit == "JOKER" -> rule("jokerValue", -2)
         c.rank == 13 && isRed(c) && !cat && rule("redKingsNegativeOne", true) -> -1
-        else -> minOf(low(c), if (cat) 13 else rule("courtCardValue", 10))
+        // A King that is no red one is the dearest card there is.
+        cat || c.rank == 13 -> low(c)
+        else -> minOf(low(c), 10)
     }
 
     private fun power(c: Card) = if (cat) c.rank in 11..13 else c.rank in 7..13

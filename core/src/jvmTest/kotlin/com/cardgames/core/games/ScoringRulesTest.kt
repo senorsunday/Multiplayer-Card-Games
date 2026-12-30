@@ -299,7 +299,8 @@ class ScoringRulesTest {
     @Test
     fun casinoSharesOutElevenPoints() {
         for (seed in 1..60) {
-            val g = deal("casino", 2, seed)
+            // Without the point for clearing the table, which is a house rule of its own.
+            val g = deal("casino", 2, seed, mapOf("scopaSweepBonus" to "0"))
             g.playOut(seed)
             val piles = (0..1).map { g.reveal(it).first }
             assertEquals("every card is captured in the end", 52, piles.sumOf { it.size })

@@ -74,7 +74,8 @@ class PassingRaceGame(s: GameSetup, private val suitSet: Boolean, private val wo
                     passing[seat] = c
                     turn = nextSeat(seat) { inPlay(it) && passing[it] == null }
                     if (liveSeats.all { passing[it] != null }) {
-                        for (x in liveSeats) hands[nextSeat(x)] += passing[x]!!
+                        // Csacsi passes to the right, the others to the left.
+                for (x in liveSeats) hands[nextSeat(x, if (suitSet) -1 else 1)] += passing[x]!!
                         passing.fill(null)
                         turn = nextSeat(dealer)
                     }
