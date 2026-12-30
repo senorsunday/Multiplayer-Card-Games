@@ -183,7 +183,9 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
             if (!stacking || p.draws(c) == 0) return false
             return when (kind) {
                 MatchKind.SHIFT -> c.attr("action") == "WILD_DRAW_4" || c.attr("action") == top.attr("action")
-                MatchKind.ONE_CARD, MatchKind.KADI -> p.free(c) || p.free(top) || c.rank == top.rank || c.suit == suit
+                // An attack is answered by one at least as strong.
+                MatchKind.ONE_CARD -> p.draws(c) >= p.draws(top) && (p.free(c) || p.free(top) || c.rank == top.rank || c.suit == suit)
+                MatchKind.KADI -> p.free(c) || p.free(top) || c.rank == top.rank || c.suit == suit
                 MatchKind.MACAU -> c.rank == top.rank || c.suit == suit
                 MatchKind.BUILT -> true
                 MatchKind.WHOT, MatchKind.SWITCH -> c.rank == top.rank
@@ -356,7 +358,9 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
         if (kind == MatchKind.MATATU && c.rank == 7 && c.suit == cutter!!.suit && hands[seat].sumOf { style.worth(it) } <= rule("cutLimit", 25)) { log("cutsRound", SeatRef(seat)); return finish(null) }
         if (hands[seat].isEmpty()) {
             if (p.draws(c) > 0 && kind in setOf(MatchKind.SHIFT, MatchKind.BRIDGE)) { val o = nextSeat(seat, dir); val k = draw(o, pending + p.draws(c)); log("picksUp", SeatRef(o), k) }
-            if (!p.needsCover(c)) return finish(seat)
+            // A card that makes its player go again can't be the last one in these two games.
+            val again = p.again(c) && (kind == MatchKind.AGONIA || kind == MatchKind.ONE_CARD)
+            if (!p.needsCover(c) && !again) return finish(seat)
         }
         if (p.wild(c) && !(answered && p.blocks(c, prior))) { naming = c; return }
         after(seat, cards)
@@ -478,7 +482,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
                 val near = hands[nextSeat(seat, dir)].size
                 20.0 + opt.cards.size * 3 + rest.count { it.suit == c.suit } * 0.5 + style.worth(c) * 0.06 +
                     (if (p.wild(c) || p.free(c)) -4.0 else 0.0) + (if (p.draws(c) > 0 || p.skips(c)) (if (near <= 2) 4.0 else -0.5) else 0.0) +
-                    (if (p.needsCover(c) && rest.none { it.suit == c.suit || it.rank == c.rank }) -8.0 else 0.0)
+                    (if ((p.needsCover(c) || rest.isEmpty() && p.again(c) && kind in setOf(MatchKind.AGONIA, MatchKind.ONE_CARD)) && rest.none { it.suit == c.suit || it.rank == c.rank }) -8.0 else 0.0)
             }
             "MISS", "DRAW" -> 1.0
             else -> 0.0

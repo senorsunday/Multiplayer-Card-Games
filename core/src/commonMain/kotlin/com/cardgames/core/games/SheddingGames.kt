@@ -364,7 +364,8 @@ class LowCallGame(s: GameSetup, private val nepali: Boolean) : TableGame(s) {
         turn = s.carry.toIntOrNull() ?: nextSeat(dealer)
     }
 
-    private fun total(x: Int) = hands[x].sumOf { pips(it) }
+    /** Jhyap counts a Jack 11, a Queen 12 and a King 13; in Yaniv court cards count ten. */
+    private fun total(x: Int) = hands[x].sumOf { if (nepali && it.suit != "JOKER") low(it) else pips(it) }
 
     /** Orders a legal throw, or null. Jokers fill gaps in runs. */
     private fun shape(cards: List<Card>): List<Card>? {
