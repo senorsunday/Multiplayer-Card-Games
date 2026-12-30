@@ -611,6 +611,16 @@ object PokerVyingEngine {
             firstToAct = orderedSeats[(orderedSeats.indexOf(bringInSeat) + 1) % orderedSeats.size]
             // The first raise completes the bring-in to a full bet.
             minRaise = maxOf(effectiveStartingBet(ruleset) - bringInAmount, 1L)
+        } else if (ruleset.boolRule("buttonAnte", false)) {
+            // Short-deck: no blinds. On top of everybody's ante the button puts in a second one that counts as a bet.
+            val button = orderedSeats.indexOf(dealerSeatIndex).coerceAtLeast(0)
+            postBlind(orderedSeats[button], ante)
+            firstToAct = orderedSeats[(button + 1) % orderedSeats.size]
+            if (straddle && orderedSeats.size >= 3) {
+                postBlind(firstToAct, ante * 2)
+                firstToAct = orderedSeats[(button + 2) % orderedSeats.size]
+            }
+            minRaise = effectiveStartingBet(ruleset)
         } else {
             if (smallBlind > 0) postBlind(sbSeat, smallBlind)
             if (bigBlind > 0) postBlind(bbSeat, bigBlind)
@@ -1619,7 +1629,7 @@ object PokerVyingFamily : GameFamilyEngine {
             id = "short-deck-6-plus", name = "Short-Deck 6+ Hold'em",
             summary = "Action-packed 36-card Hold'em (6–A) where Flushes beat Full Houses and A-6-7-8-9 is a straight.",
             deckId = DeckSystemIds.STRIPPED_36, minP = 2, maxP = 9, rec = setOf(6), region = "East Asia",
-            houseRules = mapOf("holeCardsPerSeat" to "2", "communitySchedule" to "3,1,1", "rankingSystem" to "SHORT_DECK_6_PLUS", "ante" to "5"),
+            houseRules = mapOf("holeCardsPerSeat" to "2", "communitySchedule" to "3,1,1", "rankingSystem" to "SHORT_DECK_6_PLUS", "ante" to "5", "buttonAnte" to "true"),
             objective = "Win Play-Chips pots under accelerated 36-card odds where Flushes outrank Full Houses.",
             turnFlow = "Button-ante Hold'em streets (Flop, Turn, River) with 2s–5s removed.",
             scoring = "Flush > Full House; A-6-7-8-9 is the lowest straight.",
