@@ -15,6 +15,8 @@ class MeldRules(
     /** Most wild cards one new meld may hold. */
     val maxWild: Int = 99,
     val minNatural: Int = 1,
+    /** Natural cards must outnumber wild ones, and two wild cards may not lie side by side in a run. */
+    val sparseWilds: Boolean = false,
     val wild: (Card) -> Boolean = { it.suit == "JOKER" }
 ) {
     class Meld(val run: Boolean, val cards: List<Card>)
@@ -23,7 +25,7 @@ class MeldRules(
         val real = cards.filter { !wild(it) }
         if (cards.size !in minSet..maxSet || real.size < minNatural || cards.size - real.size > limitWild) return null
         if (real.map { it.rank }.distinct().size > 1 || distinctSuits && real.map { it.suit }.distinct().size < real.size) return null
-        if (distinctSuits && cards.size > 4) return null
+        if (distinctSuits && cards.size > 4 || sparseWilds && real.size * 2 <= cards.size) return null
         return Meld(false, cards)
     }
 
@@ -31,7 +33,7 @@ class MeldRules(
     fun asRun(cards: List<Card>, limitWild: Int = maxWild): Meld? {
         val real = cards.filter { !wild(it) }
         val jokers = cards.filter { wild(it) }
-        if (cards.size !in minRun..maxRun || real.size < minNatural || jokers.size > limitWild || real.map { it.suit }.distinct().size > 1) return null
+        if (cards.size !in minRun..maxRun || real.size < minNatural || jokers.size > limitWild || sparseWilds && jokers.size >= real.size || real.map { it.suit }.distinct().size > 1) return null
         for (high in listOf(false, true)) {
             if (high && !aceHigh || !high && !aceLow && real.any { it.rank == 14 }) continue
             val pos = real.map { c -> (if (high) c.rank else low(c)) to c }.sortedBy { it.first }
@@ -50,8 +52,9 @@ class MeldRules(
             var hi = pos.last().first
             var lo = first
             // Spare wild cards go on top, then underneath.
-            while (spare.isNotEmpty() && hi < top) { out += spare.removeAt(0); hi++ }
-            while (spare.isNotEmpty() && lo > bottom) { out.add(0, spare.removeAt(0)); lo-- }
+            while (spare.isNotEmpty() && hi < top && !(sparseWilds && wild(out.last()))) { out += spare.removeAt(0); hi++ }
+            while (spare.isNotEmpty() && lo > bottom && !(sparseWilds && wild(out.first()))) { out.add(0, spare.removeAt(0)); lo-- }
+            if (sparseWilds && out.zipWithNext().any { (a, b) -> wild(a) && wild(b) }) continue
             if (spare.isEmpty()) return Meld(true, out)
         }
         return null
