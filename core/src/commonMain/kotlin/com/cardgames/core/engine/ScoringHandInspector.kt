@@ -7,6 +7,7 @@ import com.cardgames.core.catalog.PresetMetadata
 import com.cardgames.core.deck.Card
 import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.families.*
+import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.games.TableGame
 import com.cardgames.core.model.Ruleset
 import com.cardgames.core.table.TableControls
@@ -74,7 +75,7 @@ object ScoringHandInspector {
                 if (preset.id == "schwimmen-blitz") inspectThirtyOne(visible, ruleset, loc)
                 else inspectPoker(visible, context, preset, ruleset.copy(houseRules = ruleset.houseRules + HAND_RULES[preset.id].orEmpty()), loc)
             LayoutAddingEngine.FAMILY_ID -> inspectLayoutAndCribbage(visible, context, preset, loc)
-            RummyMeldingEngine.FAMILY_ID -> inspectRummy(visible, ruleset, loc)
+            RummyMeldingEngine.FAMILY_ID -> inspectRummy(visible, preset, ruleset, loc)
             TrickTakingEngine.FAMILY_ID -> inspectTrickTaking(visible, preset, ruleset, loc)
             FishingEngine.FAMILY_ID -> inspectFishing(visible, ruleset, preset, loc)
             MemoryGridEngine.FAMILY_ID ->
@@ -397,14 +398,16 @@ object ScoringHandInspector {
         return out
     }
 
-    private fun inspectRummy(visible: List<Card>, ruleset: Ruleset, loc: String): List<ScoringHandEntry> {
+    private fun inspectRummy(visible: List<Card>, preset: PresetMetadata, ruleset: Ruleset, loc: String): List<ScoringHandEntry> {
         val out = mutableListOf<ScoringHandEntry>()
-        val (optimalMelds, deadwoodPts) = RummyMeldingEngine.extractOptimalMelds(visible, ruleset)
-        val usedIds = optimalMelds.flatMap { m -> m.cards.map { it.id } }.toSet()
+        // The game itself says what may be laid down and what a card left over costs, since every rummy differs.
+        val layout = GameRegistry.layOut(preset, ruleset, visible) ?: return inspectGeneralCombinations(visible, loc)
+        val usedIds = layout.melds.flatMap { m -> m.cards.map { it.id } }.toSet()
 
-        for (meld in optimalMelds) {
-            if (meld.type == MeldType.SET) {
-                val natural = meld.cards.firstOrNull { !RummyMeldingEngine.isWild(it, ruleset) } ?: meld.cards.first()
+        for (meld in layout.melds) {
+            // The rank or suit most cards of the meld share is what it is made of; the others stand in. A Seven that Hoola lets lie alone reads as its rank.
+            if (!meld.run || meld.cards.size == 1) {
+                val natural = meld.cards.groupBy { it.rank }.values.maxBy { it.size }.first()
                 out += ScoringHandEntry(
                     title = hand("setOf", loc, CardNames.rank(natural, loc)),
                     detail = hand("cardsOfRank", loc, meld.cards.size, CardNames.rank(natural, loc)),
@@ -413,7 +416,7 @@ object ScoringHandInspector {
                     highlighted = true
                 )
             } else {
-                val natSuit = meld.cards.firstOrNull { !RummyMeldingEngine.isWild(it, ruleset) }?.suit ?: meld.cards.first().suit
+                val natSuit = meld.cards.groupBy { it.suit }.values.maxBy { it.size }.first().suit
                 out += ScoringHandEntry(
                     title = hand("runSuit", loc, meld.cards.size, suitTitle(natSuit, loc)),
                     detail = meld.cards.joinToString(" – ") { rankShort(it.rank) },
@@ -424,6 +427,7 @@ object ScoringHandInspector {
             }
         }
 
+        val deadwoodPts = layout.points ?: return out
         val deadwoodCards = visible.filter { it.id !in usedIds }
         out += ScoringHandEntry(
             title = if (deadwoodPts == 0) hand("noDeadwood", loc) else hand("deadwood", loc, deadwoodPts),
@@ -491,7 +495,8 @@ object ScoringHandInspector {
                 out += ScoringHandEntry(
                     title = hand("marriage", loc, suitTitle(suit, loc)),
                     detail = hand("marriageDetail", loc, CardNames.shortName(king, loc), CardNames.shortName(queen, loc)),
-                    pointsLabel = points("20/40", loc),
+                    // The 80-card pack counts in ones where the others count in tens.
+                    pointsLabel = points(if (preset.id == "double-deck-pinochle") "2/4" else "20/40", loc),
                     cards = listOf(king, queen),
                     highlighted = true
                 )

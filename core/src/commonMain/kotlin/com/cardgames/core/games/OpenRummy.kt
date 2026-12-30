@@ -214,6 +214,7 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
     override fun rows(viewer: Int) = table.map { d -> SeatRow(d.owner, if (d.hidden && viewer != d.owner && !over) d.meld.cards.mapIndexed { i, c -> faceDown(i, c) } else d.meld.cards) } +
         (0 until n).filter { x -> table.none { it.owner == x } }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", load(seat))
+    override fun layOut(cards: List<Card>) = plan(cards).let { p -> (cards - p.flatten().toSet()).let { rest -> HandLayout(p.mapNotNull { legal(it) }, rest, rest.sumOf { pips(it) }) } }
 
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
         "MELD" -> 80.0 + opt.cards.sumOf { pips(it) }
@@ -236,6 +237,8 @@ class MachiavelliGame(s: GameSetup) : RummyBase(s) {
     private var played = false
 
     init { dealFrom(stock, rule("initialHandSize", 15).coerceAtMost(104 / n - 2)); turn = nextSeat(dealer) }
+
+    override fun layOut(cards: List<Card>) = melds.layOut(cards, null)
 
     /** The table rebuilt to take in [cards], or null when no arrangement works. */
     private fun rebuild(cards: List<Card>): List<List<Card>>? {

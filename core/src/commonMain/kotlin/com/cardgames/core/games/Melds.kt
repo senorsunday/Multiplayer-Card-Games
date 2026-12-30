@@ -163,6 +163,12 @@ class MeldRules(
         return if (go()) picked.map { m -> m.map { k -> copies[k].removeAt(0) } } else null
     }
 
+    /** [cards] arranged for the least [cost], or for the most cards melded when leftovers cost nothing. */
+    fun layOut(cards: List<Card>, cost: ((Card) -> Int)?): HandLayout {
+        val (best, rest) = arrange(cards, 3000, cost ?: { 1 })
+        return HandLayout(best.mapNotNull { meld(it) }, rest, cost?.let { rest.sumOf(it) })
+    }
+
     /** How well [c] fits the rest of a hand, for choosing discards. */
     fun fit(c: Card, hand: List<Card>): Double {
         if (wild(c)) return 50.0
@@ -176,6 +182,9 @@ class MeldRules(
         }
     }
 }
+
+/** Some cards laid out by one game's own rules: the melds in them, and what the cards left over cost there. */
+class HandLayout(val melds: List<MeldRules.Meld>, val rest: List<Card>, /** Null in a game that does not count them. */ val points: Int?)
 
 /** Shared stock, discard and table of a rummy game. */
 abstract class RummyBase(s: GameSetup) : TableGame(s) {

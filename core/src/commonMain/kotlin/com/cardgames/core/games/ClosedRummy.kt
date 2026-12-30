@@ -263,6 +263,7 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
     override fun status(viewer: Int) = if (kind == ClosedKind.OKLAHOMA) Msg("knockStatus", SeatRef(turn), layout(hands[viewer]).dead, limit) else Msg("handTotalStatus", SeatRef(turn), if (hands[viewer].isEmpty()) 0 else layout(hands[viewer]).dead)
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), if (dropped[it] || !inPlay(it)) Msg("outNote") else Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = if (hands[seat].isEmpty()) emptyList<Card>() to null else layout(hands[seat]).let { l -> (l.melds.flatten() + l.rest) to Msg("deadwoodNote", l.dead) }
+    override fun layOut(cards: List<Card>) = layout(cards).let { l -> HandLayout(l.melds.mapNotNull { melds.meld(it) }, l.rest, l.dead) }
     override fun handView(viewer: Int) = if (hands[viewer].size > 1) layout(hands[viewer]).let { l -> l.melds.flatten() + l.rest.sortedWith(compareBy({ it.suit }, { it.rank })) } else hands[viewer].toList()
 
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
