@@ -118,7 +118,7 @@ class BeloteGame(s: GameSetup) : TurnUpJass(s) {
         val rival = sides.indices.filter { it != me }.maxBy { total[it] }
         if (sweep >= 0) log("capotMade", sides[sweep].map { SeatRef(it) })
         when {
-            total[me] > total[rival] -> { for (i in sides.indices) give(sides[i], total[i] + if (i == me) held else 0); held = 0; log("makesContract", SeatRef(man), total[me], total[rival]) }
+            total[me] > total[rival] -> { for (i in sides.indices) give(sides[i], total[i] + if (i == me) held else 0); held = 0; log("madeAgainst", SeatRef(man), total[me], total[rival]) }
             // A tie leaves the taker's points for whoever wins the next Deal.
             total[me] == total[rival] -> { for (i in sides.indices) if (i != me) give(sides[i], total[i]); held += total[me]; log("tiedPoints", held) }
             else -> {
@@ -127,7 +127,7 @@ class BeloteGame(s: GameSetup) : TurnUpJass(s) {
                 give(sides[me], keep)
                 give(sides[rival], card.sum() + sides.sumOf { meld(it) } + (if (pairHolder in sides[rival]) 20 else 0) + held)
                 held = 0
-                log("failsContract", SeatRef(man), total[me], total[rival])
+                log("failedAgainst", SeatRef(man), total[me], total[rival])
             }
         }
     }
@@ -317,7 +317,7 @@ class BalootGame(s: GameSetup) : TurnUpJass(s) {
         val his = card + meld(them) + pairThem
         if (sweep != null) log("kaboot", sweep.map { SeatRef(it) })
         val made = mine >= his
-        log(if (made) "makesContract" else "failsContract", SeatRef(man), mine, his)
+        log(if (made) "madeAgainst" else "failedAgainst", SeatRef(man), mine, his)
         if (gahwa) champion = if (made) man else (man + 1) % 4
         if (made && times == 1) { give(us, mine); give(them, his); return }
         // The winner takes everything, multiplied when doubled; Baloot always stays with its side.
@@ -397,7 +397,7 @@ class KlaverjasGame(s: GameSetup) : JassGame(s) {
         val me = man % 2
         val sweep = teams.indexOfFirst { t -> t.sumOf { tricks[it] } == 8 }
         if (sweep >= 0) { roem[sweep] += 100; log("scoresPit", teams[sweep].map { SeatRef(it) }) }
-        if (got[me] + roem[me] > got[1 - me] + roem[1 - me]) { for (i in 0..1) give(teams[i], got[i] + roem[i]); log("makesContract", SeatRef(man), got[me] + roem[me], got[1 - me] + roem[1 - me]) }
+        if (got[me] + roem[me] > got[1 - me] + roem[1 - me]) { for (i in 0..1) give(teams[i], got[i] + roem[i]); log("madeAgainst", SeatRef(man), got[me] + roem[me], got[1 - me] + roem[1 - me]) }
         else { give(teams[1 - me], 162 + roem.sum()); log("isNat", SeatRef(man)) }
         val deals = rule("dealsPerMatch", 16)
         if (deals > 0 && s.dealNumber >= deals) crownBest()
@@ -440,7 +440,7 @@ class CapeKlawerjasGame(s: GameSetup) : JassGame(s) {
         val card = teams.mapIndexed { i, t -> t.sumOf { pipsOf(it) } + if (winner % 2 == i) 10 else 0 }
         val extra = teams.map { t -> t.sumOf { x -> meldOwner[x].orEmpty().sumOf { it.worth } } + if (pairHolder in t) 20 else 0 }
         val me = man % 2
-        if (card[me] + extra[me] > card[1 - me] + extra[1 - me]) { for (i in 0..1) give(teams[i], card[i] + extra[i]); log("makesContract", SeatRef(man), card[me] + extra[me], card[1 - me] + extra[1 - me]) }
+        if (card[me] + extra[me] > card[1 - me] + extra[1 - me]) { for (i in 0..1) give(teams[i], card[i] + extra[i]); log("madeAgainst", SeatRef(man), card[me] + extra[me], card[1 - me] + extra[1 - me]) }
         else { give(teams[1 - me], 162 + extra.sum()); log("isNat", SeatRef(man)) }
     }
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
@@ -514,7 +514,7 @@ class KalabriasGame(s: GameSetup, private val kharkiv: Boolean) : TurnUpJass(s) 
         val me = sides.indexOfFirst { man in it }
         val rival = sides.indices.filter { it != me }.maxBy { total[it] }
         when {
-            total[me] > total[rival] -> { for (i in sides.indices) give(sides[i], total[i] + if (i == me) held else 0); held = 0; log("makesContract", SeatRef(man), total[me], total[rival]) }
+            total[me] > total[rival] -> { for (i in sides.indices) give(sides[i], total[i] + if (i == me) held else 0); held = 0; log("madeAgainst", SeatRef(man), total[me], total[rival]) }
             total[me] == total[rival] -> { for (i in sides.indices) if (i != me) give(sides[i], total[i]); held += total[me]; log("tiedPoints", held) }
             else -> { for (i in sides.indices) if (i != me) give(sides[i], total[i] + if (i == rival) total[me] + held else 0); held = 0; log("isBete", SeatRef(man)) }
         }

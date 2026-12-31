@@ -4322,7 +4322,9 @@ class TableMatchController(
         } else {
             seatDeltas.values.maxOrNull() ?: 0
         }
-        val winnerSeats = seats.filter { (seatDeltas[it.seatIndex] ?: 0) == winningDelta }
+        // Against the house everybody may lose their stake, and the smallest loss is no win.
+        val houseWon = usesPersistentChips() && winningDelta <= 0 && seatDeltas.values.any { it < 0 }
+        val winnerSeats = if (houseWon) emptyList() else seats.filter { (seatDeltas[it.seatIndex] ?: 0) == winningDelta }
         val signedWinDelta = when {
             winningDelta > 0 -> "+$winningDelta"
             else -> winningDelta.toString()
@@ -4337,6 +4339,7 @@ class TableMatchController(
         val headlineLogEntry: LogEntry = when {
             victory != null -> LogEntry.MatchVictory(victory)
             champion != null -> LogEntry.Keyed("logs", "wonTableFormat", listOf(LogArg.Seat(champion)))
+            houseWon -> LogEntry.Keyed("logs", "nobodyWonDealFormat", listOf(LogArg.Literal(dealNumber)))
             winnerSeats.size == 1 -> {
                 val w = winnerSeats.first()
                 LogEntry.Keyed(

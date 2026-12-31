@@ -498,7 +498,9 @@ class PishePashaGame(s: GameSetup) : BankGame(s) {
 class ClockworkGame(s: GameSetup) : TableGame(s) {
     private val down = List(14) { mutableListOf<Card>() }
     private val up = IntArray(14)
-    private var showing: Card? = null
+    /** The card turned last at each hour; the hour that was reached last shows it, the others once they are used up. */
+    private val faces = arrayOfNulls<Card>(14)
+    private var last = 0
 
     init {
         s.deck.forEachIndexed { i, c -> down[i % 13 + 1] += c }
@@ -511,9 +513,10 @@ class ClockworkGame(s: GameSetup) : TableGame(s) {
         var at = opt.id.substringAfter(':').toInt()
         while (true) {
             val c = down[at].removeAt(down[at].size - 1)
-            showing = c
             at = low(c)
             up[at]++
+            faces[at] = c
+            last = at
             log("flips", SeatRef(seat), c)
             if (at == 13) {
                 log("kingLocks", up[13])
@@ -528,8 +531,10 @@ class ClockworkGame(s: GameSetup) : TableGame(s) {
     }
 
     override val target: Int? get() = rule("matchTarget", 100)
-    override fun table(viewer: Int) = listOfNotNull(showing)
-    override fun status(viewer: Int) = Msg("clockStatus", SeatRef(turn), up[13], (1..12).joinToString(" ") { "$it:${up[it]}" })
+    private fun top(hour: Int): Card = if (hour == last || down[hour].isEmpty()) faces[hour]!! else faceDown(hour, down[hour].last())
+    override fun table(viewer: Int) = (1..13).map { top(it) }
+    override fun piles(viewer: Int) = (1..13).map { CardPile(listOf(top(it)), if (it == 13) Msg("hubNote", down[it].size) else Msg("hourNote", it, down[it].size)) }
+    override fun status(viewer: Int) = Msg("clockStatus", SeatRef(turn), up[13])
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("pointsNote", points[it])) }
     override fun reveal(seat: Int) = emptyList<Card>() to null
     override fun value(seat: Int, opt: Opt, rng: Random) = opt.id.substringAfter(':').toInt().let { h -> if (h == 13) -5.0 else down[h].size.toDouble() }

@@ -723,7 +723,7 @@ class SeepGame(s: GameSetup) : TableGame(s) {
     override fun piles(viewer: Int) = houses.map { CardPile(it.cards, Msg("pileBuild", RankRef(it.value), it.owners.map { x -> SeatRef(x) })) }
     override fun status(viewer: Int): Msg = if (bid == 0) Msg("houseBidStatus", SeatRef(turn)) else if (houses.isEmpty()) Msg("turnOf", SeatRef(turn)) else
         Msg("buildStatus", SeatRef(turn), houses.map { Msg(if (it.cemented) "cementedNote" else "buildNote", RankRef(it.value), it.cards, it.owners.map { x -> SeatRef(x) }) })
-    override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), if (sweeps[x] > 0) Msg("wonSweepsNote", won[x].size, sweeps[x]) else Msg("wonNote", won[x].size)) }
+    override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), if (sweeps[x] > 0) Msg("wonSweepPointsNote", won[x].size, sweeps[x]) else Msg("wonNote", won[x].size)) }
     override fun reveal(seat: Int) = won[seat] to Msg("wonNote", won[seat].size)
 
     override fun value(seat: Int, opt: Opt, rng: Random): Double {

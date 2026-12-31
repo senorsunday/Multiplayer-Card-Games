@@ -32,10 +32,12 @@ object CardNames {
 
     /**
      * [text] in the language [loc] when it is nothing but English card names (one, several, or several with
-     * "+" between them, short indexes included); null otherwise, and always in English.
+     * "+" between them, short indexes included); null otherwise. In English only those change that are written in
+     * the capitals of a suit's id, such as "AMBER 7" or "RED Joker".
      */
     fun translate(text: String, loc: String): String? {
-        if (text.isEmpty() || loc == CodedText.LOCALE || CatalogLocalizationRegistry.resolveEffectiveLocale(loc).code == "en") return null
+        if (text.isEmpty() || loc == CodedText.LOCALE) return null
+        if (CatalogLocalizationRegistry.resolveEffectiveLocale(loc).code == "en") return inPlainEnglish(text)
         byEnglishName[text]?.let { return name(it, loc, short = true) }
         if (' ' !in text) return null
         if (" + " in text) {
@@ -59,6 +61,27 @@ object CardNames {
     private fun isIndex(word: String): Boolean = word.length > 1 && suitSigns.any { word.endsWith(it) }
 
     private val suitSigns = AdventurousHouseRules.ALL_SUIT_OPTIONS.map { it.glyph }
+
+    /** [text] without its capitals when every part of it is the name of a card, or null when it has none. */
+    private fun inPlainEnglish(text: String): String? {
+        if (!capitals.containsMatchIn(text)) return null
+        val plain = capitals.replace(text) { it.value.lowercase().replace('_', ' ').replaceFirstChar { c -> c.uppercase() } }
+        val names = plainNames
+        var rest = plain
+        while (rest.isNotEmpty()) {
+            val next = names.firstOrNull { rest.startsWith(it) } ?: rest.substringBefore(' ').takeIf { isIndex(it) } ?: return null
+            rest = rest.removePrefix(next).removePrefix(" +").trimStart()
+        }
+        return plain
+    }
+
+    private val capitals = Regex("""\b[A-Z][A-Z_0-9]{2,}\b""")
+
+    /** Every card's English name as [inPlainEnglish] writes it, the longest first. */
+    private val plainNames: List<String> by lazy {
+        byEnglishName.keys.map { name -> capitals.replace(name) { it.value.lowercase().replace('_', ' ').replaceFirstChar { c -> c.uppercase() } } }
+            .distinct().sortedByDescending { it.length }
+    }
 
     private const val SECTION = "cards"
 

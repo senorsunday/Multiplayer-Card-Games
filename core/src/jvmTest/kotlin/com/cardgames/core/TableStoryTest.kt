@@ -1,6 +1,7 @@
 package com.cardgames.core
 
 import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TablePile
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.PlayMode
@@ -84,5 +85,25 @@ class TableStoryTest {
     fun computerPlayersDoNotHearCallouts() {
         assertFalse(TableStory.hasListeners(views("whist", 1L).first()))
         assertTrue(TableStory.hasListeners(views("whist", 1L, humans = 2, mode = PlayMode.PASS_AND_PLAY).first()))
+    }
+
+    /** A view comes from another device, so its piles may be anything. */
+    @Test
+    fun aPileThatDoesNotFitTheTableIsLeftOut() {
+        val view = views("whist", 1L).first { it.tableCards.size >= 2 }
+        for (pile in listOf(TablePile(1, Int.MAX_VALUE), TablePile(0, 0), TablePile(0, -1), TablePile(-1, 2), TablePile(99, 1))) {
+            val played = TableStory.played(view.copy(tablePiles = listOf(pile)))
+            assertEquals("$pile", view.tableCards, played.flatMap { it.cards })
+            assertFalse("$pile", played.any { it.pile })
+        }
+    }
+
+    @Test
+    fun noPlayerIsMarkedWhenTheTableWaitsForNobody() {
+        for (view in views("whist", 1L)) assertEquals(if (view.dealComplete) null else view.activeSeatIndex, TableStory.seatToPlay(view))
+        // Whoever moved last in a race is not whose turn it is, but somebody turns the next card in Snap.
+        assertEquals(null, TableStory.seatToPlay(views("nertz", 1L).first()))
+        val snap = views("snap", 1L).first()
+        assertEquals(snap.activeSeatIndex, TableStory.seatToPlay(snap))
     }
 }
