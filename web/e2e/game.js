@@ -179,23 +179,12 @@ async function hand(page, player) {
 }
 
 /**
- * Scrolls the table down, because its buttons can be partly under the player's hand. Screen readers are
- * told where they are either way, so a click there would land on the hand.
- */
-async function showButtons(page) {
-  await page.mouse.move(1000, 450);
-  await page.mouse.wheel(0, 2000);
-  await page.waitForTimeout(300);
-}
-
-/**
  * Presses the first of [moves] that the table offers, once it lies still: the table is laid out anew when a
  * Deal ends, and a click on a button's way lands on what is there now, such as the log, which then opens.
  */
 async function makeMove(page, moves) {
   for (const move of moves) {
     if (!(await find(page, move)).length) continue;
-    await showButtons(page);
     let before;
     for (let looks = 0; looks < 10; looks++) {
       const button = (await find(page, move)).pop();

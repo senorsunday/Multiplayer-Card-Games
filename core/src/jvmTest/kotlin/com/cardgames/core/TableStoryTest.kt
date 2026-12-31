@@ -1,0 +1,88 @@
+package com.cardgames.core
+
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.model.PlayMode
+import com.cardgames.core.model.Seat
+import com.cardgames.core.table.TableStory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** What the table screen says about whose cards lie in the middle and how a Deal came to its result. */
+class TableStoryTest {
+
+    private val presets = DefaultFamilyRegistry.create().allPresets().associateBy { it.id }
+
+    /** Every view of one Deal, as the first Player sees it. */
+    private fun views(id: String, seed: Long, humans: Int = 1, mode: PlayMode = PlayMode.SOLO_AI): List<TableUiSnapshot> {
+        val preset = presets.getValue(id)
+        val seats = (0 until 4.coerceIn(preset.minPlayers, preset.maxPlayers)).map { Seat(it, "p$it", "P$it", isAi = it >= humans) }
+        val hub = TableMatchController("m$seed", preset, preset.defaultRuleset, mode, seats, explicitInitialSeed = seed)
+        val views = arrayListOf(hub.snapshot(0))
+        var moves = 0
+        while (!hub.isDealComplete() && moves++ < 2000 && hub.autoPlayForTimeout(hub.snapshot(0).activeSeatIndex)) views += hub.snapshot(0)
+        assertTrue("$id ends", hub.isDealComplete())
+        return views
+    }
+
+    @Test
+    fun theCardsOfATrickShowOnceWithTheNameOfWhoPlayedThem() {
+        for (id in listOf("hearts", "whist", "euchre", "briscola", "sheng-ji", "skat")) for (view in views(id, 3L)) {
+            val played = TableStory.played(view)
+            assertEquals("$id shows each card once", view.tableCards.map { it.id }, played.flatMap { it.cards }.map { it.id })
+            for (row in view.visibleSeatCards) if (row.cards.isNotEmpty() && row.cards.all { it in view.tableCards }) {
+                assertTrue(id, TableStory.showsInTheMiddle(row, view))
+                val named = played.filter { it.seatIndex == row.seatIndex }
+                assertEquals("$id names ${row.displayName}", row.cards.map { it.id }.sorted(), named.flatMap { it.cards }.map { it.id }.sorted())
+                assertTrue(named.all { it.displayName == row.displayName })
+            }
+        }
+    }
+
+    @Test
+    fun aTurnedUpTrumpBelongsToNobody() {
+        val opening = views("briscola", 3L).first()
+        assertEquals(listOf(null), TableStory.played(opening).map { it.displayName })
+    }
+
+    @Test
+    fun meldsStayBesideTheirPlayer() {
+        val melds = views("classic-rummy-500", 3L).dropLast(1).flatMap { view -> view.visibleSeatCards.filter { it.cards.size >= 3 }.map { it to view } }
+        assertTrue(melds.isNotEmpty())
+        for ((row, view) in melds) assertFalse(TableStory.showsInTheMiddle(row, view))
+    }
+
+    @Test
+    fun theResultSaysHowThePointsCameAbout() {
+        fun closing(id: String) = (1L..4L).map { TableStory.closingLines(views(id, it).last()) }
+        for (lines in closing("pitch-setback")) assertTrue("$lines", lines.any { "for game" in it || "passed" in it })
+        for (lines in closing("scopa")) assertTrue("$lines", lines.size >= 2 && lines.any { "Coins" in it })
+        for (id in listOf("pitch-setback", "scopa", "whist", "gin-rummy", "texas-holdem")) for (seed in 1L..4L) {
+            val end = views(id, seed).last()
+            val lines = TableStory.closingLines(end)
+            assertFalse("$id says its result twice", end.lastDealSummary!!.headline in lines)
+            assertFalse("$id shows the last play twice", end.lastDealSummary!!.boardLabel in lines)
+        }
+        assertEquals(emptyList<String>(), TableStory.closingLines(views("scopa", 1L).first()))
+    }
+
+    @Test
+    fun itIsYourTurnOnlyInGamesWithTurns() {
+        for (view in views("whist", 1L)) {
+            assertEquals(!view.dealComplete && view.activeSeatIndex == 0, TableStory.isViewersTurn(view))
+        }
+        val race = presets.getValue("speed")
+        val seats = (0..1).map { Seat(it, "p$it", "P$it", isAi = it > 0) }
+        val speed = TableMatchController("s", race, race.defaultRuleset, PlayMode.SOLO_AI, seats, explicitInitialSeed = 1L)
+        assertFalse(TableStory.isViewersTurn(speed.snapshot(0)))
+    }
+
+    @Test
+    fun computerPlayersDoNotHearCallouts() {
+        assertFalse(TableStory.hasListeners(views("whist", 1L).first()))
+        assertTrue(TableStory.hasListeners(views("whist", 1L, humans = 2, mode = PlayMode.PASS_AND_PLAY).first()))
+    }
+}

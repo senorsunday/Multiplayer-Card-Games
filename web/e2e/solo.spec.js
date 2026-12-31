@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { CARD, LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
+const { CARD, LEAVE, spoken, find, settled, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
 
 const UNDO = 'Undo last move';
 const HINT = 'Coach Hint';
@@ -172,4 +172,29 @@ test("the buttons over the table don't cover each other on a small phone", async
   for (let i = 1; i < row.length; i++) {
     expect(row[i].middle - row[i - 1].middle, `${row[i - 1].text} and ${row[i].text}`).toBeGreaterThan(36);
   }
+});
+
+test('on a phone the buttons stay above the hand, and the score bar on two lines', async ({ page }) => {
+  const phone = { width: 412, height: 800 };
+  const desktop = page.viewportSize();
+  const DRAW = 'Draw from the stock';
+  await openLobby(page, 'Trash / Garbage (10-Card Flip Race)');
+  await startTable(page);
+  await page.setViewportSize(phone);
+  // Three other Players lay out ten cards each above it.
+  await expectToSee(page, DRAW, { timeout: 30_000 });
+  const [heading] = await settled(page, /^Player \(10\)/);
+  const [button] = await settled(page, DRAW);
+  expect(button.y).toBeGreaterThan(0);
+  expect(button.y + button.height).toBeLessThanOrEqual(heading.y);
+  await makeMove(page, [DRAW]);
+  await expectGone(page, DRAW);
+
+  await page.setViewportSize(desktop);
+  await openHome(page);
+  await openLobby(page, 'Euchre');
+  await startTable(page);
+  await page.setViewportSize(phone);
+  const [target] = await settled(page, 'Target 10');
+  expect(target.width).toBeGreaterThan(target.height);
 });

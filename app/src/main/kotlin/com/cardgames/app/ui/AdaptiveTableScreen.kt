@@ -17,9 +17,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -67,6 +69,7 @@ import com.cardgames.core.model.*
 import com.cardgames.core.table.QuickCallout
 import com.cardgames.core.table.ShownCallout
 import com.cardgames.core.table.TableControls
+import com.cardgames.core.table.TableStory
 import com.cardgames.core.table.arrangedHand
 import com.cardgames.core.table.canSortHand
 import kotlinx.coroutines.delay
@@ -84,7 +87,7 @@ import kotlinx.coroutines.delay
 /** Cards laid out in a grid (the square games) are smaller than a fanned hand, so all rows stay in view. */
 private const val GRID_CARD_SCALE = 0.62f
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AdaptiveTableScreen(
     snapshot: TableUiSnapshot,
@@ -538,12 +541,13 @@ fun AdaptiveTableScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            // On a phone the partnerships take a line each, so that the target keeps its place beside them.
+                            FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier.weight(1f)
                             ) {
                                 for ((teamLabel, teamPts) in snapshot.partnershipScores) {
                                     Row(
@@ -569,6 +573,8 @@ fun AdaptiveTableScreen(
                                     text = GameplayLocalization.tableUi("targetFormat", loc, target),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     color = MaterialTheme.colorScheme.tertiary
                                 )
                             }
@@ -576,7 +582,13 @@ fun AdaptiveTableScreen(
                     }
                 }
                 val compactHeader = snapshot.seats.size >= 7
+                val seatStrip = rememberLazyListState()
+                LaunchedEffect(snapshot.activeSeatIndex, snapshot.dealComplete) {
+                    val active = snapshot.seats.indexOfFirst { it.seatIndex == snapshot.activeSeatIndex }
+                    if (active >= 0 && !snapshot.dealComplete) seatStrip.bringIntoView(active, reduceMotion)
+                }
                 LazyRow(
+                    state = seatStrip,
                     horizontalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -825,7 +837,9 @@ fun AdaptiveTableScreen(
                         .fillMaxWidth()
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 ) {
-                    val phaseBadge = when (snapshot.phase) {
+                    val phaseBadge = if (TableStory.isViewersTurn(snapshot)) {
+                        GameplayLocalization.text("status", "yourTurnNow", loc)
+                    } else when (snapshot.phase) {
                         com.cardgames.core.engine.TablePhase.BIDDING -> GameplayLocalization.app("bidding", uiLoc)
                         com.cardgames.core.engine.TablePhase.PASSING -> snapshot.playActionLabel.takeIf { snapshot.canPlayCardsNow }
                         com.cardgames.core.engine.TablePhase.CONTRACT_SELECTION -> GameplayLocalization.app("contract", uiLoc)
@@ -1149,7 +1163,7 @@ fun AdaptiveTableScreen(
                     )
                 )
             }
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -1164,170 +1178,201 @@ fun AdaptiveTableScreen(
                     .padding(8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    if (snapshot.dealComplete && snapshot.lastDealSummary != null) {
-                        val summary = snapshot.lastDealSummary!!
-                        DealSummaryCard(
-                            summary = summary,
-                            matchWinnerHeadline = snapshot.matchWinnerHeadline,
-                            viewingSeatIndex = snapshot.viewingSeatIndex,
-                            skin = skin,
-                            learnerOverlay = learnerOverlay,
-                            showsScoringHands = controls.showsScoringHands,
-                            inspectsTable = controls.inspectsTable,
-                            onInspectCards = { title, cards, board ->
-                                inspectCardGroup(title, cards, board)
-                            }
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (snapshot.dealScoreLedger.isNotEmpty()) {
-                                item(key = "post-deal-scorecard") {
-                                    OutlinedButton(
-                                        onClick = { showScoreLedgerDialog = true },
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    ) {
-                                        Text(GameplayLocalization.tableUi("scorecardTitle", loc))
-                                    }
-                                }
-                            }
-                            if (snapshot.ruleset.matchMode == MatchMode.DROP_IN &&
-                                !snapshot.isSpectatorView &&
-                                onProposeBetweenDealRule != null &&
-                                snapshot.preset.houseRuleSpecs.isNotEmpty()
-                            ) {
-                                item(key = "post-deal-propose-rule") {
-                                    OutlinedButton(
-                                        onClick = { showRuleProposalDialog = true },
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    ) {
-                                        Text(GameplayLocalization.tableUi("proposeRuleButton", loc))
-                                    }
-                                }
-                            }
-                            if (onOpenSwitchGame != null && !snapshot.isSpectatorView) {
-                                item(key = "post-deal-switch-game") {
-                                    FilledTonalButton(
-                                        onClick = onOpenSwitchGame,
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    ) {
-                                        Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc))
-                                    }
-                                }
-                            }
-                            // Playing again is the table's own main button, under the cards.
-                            if (snapshot.isMatchOver) {
-                                item(key = "post-deal-leave") {
-                                    OutlinedButton(
-                                        onClick = onPauseAndExit,
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    ) {
-                                        Text(GameplayLocalization.ui("leaveTable", loc))
-                                    }
-                                }
-                            }
+                // On a short, wide table, as on an unfolded phone, who has what stands beside the cards in play.
+                val sideBySide = maxHeight < 360.dp && maxWidth >= 560.dp
+                val feltScroll = rememberScrollState()
+                LaunchedEffect(snapshot.dealComplete, snapshot.dealNumber) { feltScroll.scrollTo(0) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(feltScroll),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        val recentEvents: @Composable () -> Unit = {
+                            if (snapshot.recentLog.isNotEmpty()) RecentEvents(
+                                // As many lines as there are Players, so that it shows what everyone did since the last move.
+                                lines = snapshot.recentLog.takeLast(if (snapshot.dealComplete) 1 else snapshot.seats.size.coerceIn(2, 4)),
+                                count = snapshot.recentLog.size,
+                                onOpenLog = { showActionLogDialog = true },
+                                openLogLabel = GameplayLocalization.tableUi("actionLogTitleFormat", loc, snapshot.dealNumber)
+                            )
                         }
-                        Spacer(Modifier.height(10.dp))
-                    } else {
-                        snapshot.currentPotChips?.let { potChips ->
-                            Surface(
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                border = cardBorderStroke(emphasized = true),
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        if (snapshot.dealComplete && snapshot.lastDealSummary != null) {
+                            val summary = snapshot.lastDealSummary!!
+                            DealSummaryCard(
+                                summary = summary,
+                                matchWinnerHeadline = snapshot.matchWinnerHeadline,
+                                closingLines = TableStory.closingLines(snapshot),
+                                sideBySide = sideBySide,
+                                viewingSeatIndex = snapshot.viewingSeatIndex,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                showsScoringHands = controls.showsScoringHands,
+                                inspectsTable = controls.inspectsTable,
+                                onInspectCards = { title, cards, board ->
+                                    inspectCardGroup(title, cards, board)
+                                }
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (snapshot.dealScoreLedger.isNotEmpty()) {
+                                    item(key = "post-deal-scorecard") {
+                                        OutlinedButton(
+                                            onClick = { showScoreLedgerDialog = true },
+                                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                        ) {
+                                            Text(GameplayLocalization.tableUi("scorecardTitle", loc))
+                                        }
+                                    }
+                                }
+                                if (snapshot.ruleset.matchMode == MatchMode.DROP_IN &&
+                                    !snapshot.isSpectatorView &&
+                                    onProposeBetweenDealRule != null &&
+                                    snapshot.preset.houseRuleSpecs.isNotEmpty()
                                 ) {
-                                    Icon(
-                                        imageVector = AppIcons.EmojiEvents,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = GameplayLocalization.tableUi("potPlayChipsFormat", loc, potChips),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                                    )
+                                    item(key = "post-deal-propose-rule") {
+                                        OutlinedButton(
+                                            onClick = { showRuleProposalDialog = true },
+                                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                        ) {
+                                            Text(GameplayLocalization.tableUi("proposeRuleButton", loc))
+                                        }
+                                    }
+                                }
+                                if (onOpenSwitchGame != null && !snapshot.isSpectatorView) {
+                                    item(key = "post-deal-switch-game") {
+                                        FilledTonalButton(
+                                            onClick = onOpenSwitchGame,
+                                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                        ) {
+                                            Text(GameplayLocalization.tableUi("switchGameKeepRoom", loc))
+                                        }
+                                    }
+                                }
+                                // Playing again is the table's own main button, under the cards.
+                                if (snapshot.isMatchOver) {
+                                    item(key = "post-deal-leave") {
+                                        OutlinedButton(
+                                            onClick = onPauseAndExit,
+                                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                                        ) {
+                                            Text(GameplayLocalization.ui("leaveTable", loc))
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        // Publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
-                        if (snapshot.visibleSeatCards.isNotEmpty()) {
-                            val ruleRowsTitle = when {
-                                snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> GameplayLocalization.app("tableMelds", uiLoc)
-                                snapshot.preset.id == "blackjack" -> GameplayLocalization.app("blackjackTableHands", uiLoc)
-                                snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
-                                else -> GameplayLocalization.tableUi("boardCards", loc)
-                            }
-                            // Open Hands rows are live hands, so they get their own label apart from melds or up-cards.
-                            val openHandsTitle = GameplayLocalization.balance("openHandsTitle", loc)
-                            fun rowTitle(row: com.cardgames.core.engine.RevealedSeatCards) = if (row.isOpenHand) openHandsTitle else ruleRowsTitle
-                            val visibleSectionTitle = snapshot.visibleSeatCards.map { rowTitle(it) }.distinct().joinToString(" • ")
-                            Surface(
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = cardBorderStroke(),
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    // Rows without cards, such as points so far, are not board cards or melds and need no heading.
-                                    if (snapshot.preset.id == "go-fish" || snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                            Spacer(Modifier.height(10.dp))
+                            recentEvents()
+                        } else {
+                            val inPlay: @Composable () -> Unit = {
+                                snapshot.currentPotChips?.let { potChips ->
+                                    Surface(
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                                        border = cardBorderStroke(emphasized = true),
+                                        modifier = Modifier.padding(bottom = 8.dp)
                                     ) {
-                                        Text(
-                                            text = visibleSectionTitle,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                        if (controls.showsScoringHands && snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = AppIcons.EmojiEvents,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                                modifier = Modifier.size(16.dp)
+                                            )
                                             Text(
-                                                text = GameplayLocalization.tableUi("tapCardsForHands", loc),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                text = GameplayLocalization.tableUi("potPlayChipsFormat", loc, potChips),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onTertiaryContainer
                                             )
                                         }
                                     }
-                                    for (seatVis in snapshot.visibleSeatCards) {
-                                        val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true
-                                        val youTag = GameplayLocalization.tableUi("youBadge", loc)
-                                        val rowHeading = if (seatVis.isViewer) {
-                                            "${seatVis.displayName} ($youTag) • ${rowTitle(seatVis)}"
+                                }
+                                if (snapshot.tableCards.isNotEmpty() || snapshot.visibleSeatCards.isEmpty() || sideBySide) {
+                                    AnimatedContent(
+                                        targetState = TableStory.played(snapshot),
+                                        transitionSpec = {
+                                            if (reduceMotion) {
+                                                fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                            } else {
+                                                (slideInVertically(animationSpec = tween(220)) { it / 2 } +
+                                                    fadeIn(tween(180)) +
+                                                    scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
+                                                    (slideOutVertically(animationSpec = tween(140)) { -it / 4 } + fadeOut(tween(140)))
+                                            }
+                                        },
+                                        label = "tableCardsTransition"
+                                    ) { played ->
+                                        val cardsOnTable = played.flatMap { it.cards }
+                                        if (cardsOnTable.isEmpty()) {
+                                            if (snapshot.lastCompletedTrickCards.isEmpty()) {
+                                                Text(
+                                                    text = strings.tableClear,
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                         } else {
-                                            "${seatVis.displayName} • ${rowTitle(seatVis)}"
-                                        }
-                                        val viewerCombined = if (seatVis.isViewer) {
-                                            val faceUpOwnHand = if (controls.scoresWonCardsOnly) emptyList()
-                                            else snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
-                                            (faceUpOwnHand + seatVis.cards).distinctBy { it.id }
-                                        } else {
-                                            seatVis.cards
-                                        }
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable(
-                                                    enabled = controls.showsScoringHands && viewerCombined.isNotEmpty(),
+                                            val boardHeading = GameplayLocalization.tableUi("boardCards", loc)
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                modifier = Modifier.clickable(
+                                                    enabled = controls.inspectsTable,
                                                     role = Role.Button,
-                                                    onClickLabel = rowHeading
+                                                    onClickLabel = GameplayLocalization.tableUi("tapTableCardsForHands", loc)
                                                 ) {
-                                                    inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards)
-                                                },
-                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                    inspectCardGroup(boardHeading, cardsOnTable)
+                                                }
+                                            ) {
+                                                PlayedCards(
+                                                    played = played,
+                                                    count = cardsOnTable.size,
+                                                    isAi = { seat -> snapshot.seats.any { it.seatIndex == seat && it.isAi } },
+                                                    skin = skin,
+                                                    learnerOverlay = learnerOverlay,
+                                                    onClick = if (controls.inspectsTable) {
+                                                        { inspectCardGroup(boardHeading, cardsOnTable) }
+                                                    } else null
+                                                )
+                                                if (controls.inspectsTable) Text(
+                                                    text = GameplayLocalization.tableUi(
+                                                        if (controls.showsScoringHands) "tapTableCardsForHands" else "tapToInspect", loc
+                                                    ),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Visual Last Completed Trick Strip so players can see what won the previous trick (Issue #40)
+                                if (snapshot.lastCompletedTrickCards.isNotEmpty()) {
+                                    val trickCardsOnly = snapshot.lastCompletedTrickCards.map { it.second }
+                                    val trickHeading = snapshot.lastCompletedTrickLabel ?: GameplayLocalization.app("lastTrick", uiLoc)
+                                    Spacer(Modifier.height(10.dp))
+                                    Surface(
+                                        shape = MaterialTheme.shapes.medium,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        border = cardBorderStroke(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(
+                                                enabled = controls.inspectsTable,
+                                                role = Role.Button,
+                                                onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                                            ) {
+                                                inspectCardGroup(trickHeading, trickCardsOnly)
+                                            }
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -1335,32 +1380,41 @@ fun AdaptiveTableScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = if (seatVis.isViewer) "${seatVis.displayName} ($youTag)" else seatVis.displayName,
+                                                    text = trickHeading,
                                                     style = MaterialTheme.typography.labelMedium,
-                                                    fontFamily = if (isBotVis) FontFamily.Monospace else FontFamily.Default,
-                                                    fontWeight = if (seatVis.isViewer) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (seatVis.isViewer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
-                                                seatVis.statusNote?.let { note ->
-                                                    Text(
-                                                        text = note,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
+                                                if (controls.inspectsTable) Text(
+                                                    text = GameplayLocalization.tableUi("tapToInspect", loc),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
                                             }
-                                            if (seatVis.cards.isNotEmpty()) {
-                                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                    items(seatVis.cards, key = { "vis-${seatVis.seatIndex}-${it.id}" }) { card ->
+                                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                items(snapshot.lastCompletedTrickCards, key = { "last-${it.second.id}" }) { (playerLabel, card) ->
+                                                    val isBotLabel = playerLabel.startsWith(BotIdentityCatalog.BOT_EMOJI)
+                                                    Column(
+                                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                    ) {
                                                         ProceduralCardView(
                                                             card = card,
                                                             skin = skin,
                                                             learnerOverlay = learnerOverlay,
-                                                            width = 56.dp,
-                                                            height = 80.dp,
-                                                            onClick = if (controls.showsScoringHands) {
-                                                                { inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards) }
+                                                            width = 50.dp,
+                                                            height = 70.dp,
+                                                            onClick = if (controls.inspectsTable) {
+                                                                { inspectCardGroup(trickHeading, trickCardsOnly) }
                                                             } else null
+                                                        )
+                                                        Text(
+                                                            text = playerLabel,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontFamily = if (isBotLabel) FontFamily.Monospace else FontFamily.Default,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
                                                         )
                                                     }
                                                 }
@@ -1369,146 +1423,163 @@ fun AdaptiveTableScreen(
                                     }
                                 }
                             }
-                        }
-
-                        if (snapshot.tableCards.isNotEmpty() || snapshot.visibleSeatCards.isEmpty()) {
-                            AnimatedContent(
-                                targetState = snapshot.tableCards,
-                                transitionSpec = {
-                                    if (reduceMotion) {
-                                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                                    } else {
-                                        (slideInVertically(animationSpec = tween(220)) { it / 2 } +
-                                            fadeIn(tween(180)) +
-                                            scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
-                                            (slideOutVertically(animationSpec = tween(140)) { -it / 4 } + fadeOut(tween(140)))
+                            val beside: @Composable () -> Unit = {
+                                Spacer(Modifier.height(8.dp))
+                                recentEvents()
+                                // Below what is in play now: publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
+                                if (snapshot.visibleSeatCards.isNotEmpty()) {
+                                    val ruleRowsTitle = when {
+                                        snapshot.preset.familyId == com.cardgames.core.families.RummyMeldingEngine.FAMILY_ID -> GameplayLocalization.app("tableMelds", uiLoc)
+                                        snapshot.preset.id == "blackjack" -> GameplayLocalization.app("blackjackTableHands", uiLoc)
+                                        snapshot.preset.id == "go-fish" -> GameplayLocalization.tableUi("goFishBooksTitle", loc)
+                                        else -> GameplayLocalization.tableUi("boardCards", loc)
                                     }
-                                },
-                                label = "tableCardsTransition"
-                            ) { cardsOnTable ->
-                                if (cardsOnTable.isEmpty()) {
-                                    if (snapshot.lastCompletedTrickCards.isEmpty()) {
-                                        Text(
-                                            text = strings.tableClear,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                } else {
-                                    val boardHeading = GameplayLocalization.tableUi("boardCards", loc)
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        modifier = Modifier.clickable(
-                                            enabled = controls.inspectsTable,
-                                            role = Role.Button,
-                                            onClickLabel = GameplayLocalization.tableUi("tapTableCardsForHands", loc)
+                                    // Open Hands rows are live hands, so they get their own label apart from melds or up-cards.
+                                    val openHandsTitle = GameplayLocalization.balance("openHandsTitle", loc)
+                                    fun rowTitle(row: com.cardgames.core.engine.RevealedSeatCards) = if (row.isOpenHand) openHandsTitle else ruleRowsTitle
+                                    val visibleSectionTitle = snapshot.visibleSeatCards.map { rowTitle(it) }.distinct().joinToString(" • ")
+                                    Surface(
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        border = cardBorderStroke(),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            inspectCardGroup(boardHeading, cardsOnTable)
-                                        }
-                                    ) {
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            items(cardsOnTable, key = { it.id }) { card ->
-                                                ProceduralCardView(
-                                                    card = card,
-                                                    skin = skin,
-                                                    learnerOverlay = learnerOverlay,
-                                                    onClick = if (controls.inspectsTable) {
-                                                        { inspectCardGroup(boardHeading, cardsOnTable) }
-                                                    } else null
-                                                )
-                                            }
-                                        }
-                                        if (controls.inspectsTable) Text(
-                                            text = GameplayLocalization.tableUi(
-                                                if (controls.showsScoringHands) "tapTableCardsForHands" else "tapToInspect", loc
-                                            ),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Visual Last Completed Trick Strip so players can see what won the previous trick (Issue #40)
-                        if (snapshot.lastCompletedTrickCards.isNotEmpty()) {
-                            val trickCardsOnly = snapshot.lastCompletedTrickCards.map { it.second }
-                            val trickHeading = snapshot.lastCompletedTrickLabel ?: GameplayLocalization.app("lastTrick", uiLoc)
-                            Spacer(Modifier.height(10.dp))
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = cardBorderStroke(),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(
-                                        enabled = controls.inspectsTable,
-                                        role = Role.Button,
-                                        onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
-                                    ) {
-                                        inspectCardGroup(trickHeading, trickCardsOnly)
-                                    }
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = trickHeading,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        if (controls.inspectsTable) Text(
-                                            text = GameplayLocalization.tableUi("tapToInspect", loc),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        items(snapshot.lastCompletedTrickCards, key = { "last-${it.second.id}" }) { (playerLabel, card) ->
-                                            val isBotLabel = playerLabel.startsWith(BotIdentityCatalog.BOT_EMOJI)
-                                            Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            // Rows without cards, such as points so far, are not board cards or melds and need no heading.
+                                            if (snapshot.preset.id == "go-fish" || snapshot.visibleSeatCards.any { it.cards.isNotEmpty() && !TableStory.showsInTheMiddle(it, snapshot) }) Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                ProceduralCardView(
-                                                    card = card,
-                                                    skin = skin,
-                                                    learnerOverlay = learnerOverlay,
-                                                    width = 50.dp,
-                                                    height = 70.dp,
-                                                    onClick = if (controls.inspectsTable) {
-                                                        { inspectCardGroup(trickHeading, trickCardsOnly) }
-                                                    } else null
-                                                )
                                                 Text(
-                                                    text = playerLabel,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontFamily = if (isBotLabel) FontFamily.Monospace else FontFamily.Default,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
+                                                    text = visibleSectionTitle,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.primary
                                                 )
+                                                if (controls.showsScoringHands && snapshot.visibleSeatCards.any { it.cards.isNotEmpty() }) {
+                                                    Text(
+                                                        text = GameplayLocalization.tableUi("tapCardsForHands", loc),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                            // Two rows side by side where there is room, so that more of them show at once.
+                                            val perLine = if (windowLayout.widthClass == WidthClass.COMPACT || sideBySide) 1 else 2
+                                            for (line in snapshot.visibleSeatCards.chunked(perLine)) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                                for (seatVis in line) {
+                                                    val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true
+                                                    val youTag = GameplayLocalization.tableUi("youBadge", loc)
+                                                    val rowHeading = if (seatVis.isViewer) {
+                                                        "${seatVis.displayName} ($youTag) • ${rowTitle(seatVis)}"
+                                                    } else {
+                                                        "${seatVis.displayName} • ${rowTitle(seatVis)}"
+                                                    }
+                                                    val viewerCombined = if (seatVis.isViewer) {
+                                                        val faceUpOwnHand = if (controls.scoresWonCardsOnly) emptyList()
+                                                        else snapshot.handCards.filterIndexed { i, _ -> i !in snapshot.faceDownHandIndices }
+                                                        (faceUpOwnHand + seatVis.cards).distinctBy { it.id }
+                                                    } else {
+                                                        seatVis.cards
+                                                    }
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .clickable(
+                                                                enabled = controls.showsScoringHands && viewerCombined.isNotEmpty(),
+                                                                role = Role.Button,
+                                                                onClickLabel = rowHeading
+                                                            ) {
+                                                                inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards)
+                                                            },
+                                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                                            verticalAlignment = Alignment.CenterVertically
+                                                        ) {
+                                                            Text(
+                                                                text = if (seatVis.isViewer) "${seatVis.displayName} ($youTag)" else seatVis.displayName,
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                fontFamily = if (isBotVis) FontFamily.Monospace else FontFamily.Default,
+                                                                fontWeight = if (seatVis.isViewer) FontWeight.Bold else FontWeight.Medium,
+                                                                color = if (seatVis.isViewer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                            )
+                                                            seatVis.statusNote?.let { note ->
+                                                                Text(
+                                                                    text = note,
+                                                                    style = MaterialTheme.typography.labelSmall,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                )
+                                                            }
+                                                        }
+                                                        if (seatVis.cards.isNotEmpty() && !TableStory.showsInTheMiddle(seatVis, snapshot)) {
+                                                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                                items(seatVis.cards, key = { "vis-${seatVis.seatIndex}-${it.id}" }) { card ->
+                                                                    ProceduralCardView(
+                                                                        card = card,
+                                                                        skin = skin,
+                                                                        learnerOverlay = learnerOverlay,
+                                                                        width = 56.dp,
+                                                                        height = 80.dp,
+                                                                        onClick = if (controls.showsScoringHands) {
+                                                                            { inspectCardGroup(rowHeading, viewerCombined, snapshot.tableCards) }
+                                                                        } else null
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                if (line.size < perLine) Spacer(Modifier.weight(1f))
                                             }
                                         }
                                     }
                                 }
+                                Spacer(Modifier.height(10.dp))
+                            }
+                            if (sideBySide) Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { inPlay() }
+                                Column(Modifier.weight(1f)) { beside() }
+                            } else {
+                                inPlay()
+                                beside()
                             }
                         }
-                        Spacer(Modifier.height(14.dp))
-                    }
 
+                        val relevantCallouts = remember(snapshot.preset.id, snapshot.playMode) {
+                            com.cardgames.core.engine.TableCalloutCatalog.calloutsFor(snapshot.preset, snapshot.playMode)
+                        }
+                        if (onEmitCallout != null && !snapshot.isSpectatorView && (isNetworked || TableStory.hasListeners(snapshot))) {
+                            Spacer(Modifier.height(6.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(relevantCallouts) { callout ->
+                                    TextButton(
+                                        onClick = { onEmitCallout(callout) },
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) { Text(callout.label) }
+                                }
+                            }
+                        }
+                    }
+                    // Outside the part that scrolls, so that what the Player can do now is always on the screen.
                     if (snapshot.actionButtons.isNotEmpty()) {
                         val canCustomRaise = snapshot.pokerRaiseBounds != null && !snapshot.pokerRaiseBounds!!.isFixedLimit
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(snapshot.actionButtons, key = { it.id }) { btn ->
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp)
+                                .heightIn(max = MAX_BUTTONS_HEIGHT)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            for (btn in snapshot.actionButtons) key(btn.id) {
                                 val suitIconKey: String? = remember(btn.id, skin) {
                                     when {
                                         btn.id.startsWith("TRUMP_") && btn.id != "TRUMP_NT" ->
@@ -1560,56 +1631,6 @@ fun AdaptiveTableScreen(
                                         Text(if (btn.id == "RAISE" && canCustomRaise) "${btn.label}…" else btn.label)
                                     }
                                 }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    snapshot.recentLog.lastOrNull()?.let { latest ->
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = cardBorderStroke(),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    role = Role.Button,
-                                    onClickLabel = GameplayLocalization.tableUi("actionLogTitleFormat", loc, snapshot.dealNumber)
-                                ) { showActionLogDialog = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = latest,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = GameplayLocalization.tableUi("logCountFormat", loc, snapshot.recentLog.size),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
-                        }
-                    }
-                    val relevantCallouts = remember(snapshot.preset.id, snapshot.playMode) {
-                        com.cardgames.core.engine.TableCalloutCatalog.calloutsFor(snapshot.preset, snapshot.playMode)
-                    }
-                    if (onEmitCallout != null && !snapshot.isSpectatorView) {
-                        Spacer(Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(relevantCallouts) { callout ->
-                                TextButton(
-                                    onClick = { onEmitCallout(callout) },
-                                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                ) { Text(callout.label) }
                             }
                         }
                     }
@@ -1841,7 +1862,19 @@ fun AdaptiveTableScreen(
                         val tableCard = LocalCardSize.current
                         val fit = if (handColumns == null) handFitScale(maxWidth, tableCard.width, handItems) else 1f
                         CompositionLocalProvider(LocalCardSize provides DpSize(tableCard.width * fit, tableCard.height * fit)) {
+                            val handScroll = rememberLazyListState()
+                            // A long hand opens at the first card that can be played, not at cards that can't.
+                            val isTurn = TableStory.isViewersTurn(snapshot) && snapshot.canPlayCardsNow
+                            LaunchedEffect(isTurn, snapshot.dealNumber) {
+                                val legal = snapshot.legalCardIds
+                                if (isTurn && handColumns == null && !stacksByRank && legal.isNotEmpty()) {
+                                    val at = sortedHand.indices.filter { sortedHand[it].id in legal }
+                                    val shown = handScroll.layoutInfo.visibleItemsInfo.map { it.index }
+                                    if (at.isNotEmpty() && at.none { it in shown }) handScroll.bringIntoView(at.first(), reduceMotion)
+                                }
+                            }
                             LazyRow(
+                                state = handScroll,
                                 modifier = Modifier.fillMaxWidth(),
                                 // Centred when the whole hand fits, as it does on tablets and desktops.
                                 horizontalArrangement = Arrangement.spacedBy(HAND_GAP, Alignment.CenterHorizontally),
@@ -2154,6 +2187,97 @@ private fun SwitchGameButton(onOpenSwitchGame: (() -> Unit)?) {
 }
 
 private val HAND_GAP = 8.dp
+/** Two rows of buttons and the top of a third, which tells that there are more to scroll to. */
+private val MAX_BUTTONS_HEIGHT = 128.dp
+
+/** Scrolls to the item at [index] unless all of it shows already. */
+private suspend fun LazyListState.bringIntoView(index: Int, atOnce: Boolean) {
+    val view = layoutInfo
+    val item = view.visibleItemsInfo.firstOrNull { it.index == index }
+    if (item != null && item.offset >= view.viewportStartOffset && item.offset + item.size <= view.viewportEndOffset) return
+    if (atOnce) scrollToItem(index) else animateScrollToItem(index)
+}
+
+/** The cards in the middle of the table, each with the name of the Player who put it there. */
+@Composable
+private fun PlayedCards(
+    played: List<TableStory.Played>,
+    count: Int,
+    isAi: (Int?) -> Boolean,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onClick: (() -> Unit)?
+) {
+    BoxWithConstraints {
+        val card = LocalCardSize.current
+        val fit = handFitScale(maxWidth, card.width, count)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(played, key = { it.cards.first().id }) { group ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (one in group.cards) ProceduralCardView(
+                            card = one,
+                            skin = skin,
+                            learnerOverlay = learnerOverlay,
+                            width = card.width * fit,
+                            height = card.height * fit,
+                            onClick = onClick
+                        )
+                    }
+                    group.displayName?.let { name ->
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = if (isAi(group.seatIndex)) FontFamily.Monospace else FontFamily.Default,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = card.width * fit * group.cards.size + 8.dp * (group.cards.size - 1))
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** What happened last at the table, newest at the bottom. Opens the whole log. */
+@Composable
+private fun RecentEvents(lines: List<String>, count: Int, onOpenLog: () -> Unit, openLogLabel: String) {
+    val loc = LocalAppLocale.current.code
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = cardBorderStroke(),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = openLogLabel, onClick = onOpenLog)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                lines.forEachIndexed { i, line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (i == lines.lastIndex) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (i == lines.lastIndex) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Text(
+                text = GameplayLocalization.tableUi("logCountFormat", loc, count),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
 /** Cards aren't made smaller than this share of their size to fit a hand; a longer hand scrolls. */
 private const val MIN_HAND_FIT = 0.8f
 
@@ -2354,6 +2478,10 @@ private fun SplitTablePlayerZone(
 private fun DealSummaryCard(
     summary: DealSummary,
     matchWinnerHeadline: String? = null,
+    /** How the points came about, from the log. */
+    closingLines: List<String> = emptyList(),
+    /** Puts the points beside the last cards, where the table is wide but not high. */
+    sideBySide: Boolean = false,
     viewingSeatIndex: Int = 0,
     skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
     learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
@@ -2425,282 +2553,302 @@ private fun DealSummaryCard(
                 )
             }
 
-            // The shared board or starter, or the last cards played (tap to inspect where a hand counts them)
-            if (summary.boardCards.isNotEmpty()) {
-                val boardTitle = summary.boardLabel ?: GameplayLocalization.tableUi("boardCards", loc)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            enabled = inspectsTable,
-                            role = Role.Button,
-                            onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
-                        ) {
-                            onInspectCards(boardTitle, summary.boardCards, emptyList())
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = boardTitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        if (inspectsTable) Text(
-                            text = GameplayLocalization.tableUi("tapToInspect", loc),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(summary.boardCards, key = { "sum-board-${it.id}" }) { card ->
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                width = 52.dp,
-                                height = 74.dp,
-                                onClick = if (inspectsTable) {
-                                    { onInspectCards(boardTitle, summary.boardCards, emptyList()) }
-                                } else null
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Visual Cribbage Crib or extra revealed bonus cards (tap to inspect with board/starter context)
-            if (summary.extraCards.isNotEmpty()) {
-                val extraTitle = summary.extraCardsLabel ?: GameplayLocalization.tableUi("cribCards", loc)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            enabled = inspectsTable,
-                            role = Role.Button,
-                            onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
-                        ) {
-                            onInspectCards(extraTitle, summary.extraCards, summary.boardCards)
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = extraTitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.tertiary
-                        )
-                        if (inspectsTable) Text(
-                            text = GameplayLocalization.tableUi("tapToInspect", loc),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(summary.extraCards, key = { "sum-extra-${it.id}" }) { card ->
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                width = 50.dp,
-                                height = 70.dp,
-                                onClick = if (inspectsTable) {
-                                    { onInspectCards(extraTitle, summary.extraCards, summary.boardCards) }
-                                } else null
-                            )
-                        }
-                    }
-                }
-            }
-
-            HorizontalDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = GameplayLocalization.tableUi("playerCol", loc),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1.4f)
-                )
-                Text(
-                    text = GameplayLocalization.tableUi("dealCol", loc),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(0.7f)
-                )
-                Text(
-                    text = GameplayLocalization.tableUi("totalColFormat", loc, summary.unitLabel),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(0.9f)
-                )
-            }
-            for (row in summary.rows) {
-                val isLocalPlayer = row.seatIndex == viewingSeatIndex
-                val deltaText = when {
-                    row.dealDelta > 0 -> "+${row.dealDelta}"
-                    else -> "${row.dealDelta}"
-                }
-                val inspectTitle = "${row.displayName} • ${GameplayLocalization.tableUi("handsLabel", loc)}"
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = when {
-                        row.isWinner -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-                        isLocalPlayer -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f)
-                        else -> MaterialTheme.colorScheme.surfaceContainer
-                    },
-                    border = if (isLocalPlayer) {
-                        BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
-                    } else if (row.isWinner) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                    } else null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            enabled = showsScoringHands && row.revealedCards.isNotEmpty(),
-                            role = Role.Button,
-                            onClickLabel = inspectTitle
-                        ) {
-                            onInspectCards(inspectTitle, row.revealedCards, summary.boardCards)
-                        }
-                ) {
+            val howItEnded: @Composable () -> Unit = {
+                // The shared board or starter, or the last cards played (tap to inspect where a hand counts them)
+                if (summary.boardCards.isNotEmpty()) {
+                    val boardTitle = summary.boardLabel ?: GameplayLocalization.tableUi("boardCards", loc)
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                enabled = inspectsTable,
+                                role = Role.Button,
+                                onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                            ) {
+                                onInspectCards(boardTitle, summary.boardCards, emptyList())
+                            }
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = row.displayName,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontFamily = if (row.isAi) FontFamily.Monospace else FontFamily.Default,
-                                        fontWeight = if (row.isWinner || isLocalPlayer) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    if (isLocalPlayer) {
-                                        Surface(
-                                            shape = MaterialTheme.shapes.small,
-                                            color = MaterialTheme.colorScheme.primary
-                                        ) {
-                                            Text(
-                                                text = GameplayLocalization.tableUi("youBadge", loc),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                                            )
-                                        }
-                                    }
-                                    if (row.isWinner) {
-                                        Surface(
-                                            shape = MaterialTheme.shapes.small,
-                                            color = MaterialTheme.colorScheme.tertiary
-                                        ) {
-                                            Text(
-                                                text = GameplayLocalization.tableUi("winBadge", loc),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onTertiary,
-                                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                                row.handDescription?.let { desc ->
-                                    Text(
-                                        text = desc,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (row.isWinner) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
-                            }
                             Text(
-                                text = deltaText,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = when {
-                                    row.dealDelta > 0 -> MaterialTheme.colorScheme.primary
-                                    row.dealDelta < 0 -> MaterialTheme.colorScheme.error
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.weight(0.7f)
+                                text = boardTitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
                             )
-                            Column(modifier = Modifier.weight(0.9f)) {
-                                Text(
-                                    text = "${row.newTotal}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                            if (inspectsTable) Text(
+                                text = GameplayLocalization.tableUi("tapToInspect", loc),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(summary.boardCards, key = { "sum-board-${it.id}" }) { card ->
+                                ProceduralCardView(
+                                    card = card,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    width = 52.dp,
+                                    height = 74.dp,
+                                    onClick = if (inspectsTable) {
+                                        { onInspectCards(boardTitle, summary.boardCards, emptyList()) }
+                                    } else null
                                 )
-                                row.netProfit?.let { net ->
-                                    if (net != row.newTotal.toLong()) {
-                                        Text(
-                                            text = GameplayLocalization.tableUi("netFormat", loc, GameplayLocalization.bidiIsolateLtr(net.toString(), loc)),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (net < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
                             }
                         }
-                        if (row.revealedCards.isNotEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    items(row.revealedCards, key = { "sum-${row.seatIndex}-${it.id}" }) { card ->
-                                        ProceduralCardView(
-                                            card = card,
-                                            skin = skin,
-                                            learnerOverlay = learnerOverlay,
-                                            width = 48.dp,
-                                            height = 68.dp,
-                                            onClick = if (showsScoringHands) {
-                                                { onInspectCards(inspectTitle, row.revealedCards, summary.boardCards) }
-                                            } else null
+                    }
+                }
+
+                if (closingLines.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (line in closingLines) Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // Visual Cribbage Crib or extra revealed bonus cards (tap to inspect with board/starter context)
+                if (summary.extraCards.isNotEmpty()) {
+                    val extraTitle = summary.extraCardsLabel ?: GameplayLocalization.tableUi("cribCards", loc)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                enabled = inspectsTable,
+                                role = Role.Button,
+                                onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
+                            ) {
+                                onInspectCards(extraTitle, summary.extraCards, summary.boardCards)
+                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = extraTitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                            if (inspectsTable) Text(
+                                text = GameplayLocalization.tableUi("tapToInspect", loc),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(summary.extraCards, key = { "sum-extra-${it.id}" }) { card ->
+                                ProceduralCardView(
+                                    card = card,
+                                    skin = skin,
+                                    learnerOverlay = learnerOverlay,
+                                    width = 50.dp,
+                                    height = 70.dp,
+                                    onClick = if (inspectsTable) {
+                                        { onInspectCards(extraTitle, summary.extraCards, summary.boardCards) }
+                                    } else null
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val points: @Composable () -> Unit = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = GameplayLocalization.tableUi("playerCol", loc),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1.4f)
+                    )
+                    Text(
+                        text = GameplayLocalization.tableUi("dealCol", loc),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(0.7f)
+                    )
+                    Text(
+                        text = GameplayLocalization.tableUi("totalColFormat", loc, summary.unitLabel),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(0.9f)
+                    )
+                }
+                for (row in summary.rows) {
+                    val isLocalPlayer = row.seatIndex == viewingSeatIndex
+                    val deltaText = when {
+                        row.dealDelta > 0 -> "+${row.dealDelta}"
+                        else -> "${row.dealDelta}"
+                    }
+                    val inspectTitle = "${row.displayName} • ${GameplayLocalization.tableUi("handsLabel", loc)}"
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = when {
+                            row.isWinner -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                            isLocalPlayer -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.48f)
+                            else -> MaterialTheme.colorScheme.surfaceContainer
+                        },
+                        border = if (isLocalPlayer) {
+                            BorderStroke(2.5.dp, MaterialTheme.colorScheme.primary)
+                        } else if (row.isWinner) {
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                        } else null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                enabled = showsScoringHands && row.revealedCards.isNotEmpty(),
+                                role = Role.Button,
+                                onClickLabel = inspectTitle
+                            ) {
+                                onInspectCards(inspectTitle, row.revealedCards, summary.boardCards)
+                            }
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1.4f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = row.displayName,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontFamily = if (row.isAi) FontFamily.Monospace else FontFamily.Default,
+                                            fontWeight = if (row.isWinner || isLocalPlayer) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (isLocalPlayer) {
+                                            Surface(
+                                                shape = MaterialTheme.shapes.small,
+                                                color = MaterialTheme.colorScheme.primary
+                                            ) {
+                                                Text(
+                                                    text = GameplayLocalization.tableUi("youBadge", loc),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onPrimary,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                                )
+                                            }
+                                        }
+                                        if (row.isWinner) {
+                                            Surface(
+                                                shape = MaterialTheme.shapes.small,
+                                                color = MaterialTheme.colorScheme.tertiary
+                                            ) {
+                                                Text(
+                                                    text = GameplayLocalization.tableUi("winBadge", loc),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onTertiary,
+                                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    row.handDescription?.let { desc ->
+                                        Text(
+                                            text = desc,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (row.isWinner) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
                                         )
                                     }
                                 }
-                                if (showsScoringHands) {
+                                Text(
+                                    text = deltaText,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = when {
+                                        row.dealDelta > 0 -> MaterialTheme.colorScheme.primary
+                                        row.dealDelta < 0 -> MaterialTheme.colorScheme.error
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.weight(0.7f)
+                                )
+                                Column(modifier = Modifier.weight(0.9f)) {
                                     Text(
-                                        text = if (isLocalPlayer) {
-                                            GameplayLocalization.tableUi("yourHandTapBreakdown", loc)
-                                        } else {
-                                            GameplayLocalization.tableUi("tapCardsBreakdown", loc)
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (isLocalPlayer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = "${row.newTotal}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (row.isWinner) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                     )
+                                    row.netProfit?.let { net ->
+                                        if (net != row.newTotal.toLong()) {
+                                            Text(
+                                                text = GameplayLocalization.tableUi("netFormat", loc, GameplayLocalization.bidiIsolateLtr(net.toString(), loc)),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (net < 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            if (row.revealedCards.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        items(row.revealedCards, key = { "sum-${row.seatIndex}-${it.id}" }) { card ->
+                                            ProceduralCardView(
+                                                card = card,
+                                                skin = skin,
+                                                learnerOverlay = learnerOverlay,
+                                                width = 48.dp,
+                                                height = 68.dp,
+                                                onClick = if (showsScoringHands) {
+                                                    { onInspectCards(inspectTitle, row.revealedCards, summary.boardCards) }
+                                                } else null
+                                            )
+                                        }
+                                    }
+                                    if (showsScoringHands) {
+                                        Text(
+                                            text = if (isLocalPlayer) {
+                                                GameplayLocalization.tableUi("yourHandTapBreakdown", loc)
+                                            } else {
+                                                GameplayLocalization.tableUi("tapCardsBreakdown", loc)
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isLocalPlayer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            }
+            if (sideBySide && (summary.boardCards.isNotEmpty() || summary.extraCards.isNotEmpty() || closingLines.isNotEmpty())) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { howItEnded() }
+                    Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(8.dp)) { points() }
+                }
+            } else {
+                howItEnded()
+                HorizontalDivider()
+                points()
             }
         }
     }
