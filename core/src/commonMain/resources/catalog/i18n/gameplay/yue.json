@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s 贏咗第 #%2$d 局（%3$s %4$s）",
-    "tiedDealFormat": "%1$s 喺第 #%2$d 局打和（%3$s %4$s）",
+    "tiedDealFormat": "%1$s 贏咗第 #%2$d 局（%3$s %4$s）",
+    "lostDealFormat": "%1$s 輸咗第 #%2$d 局",
     "finishedDealFormat": "第 #%1$d 局完結（%2$s %3$s）",
     "wonTableFormat": "%1$s 贏晒成張枱！（最後留低嘅玩家）",
     "dealStartedFormat": "第 #%1$d 局開始（%2$s）",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s：梅花最多，%2$s",
     "mostCoins": "%1$s：錢幣最多，%2$s",
     "mostSevens": "%1$s：7最多，%2$s",
+    "mostSpades": "%1$s：葵扇最多，%2$s",
     "mostTricks": "%1$s墩數最多：%2$s",
     "mostTricksWhy": "最多墩",
     "movePileOnto": "將%1$s堆移到%2$s",

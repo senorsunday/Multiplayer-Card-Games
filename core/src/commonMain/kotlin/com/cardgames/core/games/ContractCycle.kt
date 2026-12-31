@@ -316,6 +316,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
 
     private fun finish() {
         over = true
+        terms?.let { log("dishIs", Msg("term_${it.id}")) }
         if (kind == CycleKind.BARBU) {
             val raw = points.toList()
             for (a in 0 until n) for (b in a + 1 until n) {

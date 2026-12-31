@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "فاز %1$s بالجولة #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "تعادل %1$s في الجولة #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "فاز %1$s بالجولة #%2$d (%3$s %4$s)",
+    "lostDealFormat": "خسر %1$s الجولة #%2$d",
     "finishedDealFormat": "انتهت الجولة #%1$d (%2$s %3$s)",
     "wonTableFormat": "فاز %1$s بالطاولة! (آخر لاعب متبقٍ)",
     "dealStartedFormat": "بدأت الجولة #%1$d (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: أكثر السباتي، %2$s",
     "mostCoins": "%1$s: أكثر النقود، %2$s",
     "mostSevens": "%1$s: أكثر السبعات، %2$s",
+    "mostSpades": "%1$s: أكثر البستوني، %2$s",
     "mostTricks": "لدى %1$s أكثر اللمّات: %2$s",
     "mostTricksWhy": "أكثر اللمّات",
     "movePileOnto": "انقل كومة %1$s إلى %2$s",

@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s님이 딜 #%2$d에서 승리했습니다 (%3$s %4$s)",
-    "tiedDealFormat": "%1$s님이 딜 #%2$d에서 동점을 기록했습니다 (%3$s %4$s)",
+    "tiedDealFormat": "%1$s님이 딜 #%2$d에서 승리했습니다 (%3$s %4$s)",
+    "lostDealFormat": "%1$s님이 딜 #%2$d에서 패했습니다",
     "finishedDealFormat": "딜 #%1$d 종료 (%2$s %3$s)",
     "wonTableFormat": "%1$s님이 테이블 최종 우승! (최후의 생존자)",
     "dealStartedFormat": "딜 #%1$d 시작 (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: 최다 클럽, %2$s",
     "mostCoins": "%1$s: 최다 코인, %2$s",
     "mostSevens": "%1$s: 최다 7, %2$s",
+    "mostSpades": "%1$s: 최다 스페이드, %2$s",
     "mostTricks": "%1$s 님의 트릭이 가장 많음: %2$s",
     "mostTricksWhy": "가장 많은 트릭",
     "movePileOnto": "%1$s 더미를 %2$s(으)로 옮기기",

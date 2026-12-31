@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s がディール #%2$d に勝利（%3$s %4$s）",
-    "tiedDealFormat": "%1$s がディール #%2$d で引き分け（%3$s %4$s）",
+    "tiedDealFormat": "%1$s がディール #%2$d に勝利（%3$s %4$s）",
+    "lostDealFormat": "%1$s がディール #%2$d に敗北",
     "finishedDealFormat": "ディール #%1$d 終了（%2$s %3$s）",
     "wonTableFormat": "%1$s がテーブル優勝！（最後まで残ったプレイヤー）",
     "dealStartedFormat": "ディール #%1$d 開始（%2$s）",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s：最多のクラブ、%2$s",
     "mostCoins": "%1$s：最多のコイン、%2$s",
     "mostSevens": "%1$s：最多の7、%2$s",
+    "mostSpades": "%1$s：最多のスペード、%2$s",
     "mostTricks": "%1$sのトリックが最多：%2$s",
     "mostTricksWhy": "最多トリック",
     "movePileOnto": "%1$sの山を%2$sに移す",

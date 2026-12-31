@@ -206,6 +206,7 @@ class PenaltyNight(s: GameSetup, private val kind: PenaltyKind) : TrickGame(s) {
 
     private fun finish() {
         over = true
+        log("dishIs", Msg("term_${deal.term}"))
         if (s.dealNumber >= length) crownBest()
     }
 

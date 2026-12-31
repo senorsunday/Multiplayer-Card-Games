@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s won Deal #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "%1$s tied for Deal #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "%1$s won Deal #%2$d (%3$s %4$s)",
+    "lostDealFormat": "%1$s lost Deal #%2$d",
     "finishedDealFormat": "Deal #%1$d finished (%2$s %3$s)",
     "wonTableFormat": "%1$s won the table! (Last player standing)",
     "dealStartedFormat": "Deal #%1$d started (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: most Clubs, %2$s",
     "mostCoins": "%1$s: most Coins, %2$s",
     "mostSevens": "%1$s: most Sevens, %2$s",
+    "mostSpades": "%1$s: most Spades, %2$s",
     "mostTricks": "%1$s has the most tricks: %2$s",
     "mostTricksWhy": "the most tricks",
     "movePileOnto": "Move the %1$s pile onto %2$s",

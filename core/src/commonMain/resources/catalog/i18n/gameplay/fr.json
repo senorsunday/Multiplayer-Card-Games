@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s a remporté la donne #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "%1$s sont à égalité sur la donne #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "%1$s ont remporté la donne #%2$d (%3$s %4$s)",
+    "lostDealFormat": "%1$s a perdu la donne #%2$d",
     "finishedDealFormat": "Donne #%1$d terminée (%2$s %3$s)",
     "wonTableFormat": "%1$s remporte la table ! (Dernier joueur en lice)",
     "dealStartedFormat": "Donne #%1$d commencée (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s : le plus de trèfles, %2$s",
     "mostCoins": "%1$s : le plus de deniers, %2$s",
     "mostSevens": "%1$s : le plus de sept, %2$s",
+    "mostSpades": "%1$s : le plus de piques, %2$s",
     "mostTricks": "%1$s a le plus de plis : %2$s",
     "mostTricksWhy": "le plus de plis",
     "movePileOnto": "Déplacer la pile %1$s sur %2$s",

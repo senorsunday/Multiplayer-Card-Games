@@ -830,7 +830,7 @@ class ShengJiGame(s: GameSetup) : TrickGame(s) {
     override val phase get() = when (stage) { "DECLARE" -> GamePhase.BIDDING; "BURY" -> GamePhase.PASSING; else -> GamePhase.PLAYING }
     override fun table(viewer: Int) = if (stage == "DECLARE") declared else plays.flatMap { it.second }
     override fun status(viewer: Int) = when (stage) { "DECLARE" -> Msg("declareStatus", SeatRef(turn), RankRef(level)); "BURY" -> Msg("exchangeStatus", SeatRef(turn)); else -> Msg("shengStatus", SeatRef(turn), RankRef(level), taken) }
-    override fun rows(viewer: Int) = (0..3).map { x -> SeatRow(x, plays.ifEmpty { last }.filter { it.first == x }.flatMap { it.second }, if (stage != "DECLARE" && x % 2 == starter % 2) Msg("bottomSide", RankRef(levels[x % 2])) else Msg("levelNote", RankRef(levels[x % 2]))) }
+    override fun rows(viewer: Int) = (0..3).map { x -> SeatRow(x, plays.ifEmpty { last }.filter { it.first == x }.flatMap { it.second }, if (stage != "DECLARE" && x % 2 == starter % 2) Msg("declarerNote", Msg("levelNote", RankRef(levels[x % 2]))) else Msg("levelNote", RankRef(levels[x % 2]))) }
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedWith(compareBy({ suitOf(it) == "TRUMP" }, { suitOf(it) }, { power(it) }, { it.suit }))
 
     private fun trumpLength(x: Int, su: String?) = hands[x].count { joker(it) || it.rank == level || it.suit == su }

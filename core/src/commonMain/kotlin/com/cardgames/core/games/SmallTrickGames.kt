@@ -279,6 +279,7 @@ class CalypsoGame(s: GameSetup) : TrickGame(s) {
         for (side in 0..1) {
             val k = teams[side].sumOf { building[it].size } * 20 + spare[side] * 10
             for (t in teams[side]) points[t] += k
+            if (k > 0) log("cardPointsWon", teams[side].map { SeatRef(it) }, k)
         }
         over = true
     }

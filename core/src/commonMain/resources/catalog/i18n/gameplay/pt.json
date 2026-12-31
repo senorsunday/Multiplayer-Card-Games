@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s venceu a mão #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "%1$s empataram na mão #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "%1$s venceram a mão #%2$d (%3$s %4$s)",
+    "lostDealFormat": "%1$s perdeu a mão #%2$d",
     "finishedDealFormat": "Mão #%1$d encerrada (%2$s %3$s)",
     "wonTableFormat": "%1$s venceu a mesa! (Último jogador restante)",
     "dealStartedFormat": "Mão #%1$d iniciada (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: mais paus, %2$s",
     "mostCoins": "%1$s: mais ouros, %2$s",
     "mostSevens": "%1$s: mais setes, %2$s",
+    "mostSpades": "%1$s: mais espadas, %2$s",
     "mostTricks": "%1$s tem mais vazas: %2$s",
     "mostTricksWhy": "mais vazas",
     "movePileOnto": "Mover o monte %1$s para %2$s",

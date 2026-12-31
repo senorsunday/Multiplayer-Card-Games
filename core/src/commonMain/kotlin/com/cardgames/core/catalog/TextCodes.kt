@@ -270,6 +270,8 @@ object TextCodes {
         games: geier leftWithOddCard setCancelled
         logs: goldenDealStarts goldenDealScored catchUpGainFormat catchUpReliefFormat dealLimitFormat mercyRuleFormat
         games: betOn betPlaced betSideNote dealerHand
+        logs: lostDealFormat
+        games: mostSpades
     """
 
     private val messages: List<Pair<String, String>> by lazy {
