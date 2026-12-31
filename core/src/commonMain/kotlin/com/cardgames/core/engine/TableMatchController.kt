@@ -1328,7 +1328,8 @@ class TableMatchController(
         game = GameRegistry.spec(preset.id)!!.create(setup)
         val presetArg = if (GameBuilder.isBuilt(preset.id)) LogArg.Literal(ruleset.displayName) else LogArg.Preset(preset.id, preset.displayName)
         when (val trump = game?.trump) {
-            null, "NONE" -> logKey("dealStartedFormat", dealNumber, presetArg)
+            // In Tarot the trumps are a suit of their own, so there is none to name.
+            null, "NONE", "TRUMP" -> logKey("dealStartedFormat", dealNumber, presetArg)
             else -> logKey("dealStartedTrumpFormat", dealNumber, presetArg, LogArg.Suit(trump))
         }
         if (MatchRules.isGolden(ruleset, dealNumber)) logKey("goldenDealStarts")
@@ -1650,7 +1651,7 @@ class TableMatchController(
                     val prev = climbingState!!
                     val next = SheddingClimbingEngine.playClimbingCombo(prev, seatIndex, cards)
                     climbingState = next
-                    logKey("climbedWithFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.code })
+                    logKey("climbedWithFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.displayName })
                     if (next.revolutionActive != prev.revolutionActive) {
                         emitPopup(
                             title = if (next.revolutionActive) "Revolution!" else "Counter-Revolution!",
@@ -1693,8 +1694,8 @@ class TableMatchController(
                     if (!st.hasDrawnThisTurn) st = RummyMeldingEngine.drawFromStock(st, seatIndex)
                     if (cards.size >= 3 && RummyMeldingEngine.supportsTableMelds(ruleset)) {
                         rummyState = RummyMeldingEngine.meldCards(st, seatIndex, cards)
-                        logKey("meldedCardsFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.code })
-                        emitPopup("Table Meld!", "${seatName(seatIndex)} laid down ${cards.joinToString(" ") { it.code }}.")
+                        logKey("meldedCardsFormat", LogArg.Seat(seatIndex), cards.joinToString(" ") { it.displayName })
+                        emitPopup("Table Meld!", "${seatName(seatIndex)} laid down ${cards.joinToString(" ") { it.displayName }}.")
                     } else {
                         rummyState = RummyMeldingEngine.discardCard(st, seatIndex, cards.first())
                         logKey("discardedCardFormat", LogArg.Seat(seatIndex), cards.first().displayName)
@@ -2197,9 +2198,17 @@ class TableMatchController(
                 // Real-Time: Ratscrew, Speed, War
                 actionId == "FLIP" -> when {
                     ratscrewState != null -> {
-                        ratscrewState = RealTimeReflexEngine.flipCard(ratscrewState!!, seatIndex)
-                        val flipped = ratscrewState!!.centerPile.lastOrNull()
-                        if (flipped != null) logPlay("flipsCardFormat", seatIndex, flipped) else logKey("flipsCardFormat", LogArg.Seat(seatIndex), "")
+                        val before = ratscrewState!!
+                        val after = RealTimeReflexEngine.flipCard(before, seatIndex)
+                        ratscrewState = after
+                        val award = before.pendingChallengeAwardSeat
+                        val pile = if (award == null) before.centerPile else emptyList()
+                        fun held(seat: Int) = before.stacks[seat].orEmpty() + if (seat == award) before.centerPile else emptyList()
+                        fun takesPile(seat: Int, count: Int) { eventLog += LogEntry.Game(Msg("takesPile", SeatRef(seat), count)) }
+                        if (award != null) takesPile(award, before.centerPile.size)
+                        // A pile won with a face card leaves the table at once, and the card just turned with it.
+                        logPlay("flipsCardFormat", seatIndex, after.centerPile.lastOrNull() ?: held(seatIndex).first())
+                        if (after.centerPile.isEmpty()) takesPile(after.stacks.keys.maxBy { after.stacks[it].orEmpty().size - held(it).size }, pile.size + 1)
                     }
                     warState != null -> {
                         warState = WarSubEngine.flipNext(warState!!, seatIndex)
@@ -2731,9 +2740,8 @@ class TableMatchController(
 
     private fun displaySuitInBanner(rawSuit: String?, loc: String): String {
         if (rawSuit == null) return GameplayLocalization.suitName("NONE", loc)
-        if (loc == CodedText.LOCALE) return CodedText.alternate(rawSuit, "suits", rawSuit.trim().uppercase())
-        val lang = CatalogLocalizationRegistry.resolveEffectiveLocale(loc).code
-        return if (lang == "en") rawSuit else GameplayLocalization.suitName(rawSuit, loc)
+        if (loc == CodedText.LOCALE) return CodedText.alternate(GameplayLocalization.suitName(rawSuit), "suits", rawSuit.trim().uppercase())
+        return GameplayLocalization.suitName(rawSuit, loc)
     }
 
     fun snapshot(
@@ -3080,7 +3088,7 @@ class TableMatchController(
                 tableCards = listOfNotNull(st.leftPile.lastOrNull(), st.rightPile.lastOrNull())
                 hand = st.hands[viewer].orEmpty()
                 legalIds = if (!st.isDealComplete) SpeedSubEngine.legalPlays(st, viewer).map { it.id }.toSet() else emptySet()
-                banner = "$dealPrefix • ${GameplayLocalization.banner("speedStatusFormat", loc, st.leftPile.lastOrNull()?.code ?: "—", st.rightPile.lastOrNull()?.code ?: "—", st.drawStacks[viewer]?.size ?: 0)}"
+                banner = "$dealPrefix • ${GameplayLocalization.banner("speedStatusFormat", loc, st.leftPile.lastOrNull()?.let { cardName(it, loc) } ?: "—", st.rightPile.lastOrNull()?.let { cardName(it, loc) } ?: "—", st.drawStacks[viewer]?.size ?: 0)}"
                 if (!st.isDealComplete && !SpeedSubEngine.anySeatHasLegalPlay(st)) {
                     buttons += TableActionButton("FLIP", GameplayLocalization.action("flipCenterPiles", loc), emphasized = true)
                 }
@@ -3128,7 +3136,7 @@ class TableMatchController(
                     } else if (RummyMeldingEngine.supportsTableMelds(ruleset)) {
                         val layOffs = RummyMeldingEngine.findLayOffTargets(st, viewer)
                         if (layOffs.isNotEmpty()) {
-                            buttons += TableActionButton("LAY_OFF", GameplayLocalization.action("layOffFormat", loc, layOffs.first().first.code))
+                            buttons += TableActionButton("LAY_OFF", GameplayLocalization.action("layOffFormat", loc, cardName(layOffs.first().first, loc)))
                         }
                     }
                     val canDeclare = !ruleset.boolRule("requirePureSequence", false) ||
@@ -3287,7 +3295,7 @@ class TableMatchController(
                 legalIds = if (active == viewer && !st.isDealComplete) CribbageSubEngine.legalPlays(st, viewer).map { it.id }.toSet() else emptySet()
                 banner = when (st.stage) {
                     CribbageStage.CRIB_DISCARD -> "$dealPrefix • ${GameplayLocalization.banner("cribbageDiscardFormat", loc, seatName(st.dealerSeat))}"
-                    CribbageStage.PEGGING -> "$dealPrefix • ${GameplayLocalization.banner("cribbagePeggingFormat", loc, st.pegTotal, st.starter?.code ?: "?", st.pegScores[viewer] ?: 0)}"
+                    CribbageStage.PEGGING -> "$dealPrefix • ${GameplayLocalization.banner("cribbagePeggingFormat", loc, st.pegTotal, st.starter?.let { cardName(it, loc) } ?: "?", st.pegScores[viewer] ?: 0)}"
                     CribbageStage.COMPLETE -> "$dealPrefix • ${GameplayLocalization.banner("cribbageComplete", loc)}"
                 }
                 if (active == viewer && st.stage == CribbageStage.PEGGING && legalIds.isEmpty()) {

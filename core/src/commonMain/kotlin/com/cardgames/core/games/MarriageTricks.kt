@@ -135,7 +135,7 @@ class MarjapussiGame(s: GameSetup) : TrickGame(s) {
     }
 
     override val target: Int? get() = if (auction) rule("matchTarget", 500) else null
-    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), bid); "PLAY" -> if (auction) Msg("contractPointsStatus", SeatRef(turn), SeatRef(bidder), bid) else Msg("turnOf", SeatRef(turn)); else -> Msg("exchangeStatus", SeatRef(turn)) }
+    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), bid); "PLAY" -> if (auction) Msg("contractPointsStatus", SeatRef(turn), SeatRef(bidder), bid) else Msg("turnOf", SeatRef(turn)); "RAISE" -> Msg("decideStatus", SeatRef(turn)); else -> Msg("exchangeStatus", SeatRef(turn)) }
     override val trickBase get() = 3.0
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val arg = opt.id.substringAfter(':', "")
@@ -270,7 +270,7 @@ class ThousandGame(s: GameSetup, private val lviv: Boolean) : TrickGame(s) {
 
     override fun carryOut() = used.joinToString(",")
     override val target: Int? get() = rule("matchTarget", 1000)
-    override fun status(viewer: Int) = when (stage) { "BID", "PICK" -> Msg("biddingStatus", SeatRef(turn), bid); "GIVE", "RAISE" -> Msg("exchangeStatus", SeatRef(turn)); else -> Msg("contractPointsStatus", SeatRef(turn), SeatRef(bidder), bid) }
+    override fun status(viewer: Int) = when (stage) { "BID", "PICK" -> Msg("biddingStatus", SeatRef(turn), bid); "GIVE" -> Msg("exchangeStatus", SeatRef(turn)); "RAISE" -> Msg("decideStatus", SeatRef(turn)); else -> Msg("contractPointsStatus", SeatRef(turn), SeatRef(bidder), bid) }
     override fun trickNote(x: Int) = if (x == idle) Msg("sitsOut") else if (stage == "PLAY") Msg("pointsNote", pipsOf(x) + bonus[x]) else if (onBarrel(x)) Msg("onBarrel") else null
     override val trickBase get() = 2.0
     override fun allies(a: Int, b: Int) = a == b || a != bidder && b != bidder

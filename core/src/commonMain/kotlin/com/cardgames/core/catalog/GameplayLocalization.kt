@@ -67,8 +67,39 @@ object GameplayLocalization {
         if (localeTag == CodedText.LOCALE) return if (isMessage(section, key)) CodedText.message(section, key, args) else key
         val pattern = text(section, key, localeTag, fallback = key)
         val option = CatalogLocalizationRegistry.resolveEffectiveLocale(localeTag)
-        return runCatching { formatLocalized(option.bcp47Tag, pattern, args) }.getOrElse { pattern }
+        val english = option.code == "en"
+        val counted = if (english) singular(pattern, args) else pattern
+        return runCatching { formatLocalized(option.bcp47Tag, counted, if (english) singularUnits(args) else args) }.getOrElse { pattern }
     }
+
+    private val COUNTED = Regex("%(?:(\\d+)\\$)?[ds](?: (card|trick|point|pt|win|token|level|marriage|pair|player|round|sweep|ten|third|King|Play-Chip|chip|seat|book)s\\b)?")
+
+    /** English [pattern] with "%d cards" as "%d card" wherever the number is one. */
+    private fun singular(pattern: String, args: Array<out Any?>): String {
+        if (args.none { it.isOne() || it.isOneGained() }) return pattern
+        var next = 0
+        return COUNTED.replace(pattern) { found ->
+            val index = found.groupValues[1].toIntOrNull()?.minus(1) ?: next++
+            val word = found.groupValues[2]
+            val arg = args.getOrNull(index)
+            val one = arg.isOne() || (word == "pt" || word == "point") && arg.isOneGained()
+            if (word.isNotEmpty() && one) found.value.dropLast(1) else found.value
+        }
+    }
+
+    /** A unit that follows its number, as the "pts" of "+1 pts", is one as well. */
+    private fun singularUnits(args: Array<out Any?>): Array<out Any?> =
+        if (args.none { it.isOne() || it.isOneGained() }) args
+        else Array(args.size) { i ->
+            val before = args.getOrNull(i - 1)
+            args[i].let { if (it in UNITS && (before.isOne() || before.isOneGained())) (it as String).dropLast(1) else it }
+        }
+
+    private val UNITS = setOf("pts", "wins", "Play-Chips", "Points", "Tricks", "Cards")
+
+    private fun Any?.isOne(): Boolean = (this is Int || this is Long) && (this as Number).toLong() in setOf(1L, -1L)
+
+    private fun Any?.isOneGained(): Boolean = this == "+1" || this == "-1"
 
     /** Formats any localized pattern string using the effective app locale rather than device default. */
     fun formatPattern(pattern: String, localeTag: String = "en", vararg args: Any?): String {

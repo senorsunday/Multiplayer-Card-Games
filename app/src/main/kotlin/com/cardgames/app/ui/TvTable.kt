@@ -256,7 +256,7 @@ private fun SeatTile(table: TableUiSnapshot, seat: Seat, status: String?, anySta
     // The team's score is shown above, and it is the one that counts.
     val inTeam = table.partnershipScores.isNotEmpty()
     val score = when {
-        out -> "OUT"
+        out -> GameplayLocalization.app("eliminated", uiLoc)
         chips != null -> "${chips}c"
         // Points already won this Deal (Go Fish books) count right away.
         else -> "${(table.cumulativeScores[at] ?: 0) + (table.liveDealScores[at] ?: 0)}"

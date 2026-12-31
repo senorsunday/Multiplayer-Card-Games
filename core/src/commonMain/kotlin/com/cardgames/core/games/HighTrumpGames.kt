@@ -152,7 +152,7 @@ class SkatGame(s: GameSetup) : CourtTrumpGame(s) {
 
     override fun rows(viewer: Int) = super.rows(viewer).map { r -> if (ouvert && stage == "PLAY" && r.seat == man && viewer != man) SeatRow(r.seat, r.cards + hands[man], r.note) else r }
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedWith(compareBy({ it.rank == 11 || it.suit == game }, { if (it.rank == 11) "Z" else it.suit }, { under(it, game) }))
-    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), if (step < 0) 0 else ladder[step]); "PLAY" -> Msg("contractGameStatus", SeatRef(turn), SeatRef(man), gameName()); else -> Msg("exchangeStatus", SeatRef(turn)) }
+    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), if (step < 0) 0 else ladder[step]); "PLAY" -> Msg("contractGameStatus", SeatRef(turn), SeatRef(man), gameName()); "BURY" -> Msg("exchangeStatus", SeatRef(turn)); else -> Msg("decideStatus", SeatRef(turn)) }
     override val target: Int? get() = super.target
     override fun appetite(seat: Int) = if (isNull && seat == man) -1.0 else 1.0
     override fun allies(a: Int, b: Int) = (a == man) == (b == man)

@@ -142,7 +142,7 @@ class MusGame(s: GameSetup) : TableGame(s) {
         }
         when (opt.id.substringBefore(':')) {
             "PASS" -> {
-                log("paso", SeatRef(seat))
+                log("passes", SeatRef(seat))
                 passed++
                 if (passed == speakers.size) endRound(0) else turn = speakers[passed]
             }

@@ -640,7 +640,7 @@ class BoorayGame(s: GameSetup) : TrickGame(s) {
     override fun carryOut() = "$pot|${nextFree.joinToString(",")}"
     override val unit get() = "chips"
     override val target: Int? get() = null
-    override fun status(viewer: Int) = Msg("potStatus", SeatRef(turn), pot)
+    override fun status(viewer: Int) = Msg(if (deciding) "decidePot" else "potStatus", SeatRef(turn), pot)
     override fun trickNote(x: Int) = if (folded[x]) Msg("foldedNote") else if (deciding) null else Msg("tricksNote", tricks[x])
     private fun might(x: Int) = hands[x].sumOf { c -> if (isTrump(c)) 0.45 + (c.rank - 6).coerceAtLeast(0) * 0.09 else if (c.rank == 14) 0.45 else if (c.rank == 13) 0.2 else 0.0 }
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id) {

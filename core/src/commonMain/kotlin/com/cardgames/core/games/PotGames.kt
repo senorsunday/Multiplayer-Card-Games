@@ -586,7 +586,7 @@ class GutsGame(s: GameSetup) : TableGame(s) {
     override fun carryOut() = pot.toString()
     override val unit get() = "chips"
     override val target: Int? get() = null
-    override fun status(viewer: Int) = Msg("potStatus", SeatRef(turn), pot)
+    override fun status(viewer: Int) = Msg("decidePot", SeatRef(turn), pot)
     override fun reveal(seat: Int) = if (holds[seat] == true) hands[seat] to null else emptyList<Card>() to Msg("dropped")
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         val r = rank(seat)

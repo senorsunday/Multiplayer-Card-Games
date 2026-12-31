@@ -403,7 +403,12 @@ class GameText(private val locale: String, private val seatName: (Int) -> String
         is SuitRef -> GameplayLocalization.suitName(a.suit, locale)
         is RankRef -> rankLabel(a.rank)
         is Card -> named(cardLabel(a))
-        is Msg -> render(a)
+        // "Bid 80" is what a button says; in "P1 bids 80" the number is enough.
+        is Msg -> when (a.key) {
+            "bidPoints" -> arg(a.args[0])
+            "bidPointsSuit" -> render(Msg("bidTricks", *a.args))
+            else -> render(a)
+        }
         is List<*> -> a.joinToString(if (a.all { it is Card || it is String }) " " else ", ") {
             if (it == null) "" else if (it is Card) cardLabel(it) else arg(it).toString()
         }.let(::named)

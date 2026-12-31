@@ -364,7 +364,7 @@ class AskCardGame(s: GameSetup, private val literature: Boolean) : TableGame(s) 
 
     override fun status(viewer: Int) = Msg("askStatus", SeatRef(turn), open.size)
     override fun rows(viewer: Int) = (0 until n).map { x ->
-        SeatRow(x, emptyList(), Msg("askSeat", hands[x].size, won[x].map { setName(it) }))
+        SeatRow(x, emptyList(), if (won[x].isEmpty()) Msg("cardCount", hands[x].size) else Msg("askSeat", hands[x].size, won[x].map { setName(it) }))
     }
 
     /** Seats that could hold [c] as far as [seat] can tell. */
