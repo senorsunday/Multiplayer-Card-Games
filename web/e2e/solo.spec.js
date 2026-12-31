@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { CARD, LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
+const { CARD, LEAVE, spoken, find, settled, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
 
 const UNDO = 'Undo last move';
 const HINT = 'Coach Hint';
@@ -94,6 +94,31 @@ test('each button at Booray does what it says', async ({ page }) => {
     const after = await cards(page);
     return before.filter((card) => !after.includes(card)).length;
   }, { message: 'cards changed' }).toBe(changed);
+});
+
+test('on a phone the buttons stay above the hand, and the score bar on two lines', async ({ page }) => {
+  const phone = { width: 412, height: 800 };
+  const desktop = page.viewportSize();
+  const DRAW = 'Draw from the stock';
+  await openLobby(page, 'Trash / Garbage (10-Card Flip Race)');
+  await startTable(page);
+  await page.setViewportSize(phone);
+  // Three other Players lay out ten cards each above it.
+  await expectToSee(page, DRAW, { timeout: 30_000 });
+  const [heading] = await settled(page, /^Player \(10\)/);
+  const [button] = await settled(page, DRAW);
+  expect(button.y).toBeGreaterThan(0);
+  expect(button.y + button.height).toBeLessThanOrEqual(heading.y);
+  await makeMove(page, [DRAW]);
+  await expectGone(page, DRAW);
+
+  await page.setViewportSize(desktop);
+  await openHome(page);
+  await openLobby(page, 'Euchre');
+  await startTable(page);
+  await page.setViewportSize(phone);
+  const [target] = await settled(page, 'Target 10');
+  expect(target.width).toBeGreaterThan(target.height);
 });
 
 test('Baccarat shows both hands once the bets are in, until the next deal', async ({ page }) => {
