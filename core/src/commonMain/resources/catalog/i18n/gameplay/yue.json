@@ -2227,7 +2227,7 @@
     "scoreHalved": "%1$s正好到%2$s：分數減半",
     "scoresEnvido": "%1$s：envido得%2$s",
     "scoresFlor": "%1$s：flor得%2$s",
-    "scoresFor": "%1$s：用%2$s換%3$s",
+    "scoresFor": "%1$s：+%2$s（%3$s）",
     "scoresFor2": "%1$s：用%2$s換%3$s",
     "scoresHonours": "%1$s：大牌分%2$s",
     "scoresPit": "%1$s：pit，全部墩",

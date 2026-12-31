@@ -2227,7 +2227,7 @@
     "scoreHalved": "%1$sがちょうど%2$s：得点が半分に",
     "scoresEnvido": "%1$s：エンビドで%2$s",
     "scoresFlor": "%1$s：フロールで%2$s",
-    "scoresFor": "%1$s：%2$sを%3$sと交換",
+    "scoresFor": "%1$s：+%2$s（%3$s）",
     "scoresFor2": "%1$s：%2$sを%3$sと交換",
     "scoresHonours": "%1$s：オナーで%2$s",
     "scoresPit": "%1$s：ピット、全トリック",

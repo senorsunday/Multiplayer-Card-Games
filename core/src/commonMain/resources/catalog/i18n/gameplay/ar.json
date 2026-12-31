@@ -2227,7 +2227,7 @@
     "scoreHalved": "أصاب %1$s %2$s بالضبط: تُنصّف النتيجة",
     "scoresEnvido": "%1$s: %2$s للإنفيدو",
     "scoresFlor": "%1$s: %2$s للفلور",
-    "scoresFor": "%1$s: %2$s مقابل %3$s",
+    "scoresFor": "%1$s: +%2$s (%3$s)",
     "scoresFor2": "%1$s: %2$s مقابل %3$s",
     "scoresHonours": "%1$s: %2$s للشرف",
     "scoresPit": "%1$s: بيت، كل اللمّات",

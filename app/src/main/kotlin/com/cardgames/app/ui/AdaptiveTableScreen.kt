@@ -772,7 +772,7 @@ fun AdaptiveTableScreen(
                                 )
                             }
                             for (seat in snapshot.seats) {
-                                val pts = (snapshot.cumulativeScores[seat.seatIndex] ?: 0).coerceAtLeast(0)
+                                val pts = ((snapshot.cumulativeScores[seat.seatIndex] ?: 0) + (snapshot.liveDealScores[seat.seatIndex] ?: 0)).coerceAtLeast(0)
                                 val frac = (pts.toFloat() / cribTarget.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),

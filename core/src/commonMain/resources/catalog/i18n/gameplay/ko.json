@@ -2227,7 +2227,7 @@
     "scoreHalved": "%1$s 님이 정확히 %2$s: 점수 절반",
     "scoresEnvido": "%1$s: 엔비도로 %2$s",
     "scoresFlor": "%1$s: 플로르로 %2$s",
-    "scoresFor": "%1$s: %2$s 주고 %3$s 받기",
+    "scoresFor": "%1$s: +%2$s (%3$s)",
     "scoresFor2": "%1$s: %2$s 주고 %3$s 받기",
     "scoresHonours": "%1$s: 아너로 %2$s",
     "scoresPit": "%1$s: 피트, 모든 트릭",

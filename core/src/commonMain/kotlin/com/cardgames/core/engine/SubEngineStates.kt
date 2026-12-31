@@ -501,7 +501,7 @@ object CribbageSubEngine {
     }
 
     /** Points for the last card of [pegPile] when it brings the count to [total]: 15, 31, pairs and runs. */
-    private fun peggingPoints(pegPile: List<Card>, total: Int): Int {
+    internal fun peggingPoints(pegPile: List<Card>, total: Int): Int {
         val pairs = when (pegPile.asReversed().takeWhile { it.rank == pegPile.last().rank }.size) {
             2 -> 2
             3 -> 6
