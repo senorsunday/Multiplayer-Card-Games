@@ -266,7 +266,9 @@ class AllGamesPlaythroughAndRulesTest {
                 assertEquals("${preset.id} final phase must be DEAL_COMPLETE", TablePhase.DEAL_COMPLETE, doneSnap.phase)
                 val summary = requireNotNull(doneSnap.lastDealSummary) { "${preset.id} must produce DealSummary on completion" }
                 assertEquals("${preset.id} DealSummary row count", seatCount, summary.rows.size)
-                assertTrue("${preset.id} DealSummary must mark >=1 winner", summary.rows.any { it.isWinner } || GameRegistry.has(preset.id) && summary.rows.all { it.dealDelta == summary.rows[0].dealDelta })
+                // The house, or a pot nobody won, may have taken every stake.
+                val nobodyWon = preset.defaultRuleset.startingPlayChips > 0 && summary.rows.none { it.dealDelta > 0 }
+                assertTrue("${preset.id} DealSummary must mark >=1 winner", summary.rows.any { it.isWinner } || nobodyWon || GameRegistry.has(preset.id) && summary.rows.all { it.dealDelta == summary.rows[0].dealDelta })
                 assertTrue("${preset.id} DealSummary headline must be non-blank", summary.headline.isNotBlank())
                 assertTrue("${preset.id} must offer NEXT_DEAL button", doneSnap.actionButtons.any { it.id == "NEXT_DEAL" })
 

@@ -99,7 +99,7 @@ internal fun TvTableView(
                 style = TvText.large,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = if (table.activeTrumpSuit == null && table.currentPotChips == null) 330.dp else 250.dp).semantics { heading() }
+                modifier = Modifier.widthIn(max = if (TableStory.trumpToName(table) == null && table.currentPotChips == null) 330.dp else 250.dp).semantics { heading() }
             )
             ShrinkToFit(Modifier.weight(1f).fillMaxHeight()) { TableFacts(table, skin) }
             if (joinLabel != null) Text(joinLabel, style = TvText.medium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
@@ -177,7 +177,7 @@ private fun TableFacts(table: TableUiSnapshot, skin: RegionalSuitSkin) {
         if (!table.dealComplete) table.currentPotChips?.let {
             Fact(GameplayLocalization.tableUi("potPlayChipsFormat", loc, it), colors.tertiaryContainer, colors.onTertiaryContainer)
         }
-        table.activeTrumpSuit?.let { trump ->
+        TableStory.trumpToName(table)?.let { trump ->
             Fact(GameplayLocalization.tableUi("trumpIndicatorFormat", loc, GameplayLocalization.suitName(trump, loc))) {
                 SuitEmblemIcon(iconKey = SuitVectorIcons.iconKeyForSuit(trump, skin), tint = colors.primary, size = 20.dp)
             }
@@ -252,7 +252,7 @@ private fun SeatTile(table: TableUiSnapshot, seat: Seat, status: String?, anySta
     val colors = MaterialTheme.colorScheme
     val at = seat.seatIndex
     val out = at in table.eliminatedSeats
-    val active = at == table.activeSeatIndex && !out
+    val active = at == TableStory.seatToPlay(table) && !out
     val chips = table.seatChipStacks[at]
     // The team's score is shown above, and it is the one that counts.
     val inTeam = table.partnershipScores.isNotEmpty()

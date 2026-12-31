@@ -224,8 +224,9 @@ fun AdaptiveTableScreen(
         }
     }
 
-    LaunchedEffect(snapshot.activeSeatIndex, snapshot.dealNumber) {
-        if (!snapshot.dealComplete && !snapshot.isSpectatorView && snapshot.activeSeatIndex == snapshot.viewingSeatIndex) {
+    val seatToPlay = TableStory.seatToPlay(snapshot)
+    LaunchedEffect(seatToPlay, snapshot.dealNumber) {
+        if (!snapshot.isSpectatorView && seatToPlay == snapshot.viewingSeatIndex) {
             TableFeedbackEffects.playCue(TableAudioCue.TURN_CHIME, soundEnabled)
         }
     }
@@ -602,9 +603,9 @@ fun AdaptiveTableScreen(
                 }
                 val compactHeader = snapshot.seats.size >= 7
                 val seatStrip = rememberLazyListState()
-                LaunchedEffect(snapshot.activeSeatIndex, snapshot.dealComplete) {
-                    val active = snapshot.seats.indexOfFirst { it.seatIndex == snapshot.activeSeatIndex }
-                    if (active >= 0 && !snapshot.dealComplete) seatStrip.bringIntoView(active, reduceMotion)
+                LaunchedEffect(seatToPlay) {
+                    val active = snapshot.seats.indexOfFirst { it.seatIndex == seatToPlay }
+                    if (active >= 0) seatStrip.bringIntoView(active, reduceMotion)
                 }
                 LazyRow(
                     state = seatStrip,
@@ -612,7 +613,7 @@ fun AdaptiveTableScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(snapshot.seats) { seat ->
-                        val isActive = seat.seatIndex == snapshot.activeSeatIndex
+                        val isActive = seat.seatIndex == seatToPlay
                         val isDealer = seat.seatIndex == snapshot.dealerSeatIndex
                         val isEliminated = seat.seatIndex in snapshot.eliminatedSeats
                         val hasPersistentChips = snapshot.seatChipStacks.isNotEmpty()
@@ -901,7 +902,7 @@ fun AdaptiveTableScreen(
                 }
 
                 // Persistent Felt Indicators: Trump SVG emblem, Hearts pass arrow, Blind Level, AFK Bot Takeover (#52, #54, #57)
-                val showFeltIndicators = snapshot.activeTrumpSuit != null ||
+                val showFeltIndicators = TableStory.trumpToName(snapshot) != null ||
                     snapshot.heartsPassDirection != null ||
                     (snapshot.currentStartingBet != null && snapshot.blindLevel > 1) ||
                     (onToggleAfkBot != null && !snapshot.isSpectatorView && !snapshot.dealComplete)
@@ -910,7 +911,7 @@ fun AdaptiveTableScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        snapshot.activeTrumpSuit?.let { trumpSuit ->
+                        TableStory.trumpToName(snapshot)?.let { trumpSuit ->
                             item(key = "felt-trump") {
                                 val iconKey = SuitVectorIcons.iconKeyForSuit(trumpSuit, skin)
                                 AssistChip(
@@ -3495,7 +3496,7 @@ private fun TabletFourSideSplitTableScreen(
     fun SeatSidePanel(seatIdx: Int, rotationDeg: Float, modifier: Modifier = Modifier) {
         val seatSnap = seatSnapshots.getOrNull(seatIdx) ?: return
         val seat = snapshot.seats.firstOrNull { it.seatIndex == seatIdx } ?: return
-        val isTurn = snapshot.activeSeatIndex == seatIdx
+        val isTurn = TableStory.seatToPlay(snapshot) == seatIdx
         // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
         val handsOpen = com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
         val isPeeking = handsOpen || seatIdx in peekingSeats

@@ -85,4 +85,13 @@ class TableStoryTest {
         assertFalse(TableStory.hasListeners(views("whist", 1L).first()))
         assertTrue(TableStory.hasListeners(views("whist", 1L, humans = 2, mode = PlayMode.PASS_AND_PLAY).first()))
     }
+
+    @Test
+    fun noPlayerIsMarkedWhenTheTableWaitsForNobody() {
+        for (view in views("whist", 1L)) assertEquals(if (view.dealComplete) null else view.activeSeatIndex, TableStory.seatToPlay(view))
+        // Whoever moved last in a race is not whose turn it is, but somebody turns the next card in Snap.
+        assertEquals(null, TableStory.seatToPlay(views("nertz", 1L).first()))
+        val snap = views("snap", 1L).first()
+        assertEquals(snap.activeSeatIndex, TableStory.seatToPlay(snap))
+    }
 }

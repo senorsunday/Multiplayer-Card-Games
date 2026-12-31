@@ -8,6 +8,7 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
+import com.cardgames.core.table.TableStory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,6 +69,21 @@ class PlainTableWordsTest {
     }
 
     @Test
+    fun aContractIsNotToldAsACardPlayed() {
+        val status = views("pinochle", 1L..2L).map { it.statusBanner }.filter { "to play" in it }
+        assertTrue(status.isNotEmpty())
+        for (text in status) assertTrue(text, text.contains(Regex("""Contract: .+ \(P\d\)$""")))
+        assertEquals(null, TableStory.trumpToName(views("french-tarot", 1L..1L).first { it.activeTrumpSuit == "TRUMP" }))
+    }
+
+    @Test
+    fun pointsOfTheOtherSideAreNotAGoal() {
+        val log = lines("belote", 1L..6L)
+        assertTrue(log.any { it.contains(Regex("""makes it: \d+ against \d+""")) })
+        assertFalse(log.any { it.contains(Regex("""makes it: \d+ of \d+""")) })
+    }
+
+    @Test
     fun aPlayerTakesOneCardInSkitgubbe() {
         val log = lines("skitgubbe", 1L..2L)
         assertFalse(log.any { it.contains(Regex("""draws .* cards""")) })
@@ -83,11 +99,14 @@ class PlainTableWordsTest {
 
     @Test
     fun threeAcesInSchwimmenAreNot31() {
+        var seen = 0
         for (view in views("schwimmen-blitz", 1L..60L).filter { it.dealComplete }) {
-            val shown = view.recentLog.firstNotNullOfOrNull { Regex("""(P\d) shows (\d+)""").find(it) } ?: continue
+            val shown = view.recentLog.firstNotNullOfOrNull { Regex("""(P\d) has (\d+)""").find(it) } ?: continue
             val row = view.lastDealSummary!!.rows.first { it.displayName == shown.groupValues[1] }
             assertEquals("Total ${shown.groupValues[2]}", row.handDescription)
+            seen++
         }
+        assertTrue(seen > 0)
     }
 
     @Test

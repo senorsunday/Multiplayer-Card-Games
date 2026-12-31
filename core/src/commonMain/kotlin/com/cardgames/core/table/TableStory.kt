@@ -74,6 +74,21 @@ object TableStory {
         !snapshot.dealComplete && !snapshot.isSpectatorView && snapshot.activeSeatIndex == snapshot.viewingSeatIndex &&
             TurnWatch.hasTurns(snapshot.preset)
 
+    /**
+     * The Seat the table waits for, or null when it waits for nobody: once the Deal is over, and in games where everybody
+     * plays as fast as they can.
+     */
+    fun seatToPlay(snapshot: TableUiSnapshot): Int? =
+        if (snapshot.dealComplete || snapshot.preset.id in allAtOnce) null else snapshot.activeSeatIndex
+
+    private val allAtOnce = setOf(
+        "california-speed", "commodity-pit", "four-of-a-kind-dash", "lightning-deck-race", "nertz", "racing-demon", "speed", "spit",
+        "spy-swap-quartets"
+    )
+
+    /** The suit that is trumps, or null where there is none or a suit of its own is always trumps, as in Tarot. */
+    fun trumpToName(snapshot: TableUiSnapshot): String? = snapshot.activeTrumpSuit.takeIf { it != "TRUMP" }
+
     /** True where somebody else would hear a callout; computer Players have no ears for one. */
     fun hasListeners(snapshot: TableUiSnapshot): Boolean =
         snapshot.playMode != PlayMode.SOLO_AI || snapshot.seats.count { !it.isAi } > 1
