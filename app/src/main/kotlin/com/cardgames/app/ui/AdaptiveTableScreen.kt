@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -86,6 +87,24 @@ import kotlinx.coroutines.delay
  */
 /** Cards laid out in a grid (the square games) are smaller than a fanned hand, so all rows stay in view. */
 private const val GRID_CARD_SCALE = 0.62f
+
+/** How much of each card in a pile shows beside the card that lies on it, as a share of its width. */
+private const val PILE_STEP = 0.36f
+
+/** Between two piles, wide enough to tell them apart. */
+private val PILE_GAP = 14.dp
+
+private const val MANY_PILES = 9
+
+/** The cards on the table are made this small to stay in one row. */
+private const val ONE_ROW_FIT = 0.64f
+
+/** Size of the cards on a table that takes more than one row, and on one that would take more than three. */
+private const val WRAPPED_FIT = 0.72f
+private const val CROWDED_FIT = 0.56f
+
+/** The room there is for them, as a share of what they take at full size, below which they are [CROWDED_FIT]. */
+private const val CROWDED = 0.3f
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -302,7 +321,7 @@ fun AdaptiveTableScreen(
 
     // A finished Match isn't saved, so there is no pausing it.
     val leavesForGood = leavingEndsGame || snapshot.isMatchOver
-    val handColumns = remember(snapshot.preset.id) { GameRegistry.handColumns(snapshot.preset.id) }
+    val handColumns = remember(snapshot.preset.id, snapshot.ruleset) { GameRegistry.handColumns(snapshot.preset.id, snapshot.ruleset) }
     val sortedHand = remember(snapshot.handCards, sortByRank, snapshot.handOrder, snapshot.faceDownHandIndices) {
         snapshot.arrangedHand(sortByRank)
     }
@@ -1202,7 +1221,8 @@ fun AdaptiveTableScreen(
                             DealSummaryCard(
                                 summary = summary,
                                 matchWinnerHeadline = snapshot.matchWinnerHeadline,
-                                closingLines = TableStory.closingLines(snapshot),
+                                closingLines = TableStory.closingLines(snapshot, loc),
+                                cardRows = { GameRegistry.rows(snapshot.preset.id, snapshot.ruleset, it) },
                                 sideBySide = sideBySide,
                                 viewingSeatIndex = snapshot.viewingSeatIndex,
                                 skin = skin,
@@ -1331,7 +1351,6 @@ fun AdaptiveTableScreen(
                                             ) {
                                                 PlayedCards(
                                                     played = played,
-                                                    count = cardsOnTable.size,
                                                     isAi = { seat -> snapshot.seats.any { it.seatIndex == seat && it.isAi } },
                                                     skin = skin,
                                                     learnerOverlay = learnerOverlay,
@@ -1423,9 +1442,11 @@ fun AdaptiveTableScreen(
                                     }
                                 }
                             }
+                            // So many piles fill the screen, and would push what just happened out of sight.
+                            val eventsFirst = !sideBySide && snapshot.tablePiles.size > MANY_PILES
                             val beside: @Composable () -> Unit = {
                                 Spacer(Modifier.height(8.dp))
-                                recentEvents()
+                                if (!eventsFirst) recentEvents()
                                 // Below what is in play now: publicly visible per-seat face-up cards (Stud, Razz, Golf, Rummy Table Melds, Blackjack Hands)
                                 if (snapshot.visibleSeatCards.isNotEmpty()) {
                                     val ruleRowsTitle = when {
@@ -1469,7 +1490,13 @@ fun AdaptiveTableScreen(
                                                 }
                                             }
                                             // Two rows side by side where there is room, so that more of them show at once.
-                                            val perLine = if (windowLayout.widthClass == WidthClass.COMPACT || sideBySide) 1 else 2
+                                            val narrow = windowLayout.widthClass == WidthClass.COMPACT || sideBySide
+                                            val perLine = when {
+                                                // Grids are narrow, and a Player compares them with their own.
+                                                handColumns != null && snapshot.visibleSeatCards.any { it.cards.size > handColumns } -> if (handColumns <= 3) 3 else 2
+                                                narrow -> 1
+                                                else -> 2
+                                            }
                                             for (line in snapshot.visibleSeatCards.chunked(perLine)) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                                 for (seatVis in line) {
                                                     val isBotVis = snapshot.seats.firstOrNull { it.seatIndex == seatVis.seatIndex }?.isAi == true
@@ -1518,7 +1545,9 @@ fun AdaptiveTableScreen(
                                                                 )
                                                             }
                                                         }
-                                                        if (seatVis.cards.isNotEmpty() && !TableStory.showsInTheMiddle(seatVis, snapshot)) {
+                                                        if (handColumns != null && seatVis.cards.size > handColumns) {
+                                                            CardGrid(seatVis.cards.chunked(handColumns), 44.dp, skin, learnerOverlay, onClick = null)
+                                                        } else if (seatVis.cards.isNotEmpty() && !TableStory.showsInTheMiddle(seatVis, snapshot)) {
                                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                                 items(seatVis.cards, key = { "vis-${seatVis.seatIndex}-${it.id}" }) { card ->
                                                                     ProceduralCardView(
@@ -1536,7 +1565,7 @@ fun AdaptiveTableScreen(
                                                         }
                                                     }
                                                 }
-                                                if (line.size < perLine) Spacer(Modifier.weight(1f))
+                                                if (line.size < perLine) Spacer(Modifier.weight((perLine - line.size).toFloat()))
                                             }
                                         }
                                     }
@@ -1547,6 +1576,10 @@ fun AdaptiveTableScreen(
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { inPlay() }
                                 Column(Modifier.weight(1f)) { beside() }
                             } else {
+                                if (eventsFirst) {
+                                    recentEvents()
+                                    Spacer(Modifier.height(8.dp))
+                                }
                                 inPlay()
                                 beside()
                             }
@@ -1579,7 +1612,9 @@ fun AdaptiveTableScreen(
                                 .heightIn(max = MAX_BUTTONS_HEIGHT)
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            for (btn in snapshot.actionButtons) key(btn.id) {
+                            // Of many buttons the last may be out of sight, so the main one comes first.
+                            val buttons = snapshot.actionButtons.let { all -> if (all.size > 4) all.sortedByDescending { it.emphasized } else all }
+                            for (btn in buttons) key(btn.id) {
                                 val suitIconKey: String? = remember(btn.id, skin) {
                                     when {
                                         btn.id.startsWith("TRUMP_") && btn.id != "TRUMP_NT" ->
@@ -2198,11 +2233,14 @@ private suspend fun LazyListState.bringIntoView(index: Int, atOnce: Boolean) {
     if (atOnce) scrollToItem(index) else animateScrollToItem(index)
 }
 
-/** The cards in the middle of the table, each with the name of the Player who put it there. */
+/**
+ * The cards in the middle of the table, each with the name of the Player who put it there. The cards of a pile lie on one
+ * another, the last on top and the corner of each in sight, with what the pile is underneath.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayedCards(
     played: List<TableStory.Played>,
-    count: Int,
     isAi: (Int?) -> Boolean,
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
@@ -2210,32 +2248,84 @@ private fun PlayedCards(
 ) {
     BoxWithConstraints {
         val card = LocalCardSize.current
-        val fit = handFitScale(maxWidth, card.width, count)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(played, key = { it.cards.first().id }) { group ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (one in group.cards) ProceduralCardView(
-                            card = one,
-                            skin = skin,
-                            learnerOverlay = learnerOverlay,
-                            width = card.width * fit,
-                            height = card.height * fit,
-                            onClick = onClick
-                        )
-                    }
-                    group.displayName?.let { name ->
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = if (isAi(group.seatIndex)) FontFamily.Monospace else FontFamily.Default,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = card.width * fit * group.cards.size + 8.dp * (group.cards.size - 1))
-                        )
-                    }
-                }
+        fun widthOf(group: TableStory.Played) =
+            if (group.pile) card.width * (1 + (group.cards.size - 1) * PILE_STEP)
+            else card.width * group.cards.size + HAND_GAP * (group.cards.size - 1)
+        val gap = if (played.any { it.pile && it.cards.size > 1 }) PILE_GAP else HAND_GAP
+        val room = (maxWidth - gap * (played.size - 1)) / played.fold(0.dp) { sum, group -> sum + widthOf(group) }
+        // What doesn't fit side by side goes on in further rows, so that the whole table is in view.
+        val wraps = room < ONE_ROW_FIT
+        val fit = if (!wraps) room.coerceAtMost(1f) else if (room < CROWDED) CROWDED_FIT else WRAPPED_FIT
+        val group: @Composable (TableStory.Played) -> Unit = { one ->
+            PlayedGroup(one, DpSize(card.width * fit, card.height * fit), widthOf(one) * fit, isAi(one.seatIndex), skin, learnerOverlay, onClick)
+        }
+        if (wraps) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) { for (one in played) key(one.cards.first().id) { group(one) } }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                items(played, key = { it.cards.first().id }) { group(it) }
+            }
+        }
+    }
+}
+
+/** One card, pile or play of [PlayedCards], [width] wide, with whose it is or what it is underneath. */
+@Composable
+private fun PlayedGroup(
+    group: TableStory.Played,
+    card: DpSize,
+    width: Dp,
+    isAi: Boolean,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onClick: (() -> Unit)?
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(if (group.pile) card.width * (PILE_STEP - 1) else HAND_GAP)) {
+            for (one in group.cards) ProceduralCardView(
+                card = one,
+                skin = skin,
+                learnerOverlay = learnerOverlay,
+                width = card.width,
+                height = card.height,
+                onClick = onClick
+            )
+        }
+        (group.label ?: group.displayName)?.let { name ->
+            Text(
+                text = name,
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = if (group.label == null && isAi) FontFamily.Monospace else FontFamily.Default,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = if (group.label == null) 1 else 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = width)
+            )
+        }
+    }
+}
+
+/** Cards that keep their places in the [lines] of a grid, as large as the room allows up to [cardWidth]. */
+@Composable
+private fun CardGrid(lines: List<List<Card>>, cardWidth: Dp, skin: RegionalSuitSkin, learnerOverlay: LearnerOverlayConfig, onClick: (() -> Unit)?) {
+    BoxWithConstraints {
+        val gap = 4.dp
+        val columns = lines.maxOf { it.size }
+        val width = minOf(cardWidth, (maxWidth - gap * (columns - 1)) / columns)
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            for (line in lines) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                for (card in line) ProceduralCardView(
+                    card = card,
+                    skin = skin,
+                    learnerOverlay = learnerOverlay,
+                    width = width,
+                    height = width * WindowLayout.CARD_ASPECT,
+                    onClick = onClick
+                )
             }
         }
     }
@@ -2263,7 +2353,8 @@ private fun RecentEvents(lines: List<String>, count: Int, onOpenLog: () -> Unit,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (i == lines.lastIndex) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (i == lines.lastIndex) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        // The newest line is read whole: a capture names every card it takes.
+                        maxLines = if (i == lines.lastIndex) 2 else 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -2480,6 +2571,8 @@ private fun DealSummaryCard(
     matchWinnerHeadline: String? = null,
     /** How the points came about, from the log. */
     closingLines: List<String> = emptyList(),
+    /** The rows each Player's cards lie in; null shows them all in one. */
+    cardRows: (List<Card>) -> List<List<Card>>? = { null },
     /** Puts the points beside the last cards, where the table is wide but not high. */
     sideBySide: Boolean = false,
     viewingSeatIndex: Int = 0,
@@ -2809,7 +2902,13 @@ private fun DealSummaryCard(
                             }
                             if (row.revealedCards.isNotEmpty()) {
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    val rows = remember(row.revealedCards) { cardRows(row.revealedCards) }
+                                    if (rows != null) CardGrid(
+                                        rows, 44.dp, skin, learnerOverlay,
+                                        onClick = if (showsScoringHands) {
+                                            { onInspectCards(inspectTitle, row.revealedCards, summary.boardCards) }
+                                        } else null
+                                    ) else LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                         items(row.revealedCards, key = { "sum-${row.seatIndex}-${it.id}" }) { card ->
                                             ProceduralCardView(
                                                 card = card,

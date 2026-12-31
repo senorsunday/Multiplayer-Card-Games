@@ -67,6 +67,7 @@ import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Seat
 import com.cardgames.core.table.ShownCallout
+import com.cardgames.core.table.TableStory
 import kotlinx.coroutines.delay
 
 // The table as a TV shows it (docs/adr/0004). Nobody can scroll or tap here, so everything is sized to
@@ -348,10 +349,10 @@ private fun Centre(table: TableUiSnapshot, skin: RegionalSuitSkin) {
                 tableCards.isNotEmpty() && seatCards.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     val seatWidth = seatCards.size * (1 + (seatCards.maxOf { it.cards.size } - 1) * MIN_CARD_SHOWN)
                     val share = (tableCards.size / (tableCards.size + seatWidth)).coerceIn(0.2f, 0.6f)
-                    CardGroup(tableCards, skin, Modifier.weight(share).fillMaxHeight())
+                    TableCards(table, tableCards, skin, Modifier.weight(share).fillMaxHeight())
                     SeatCards(seatCards, skin, Modifier.weight(1 - share).fillMaxHeight())
                 }
-                tableCards.isNotEmpty() -> CardGroup(tableCards, skin, Modifier.fillMaxSize())
+                tableCards.isNotEmpty() -> TableCards(table, tableCards, skin, Modifier.fillMaxSize())
                 seatCards.isNotEmpty() -> SeatCards(seatCards, skin, Modifier.fillMaxSize())
                 table.lastCompletedTrickCards.isNotEmpty() -> LastTrick(table, skin)
                 else -> Text(LocalAppStrings.current.tableClear, style = TvText.large, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -412,6 +413,17 @@ private fun LastTrick(table: TableUiSnapshot, skin: RegionalSuitSkin) {
             }
         }
     }
+}
+
+/** [cards] of the middle of the [table]: each pile as one, with what it is, where the game has piles. */
+@Composable
+private fun TableCards(table: TableUiSnapshot, cards: List<Card>, skin: RegionalSuitSkin, modifier: Modifier) {
+    if (table.tablePiles.isEmpty()) return CardGroup(cards, skin, modifier)
+    val shown = cards.mapTo(HashSet()) { it.id }
+    val groups = TableStory.played(table).mapIndexedNotNull { i, group ->
+        group.cards.filter { it.id in shown }.takeIf { it.isNotEmpty() }?.let { RevealedSeatCards(i, group.label ?: group.displayName.orEmpty(), it) }
+    }
+    SeatCards(groups, skin, modifier)
 }
 
 /** Cards face up in the middle, in as many rows as makes them largest. */

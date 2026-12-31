@@ -64,6 +64,9 @@ class Opt(
 /** Cards and a note shown beside a Seat for everyone (melds, piles, lives, tricks). */
 class SeatRow(val seat: Int, val cards: List<Card>, val note: Msg? = null)
 
+/** Cards of the table that lie on one another or belong together, and what to write under them. */
+class CardPile(val cards: List<Card>, val label: Msg? = null)
+
 /** Everything a Deal starts from. The same setup always replays to the same Deal. */
 class GameSetup(
     val presetId: String,
@@ -186,6 +189,8 @@ abstract class TableGame(val s: GameSetup) {
     open val handOrder: HandOrder get() = HandOrder.SUIT_OR_RANK
 
     open fun table(viewer: Int): List<Card> = emptyList()
+    /** The cards of [table] that form a pile, a build or a row, or need a word to say what they are. The others lie one by one. */
+    open fun piles(viewer: Int): List<CardPile> = emptyList()
     open fun status(viewer: Int): Msg = Msg("turnOf", SeatRef(turn))
     open fun rows(viewer: Int): List<SeatRow> = emptyList()
     /** [rows] for somebody without a Seat, where they differ from what the Players see. */

@@ -337,6 +337,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
     override fun carryOut() = if (go) "$nextFactor" else ""
     override val target: Int? get() = if (go) rule("matchTarget", 50).takeIf { it > 0 } else null
     override fun table(viewer: Int) = field.sortedBy { it.rank } + listOfNotNull(flipped)
+    override fun piles(viewer: Int) = listOfNotNull(flipped?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int) = when (step) {
         Step.FLIP -> Msg("chooseMatch", SeatRef(turn), flipped!!)
         Step.DECIDE -> Msg("decidesStatus", SeatRef(turn), score(turn))

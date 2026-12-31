@@ -349,6 +349,7 @@ class CycleGame(s: GameSetup, private val kind: CycleKind) : TrickGame(s) {
         kind == CycleKind.BISMARCK && (step == Step.PICK || step == Step.TRUMP) && rule("openKitty", true) -> kitty.toList()
         else -> super.table(viewer)
     }
+    override fun piles(viewer: Int) = if (layout) table(viewer).groupBy { it.suit }.values.map { CardPile(it) } else super.piles(viewer)
     override fun status(viewer: Int) = terms?.let { Msg("contractDealStatus", SeatRef(turn), Msg("term_${it.id}"), s.dealNumber, length) } ?: Msg("picksContractStatus", SeatRef(turn), s.dealNumber, length)
     override fun trickNote(x: Int) = if (layout) Msg("cardCount", hands[x].size) else if (terms?.quota != null) Msg("tricksNote", tricks[x]) else Msg("pointsNote", if (lowerWins && !over) -points[x] else points[x])
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedWith(compareBy({ isTrump(it) }, { it.suit }, { power(it) }))

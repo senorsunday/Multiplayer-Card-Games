@@ -159,6 +159,7 @@ class DurakGame(s: GameSetup, private val kyiv: Boolean) : TableGame(s) {
     override val trump: String get() = trumpSuit
     override val unit get() = "wins"
     override fun table(viewer: Int) = (if (stock.isNotEmpty()) listOf(trumpCard) else emptyList()) + table.flatMap { listOfNotNull(it.attack, it.beaten) }
+    override fun piles(viewer: Int) = (if (stock.isNotEmpty()) listOf(CardPile(listOf(trumpCard), Msg("pileTrump"))) else emptyList()) + table.map { CardPile(listOfNotNull(it.attack, it.beaten)) }
     override fun status(viewer: Int) = if (taking) Msg("durakTaking", SeatRef(defender), SeatRef(turn)) else if (turn == defender) Msg("durakDefends", SeatRef(turn), open.map { it.attack }) else Msg("durakAttacks", SeatRef(turn), SeatRef(defender))
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, table.filter { it.by == x }.map { it.attack }, if (alive(x)) Msg("cardCount", hands[x].size) else Msg("outNote")) }
     override val handOrder get() = HandOrder.ARRANGED

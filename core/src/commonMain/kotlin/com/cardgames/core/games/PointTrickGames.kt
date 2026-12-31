@@ -141,6 +141,7 @@ class BriscolaGame(s: GameSetup, private val kind: Kind) : TrickGame(s) {
     }
 
     override fun table(viewer: Int) = (if (stock.isNotEmpty()) listOf(stock[0]) else emptyList()) + super.table(viewer)
+    override fun piles(viewer: Int) = listOfNotNull(stock.firstOrNull()?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override val unit get() = "wins"
     override fun trickNote(x: Int) = Msg("pointsNote", pipsOf(x))
     override fun status(viewer: Int) = Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!))
@@ -248,6 +249,7 @@ class TuteGame(s: GameSetup, private val cabrero: Boolean) : TrickGame(s) {
     }
 
     override fun table(viewer: Int) = (if (stock.isNotEmpty()) listOf(stock[0]) else emptyList()) + super.table(viewer)
+    override fun piles(viewer: Int) = listOfNotNull(stock.firstOrNull()?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override val unit get() = if (cabrero) "pts" else "wins"
     override val lowerWins get() = cabrero
     override fun trickNote(x: Int) = Msg("pointsNote", total(x))
@@ -459,6 +461,7 @@ class SixtySixGame(s: GameSetup, private val schnapsen: Boolean) : TrickGame(s) 
     }
 
     override fun table(viewer: Int) = (if (stock.isNotEmpty() && closer < 0) listOf(stock[0]) else emptyList()) + super.table(viewer)
+    override fun piles(viewer: Int) = listOfNotNull(stock.firstOrNull()?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override fun rows(viewer: Int) = super.rows(viewer).filter { it.seat != idle }
     override fun trickNote(x: Int): Msg? = Msg("tricksNote", tricks[x])
     override fun status(viewer: Int) = if (viewer != idle && !cross) Msg("countStatus", SeatRef(turn), SuitRef(trumps!!), score(viewer)) else Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!))
@@ -591,6 +594,7 @@ class PackLeadGame(s: GameSetup, private val kozel: Boolean) : TableGame(s) {
     override val target: Int? get() = if (kozel) super.target else null
     override val trump get() = trumpSuit
     override fun table(viewer: Int) = (if (stock.isNotEmpty()) listOf(stock[0]) else emptyList()) + plays.flatMapIndexed { i, p -> if (p.third) p.second else p.second.mapIndexed { j, c -> faceDown(50 + i * 5 + j, c) } }
+    override fun piles(viewer: Int) = listOfNotNull(stock.firstOrNull()?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, plays.ifEmpty { last }.filter { it.first == x }.flatMap { p -> if (p.third) p.second else p.second.mapIndexed { j, c -> faceDown(70 + x * 5 + j, c) } }, if (x == viewer) Msg("pointsNote", taken(x)) else Msg("tricksNote", won[x])) }
     override fun status(viewer: Int) = if (kozel) Msg("trumpStatus", SeatRef(turn), SuitRef(trumpSuit)) else Msg("potStatus", SeatRef(turn), pot)
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedWith(compareBy({ it.suit == trumpSuit }, { it.suit }, { tenHigh(it) }))

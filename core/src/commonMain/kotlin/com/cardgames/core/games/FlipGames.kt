@@ -285,6 +285,7 @@ class RowsGame(s: GameSetup, private val anchor: Int, private val starter: Strin
     override val lowerWins get() = !pot
     override val target: Int? get() = if (pot) null else rule("matchTarget", 50).takeIf { it > 0 }
     override fun table(viewer: Int) = laid.groupBy { it.suit }.values.flatMap { r -> listOf(r.minBy { place(it) }, r.maxBy { place(it) }).distinct() }
+    override fun piles(viewer: Int) = table(viewer).groupBy { it.suit }.values.map { CardPile(it) }
     override fun status(viewer: Int) = if (pot) Msg("potStatus", SeatRef(turn), stake) else Msg("turnOf", SeatRef(turn))
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override val handOrder get() = HandOrder.ARRANGED

@@ -105,6 +105,7 @@ class GolfGame(s: GameSetup, private val kind: GolfKind) : TableGame(s) {
     override val lowerWins get() = true
     override val target: Int? get() = null
     override fun table(viewer: Int) = listOfNotNull(discard.lastOrNull(), if (taken || viewer == turn) held else null)
+    override fun piles(viewer: Int) = listOfNotNull(discard.lastOrNull()?.let { CardPile(listOf(it), Msg("pileDiscard")) }, held?.let { CardPile(listOf(it), Msg("pileHeld")) })
     override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int) = (0 until size).map { slot(viewer, it) }
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { x -> SeatRow(x, (0 until size).map { slot(x, it) }, Msg("pointsNote", total(x) { up[x][it] })) }
@@ -258,7 +259,7 @@ private val columns = GameRules.flag("cancelMatchingColumns", true, "Matching Co
 private val flipRule = GameRules.flag("flipAfterDiscard", true, "Turn One Instead", "After throwing away the drawn card you may turn up one of your own.")
 private val holes = GameRules.pick("dealsPerMatch", 9, listOf(3, 9, 18), "Holes", "Deals in a Match.")
 private fun golf(kind: GolfKind, size: (com.cardgames.core.model.Ruleset) -> Int, vararg rules: com.cardgames.core.model.HouseRuleSpec) =
-    GameSpec(packs = { r, n -> (n * size(r) + 20 + 51) / 52 }, drops = gridKeys, houseRules = rules.toList() + listOf(columns, flipRule, holes)) { GolfGame(it, kind) }
+    GameSpec(packs = { r, n -> (n * size(r) + 20 + 51) / 52 }, drops = gridKeys, handColumns = { r -> size(r).let { if (it == 9) 3 else it / 2 } }, houseRules = rules.toList() + listOf(columns, flipRule, holes)) { GolfGame(it, kind) }
 private fun twos(on: Boolean) = GameRules.flag("twosNegativeTwo", on, "Twos Count Minus Two", "Every 2 takes two points off.")
 
 internal val gridGames: Map<String, GameSpec> = mapOf(

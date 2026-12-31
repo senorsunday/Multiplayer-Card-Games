@@ -250,6 +250,7 @@ class ZetemaGame(s: GameSetup) : TableGame(s) {
 
     override val target: Int? get() = rule("matchTarget", 200)
     override fun table(viewer: Int) = piles.values.mapNotNull { it.lastOrNull() }
+    override fun piles(viewer: Int) = piles.values.filter { it.isNotEmpty() }.map { CardPile(listOf(it.last()), Msg("pileCount", it.size, 5)) }
     override fun status(viewer: Int) = Msg("zetemaStatus", SeatRef(turn), stock.size, piles.filter { it.value.size == 4 }.keys.map { RankRef(it) }.ifEmpty { listOf("–") })
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("pointsNote", points[it])) }
     override fun value(seat: Int, opt: Opt, rng: Random): Double {

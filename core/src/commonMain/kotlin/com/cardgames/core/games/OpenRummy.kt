@@ -303,6 +303,7 @@ class MachiavelliGame(s: GameSetup) : RummyBase(s) {
 
     override val target: Int? get() = null
     override fun table(viewer: Int) = table.flatten()
+    override fun piles(viewer: Int) = table.map { CardPile(it) }
     override fun status(viewer: Int) = Msg("stockStatus", SeatRef(turn), stock.size)
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun value(seat: Int, opt: Opt, rng: Random) = if (opt.id == "PLAY") 5.0 + opt.cards.size else 0.0

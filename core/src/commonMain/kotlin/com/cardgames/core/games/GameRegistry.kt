@@ -20,12 +20,14 @@ class GameSpec(
     val drops: Set<String> = emptySet(),
     /** Settled in the Play-Chips each Seat carries from Deal to Deal. */
     val chips: Boolean = false,
-    /** Width of the grid the hand lies in, for games whose cards keep their places; null shows a fan. */
-    val handColumns: Int? = null,
+    /** Width of the grid each Player's cards lie in, for games whose cards keep their places; null shows a fan. */
+    val handColumns: ((Ruleset) -> Int)? = null,
+    /** How many cards go in each row of a finished hand, for games that are played for the rows. */
+    val rowSizes: List<Int>? = null,
     val create: (GameSetup) -> TableGame
 ) {
     internal fun withMatchRules(rules: List<HouseRuleSpec>): GameSpec =
-        if (rules.isEmpty()) this else GameSpec(packs, deck, houseRules + rules, keeps, drops, chips, handColumns, create)
+        if (rules.isEmpty()) this else GameSpec(packs, deck, houseRules + rules, keeps, drops, chips, handColumns, rowSizes, create)
 }
 
 /** Presets that play their own [TableGame], keyed by preset id. */
@@ -93,7 +95,16 @@ object GameRegistry {
         return game.layOut(cards)
     }
 
-    fun handColumns(presetId: String): Int? = specs[presetId]?.handColumns
+    fun handColumns(presetId: String, rules: Ruleset): Int? = specs[presetId]?.handColumns?.invoke(rules)
+
+    /** The [cards] a finished Deal shows for a Player in the rows they lie in, or null when they lie in no particular way. */
+    fun rows(presetId: String, rules: Ruleset, cards: List<Card>): List<List<Card>>? {
+        specs[presetId]?.rowSizes?.takeIf { it.sum() == cards.size }?.let { sizes ->
+            var at = 0
+            return sizes.map { size -> cards.subList(at, at + size).also { at += size } }
+        }
+        return handColumns(presetId, rules)?.takeIf { cards.size > it }?.let { cards.chunked(it) }
+    }
     /** The catalog games among them. */
     val presetIds: Set<String> get() = specs.keys - builtGames.keys
 }

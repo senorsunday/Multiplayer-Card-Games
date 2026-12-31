@@ -77,7 +77,9 @@ class KingsCornerGame(s: GameSetup) : TableGame(s) {
     }
 
     override val target: Int? get() = rule("matchTarget", 50)
-    override fun table(viewer: Int) = piles.mapNotNull { it.lastOrNull() }
+    /** Whole piles: what may be moved onto another depends on the first card of a pile, what fits on it on the last. */
+    override fun table(viewer: Int) = piles.flatMap { it }
+    override fun piles(viewer: Int) = piles.mapIndexedNotNull { i, p -> if (p.isEmpty()) null else CardPile(p.toList(), if (i < 4) null else Msg("pileCorner")) }
     override fun status(viewer: Int) = Msg("kingsStatus", SeatRef(turn), stock.size)
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun value(seat: Int, opt: Opt, rng: Random) = when (opt.id.substringBefore(':')) {
@@ -163,6 +165,7 @@ class SpiteMaliceGame(s: GameSetup) : TableGame(s) {
     override val unit get() = if (rule("scoreLeftovers", false)) "pts" else "wins"
     override val target: Int? get() = rule("matchTarget", 1)
     override fun table(viewer: Int) = center.mapNotNull { it.lastOrNull() }
+    override fun piles(viewer: Int) = center.filter { it.isNotEmpty() }.map { CardPile(listOf(it.last()), Msg("pileNeeds", RankRef(it.size + 1))) }
     override fun status(viewer: Int) = Msg("spiteStatus", SeatRef(turn), center.map { if (it.isEmpty()) "–" else "${it.size}" }.joinToString(" "))
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, listOfNotNull(goal[x].lastOrNull()) + side[x].mapNotNull { it.lastOrNull() }, Msg("payoffNote", goal[x].size)) }
     override fun reveal(seat: Int) = emptyList<Card>() to Msg("payoffNote", goal[seat].size)
@@ -432,6 +435,7 @@ class CrapetteGame(s: GameSetup) : BankGame(s) {
     override fun bonus(w: Int) = 30 + reserve[1 - w].size * 2 + stock[1 - w].size + waste[1 - w].size
     override val target: Int? get() = rule("matchTarget", 0).takeIf { it > 0 }
     override fun table(viewer: Int) = foundations.map { it.last() } + listOfNotNull(flipped)
+    override fun piles(viewer: Int) = listOfNotNull(flipped?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int) = Msg("bankStatus", SeatRef(turn))
     override fun rows(viewer: Int) = (0..1).map { SeatRow(it, listOfNotNull(reserve[it].lastOrNull(), waste[it].lastOrNull()), Msg("bankNote", reserve[it].size, stock[it].size, waste[it].size)) }
 
@@ -481,6 +485,7 @@ class PishePashaGame(s: GameSetup) : BankGame(s) {
     override fun bonus(w: Int) = stock[1 - w].size + waste[1 - w].size
     override val target: Int? get() = rule("matchTarget", 50)
     override fun table(viewer: Int) = foundations.map { it.last() } + listOfNotNull(flipped)
+    override fun piles(viewer: Int) = listOfNotNull(flipped?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int) = Msg("bankStatus", SeatRef(turn))
     override fun rows(viewer: Int) = (0..1).map { SeatRow(it, listOfNotNull(waste[it].lastOrNull()), Msg("stockNote", stock[it].size, waste[it].size)) }
     override fun value(seat: Int, opt: Opt, rng: Random) = when (opt.id.substringBefore(':')) { "HOME" -> 100.0; "LOAD" -> 50.0; "FLIP" -> 10.0; else -> 0.0 }

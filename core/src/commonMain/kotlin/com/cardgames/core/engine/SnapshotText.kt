@@ -18,7 +18,8 @@ internal fun TableUiSnapshot.mapText(change: (String) -> String): TableUiSnapsho
     lastCompletedTrickCards = lastCompletedTrickCards.map { (label, card) -> change(label) to card },
     lastCompletedTrickLabel = lastCompletedTrickLabel?.let(change),
     partnershipScores = partnershipScores.map { (name, score) -> change(name) to score },
-    matchWinnerHeadline = matchWinnerHeadline?.let(change)
+    matchWinnerHeadline = matchWinnerHeadline?.let(change),
+    tablePiles = tablePiles.map { it.copy(label = it.label?.let(change)) }
 )
 
 internal fun DealSummary.mapText(change: (String) -> String): DealSummary = copy(

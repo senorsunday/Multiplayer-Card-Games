@@ -104,6 +104,7 @@ class SaladGame(s: GameSetup, private val medley: Boolean) : TrickGame(s) {
     override val target: Int? get() = null
     override val phase get() = if (dish == null || asking) GamePhase.BIDDING else GamePhase.PLAYING
     override fun table(viewer: Int): List<Card> = if (!dominoes) super.table(viewer) else suits.flatMap { su -> laid[su]?.let { r -> listOf(r.first, r.last).distinct().map { k -> s.deck.first { it.suit == su && it.rank == k } } } ?: emptyList() }
+    override fun piles(viewer: Int) = if (!dominoes) super.piles(viewer) else table(viewer).groupBy { it.suit }.values.map { CardPile(it) }
     override fun status(viewer: Int) = dish?.let { Msg("dishStatus", SeatRef(turn), Msg("dish_${it.name}")) } ?: Msg("dealerPicksStatus", SeatRef(turn))
     override fun trickNote(x: Int) = if (dominoes) Msg("cardCount", hands[x].size) else Msg("pointsNote", points[x])
     override fun appetite(seat: Int) = if (dish == Dish.TRUMPS) 1.0 else -1.0
