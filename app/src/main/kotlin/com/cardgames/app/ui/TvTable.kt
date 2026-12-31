@@ -63,6 +63,7 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.DealSummary
 import com.cardgames.core.engine.RevealedSeatCards
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.model.Seat
@@ -343,17 +344,20 @@ private fun Centre(table: TableUiSnapshot, skin: RegionalSuitSkin) {
         val shown = tableCards.mapTo(HashSet()) { it.id }
         seatCards = seatCards.map { seat -> seat.copy(cards = seat.cards.filter { it.id !in shown }) }.filter { it.cards.isNotEmpty() }
     }
+    // Cards that keep their places, as in Golf, lie in their grid.
+    val grid = GameRegistry.handColumns(table.preset.id, table.ruleset)?.takeIf { columns -> seatCards.any { it.cards.size > columns } }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when {
                 tableCards.isNotEmpty() && seatCards.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    val seatWidth = seatCards.size * (1 + (seatCards.maxOf { it.cards.size } - 1) * MIN_CARD_SHOWN)
+                    val longest = grid ?: seatCards.maxOf { it.cards.size }
+                    val seatWidth = seatCards.size * (1 + (longest - 1) * MIN_CARD_SHOWN)
                     val share = (tableCards.size / (tableCards.size + seatWidth)).coerceIn(0.2f, 0.6f)
                     TableCards(table, tableCards, skin, Modifier.weight(share).fillMaxHeight())
-                    SeatCards(seatCards, skin, Modifier.weight(1 - share).fillMaxHeight())
+                    SeatCards(seatCards, skin, Modifier.weight(1 - share).fillMaxHeight(), grid)
                 }
                 tableCards.isNotEmpty() -> TableCards(table, tableCards, skin, Modifier.fillMaxSize())
-                seatCards.isNotEmpty() -> SeatCards(seatCards, skin, Modifier.fillMaxSize())
+                seatCards.isNotEmpty() -> SeatCards(seatCards, skin, Modifier.fillMaxSize(), grid)
                 table.lastCompletedTrickCards.isNotEmpty() -> LastTrick(table, skin)
                 else -> Text(LocalAppStrings.current.tableClear, style = TvText.large, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -448,19 +452,21 @@ private fun CardGroup(cards: List<Card>, skin: RegionalSuitSkin, modifier: Modif
     }
 }
 
-/** Each Player's own face-up cards (melds, up-cards, books), in the grid that makes them largest. */
+/** Each Player's own face-up cards (melds, up-cards, books), in the arrangement that makes them largest; [grid] cards to a line. */
 @Composable
-private fun SeatCards(rows: List<RevealedSeatCards>, skin: RegionalSuitSkin, modifier: Modifier) {
+private fun SeatCards(rows: List<RevealedSeatCards>, skin: RegionalSuitSkin, modifier: Modifier, grid: Int? = null) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val gap = 10.dp
         val label = 22.dp
-        val most = rows.maxOf { it.cards.size }.coerceAtLeast(1)
+        val longest = rows.maxOf { it.cards.size }.coerceAtLeast(1)
+        val most = grid ?: longest
+        val high = (longest + most - 1) / most
         // Cards in a long row overlap, down to showing the corner of each.
         fun widthWith(columns: Int): Dp {
             val lines = (rows.size + columns - 1) / columns
             val blockWidth = (maxWidth - gap * (columns - 1)) / columns
             val blockHeight = (maxHeight - gap * (lines - 1)) / lines - label
-            return min(blockWidth / (1 + (most - 1) * MIN_CARD_SHOWN), blockHeight / WindowLayout.CARD_ASPECT)
+            return min(blockWidth / (1 + (most - 1) * MIN_CARD_SHOWN), (blockHeight - LINE_GAP * (high - 1)) / high / WindowLayout.CARD_ASPECT)
         }
         val columns = (1..rows.size).maxBy { widthWith(it).value }
         val width = widthWith(columns)
@@ -481,9 +487,13 @@ private fun SeatCards(rows: List<RevealedSeatCards>, skin: RegionalSuitSkin, mod
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.height(label)
                             )
-                            val n = seat.cards.size
+                            val n = seat.cards.size.coerceAtMost(most)
                             val spacing = if (n < 2) 0.dp else min(6.dp, (blockWidth - width * n) / (n - 1))
-                            Row(horizontalArrangement = Arrangement.spacedBy(spacing)) { seat.cards.forEach { TvCard(it, skin, width) } }
+                            Column(verticalArrangement = Arrangement.spacedBy(LINE_GAP)) {
+                                seat.cards.chunked(most).forEach { line ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing)) { line.forEach { TvCard(it, skin, width) } }
+                                }
+                            }
                         }
                     }
                 }
@@ -543,6 +553,9 @@ private fun MiniCard(card: Card, skin: RegionalSuitSkin) {
 private val SMALLEST_CARD = 46.dp
 
 /** The least of a card that may show in an overlapping row, as a share of its width. */
+/** Between two lines of a Player's grid. */
+private val LINE_GAP = 4.dp
+
 private const val MIN_CARD_SHOWN = 0.42f
 
 @Composable
