@@ -1711,6 +1711,8 @@ class TableMatchController(
                 cheatState != null -> {
                     val expected = cheatState!!.expectedRank
                     cheatState = BluffingSocialEngine.submitCheatClaim(cheatState!!, seatIndex, cards)
+                    // These cards lie face down, so the cards an earlier doubt turned up are no longer the last ones seen.
+                    lastPlay = null
                     logKey("claimedRankFormat", LogArg.Seat(seatIndex), cards.size, GameText.rankLabel(expected))
                 }
                 golfState != null -> {
@@ -2224,8 +2226,15 @@ class TableMatchController(
                     )
                 }
                 actionId == "CHALLENGE" && cheatState != null -> {
+                    val claim = cheatState!!.lastClaim
                     val (next, outcome) = BluffingSocialEngine.challengeLastClaim(cheatState!!, seatIndex)
                     cheatState = next
+                    // The doubt turns the claimed cards face up for everyone.
+                    if (claim != null) {
+                        val doubt = Msg("doubtsPlay", SeatRef(seatIndex), SeatRef(claim.claimantSeat), claim.actualCards)
+                        eventLog += LogEntry.Game(doubt)
+                        lastPlay = gameText(CodedText.LOCALE).render(doubt) to claim.actualCards
+                    }
                     val line = if (outcome.wasBluff) "bluffCaughtFormat" else "claimTruthfulFormat"
                     logKey(line, LogArg.Seat(outcome.penalizedSeat), outcome.cardsPickedUp)
                     emitPopup(
@@ -3185,7 +3194,9 @@ class TableMatchController(
             }
             cheatState != null -> {
                 val st = cheatState!!
-                tableCards = st.centerPile.takeLast(3)
+                // The last claim lies face down: what the cards really are only shows when somebody doubts it.
+                tableCards = st.lastClaim?.actualCards.orEmpty()
+                    .mapIndexed { i, card -> TableGame.faceDown(st.centerPile.size + i, card) }
                 hand = st.hands[viewer].orEmpty()
                 if (st.pendingWinnerSeat != null && st.winnerSeat == null) {
                     legalIds = emptySet()
@@ -4479,6 +4490,7 @@ class TableMatchController(
             val g = golfState!!.grids[seatIndex].orEmpty()
             g to "Grid revealed"
         }
+        cheatState != null -> cheatState!!.hands[seatIndex].orEmpty() to null
         cuckooState != null -> {
             val c = cuckooState!!.cards[seatIndex]
             listOfNotNull(c) to c?.displayName
