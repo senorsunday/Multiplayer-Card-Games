@@ -96,6 +96,18 @@ test('each button at Booray does what it says', async ({ page }) => {
   }, { message: 'cards changed' }).toBe(changed);
 });
 
+test('a card drawn from the stock joins the hand on the screen', async ({ page }) => {
+  await openLobby(page, 'Crazy Eights / Mau-Mau');
+  await startTable(page);
+  const DRAW = 'Draw from the stock';
+  await expectToSee(page, DRAW);
+  await expect.poll(async () => (await cards(page)).length).toBeGreaterThan(3);
+  const before = await cards(page);
+  await makeMove(page, [DRAW]);
+  await expect.poll(async () => (await cards(page)).length, { message: 'cards in the hand' }).toBeGreaterThan(before.length);
+  expect(await cards(page)).toEqual(expect.arrayContaining(before));
+});
+
 test('Baccarat shows both hands once the bets are in, until the next deal', async ({ page }) => {
   await openLobby(page, 'Baccarat (Punto Banco)');
   await startTable(page);

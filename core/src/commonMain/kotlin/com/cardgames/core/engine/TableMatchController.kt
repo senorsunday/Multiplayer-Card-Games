@@ -3719,8 +3719,10 @@ class TableMatchController(
             activeSeatIndex = active,
             awaitingPrivacyHandoffForSeat = if (spectating || forceViewerSeat) null else awaitingHandoffSeat,
             statusBanner = if (redactPrivateHand) publicBanner else banner,
-            tableCards = if (redactPrivateHand && game != null) publicTable(game!!) else tableCards,
-            handCards = effectiveHand,
+            // Copies, because the games go on changing their own lists. A screen that finds the very same list as last
+            // time takes it for unchanged, and would go on showing a card that was played, and not one that was drawn.
+            tableCards = (if (redactPrivateHand && game != null) publicTable(game!!) else tableCards).toList(),
+            handCards = effectiveHand.toList(),
             legalCardIds = effectiveLegalIds,
             faceDownHandIndices = effectiveFaceDown,
             actionButtons = effectiveButtons,
@@ -3733,7 +3735,7 @@ class TableMatchController(
             cardPlayDisabledHint = effectiveDisabledHint,
             lastDealSummary = localizedSummary,
             latestPopup = latestPopup?.let { it.copy(title = shown(it.title, loc), detail = shown(it.detail, loc)) },
-            visibleSeatCards = visibleSeatCards,
+            visibleSeatCards = visibleSeatCards.map { it.copy(cards = it.cards.toList()) },
             lastCompletedTrickCards = lastCompletedTrickCards.map { (label, card) -> shown(label, loc) to card },
             lastCompletedTrickLabel = lastCompletedTrickTrucoEvent?.let { formatTrucoEvent(null, it, loc) }
                 ?: lastCompletedTrickNote?.let { gameText(loc).render(it) }
