@@ -549,8 +549,14 @@ private fun DealResult(summary: DealSummary, skin: RegionalSuitSkin) {
     val loc = LocalAppLocale.current.code
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (summary.boardCards.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { summary.boardCards.take(10).forEach { TvCard(it, skin, 50.dp) } }
+        val groups = listOf(summary.boardLabel to summary.boardCards, summary.extraCardsLabel to summary.extraCards).filter { it.second.isNotEmpty() }
+        if (groups.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            for ((label, cards) in groups) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    label?.let { Text(it, style = TvText.small, color = colors.onSurfaceVariant) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { cards.take(10).forEach { TvCard(it, skin, 50.dp) } }
+                }
+            }
         }
         val columns = if (summary.rows.size > 4) 2 else 1
         // Shown winner first, down each column.

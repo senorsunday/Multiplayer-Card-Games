@@ -37,7 +37,7 @@ abstract class BankingGame(s: GameSetup, protected val seatBank: Boolean) : Tabl
         val most = room(x)
         val sizes = listOf(1, 2, 5, 10, 20).map { it * unitBet }.filter { it <= most }.ifEmpty { listOfNotNull(most.takeIf { it > 0 }) }
         if (sides.isEmpty()) return sizes.map { Opt("STAKE:$it", Msg("betAmount", it)) }.ifEmpty { listOf(Opt("STAKE:0", Msg("sitOut"))) }
-        if (bet[x].isEmpty()) return sides.map { (id, label) -> Opt("SIDE:$id", label) }
+        if (bet[x].isEmpty()) return sides.map { (id, label) -> Opt("SIDE:$id", Msg("betOn", label)) }
         return sizes.map { Opt("STAKE:$it", Msg("betAmount", it)) }.ifEmpty { listOf(Opt("STAKE:0", Msg("sitOut"))) }
     }
 
@@ -62,7 +62,13 @@ abstract class BankingGame(s: GameSetup, protected val seatBank: Boolean) : Tabl
 
     override val unit get() = "chips"
     override val target: Int? get() = null
-    protected fun stakeNote(x: Int) = if (x == banker) Msg("bankerNote") else Msg("stakeNote", stake[x], money(x))
+    private fun side(x: Int): Msg? = if (stake[x] == 0) null else sides.firstOrNull { it.first == bet[x] }?.second
+    protected fun stakeNote(x: Int): Msg {
+        if (x == banker) return Msg("bankerNote")
+        return side(x)?.let { Msg("betSideNote", stake[x], it, money(x)) } ?: Msg("stakeNote", stake[x], money(x))
+    }
+    /** What [x] did in the Deal, for its result. */
+    protected fun betNote(x: Int): Msg? = if (x == banker) Msg("bankerNote") else side(x)?.let { Msg("betPlaced", stake[x], it) }
     protected fun stakeValue(x: Int, opt: Opt, rng: Random) = opt.id.substringAfter(':').toIntOrNull().let { k -> if (k == null) rng.nextDouble() else 1.0 - kotlin.math.abs(k - money(x) * 0.03) / (unitBet * 5.0) }
 }
 
@@ -274,7 +280,9 @@ class BaccaratGame(s: GameSetup) : BankingGame(s, seatBank = s.rules.boolRule("r
     }
     override fun status(viewer: Int): Msg = if (staking) Msg("stakeStatus", SeatRef(turn)) else Msg("baccaratStatus", SeatRef(turn), if (turn == viewer) v(if (viewer == banker) banco else punto).toString() else "?")
     override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
-    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = emptyList<Card>() to null
+    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = emptyList<Card>() to betNote(seat)
+    override fun decidingCards() = if (punto.isEmpty()) null else
+        listOf(Msg("sideScores", Msg("onPlayer"), v(punto)) to punto.toList(), Msg("sideScores", Msg("onBanker"), v(banco)) to banco.toList())
     override fun value(seat: Int, opt: Opt, rng: Random) = when {
         staking -> if (opt.id == "SIDE:TIE") -1.0 else stakeValue(seat, opt, rng)
         seat == banker -> if ((opt.id == "DRAW") == bankDraws()) 1.0 else 0.0
@@ -353,6 +361,7 @@ class AndarBaharGame(s: GameSetup) : BankingGame(s, seatBank = false) {
     override fun table(viewer: Int) = listOf(joker) + piles[0].takeLast(1) + piles[1].takeLast(1)
     override fun status(viewer: Int) = Msg("stakeStatus", SeatRef(turn))
     override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
+    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = emptyList<Card>() to betNote(seat)
     override fun value(seat: Int, opt: Opt, rng: Random) = stakeValue(seat, opt, rng)
 }
 
@@ -410,6 +419,7 @@ class IslandStudGame(s: GameSetup) : BankingGame(s, seatBank = false) {
     override fun table(viewer: Int) = if (over) house.toList() else house.mapIndexed { i, c -> if (i == 0) c else faceDown(i, c) }
     override fun status(viewer: Int) = Msg(if (staking) "stakeStatus" else "turnOf", SeatRef(turn))
     override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
+    override fun decidingCards() = if (house.isEmpty()) null else listOf(Msg("dealerHand", Msg("poker${pokerRank(house).category.name}")) to house.toList())
     override fun reveal(seat: Int) = hands[seat] to if (hands[seat].size == 5) Msg("poker${pokerRank(hands[seat]).category.name}") else null
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         if (staking) return stakeValue(seat, opt, rng)

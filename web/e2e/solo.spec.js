@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
+const { CARD, LEAVE, spoken, find, expectToSee, press, openHome, openLobby, startTable, hand, makeMove, playDeal } = require('./game');
 
 const UNDO = 'Undo last move';
 const HINT = 'Coach Hint';
@@ -94,6 +94,29 @@ test('each button at Booray does what it says', async ({ page }) => {
     const after = await cards(page);
     return before.filter((card) => !after.includes(card)).length;
   }, { message: 'cards changed' }).toBe(changed);
+});
+
+test('Baccarat shows both hands once the bets are in, until the next deal', async ({ page }) => {
+  await openLobby(page, 'Baccarat (Punto Banco)');
+  await startTable(page);
+  await expectToSee(page, /to bet · The cards come after the bets$/);
+  expect(await find(page, CARD)).toEqual([]);
+  const next = 'Start Deal #2';
+  await expect.poll(async () => {
+    if ((await find(page, next)).length) return true;
+    await makeMove(page, ['Bet on Player', 'Bet 10']);
+    return false;
+  }, { message: 'the end of the deal', timeout: 30_000, intervals: [400] }).toBe(true);
+  await expectToSee(page, /^Player: \d$/);
+  await expectToSee(page, /^Banker: \d$/);
+  // Read out with the rest of the line, from the name to the chips.
+  await expectToSee(page, /Bet 10 on Player/);
+  const shown = (await find(page, CARD)).length;
+  expect(shown).toBeGreaterThanOrEqual(4);
+  expect(shown).toBeLessThanOrEqual(6);
+  // Nothing takes them away before the player goes on.
+  await page.waitForTimeout(3000);
+  expect((await find(page, CARD)).length).toBe(shown);
 });
 
 test('the skill chosen for AI players stays for the next table', async ({ page }) => {
