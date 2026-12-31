@@ -65,8 +65,8 @@ test('two players meet by room code and take turns', async ({ host, guest }) => 
   for (const { page } of players) await press(page, 'Pass');
   for (const { page, name } of players) {
     await takeTurn(page, name);
-    // Both screens say so, whoever moved.
-    for (const other of players) await expectToSee(other.page, new RegExp(`^${name} discards `));
+    // Both screens say so, whoever moved, on a line of the last few events.
+    for (const other of players) await expectToSee(other.page, new RegExp(`^${name} discards `, 'm'));
   }
 });
 
