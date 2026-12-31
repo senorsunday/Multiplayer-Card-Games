@@ -211,7 +211,9 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     override val lowerWins get() = true
     override val target: Int? get() = null
     override fun status(viewer: Int): Msg {
-        val c = Msg("contractIs", contract.sets.joinToString(" ") { "$it" }.ifEmpty { "–" }, contract.runs.joinToString(" ") { "$it" }.ifEmpty { "–" })
+        val sets = contract.sets.joinToString(" + ")
+        val runs = contract.runs.joinToString(" + ")
+        val c = if (runs.isEmpty()) Msg("contractSets", sets) else if (sets.isEmpty()) Msg("contractRuns", runs) else Msg("contractIs", sets, runs)
         return Msg("contractStatus", SeatRef(turn), s.dealNumber, c)
     }
     override fun rows(viewer: Int) = table.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).filter { x -> table.none { it.owner == x } }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }

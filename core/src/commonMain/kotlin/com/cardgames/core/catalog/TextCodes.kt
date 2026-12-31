@@ -271,7 +271,7 @@ object TextCodes {
         logs: goldenDealStarts goldenDealScored catchUpGainFormat catchUpReliefFormat dealLimitFormat mercyRuleFormat
         games: betOn betPlaced betSideNote dealerHand
         logs: lostDealFormat
-        games: mostSpades
+        games: mostSpades decideStatus decidePot contractRuns contractSets
     """
 
     private val messages: List<Pair<String, String>> by lazy {

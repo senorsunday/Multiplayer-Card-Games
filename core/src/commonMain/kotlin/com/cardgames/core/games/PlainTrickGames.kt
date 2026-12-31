@@ -823,7 +823,7 @@ class IrishFiveGame(s: GameSetup, private val spoil: Boolean) : TrickGame(s) {
     override fun carryOut() = "$pot"
     override val unit get() = if (spoil) "chips" else "pts"
     override val target: Int? get() = if (spoil) null else super.target
-    override fun status(viewer: Int) = if (spoil && stage != "ROB") Msg("potStatus", SeatRef(turn), pot) else Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!))
+    override fun status(viewer: Int) = if (stage == "ROB") Msg("decideStatus", SeatRef(turn)) else if (spoil) Msg("potStatus", SeatRef(turn), pot) else Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!))
     override fun value(seat: Int, opt: Opt, rng: Random): Double = when (opt.id.substringBefore(':')) {
         "ROB" -> 5.0 - power(opt.cards[0]) * 0.05 - if (isTrump(opt.cards[0])) 20.0 else 0.0
         "LEAVE" -> 0.0

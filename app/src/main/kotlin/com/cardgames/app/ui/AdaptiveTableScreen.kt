@@ -670,7 +670,7 @@ fun AdaptiveTableScreen(
                                 }
                                 Text(
                                     text = when {
-                                        isEliminated -> "OUT"
+                                        isEliminated -> GameplayLocalization.app("eliminated", uiLoc)
                                         hasPersistentChips && chipStack != null -> "${chipStack}c"
                                         else -> "$score"
                                     },

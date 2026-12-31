@@ -64,6 +64,8 @@ abstract class AuctionGame(s: GameSetup) : TrickGame(s) {
         "BID" -> Msg("auctionStatus", SeatRef(turn), if (man < 0) Msg("noBidYet") else said(bid))
         "PLAY" -> Msg("contractGameStatus", SeatRef(turn), SeatRef(man), said(bid))
         "TRUMP" -> Msg("choosesTrumps", SeatRef(turn))
+        "WAY", "KING", "HALF", "SAY" -> Msg("decideStatus", SeatRef(turn))
+        "KONTRA" -> Msg("doubleStatus", SeatRef(turn))
         else -> Msg("exchangeStatus", SeatRef(turn))
     }
     override fun trickNote(x: Int): Msg? = if (x == man && stage != "BID") Msg("declarerNote", tricks[x]) else super.trickNote(x)

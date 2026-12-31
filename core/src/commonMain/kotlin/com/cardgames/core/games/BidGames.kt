@@ -167,7 +167,7 @@ class MightyGame(s: GameSetup) : TrickGame(s) {
 
     override fun carryOut() = if (declarer >= 0) "$declarer" else s.carry
     override val target: Int? get() = null
-    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), bid); "PLAY" -> Msg("contractPointsStatus", SeatRef(turn), SeatRef(declarer), bid); else -> Msg("exchangeStatus", SeatRef(turn)) }
+    override fun status(viewer: Int) = when (stage) { "BID" -> Msg("biddingStatus", SeatRef(turn), bid); "PLAY" -> Msg("contractPointsStatus", SeatRef(turn), SeatRef(declarer), bid); "FRIEND", "RAISE" -> Msg("decideStatus", SeatRef(turn)); else -> Msg("exchangeStatus", SeatRef(turn)) }
     override fun trickNote(x: Int) = if (x == declarer) Msg("declarerNote", pipsOf(x)) else if (known && x == friend) Msg("friendNote", pipsOf(x)) else Msg("pointsNote", pipsOf(x))
     /** Players only act on a Friend they know about, except the Friend. */
     override fun allies(a: Int, b: Int): Boolean {
@@ -336,7 +336,12 @@ class OmbreGame(s: GameSetup) : TrickGame(s) {
     override fun carryOut() = "$pool"
     override val unit get() = "chips"
     override val target: Int? get() = null
-    override fun status(viewer: Int) = if (stage == "PLAY") Msg("ombreStatus", SeatRef(turn), SeatRef(man), pool) else Msg("potStatus", SeatRef(turn), pool)
+    override fun status(viewer: Int) = when (stage) {
+        "BID" -> Msg("bidStatus", SeatRef(turn))
+        "TRUMP" -> Msg("choosesTrumps", SeatRef(turn))
+        "DRAW" -> Msg("exchangeStatus", SeatRef(turn))
+        else -> Msg("ombreStatus", SeatRef(turn), SeatRef(man), pool)
+    }
     override fun allies(a: Int, b: Int) = a == b || a != man && b != man
     private fun hope(x: Int, t: String, solo: Boolean): Double {
         val own = hands[x].filter { it.suit == t || spadille(it) || basto(it) }
