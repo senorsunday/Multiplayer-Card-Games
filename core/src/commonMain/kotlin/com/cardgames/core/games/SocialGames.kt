@@ -110,10 +110,10 @@ class GetawayGame(s: GameSetup) : TableGame(s) {
         val cards = trick.map { it.second }
         if (broke && !first) {
             hands[top] += cards
-            log("picksUpTrick", SeatRef(top), cards)
+            log("takesCards", SeatRef(top), cards)
         } else {
             waste += cards
-            log("trickDiscarded", SeatRef(top))
+            log("trickDiscarded", SeatRef(top), cards)
         }
         trick.clear()
         first = false

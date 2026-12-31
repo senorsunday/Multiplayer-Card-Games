@@ -397,6 +397,8 @@ class TableMatchController(
     private var lastCompletedTrickLabel: String? = null
     private var lastCompletedTrickTrucoEvent: TrucoEvent? = null
     private var lastCompletedTrickNote: Msg? = null
+    /** The last cards anybody played in this Deal, with who played them as [CodedText]: a whole trick where it finished one. */
+    private var lastPlay: Pair<String, List<Card>>? = null
 
     // Per-family & sub-engine active Deal states
     private var trickBiddingState: TrickBiddingState? = null
@@ -1010,6 +1012,7 @@ class TableMatchController(
         lastCompletedTrickLabel = null
         lastCompletedTrickTrucoEvent = null
         lastCompletedTrickNote = null
+        lastPlay = null
         lastAcceptedReplyKey = null
         lastAcceptedReplySeq = Int.MIN_VALUE
         dealActionHistory.clear()
@@ -1332,9 +1335,8 @@ class TableMatchController(
         drainGameLog()
     }
 
-    private fun drainGameLog() {
-        for (m in game?.drainLog().orEmpty()) eventLog += LogEntry.Game(m)
-    }
+    private fun drainGameLog(): List<Msg> =
+        game?.drainLog().orEmpty().onEach { eventLog += LogEntry.Game(it) }
 
     /**
      * What lies in front of each Seat for a view that sits nowhere. Most of the other Seats see the same rows; one whose
@@ -1392,10 +1394,14 @@ class TableMatchController(
         g.apply(seat, opt)
         // Where Seats play at once, somebody else's move leaves a Player's open choice alone while it can still be made.
         gamePicks.entries.removeAll { (picker, cards) -> g.over || !g.mayAct(picker) || g.match(picker, cards).isEmpty() }
-        drainGameLog()
+        val said = drainGameLog()
         if (g.finishedTricks != tricksBefore) {
             lastCompletedTrickCards = g.finishedTrick.map { codedSeat(it.first) to it.second }
-            lastCompletedTrickNote = g.finishedTrickWinner?.let { Msg("winsTrick", SeatRef(it)) } ?: Msg("trickSpoiled")
+            val note = g.finishedTrickWinner?.let { Msg("winsTrick", SeatRef(it)) } ?: Msg("trickSpoiled")
+            lastCompletedTrickNote = note
+            lastPlay = gameText(CodedText.LOCALE).render(note) to g.finishedTrick.map { it.second }
+        } else {
+            said.lastOrNull { it.showsPlay }?.let { lastPlay = gameText(CodedText.LOCALE).render(it) to it.cards }
         }
     }
 
@@ -1680,7 +1686,7 @@ class TableMatchController(
                         return PlayResult(false, "${card.displayName} is not ±1 rank from either center pile.")
                     }
                     speedState = SpeedSubEngine.playCard(speedState!!, seatIndex, card)
-                    logKey("racedCardFormat", LogArg.Seat(seatIndex), card.displayName)
+                    logPlay("racedCardFormat", seatIndex, card)
                 }
                 rummyState != null -> {
                     var st = rummyState!!
@@ -1759,7 +1765,7 @@ class TableMatchController(
                         return PlayResult(false, "Resolve or cancel the pending card value choice first.")
                     }
                     ninetyNineState = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card)
-                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, ninetyNineState!!.runningTotal)
+                    logPlay("playedNinetyNineFormat", seatIndex, card, ninetyNineState!!.runningTotal)
                 }
                 else -> return PlayResult(false, "Playing cards directly is not available in this phase.")
             }
@@ -2183,14 +2189,15 @@ class TableMatchController(
                     val next = LayoutAddingEngine.playNinetyNineCard(st, seatIndex, card, chooseHighOption = chooseHigh)
                     ninetyNineState = next
                     pendingNinetyNineChoice = null
-                    logKey("playedNinetyNineFormat", LogArg.Seat(seatIndex), card.displayName, next.runningTotal)
+                    logPlay("playedNinetyNineFormat", seatIndex, card, next.runningTotal)
                 }
 
                 // Real-Time: Ratscrew, Speed, War
                 actionId == "FLIP" -> when {
                     ratscrewState != null -> {
                         ratscrewState = RealTimeReflexEngine.flipCard(ratscrewState!!, seatIndex)
-                        logKey("flipsCardFormat", LogArg.Seat(seatIndex), ratscrewState!!.centerPile.lastOrNull()?.code ?: "")
+                        val flipped = ratscrewState!!.centerPile.lastOrNull()
+                        if (flipped != null) logPlay("flipsCardFormat", seatIndex, flipped) else logKey("flipsCardFormat", LogArg.Seat(seatIndex), "")
                     }
                     warState != null -> {
                         warState = WarSubEngine.flipNext(warState!!, seatIndex)
@@ -4269,8 +4276,10 @@ class TableMatchController(
         }
         val headline = renderLogEntry(headlineLogEntry, localeTag)
         val decided = game?.decidingCards()
+        val played = lastPlay.takeIf { decided == null }
         val boardCards: List<Card> = when {
             decided != null -> decided[0].second
+            played != null -> played.second
             game != null -> if (usesPersistentChips()) publicTable(game!!).filterNot { TableGame.isFaceDown(it) } else emptyList()
             pokerState != null -> pokerState!!.communityCards
             blackjackState != null -> blackjackState!!.dealerCards
@@ -4279,6 +4288,7 @@ class TableMatchController(
         }
         val boardLabel: String? = when {
             decided != null -> gameText(CodedText.LOCALE).render(decided[0].first)
+            played != null -> played.first
             pokerState != null && pokerState!!.communityCards.isNotEmpty() -> codedEvent("communityBoard")
             blackjackState != null -> {
                 val dTot = BlackjackTableSubEngine.evaluateTotal(blackjackState!!.dealerCards).first
@@ -4568,6 +4578,12 @@ class TableMatchController(
 
     private fun log(entry: String) {
         eventLog += LogEntry.Raw(entry)
+    }
+
+    /** Logs that [seatIndex] played [card], which the result of the Deal shows if nothing follows it. */
+    private fun logPlay(key: String, seatIndex: Int, card: Card, vararg more: Any) {
+        logKey(key, LogArg.Seat(seatIndex), card.displayName, *more)
+        lastPlay = codedLog(key, codedSeat(seatIndex), card.displayName, *more) to listOf(card)
     }
 
     private fun logKey(key: String, vararg args: Any, section: String = "logs") {

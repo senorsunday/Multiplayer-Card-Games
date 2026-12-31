@@ -1178,6 +1178,7 @@ fun AdaptiveTableScreen(
                             skin = skin,
                             learnerOverlay = learnerOverlay,
                             showsScoringHands = controls.showsScoringHands,
+                            inspectsTable = controls.inspectsTable,
                             onInspectCards = { title, cards, board ->
                                 inspectCardGroup(title, cards, board)
                             }
@@ -2357,6 +2358,7 @@ private fun DealSummaryCard(
     skin: RegionalSuitSkin = RegionalSuitSkin.FRENCH_CLASSIC,
     learnerOverlay: LearnerOverlayConfig = LearnerOverlayConfig(),
     showsScoringHands: Boolean = true,
+    inspectsTable: Boolean = true,
     onInspectCards: (heading: String, cards: List<Card>, board: List<Card>) -> Unit = { _, _, _ -> }
 ) {
     val loc = LocalAppLocale.current.code
@@ -2423,7 +2425,7 @@ private fun DealSummaryCard(
                 )
             }
 
-            // Visual shared board / starter cards when present (tap to inspect)
+            // The shared board or starter, or the last cards played (tap to inspect where a hand counts them)
             if (summary.boardCards.isNotEmpty()) {
                 val boardTitle = summary.boardLabel ?: GameplayLocalization.tableUi("boardCards", loc)
                 Column(
@@ -2431,7 +2433,7 @@ private fun DealSummaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(
-                            enabled = showsScoringHands,
+                            enabled = inspectsTable,
                             role = Role.Button,
                             onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
                         ) {
@@ -2449,7 +2451,7 @@ private fun DealSummaryCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        if (showsScoringHands) Text(
+                        if (inspectsTable) Text(
                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2463,7 +2465,7 @@ private fun DealSummaryCard(
                                 learnerOverlay = learnerOverlay,
                                 width = 52.dp,
                                 height = 74.dp,
-                                onClick = if (showsScoringHands) {
+                                onClick = if (inspectsTable) {
                                     { onInspectCards(boardTitle, summary.boardCards, emptyList()) }
                                 } else null
                             )
@@ -2480,7 +2482,7 @@ private fun DealSummaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(
-                            enabled = showsScoringHands,
+                            enabled = inspectsTable,
                             role = Role.Button,
                             onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
                         ) {
@@ -2498,7 +2500,7 @@ private fun DealSummaryCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.tertiary
                         )
-                        if (showsScoringHands) Text(
+                        if (inspectsTable) Text(
                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2512,7 +2514,7 @@ private fun DealSummaryCard(
                                 learnerOverlay = learnerOverlay,
                                 width = 50.dp,
                                 height = 70.dp,
-                                onClick = if (showsScoringHands) {
+                                onClick = if (inspectsTable) {
                                     { onInspectCards(extraTitle, summary.extraCards, summary.boardCards) }
                                 } else null
                             )

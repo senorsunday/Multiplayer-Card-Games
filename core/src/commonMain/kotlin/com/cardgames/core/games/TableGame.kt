@@ -11,7 +11,33 @@ import kotlin.random.Random
  * Localizable table text: a key in the `games` section of the gameplay bundles plus its arguments.
  * Arguments may be [SeatRef], [SuitRef], [Card], a list of cards, another [Msg], a number or plain text.
  */
-class Msg(val key: String, vararg val args: Any)
+class Msg(val key: String, vararg val args: Any) {
+    /** Every card it names, in the order it names them. */
+    val cards: List<Card> get() = args.flatMap { cardsIn(it) }
+
+    /** Whether it tells everyone which cards somebody just played, laid down or turned up. */
+    val showsPlay: Boolean get() = key in PLAYS && cards.isNotEmpty()
+
+    private fun cardsIn(arg: Any?): List<Card> = when (arg) {
+        is Card -> listOf(arg)
+        is Collection<*> -> arg.flatMap { cardsIn(it) }
+        is Msg -> arg.cards
+        else -> emptyList()
+    }
+
+    private companion object {
+        /** The messages for a move with cards. Those for cards dealt, shown at the end or turned up for trumps are not among them. */
+        val PLAYS = setOf(
+            "playsCard", "playsCards", "playsBomb", "beatsCard", "attacksWith", "throwsTwin",
+            "trails", "captures", "takesPileWith",
+            "discards", "discardsCards", "takesDiscard", "melds", "meldsFor", "meldsUpcard", "addsTo", "laysOnTable", "winsWith",
+            "flips", "turnsCard", "covers", "callsRank", "cardsShown", "toFoundationBy", "loadsRival", "playsPayoff",
+            "saysSnip", "saysSnap", "saysSnorem", "handsOver", "swapsFor", "winsPrize", "takesCards", "trickDiscarded",
+            "doubtsPlay", "callsLiarOn",
+            "cardFits", "cardBreaks", "replacesSlot", "turnsUpSlot", "fillsPlace", "findsPair", "starterIs"
+        )
+    }
+}
 
 /** Rendered as the display name of the Player in that Seat. */
 data class SeatRef(val seat: Int)
@@ -175,8 +201,8 @@ abstract class TableGame(val s: GameSetup) {
 
     /**
      * The cards of the table that decided a finished Deal, in up to two groups with a heading each. The result shows them
-     * above the Seats, for they often come after the last choice and nothing else would show them. By default a game
-     * played for chips shows the cards lying open on the table.
+     * above the Seats, for they often come after the last choice and nothing else would show them. By default it shows the
+     * last cards somebody played ([Msg.showsPlay]) or, in a game for chips without any, the cards lying open on the table.
      */
     open fun decidingCards(): List<Pair<Msg, List<Card>>>? = null
 
