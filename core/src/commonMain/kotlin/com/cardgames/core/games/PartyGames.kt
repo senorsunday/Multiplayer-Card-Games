@@ -331,6 +331,7 @@ class AluetteGame(s: GameSetup) : TableGame(s) {
             log("winsTrick", SeatRef(w), tops.single().second)
             turn = w
         }
+        finishTrick(trick.toList(), tops.singleOrNull()?.first)
         trick.clear()
         signalled = BooleanArray(n)
         if (played == 9) {
