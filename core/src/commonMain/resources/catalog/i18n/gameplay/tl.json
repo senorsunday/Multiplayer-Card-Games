@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "Nanalo si %1$s sa Deal #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "Tabla sina %1$s sa Deal #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "Nanalo sina %1$s sa Deal #%2$d (%3$s %4$s)",
+    "lostDealFormat": "Natalo si %1$s sa Deal #%2$d",
     "finishedDealFormat": "Tapos na ang Deal #%1$d (%2$s %3$s)",
     "wonTableFormat": "Nanalo si %1$s sa mesa! (Huling natirang manlalaro)",
     "dealStartedFormat": "Nagsimula ang Deal #%1$d (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: pinakamaraming Trebol, %2$s",
     "mostCoins": "%1$s: pinakamaraming Barya, %2$s",
     "mostSevens": "%1$s: pinakamaraming Siyete, %2$s",
+    "mostSpades": "%1$s: pinakamaraming Espada, %2$s",
     "mostTricks": "Pinakamarami ang trick ni %1$s: %2$s",
     "mostTricksWhy": "ang pinakamaraming trick",
     "movePileOnto": "Ilipat ang tumpok na %1$s sa %2$s",

@@ -5,6 +5,7 @@ import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.deck.Card
 import com.cardgames.core.model.AdventurousHouseRules
 import com.cardgames.core.model.Ruleset
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -196,6 +197,11 @@ abstract class TableGame(val s: GameSetup) {
     /** Cards shown for [seat] once the Deal is over. */
     open fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat] to null
 
+    /** What [seat] took or bid, from the note beside it, where that helps to tell how its points came about. */
+    fun tally(seat: Int): Msg? = rows(seat).firstOrNull { it.seat == seat }?.note?.takeIf { note ->
+        note.key in TALLIES && !(note.key == "pointsNote" && note.args.firstOrNull() == abs(points[seat]))
+    }
+
     /** [cards] laid out into melds, for explaining a hand; null in a game without melds. */
     open fun layOut(cards: List<Card>): HandLayout? = null
 
@@ -305,6 +311,13 @@ abstract class TableGame(val s: GameSetup) {
     }
 
     companion object {
+        /** Notes beside a Seat that still say something once the Deal is over. */
+        private val TALLIES = setOf(
+            "tricksNote", "tricksOfNote", "declarerNote", "pointsNote", "callerNote", "dashNote", "nilNote", "friendNote",
+            "kontraNote", "reNote", "hakemNote", "landlordNote", "tensNote", "thirdsNote", "meldTricksNote", "wonNote",
+            "placeNote", "sitsOut", "calypsoNote", "penaltyNote", "demonNote", "musShows", "foldedNote"
+        )
+
         /** Placeholder for a card its viewer may not see. The id names the position, never the card. */
         fun faceDown(slot: Int, like: Card): Card =
             Card(FACE_DOWN_BASE + slot, like.deckSystemId, 0, "HIDDEN", 0, "??", "?", mapOf("hidden" to "true"))

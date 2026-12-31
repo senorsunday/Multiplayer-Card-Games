@@ -94,6 +94,7 @@ class SaladGame(s: GameSetup, private val medley: Boolean) : TrickGame(s) {
 
     private fun finish() {
         over = true
+        dish?.let { log("dishIs", Msg("dish_${it.name}")) }
         if (!medley) { if (s.dealNumber >= 6 * rule("roundsPerMatch", 1)) crownBest() }
         else if (s.dealNumber >= rule("contractsEach", menu.size) * n) crownBest()
     }

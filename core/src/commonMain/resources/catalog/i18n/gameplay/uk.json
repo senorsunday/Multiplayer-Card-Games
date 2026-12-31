@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s виграв роздачу #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "%1$s поділили роздачу #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "%1$s виграли роздачу #%2$d (%3$s %4$s)",
+    "lostDealFormat": "%1$s програв роздачу #%2$d",
     "finishedDealFormat": "Роздачу #%1$d завершено (%2$s %3$s)",
     "wonTableFormat": "%1$s переміг за столом! (Останній гравець у грі)",
     "dealStartedFormat": "Роздача #%1$d розпочалася (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: найбільше треф, %2$s",
     "mostCoins": "%1$s: найбільше монет, %2$s",
     "mostSevens": "%1$s: найбільше сімок, %2$s",
+    "mostSpades": "%1$s: найбільше пік, %2$s",
     "mostTricks": "%1$s має найбільше взяток: %2$s",
     "mostTricksWhy": "найбільше взяток",
     "movePileOnto": "Перекласти стос %1$s на %2$s",

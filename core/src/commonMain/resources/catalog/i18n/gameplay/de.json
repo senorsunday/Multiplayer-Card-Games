@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s gewann Runde #%2$d (%3$s %4$s)",
-    "tiedDealFormat": "%1$s spielten unentschieden in Runde #%2$d (%3$s %4$s)",
+    "tiedDealFormat": "%1$s gewannen Runde #%2$d (%3$s %4$s)",
+    "lostDealFormat": "%1$s verlor Runde #%2$d",
     "finishedDealFormat": "Runde #%1$d beendet (%2$s %3$s)",
     "wonTableFormat": "%1$s hat den Tisch gewonnen! (Letzter verbleibender Spieler)",
     "dealStartedFormat": "Runde #%1$d gestartet (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: meiste Kreuze, %2$s",
     "mostCoins": "%1$s: meiste Münzen, %2$s",
     "mostSevens": "%1$s: meiste Siebenen, %2$s",
+    "mostSpades": "%1$s: meiste Pik, %2$s",
     "mostTricks": "%1$s hat die meisten Stiche: %2$s",
     "mostTricksWhy": "die meisten Stiche",
     "movePileOnto": "Stapel %1$s auf %2$s legen",

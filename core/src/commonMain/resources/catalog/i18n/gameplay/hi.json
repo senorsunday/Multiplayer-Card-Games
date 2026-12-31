@@ -731,7 +731,8 @@
   },
   "logs": {
     "wonDealFormat": "%1$s ने राउंड #%2$d जीता (%3$s %4$s)",
-    "tiedDealFormat": "%1$s राउंड #%2$d में बराबरी पर रहे (%3$s %4$s)",
+    "tiedDealFormat": "%1$s ने राउंड #%2$d जीता (%3$s %4$s)",
+    "lostDealFormat": "%1$s राउंड #%2$d हार गए",
     "finishedDealFormat": "राउंड #%1$d समाप्त (%2$s %3$s)",
     "wonTableFormat": "%1$s ने टेबल जीत ली! (अंतिम शेष खिलाड़ी)",
     "dealStartedFormat": "राउंड #%1$d शुरू हुआ (%2$s)",
@@ -1857,6 +1858,7 @@
     "mostClubs": "%1$s: सबसे ज़्यादा चिड़ी, %2$s",
     "mostCoins": "%1$s: सबसे ज़्यादा सिक्के, %2$s",
     "mostSevens": "%1$s: सबसे ज़्यादा सत्ते, %2$s",
+    "mostSpades": "%1$s: सबसे ज़्यादा हुकुम, %2$s",
     "mostTricks": "%1$s के सबसे ज़्यादा हाथ: %2$s",
     "mostTricksWhy": "सबसे ज़्यादा हाथ",
     "movePileOnto": "%1$s का ढेर %2$s पर रखें",

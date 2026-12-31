@@ -173,7 +173,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
                 lastTaker = seat
                 log("captures", SeatRef(seat), c, got)
                 if (loose.isEmpty() && builds.isEmpty() && !(diloti && opening) && rule("scopaSweepBonus", 0) > 0) { sweeps[seat]++; score(seat, rule("scopaSweepBonus", 0)); log("sweeps", SeatRef(seat)) }
-                if (kind == CasinoKind.SPADE) { score(seat, (got + c).sumOf { cardPoints(it) }); if (over) return }
+                if (kind == CasinoKind.SPADE) { peg(seat, got + c); if (over) return }
             }
             "BUILD" -> {
                 val w = p[2].toInt()
@@ -188,6 +188,13 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         }
         turn = nextSeat(seat)
         if (hands.all { it.isEmpty() }) if (stock.size >= n) deal() else finish(seat)
+    }
+
+    /** Spade Casino scores its cards as they are won. */
+    private fun peg(x: Int, cards: List<Card>) {
+        val k = cards.sumOf { cardPoints(it) }
+        if (k > 0) log("cardPointsWon", (0 until n).filter { friends(x, it) }.map { SeatRef(it) }, k)
+        score(x, k)
     }
 
     private fun score(x: Int, k: Int) {
@@ -211,24 +218,25 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
         val x = if (yoruba) last else if (lastTaker >= 0) lastTaker else last
         val rest = loose + builds.flatMap { it.cards }
         won[x] += rest
-        if (kind == CasinoKind.SPADE) score(x, rest.sumOf { cardPoints(it) })
+        if (kind == CasinoKind.SPADE) peg(x, rest)
         over = true
         if (champion != null) return
         val sides = teams ?: (0 until n).map { listOf(it) }
-        fun most(k: Int, count: (Card) -> Boolean, least: Int = 1, split: Boolean = false) {
+        fun award(side: List<Int>, k: Int, key: String) { for (m in side) points[m] += k; log(key, side.map { SeatRef(it) }, k) }
+        fun most(k: Int, key: String, count: (Card) -> Boolean, least: Int = 1, split: Boolean = false) {
             val c = sides.map { t -> t.sumOf { m -> won[m].count(count) } }
             val top = c.max()
             val best = sides.filterIndexed { i, _ -> c[i] == top }
             if (top < least) return
-            if (best.size == 1) for (m in best[0]) points[m] += k else if (split) for (t in best) for (m in t) points[m] += k / best.size
+            if (best.size == 1) award(best[0], k, key) else if (split && k / best.size > 0) for (t in best) award(t, k / best.size, key)
         }
         when (kind) {
             CasinoKind.YORUBA -> for (m in 0 until n) points[m] += won[m].size
-            CasinoKind.SOUTH_AFRICAN -> { most(2, { true }, split = true); most(1, { it.suit == "SPADES" }, least = 5) }
-            CasinoKind.DILOTI -> most(4, { true })
-            else -> { most(3, { true }); if (kind != CasinoKind.SPADE) most(1, { it.suit == "SPADES" }) }
+            CasinoKind.SOUTH_AFRICAN -> { most(2, "mostCards", { true }, split = true); most(1, "mostSpades", { it.suit == "SPADES" }, least = 5) }
+            CasinoKind.DILOTI -> most(4, "mostCards", { true })
+            else -> { most(3, "mostCards", { true }); if (kind != CasinoKind.SPADE) most(1, "mostSpades", { it.suit == "SPADES" }) }
         }
-        if (kind != CasinoKind.SPADE && kind != CasinoKind.YORUBA) for (t in sides) { val k = t.sumOf { m -> won[m].sumOf { cardPoints(it) } }; for (m in t) points[m] += k }
+        if (kind != CasinoKind.SPADE && kind != CasinoKind.YORUBA) for (t in sides) { val k = t.sumOf { m -> won[m].sumOf { cardPoints(it) } }; if (k > 0) award(t, k, "cardPointsWon") }
         if (yoruba && s.dealNumber >= rule("roundsPerMatch", 4)) crownBest()
     }
 

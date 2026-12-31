@@ -4262,6 +4262,10 @@ class TableMatchController(
         val champion = matchChampionSeat
         val victory = matchVictory
         val unitArg = LogArg.ResultUnit(unitLabel)
+        // Games such as Old Maid single out who lost: everyone else comes away alike, without points to show for it.
+        val loneLoser = seats.singleOrNull { it !in winnerSeats }?.seatIndex?.takeIf { loser ->
+            seats.size > 2 && (winningDelta == 0 || unitLabel == "wins" || (seatDeltas[loser] ?: 0) < 0)
+        }
         val headlineLogEntry: LogEntry = when {
             victory != null -> LogEntry.MatchVictory(victory)
             champion != null -> LogEntry.Keyed("logs", "wonTableFormat", listOf(LogArg.Seat(champion)))
@@ -4273,6 +4277,9 @@ class TableMatchController(
                     listOf(LogArg.Seat(w.seatIndex), LogArg.Literal(dealNumber), LogArg.Literal(signedWinDelta), unitArg)
                 )
             }
+            loneLoser != null -> LogEntry.Keyed(
+                "logs", "lostDealFormat", listOf(LogArg.Seat(loneLoser), LogArg.Literal(dealNumber))
+            )
             winnerSeats.size in 2 until seats.size -> {
                 val names = winnerSeats.joinToString(" & ") { codedSeat(it.seatIndex) }
                 LogEntry.Keyed(
@@ -4336,7 +4343,8 @@ class TableMatchController(
                 isAi = seat.isAi,
                 dealDelta = d,
                 newTotal = cumulativeScores[seat.seatIndex] ?: 0,
-                isWinner = seat.seatIndex in winnerSeats.map { it.seatIndex },
+                // Nobody won a Deal that left everyone level.
+                isWinner = winnerSeats.size < seats.size && seat in winnerSeats,
                 revealedCards = revealed,
                 handDescription = handDesc,
                 netProfit = netProfitValue
@@ -4422,7 +4430,7 @@ class TableMatchController(
 
     /** The cards a finished Deal shows for a Seat, and a note on them as [CodedText]. */
     private fun revealedCardsAndNoteForSeat(seatIndex: Int): Pair<List<Card>, String?> = when {
-        game != null -> game!!.reveal(seatIndex).let { (cards, note) -> cards to note?.let { gameText(CodedText.LOCALE).render(it) } }
+        game != null -> game!!.reveal(seatIndex).let { (cards, note) -> cards to (note ?: game!!.tally(seatIndex))?.let { gameText(CodedText.LOCALE).render(it) } }
         blackjackState != null -> {
             val sh = blackjackState!!.seatHands[seatIndex].orEmpty()
             val cards = sh.flatMap { it.cards }
