@@ -2233,7 +2233,7 @@
     "scoreHalved": "%1$s ठीक %2$s पर: अंक आधे",
     "scoresEnvido": "%1$s: एनविडो के %2$s",
     "scoresFlor": "%1$s: फ्लोर के %2$s",
-    "scoresFor": "%1$s: %3$s के बदले %2$s",
+    "scoresFor": "%1$s: +%2$s (%3$s)",
     "scoresFor2": "%1$s: %3$s के बदले %2$s",
     "scoresHonours": "%1$s: ऑनर के %2$s",
     "scoresPit": "%1$s: पिट, सारे हाथ",

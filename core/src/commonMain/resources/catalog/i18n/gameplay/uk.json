@@ -2233,7 +2233,7 @@
     "scoreHalved": "%1$s має рівно %2$s: рахунок ділиться навпіл",
     "scoresEnvido": "%1$s: %2$s за енвідо",
     "scoresFlor": "%1$s: %2$s за флор",
-    "scoresFor": "%1$s: %2$s на %3$s",
+    "scoresFor": "%1$s: +%2$s (%3$s)",
     "scoresFor2": "%1$s: %2$s на %3$s",
     "scoresHonours": "%1$s: %2$s за онери",
     "scoresPit": "%1$s: піт, усі взятки",

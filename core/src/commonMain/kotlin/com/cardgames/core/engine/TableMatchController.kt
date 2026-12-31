@@ -1743,12 +1743,22 @@ class TableMatchController(
                     if (card !in legal) {
                         return PlayResult(false, "${card.displayName} would exceed the pegging limit of 31.")
                     }
-                    val stageBefore = cribbageState!!.stage
-                    cribbageState = CribbageSubEngine.playOrDiscardCard(cribbageState!!, seatIndex, card)
-                    if (stageBefore == CribbageStage.CRIB_DISCARD) {
+                    val before = cribbageState!!
+                    val after = CribbageSubEngine.playOrDiscardCard(before, seatIndex, card)
+                    cribbageState = after
+                    if (before.stage == CribbageStage.CRIB_DISCARD) {
                         logKey("discardedToCribFormat", LogArg.Seat(seatIndex))
+                        after.starter?.let { starter ->
+                            eventLog += LogEntry.Game(Msg("trumpTurned", starter))
+                            logPegged(after.dealerSeat, after.pegScores.getValue(after.dealerSeat), starter)
+                        }
                     } else {
-                        logKey("peggedCardFormat", LogArg.Seat(seatIndex), card.displayName, cribbageState!!.pegTotal)
+                        // The count starts again at 0 after 31 or a Go, so it is worked out from the card.
+                        val count = before.pegTotal + LayoutAddingEngine.cribbageCardVal(card)
+                        logKey("peggedCardFormat", LogArg.Seat(seatIndex), card.displayName, count)
+                        val earned = CribbageSubEngine.peggingPoints(before.pegPile + card, count)
+                        logPegged(seatIndex, earned, Msg(if (count == 31 && earned == 2) "noddyHitter" else "noddyPlay"))
+                        logPegged(seatIndex, after.pegScores.getValue(seatIndex) - before.pegScores.getValue(seatIndex) - earned, Msg("noddyLast"))
                     }
                 }
                 ninetyNineState != null -> {
@@ -2078,7 +2088,13 @@ class TableMatchController(
                 actionId == "PASS" -> when {
                     climbingState != null -> climbingState = SheddingClimbingEngine.passClimbingTurn(climbingState!!, seatIndex).also { logKey("passesFormat", LogArg.Seat(seatIndex)) }
                     sevensState != null -> sevensState = SevensSubEngine.passTurn(sevensState!!, seatIndex).also { logKey("passesBlockedFormat", LogArg.Seat(seatIndex)) }
-                    cribbageState != null -> cribbageState = CribbageSubEngine.sayGo(cribbageState!!, seatIndex).also { logKey("saysGoFormat", LogArg.Seat(seatIndex)) }
+                    cribbageState != null -> {
+                        val before = cribbageState!!
+                        val after = CribbageSubEngine.sayGo(before, seatIndex)
+                        cribbageState = after
+                        logKey("saysGoFormat", LogArg.Seat(seatIndex))
+                        for ((seat, points) in after.pegScores) logPegged(seat, points - before.pegScores.getValue(seat), Msg("noddyLast"))
+                    }
                     else -> return false
                 }
                 actionId == "KEEP" && cuckooState != null -> {
@@ -3683,7 +3699,7 @@ class TableMatchController(
         val streetBets: Map<Int, Long> = pokerState?.seats?.mapValues { it.value.committedThisStreet }
             ?.filterValues { it > 0L }.orEmpty()
         val potChips: Long? = pokerState?.totalPot
-        val partnershipScoreList = computePartnershipScores(loc)
+        val partnershipScoreList = computePartnershipScores(loc, liveDealScores())
         val targetScore = computeTargetMatchScore()
         val cribTarget = if (cribbageState != null) LayoutAddingEngine.cribbageTargetScore(ruleset) else null
 
@@ -3783,7 +3799,7 @@ class TableMatchController(
             isSpectatorView = spectating,
             seatHandCounts = seats.associate { it.seatIndex to rawHandForSeat(it.seatIndex).size }
                 .takeIf { counts -> counts.values.any { it > 0 } }.orEmpty(),
-            liveDealScores = if (goFishState != null && !isDealComplete()) GoFishSubEngine.scoreDeal(goFishState!!) else emptyMap(),
+            liveDealScores = liveDealScores(),
             cardPick = cardPick,
             handOrder = when {
                 game != null -> game!!.handOrder
@@ -3825,7 +3841,19 @@ class TableMatchController(
         return "Fixed Partnerships" in partnerTags && seats.size == 4
     }
 
-    private fun computePartnershipScores(loc: String = localeTag): List<Pair<String, Int>> {
+    /** Points already won in this Deal that count right away: books in Go Fish, pegging in Cribbage. */
+    private fun liveDealScores(): Map<Int, Int> = when {
+        isDealComplete() -> emptyMap()
+        goFishState != null -> GoFishSubEngine.scoreDeal(goFishState!!)
+        cribbageState != null -> cribbageState!!.pegScores
+        else -> emptyMap()
+    }
+
+    private fun logPegged(seat: Int, points: Int, why: Any) {
+        if (points > 0) eventLog += LogEntry.Game(Msg("scoresFor", SeatRef(seat), points, why))
+    }
+
+    private fun computePartnershipScores(loc: String = localeTag, live: Map<Int, Int> = emptyMap()): List<Pair<String, Int>> {
         if (!isPartnershipTable()) return emptyList()
         game?.teams?.let { sides ->
             // Each member of a side carries the side's score, so it is read once.
@@ -3833,8 +3861,9 @@ class TableMatchController(
                 teamName(i, side, loc) to (cumulativeScores[side.first()] ?: 0)
             }
         }
-        val teamAScore = (cumulativeScores[0] ?: 0) + (cumulativeScores[2] ?: 0)
-        val teamBScore = (cumulativeScores[1] ?: 0) + (cumulativeScores[3] ?: 0)
+        fun score(seat: Int) = (cumulativeScores[seat] ?: 0) + (live[seat] ?: 0)
+        val teamAScore = score(0) + score(2)
+        val teamBScore = score(1) + score(3)
         return listOf(
             teamName(0, listOf(0, 2), loc) to teamAScore,
             teamName(1, listOf(1, 3), loc) to teamBScore
