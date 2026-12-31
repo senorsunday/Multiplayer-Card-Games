@@ -41,7 +41,7 @@ object TableStory {
             val card = snapshot.tableCards[at]
             val row = owner[card.id]
             val pile = piles[at]
-            if (pile != null && pile.count > 0 && at + pile.count <= snapshot.tableCards.size) {
+            if (pile != null && pile.count in 1..snapshot.tableCards.size - at) {
                 val cards = snapshot.tableCards.subList(at, at + pile.count)
                 groups += Played(row?.seatIndex, row?.displayName, cards, pile = true, label = pile.label)
                 at += pile.count
