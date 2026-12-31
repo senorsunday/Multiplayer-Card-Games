@@ -97,7 +97,7 @@ object GameplayLocalization {
 
     private val UNITS = setOf("pts", "wins", "Play-Chips", "Points", "Tricks", "Cards")
 
-    private fun Any?.isOne(): Boolean = (this is Int || this is Long) && (this as Number).toLong() == 1L
+    private fun Any?.isOne(): Boolean = (this is Int || this is Long) && (this as Number).toLong() in setOf(1L, -1L)
 
     private fun Any?.isOneGained(): Boolean = this == "+1" || this == "-1"
 
