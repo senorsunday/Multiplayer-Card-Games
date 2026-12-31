@@ -232,7 +232,7 @@ class CoiffeurGame(s: GameSetup) : TrickGame(s) {
         val raw = if (kind == Kind.MISERE) (if (won == 0) 257 else 157 - got) else if (won == 9) 257 else got
         val k = raw / 10 * multiple(row!!)
         for (x in teams[side]) points[x] = k
-        log("coiffeurScores", teams[side].map { SeatRef(it) }, raw, multiple(row!!), k)
+        log("coiffeurCounts", teams[side].map { SeatRef(it) }, raw, raw / 10, multiple(row!!), k)
         over = true
         if (used.sumOf { it.size } + 1 >= 20) crownBest()
     }

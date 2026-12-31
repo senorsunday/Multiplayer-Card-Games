@@ -598,7 +598,7 @@ class ExchangeGame(s: GameSetup, private val kind: ExchangeKind) : TableGame(s) 
 
     private fun checkPerfect(): Boolean {
         val w = liveSeats.filter { perfect(it) }.ifEmpty { return false }
-        log("showsPerfect", SeatRef(w.maxBy { count(hands[it]) }))
+        w.maxBy { count(hands[it]) }.let { log("showsTotal", SeatRef(it), count(hands[it]).toInt()) }
         finish()
         return true
     }

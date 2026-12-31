@@ -503,7 +503,7 @@ class PatternProphetGame(s: GameSetup) : TableGame(s) {
 
     override fun rows(viewer: Int) = (0 until n).map {
         SeatRow(it, if (it == dealer) side.takeLast(8) else emptyList(), when (it) {
-            dealer -> Msg("rejectedNote")
+            dealer -> if (law < 0) null else Msg(if (side.isEmpty()) "knowsLaw" else "rejectedNote")
             prophet -> Msg("prophetNote")
             else -> Msg("cardCount", hands[it].size)
         })

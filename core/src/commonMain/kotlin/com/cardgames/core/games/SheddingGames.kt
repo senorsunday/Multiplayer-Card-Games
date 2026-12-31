@@ -556,7 +556,7 @@ class SkitgubbeGame(s: GameSetup) : TableGame(s) {
         if (opt.id == "TAKE") {
             val c = trick.removeAt(trick.size - 1)
             hands[seat] += c
-            log("picksUp", SeatRef(seat), c)
+            log("takesCard", SeatRef(seat), c)
         } else {
             take(seat, opt.cards)
             trick += opt.cards
