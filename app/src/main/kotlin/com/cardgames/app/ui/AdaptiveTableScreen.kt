@@ -87,7 +87,7 @@ import kotlinx.coroutines.delay
 /** Cards laid out in a grid (the square games) are smaller than a fanned hand, so all rows stay in view. */
 private const val GRID_CARD_SCALE = 0.62f
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AdaptiveTableScreen(
     snapshot: TableUiSnapshot,
