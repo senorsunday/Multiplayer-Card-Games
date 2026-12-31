@@ -113,7 +113,7 @@ class MoreGamesRulesTest {
             assertEquals("$id calls the same cards for everybody", 1, placed.toSet().size)
             assertEquals(cells, placed[0].distinct().size)
             assertEquals("$id shows them in their grid", placed[0].toSet(), g.reveal(0).first.toSet())
-            assertNotNull("$id lies in a grid", GameRegistry.handColumns(id))
+            assertNotNull("$id lies in a grid", GameRegistry.handColumns(id, table(id, 3, 5).ruleset))
         }
     }
 

@@ -541,6 +541,7 @@ class ZwickerGame(s: GameSetup) : TableGame(s) {
     }
 
     override fun table(viewer: Int) = piles.flatMap { it.cards }
+    override fun piles(viewer: Int) = piles.filter { it.cards.size > 1 }.map { CardPile(it.cards, if (it.value > 0) Msg("pileBuild", it.value, SeatRef(it.owner)) else null) }
     override fun status(viewer: Int): Msg = piles.filter { it.value > 0 }.let { b -> if (b.isEmpty()) Msg("stockStatus", SeatRef(turn), stock.size) else Msg("buildStatus", SeatRef(turn), b.map { Msg("buildNote", it.value, it.cards, SeatRef(it.owner)) }) }
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), if (zwicks[x] > 0) Msg("wonSweepsNote", won[x].size, zwicks[x]) else Msg("wonNote", won[x].size)) }
     override fun reveal(seat: Int) = won[seat] to Msg("wonNote", won[seat].size)
@@ -719,6 +720,7 @@ class SeepGame(s: GameSetup) : TableGame(s) {
     override val target: Int? get() = null
     /** Only the bid is known until it is made; the table cards still lie face down. */
     override fun table(viewer: Int) = if (bid == 0) loose.mapIndexed { i, c -> faceDown(i, c) } else loose + houses.flatMap { it.cards }
+    override fun piles(viewer: Int) = houses.map { CardPile(it.cards, Msg("pileBuild", RankRef(it.value), it.owners.map { x -> SeatRef(x) })) }
     override fun status(viewer: Int): Msg = if (bid == 0) Msg("houseBidStatus", SeatRef(turn)) else if (houses.isEmpty()) Msg("turnOf", SeatRef(turn)) else
         Msg("buildStatus", SeatRef(turn), houses.map { Msg(if (it.cemented) "cementedNote" else "buildNote", RankRef(it.value), it.cards, it.owners.map { x -> SeatRef(x) }) })
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, emptyList(), if (sweeps[x] > 0) Msg("wonSweepsNote", won[x].size, sweeps[x]) else Msg("wonNote", won[x].size)) }

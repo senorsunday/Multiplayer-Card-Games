@@ -121,6 +121,7 @@ class AlbastiniGame(s: GameSetup) : TrickGame(s) {
 
     override val target: Int? get() = rule("matchTarget", 5).takeIf { it > 0 }
     override fun table(viewer: Int) = trick.map { it.second }.ifEmpty { listOfNotNull(indicator.takeIf { stock.isNotEmpty() }) }
+    override fun piles(viewer: Int) = listOfNotNull(indicator?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override fun status(viewer: Int) = if (indicator == null) Msg("oteaStatus", SeatRef(turn)) else Msg("countStatus", SeatRef(turn), SuitRef(trumps!!), pipsOf(viewer.coerceIn(0, n - 1)))
     override fun rows(viewer: Int) = if (indicator == null) (0 until n).map { SeatRow(it, listOfNotNull(shown[it])) } else super.rows(viewer)
     override val trickBase get() = 0.5

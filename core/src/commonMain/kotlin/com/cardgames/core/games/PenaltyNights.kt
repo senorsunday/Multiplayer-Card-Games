@@ -223,6 +223,7 @@ class PenaltyNight(s: GameSetup, private val kind: PenaltyKind) : TrickGame(s) {
         Penalty.HUNDRED -> laid.takeLast(1)
         else -> super.table(viewer)
     }
+    override fun piles(viewer: Int) = if (deal == Penalty.DOMINO) table(viewer).groupBy { it.suit }.values.map { CardPile(it) } else super.piles(viewer)
     override fun status(viewer: Int): Msg {
         val name = Msg("term_${deal.term}")
         return Msg("contractDealStatus", SeatRef(turn), if (deal == Penalty.HUNDRED) Msg("bonusScored", name, count) else if (kind == PenaltyKind.LORUM && pot > 0) Msg("nameAndPot", name, pot) else name, s.dealNumber, length)

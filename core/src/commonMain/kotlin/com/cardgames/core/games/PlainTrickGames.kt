@@ -77,6 +77,7 @@ class GermanWhistGame(s: GameSetup) : TrickGame(s) {
     }
 
     override fun table(viewer: Int) = listOfNotNull(stock.lastOrNull()) + super.table(viewer)
+    override fun piles(viewer: Int) = listOfNotNull(stock.lastOrNull()?.let { CardPile(listOf(it), Msg("pileStock")) })
     override fun trickNote(x: Int) = if (stock.isEmpty()) super.trickNote(x) else null
     override fun status(viewer: Int) = if (stock.isEmpty()) Msg("trumpStatus", SeatRef(turn), SuitRef(trumps!!)) else Msg("openStockStatus", SeatRef(turn), stock.last(), stock.size)
     /** In the first half a trick is only worth the card it wins. */

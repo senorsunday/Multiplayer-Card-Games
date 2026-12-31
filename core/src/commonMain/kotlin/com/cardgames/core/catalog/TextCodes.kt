@@ -272,6 +272,8 @@ object TextCodes {
         games: betOn betPlaced betSideNote dealerHand
         logs: lostDealFormat
         games: mostSpades decideStatus decidePot contractRuns contractSets
+        games: pileBuild pileCorner pileCount pileDiscard pileHeld pileMiddle pileNeeds pileStock pileTrump
+        games: pileTurnedUp rowBack rowFront rowMiddle
     """
 
     private val messages: List<Pair<String, String>> by lazy {

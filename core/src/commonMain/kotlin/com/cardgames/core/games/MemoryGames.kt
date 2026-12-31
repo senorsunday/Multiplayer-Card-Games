@@ -254,6 +254,7 @@ class PeekRowGame(s: GameSetup, private val cat: Boolean) : TableGame(s) {
     override val lowerWins get() = true
     override val target: Int? get() = if (cat) null else rule("matchTarget", 100)
     override fun table(viewer: Int) = listOfNotNull(discard.lastOrNull()) + (if (viewer == mover) listOfNotNull(held) else emptyList())
+    override fun piles(viewer: Int) = listOfNotNull(discard.lastOrNull()?.let { CardPile(listOf(it), Msg("pileDiscard")) }, held?.let { CardPile(listOf(it), Msg("pileHeld")) })
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat].toList() to null
     override fun status(viewer: Int): Msg = when {
         viewer == mover && step == Step.HELD -> Msg("holdingCard", held!!)
@@ -443,6 +444,7 @@ class TrashGame(s: GameSetup) : TableGame(s) {
     override val target: Int? get() = null
     override val unit get() = "wins"
     override fun table(viewer: Int) = listOfNotNull(discard.lastOrNull(), held)
+    override fun piles(viewer: Int) = listOfNotNull(discard.lastOrNull()?.let { CardPile(listOf(it), Msg("pileDiscard")) }, held?.let { CardPile(listOf(it), Msg("pileHeld")) })
     override fun status(viewer: Int) = held?.let { Msg("playerHolds", SeatRef(turn), it) } ?: Msg("turnOf", SeatRef(turn))
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { x -> SeatRow(x, row[x].indices.map { slot(x, it) }) }
     override fun value(seat: Int, opt: Opt, rng: Random) = if (opt.id == "TAKE") 5.0 else rng.nextDouble()
@@ -740,7 +742,7 @@ internal val memoryGames: Map<String, GameSpec> = mapOf(
         GameRules.flag("matchColorRequired", false, "Match Colour Too", "Pairs must share colour as well as rank."),
         GameRules.flag("streakTurnOnMatch", true, "Match Again", "Finding a pair earns another turn.")
     )) { ConcentrationGame(it) },
-    "trash-garbage" to GameSpec(packs = { _, n -> (n + 1) / 2 }, drops = setOf("gridRows", "gridCols"), houseRules = listOf(
+    "trash-garbage" to GameSpec(handColumns = { 5 }, packs = { _, n -> (n + 1) / 2 }, drops = setOf("gridRows", "gridCols"), houseRules = listOf(
         GameRules.flag("lastTurnAfterTrash", true, "One Last Turn", "When a row is full, everyone else gets one more turn to fill theirs.")
     )) { TrashGame(it) },
     "dam-cameroon" to GameSpec(drops = setOf("handSize", "targetQuartets", "jokersWild"), houseRules = listOf(GameRules.target(12, 3, 6, 12))) { DamGame(it) },

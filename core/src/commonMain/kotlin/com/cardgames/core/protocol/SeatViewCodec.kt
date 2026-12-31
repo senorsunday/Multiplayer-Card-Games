@@ -14,6 +14,7 @@ import com.cardgames.core.engine.RevealedSeatCards
 import com.cardgames.core.engine.TableActionButton
 import com.cardgames.core.engine.TableEventPopup
 import com.cardgames.core.engine.TablePhase
+import com.cardgames.core.engine.TablePile
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.engine.inLanguage
 import com.cardgames.core.families.DefaultFamilyRegistry
@@ -339,6 +340,11 @@ object SeatViewCodec {
         writeBool(57, v.cardPick.oneRank)
         writeInt32(58, v.handOrder.ordinal)
         writeInt32(59, v.matchRound)
+        for (p in v.tablePiles) writeMessage(61) {
+            writeInt32(1, p.start)
+            writeInt32(2, p.count)
+            p.label?.let { writeText(3, it, texts) }
+        }
     }
 
     private fun ProtoWriter.writeSummary(s: DealSummary, texts: CodedTextCodec, ref: (Card) -> Int) {
@@ -458,6 +464,7 @@ object SeatViewCodec {
         var pickOneRank = false
         var handOrder = 0
         var matchRound = 0
+        val piles = ArrayList<TablePile>()
         val chips = LinkedHashMap<Int, Long>()
         var eliminated = emptyList<Int>()
         val debt = LinkedHashMap<Int, Long>()
@@ -642,6 +649,22 @@ object SeatViewCodec {
                 57 -> pickOneRank = r.readBool()
                 58 -> handOrder = r.readInt32()
                 59 -> matchRound = r.readInt32()
+                61 -> {
+                    val s = r.readSubReader()
+                    var start = 0
+                    var count = 0
+                    var label: String? = null
+                    while (s.hasMore()) {
+                        val t = s.readTag()
+                        when (t ushr 3) {
+                            1 -> start = s.readInt32()
+                            2 -> count = s.readInt32()
+                            3 -> label = s.readText(texts)
+                            else -> s.skipField(t and 0x07)
+                        }
+                    }
+                    if (piles.size < MAX_ITEMS) piles += TablePile(start, count, label)
+                }
                 else -> r.skipField(tag and 0x07)
             }
         }
@@ -701,7 +724,8 @@ object SeatViewCodec {
             liveDealScores = live,
             cardPick = CardPick(pickSizes.toSet(), pickOneRank),
             handOrder = HandOrder.entries.getOrElse(handOrder) { HandOrder.SUIT_OR_RANK },
-            matchRound = matchRound
+            matchRound = matchRound,
+            tablePiles = piles
         )
     }
 }

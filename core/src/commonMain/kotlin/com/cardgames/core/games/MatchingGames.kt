@@ -455,6 +455,7 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
     override val target: Int? get() = if (style.knockout || kind == MatchKind.HOLLYWOOD) null else goal.takeIf { it > 0 }
 
     override fun table(viewer: Int) = pile.takeLast(3) + listOfNotNull(cutter)
+    override fun piles(viewer: Int) = listOfNotNull(CardPile(pile.takeLast(3)), cutter?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int): Msg = when {
         naming != null || ranking || swapping -> Msg("choosing", SeatRef(turn))
         pending > 0 -> Msg("pickUpStatus", SeatRef(turn), pending)
@@ -537,6 +538,7 @@ class SampenGame(s: GameSetup) : TableGame(s) {
 
     override val unit get() = "wins"
     override fun table(viewer: Int) = pile.takeLast(3)
+    override fun piles(viewer: Int) = listOf(CardPile(pile.takeLast(3)))
     override fun status(viewer: Int) = Msg(if (turned == null) "putOutStatus" else "twinStatus", SeatRef(turn))
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     // A card whose twin is in the same hand comes straight back.

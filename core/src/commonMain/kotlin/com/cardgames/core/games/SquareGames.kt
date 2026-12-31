@@ -173,9 +173,9 @@ class ShipGame(s: GameSetup) : TableGame(s) {
 private val squareDeals = GameRules.pick("dealsPerMatch", 1, listOf(1, 3, 5), "Deals per Match", "Number of Deals in a Match.")
 
 internal val squareGames: Map<String, GameSpec> = mapOf(
-    "poker-squares" to GameSpec(handColumns = 5, houseRules = listOf(squareDeals,
+    "poker-squares" to GameSpec(handColumns = { 5 }, houseRules = listOf(squareDeals,
         GameRules.pick("squareScoring", "AMERICAN", listOf("AMERICAN", "ENGLISH"), "Line Values", "American values follow the odds at the Poker table; English values follow how hard a line is to build in the grid."))) { SquareGame(it, cribbage = false) },
-    "cribbage-squares" to GameSpec(handColumns = 4, houseRules = listOf(squareDeals,
+    "cribbage-squares" to GameSpec(handColumns = { 4 }, houseRules = listOf(squareDeals,
         GameRules.flag("mustTouch", true, "Cards Must Touch", "Every new card has to lie next to one already in the grid, corners included."))) { SquareGame(it, cribbage = true) },
     "my-ship-sails" to GameSpec(houseRules = listOf(GameRules.target(5, 3, 5, 10, 0),
         GameRules.flag("shortCardScoring", false, "Pay for Missing Cards", "The others pay the winner a point for every card their longest suit is short of seven."))) { ShipGame(it) }

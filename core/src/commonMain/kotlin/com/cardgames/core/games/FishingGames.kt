@@ -242,6 +242,7 @@ class CasinoGame(s: GameSetup, private val kind: CasinoKind) : TableGame(s) {
 
     override val target: Int? get() = if (yoruba) null else rule("matchTarget", 21)
     override fun table(viewer: Int) = loose + builds.flatMap { it.cards }
+    override fun piles(viewer: Int) = builds.map { CardPile(it.cards, Msg("pileBuild", it.value, SeatRef(it.owner))) }
     override fun status(viewer: Int): Msg = if (builds.isEmpty()) Msg("stockStatus", SeatRef(turn), stock.size) else Msg("buildStatus", SeatRef(turn), builds.map { b -> Msg("buildNote", b.value, b.cards, SeatRef(b.owner)) })
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, if (yoruba) emptyList() else won[it].takeLast(1), Msg("wonNote", won[it].size)) }
     override fun reveal(seat: Int) = won[seat] to Msg("wonNote", won[seat].size)

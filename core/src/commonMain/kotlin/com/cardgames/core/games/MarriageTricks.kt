@@ -446,6 +446,7 @@ class BeziqueGame(s: GameSetup, private val kind: BeziqueKind) : TrickGame(s) {
 
     override val target: Int? get() = if (rubicon) null else rule("matchTarget", if (polish) 2000 else 1000)
     override fun table(viewer: Int) = trick.map { it.second } + if (!rubicon && trick.isEmpty() && stock.isNotEmpty()) listOf(stock[0]) else emptyList()
+    override fun piles(viewer: Int) = listOfNotNull(stock.firstOrNull()?.let { CardPile(listOf(it), Msg("pileTrump")) })
     override fun status(viewer: Int) = if (melding) Msg("mayMeld", SeatRef(turn)) else Msg("stockStatus", SeatRef(turn), stock.size)
     override fun rows(viewer: Int) = super.rows(viewer) + (0..1).mapNotNull { x -> (if (polish) captured[x].filter { c -> c.rank !in 8..9 && melds.none { c in it.cards } } else open[x]).takeIf { it.isNotEmpty() }?.let { SeatRow(x, it.sortedWith(compareBy({ c -> c.suit }, { c -> c.rank })), Msg(if (polish) "capturedNote" else "meldedNote")) } }
     override fun trickNote(x: Int) = Msg("pointsNote", total[x])

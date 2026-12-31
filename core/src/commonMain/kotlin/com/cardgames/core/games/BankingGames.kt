@@ -278,6 +278,7 @@ class BaccaratGame(s: GameSetup) : BankingGame(s, seatBank = s.rules.boolRule("r
         viewer == banker -> banco + punto.drop(2)
         else -> punto.drop(2)
     }
+    override fun piles(viewer: Int) = listOf(CardPile(punto.toList(), Msg("onPlayer")), CardPile(banco.toList(), Msg("onBanker")))
     override fun status(viewer: Int): Msg = if (staking) Msg("stakeStatus", SeatRef(turn)) else Msg("baccaratStatus", SeatRef(turn), if (turn == viewer) v(if (viewer == banker) banco else punto).toString() else "?")
     override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = emptyList<Card>() to betNote(seat)
@@ -359,6 +360,7 @@ class AndarBaharGame(s: GameSetup) : BankingGame(s, seatBank = false) {
     }
 
     override fun table(viewer: Int) = listOf(joker) + piles[0].takeLast(1) + piles[1].takeLast(1)
+    override fun piles(viewer: Int) = listOfNotNull(CardPile(listOf(joker), Msg("pileMiddle")), piles[0].lastOrNull()?.let { CardPile(listOf(it), Msg("onAndar")) }, piles[1].lastOrNull()?.let { CardPile(listOf(it), Msg("onBahar")) })
     override fun status(viewer: Int) = Msg("stakeStatus", SeatRef(turn))
     override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = emptyList<Card>() to betNote(seat)
@@ -522,6 +524,7 @@ class ChinesePokerGame(s: GameSetup) : TableGame(s) {
 
     override val target: Int? get() = rule("matchTarget", 0).takeIf { it > 0 }
     override fun table(viewer: Int) = rowsOf[viewer].flatten()
+    override fun piles(viewer: Int) = rowsOf[viewer].mapIndexed { i, row -> CardPile(row, Msg(listOf("rowFront", "rowMiddle", "rowBack")[i])) }
     override fun status(viewer: Int) = when { viewer != turn -> Msg("turnOf", SeatRef(turn)); rowsOf[viewer].isEmpty() -> Msg("pickFront"); else -> Msg("pickMiddle") }
     override fun reveal(seat: Int) = rowsOf[seat].flatten() to rowsOf[seat].takeIf { it.size == 3 }?.let { r -> Msg("threeRows", (0..2).map { Msg("poker${eval(it, r[it]).category.name}") }.let { l -> l[0] }, Msg("poker${eval(1, r[1]).category.name}"), Msg("poker${eval(2, r[2]).category.name}")) }
     override fun value(seat: Int, opt: Opt, rng: Random) = if (opt.id == "AUTO") 1.0 else -9.0
@@ -542,7 +545,7 @@ internal val bankingGames: Map<String, GameSpec> = mapOf(
     "andar-bahar" to GameSpec(chips = true, keeps = keeps, drops = setOf("holeCardsPerSeat", "alternatingMatchDeal"), houseRules = listOf(stakeRule,
         GameRules.flag("firstSideCommission", true, "First Side Pays 0.9", "The side dealt to first wins slightly more often, so it pays nine for ten."))) { AndarBaharGame(it) },
     "island-stud" to GameSpec(chips = true, keeps = keeps, drops = setOf("holeCardsPerSeat", "dealerQualifiesAceKing"), houseRules = listOf(stakeRule)) { IslandStudGame(it) },
-    "chinese-poker" to GameSpec(drops = setOf("holeCardsPerSeat"), houseRules = listOf(
+    "chinese-poker" to GameSpec(rowSizes = listOf(3, 5, 5), drops = setOf("holeCardsPerSeat"), houseRules = listOf(
         GameRules.flag("scoopBonusEnabled", true, "Scoop Doubles", "Winning all three rows counts double."),
         GameRules.flag("royaltiesEnabled", true, "Royalties", "Bonus points for three of a kind in front and for big middles and backs."),
         GameRules.target(0, 0, 20, 50))) { ChinesePokerGame(it) }

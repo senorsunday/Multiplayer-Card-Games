@@ -456,6 +456,7 @@ class StreetPokerGame(s: GameSetup, private val kind: PokerKind) : PotGame(s) {
     }
 
     override fun table(viewer: Int) = board.mapIndexed { i, c -> if (i in shown) c else faceDown(i, c) } + listOfNotNull(offer)
+    override fun piles(viewer: Int) = listOfNotNull(offer?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int): Msg {
         val wild = wildRanks.sorted().map { RankRef(it) }
         val base = when {

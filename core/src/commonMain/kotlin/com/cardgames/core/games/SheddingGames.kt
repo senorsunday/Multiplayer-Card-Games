@@ -212,6 +212,7 @@ class MaoGame(s: GameSetup) : TableGame(s) {
     override val unit get() = "wins"
     override val target: Int? get() = rule("matchTarget", 5)
     override fun table(viewer: Int) = pile.takeLast(3)
+    override fun piles(viewer: Int) = listOf(CardPile(pile.takeLast(3)))
     override fun status(viewer: Int) = when { legislating -> Msg("maoLegislates", SeatRef(turn)); card != null && turn == viewer -> Msg("maoSpeak"); else -> Msg("suitStatus", SeatRef(turn), SuitRef(suit)) }
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun timeoutChoice(seat: Int, rng: Random) = options(seat).let { o -> o.firstOrNull { it.id == "DRAW" || it.id == "SAY:NONE" } ?: choose(seat, 5, rng) }
@@ -329,6 +330,7 @@ class PalaceGame(s: GameSetup) : TableGame(s) {
 
     override val unit get() = "wins"
     override fun table(viewer: Int) = pile.takeLast(4)
+    override fun piles(viewer: Int) = listOf(CardPile(pile.takeLast(4)))
     override fun status(viewer: Int) = if (swapping) Msg("palaceSwap", SeatRef(turn)) else Msg("pileStatus", SeatRef(turn), pile.size)
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, up[it], Msg("palaceNote", hands[it].size, down[it].size)) }
     override fun reveal(seat: Int) = (hands[seat] + up[seat] + down[seat]) to null
@@ -589,6 +591,7 @@ class SkitgubbeGame(s: GameSetup) : TableGame(s) {
 
     override val unit get() = "wins"
     override fun table(viewer: Int) = if (second) trick.toList() else heap.takeLast(2) + listOfNotNull(led)
+    override fun piles(viewer: Int) = if (second) emptyList() else listOf(CardPile(heap.takeLast(2), Msg("pileDiscard")))
     override fun status(viewer: Int) = if (second) Msg("trumpStatus", SeatRef(turn), SuitRef(last!!.suit)) else Msg("stockStatus", SeatRef(turn), stock.size)
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), if (second) Msg("cardCount", hands[it].size) else Msg("wonNote", won[it].size)) }
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
@@ -676,6 +679,7 @@ class SwoopGame(s: GameSetup) : TableGame(s) {
     override val lowerWins get() = true
     override val target: Int? get() = rule("matchTarget", 500)
     override fun table(viewer: Int) = pile.takeLast(4) + listOfNotNull(turned)
+    override fun piles(viewer: Int) = listOfNotNull(CardPile(pile.takeLast(4)), turned?.let { CardPile(listOf(it), Msg("pileTurnedUp")) })
     override fun status(viewer: Int) = Msg("pileStatus", SeatRef(turn), pile.size)
     override fun rows(viewer: Int) = (0 until n).map { x -> SeatRow(x, top[x].filterNotNull(), Msg("palaceNote", hands[x].size, mystery[x].count { it != null })) }
     override fun reveal(seat: Int) = (open(seat) + mystery[seat].filterNotNull()) to null

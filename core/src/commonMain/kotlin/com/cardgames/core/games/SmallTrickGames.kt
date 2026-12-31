@@ -544,6 +544,7 @@ class StockAllFoursGame(s: GameSetup, private val open: Boolean) : TrickGame(s) 
     }
 
     override fun table(viewer: Int) = trick.map { it.second } + if (open && trick.isEmpty()) stock.takeLast(1) else emptyList()
+    override fun piles(viewer: Int) = listOfNotNull(stock.lastOrNull()?.let { CardPile(listOf(it), Msg("pileStock")) })
     override fun status(viewer: Int) = if (open && stock.isNotEmpty()) Msg("stockShows", SeatRef(turn), stock.last(), stock.size) else Msg("stockStatus", SeatRef(turn), stock.size)
     override fun trickNote(x: Int) = Msg("pointsNote", pipsOf(x))
     private fun prize(c: Card) = pip(c) * 0.6 + (if (c.suit == trumps) 3 + c.rank * 0.15 else 0.0) + (if (c.suit == trumps && c.rank in listOf(2, 11, 14)) 5 else 0)

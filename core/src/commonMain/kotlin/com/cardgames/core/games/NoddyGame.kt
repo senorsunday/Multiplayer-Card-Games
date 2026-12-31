@@ -92,6 +92,7 @@ class NoddyGame(s: GameSetup) : TableGame(s) {
     override val target: Int? get() = rule("matchTarget", 31).takeIf { it > 0 }
     override val trump get() = turnUp.suit
     override fun table(viewer: Int) = listOf(turnUp) + pile
+    override fun piles(viewer: Int) = listOf(CardPile(listOf(turnUp), Msg("pileTurnedUp")))
     override fun status(viewer: Int) = Msg("noddyStatus", SeatRef(turn), count)
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun handView(viewer: Int) = hands[viewer].sortedBy { low(it) }

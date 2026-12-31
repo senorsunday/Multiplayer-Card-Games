@@ -51,6 +51,9 @@ data class RevealedSeatCards(
     val isOpenHand: Boolean = false
 )
 
+/** [count] cards of [TableUiSnapshot.tableCards] from [start] on that lie together, with the [label] to write under them. */
+data class TablePile(val start: Int, val count: Int, val label: String? = null)
+
 /**
  * Context-aware quick chat / callout options filtered strictly to the active game (Issue #39).
  */
@@ -213,7 +216,9 @@ data class TableUiSnapshot(
     /** How the table may arrange the viewer's hand. */
     val handOrder: HandOrder = HandOrder.SUIT_OR_RANK,
     /** Matches this table finished before the one it shows ([TableMatchController.matchRound]). */
-    val matchRound: Int = 0
+    val matchRound: Int = 0,
+    /** Which of [tableCards] form a pile or need a word to say what they are; the others lie one by one. */
+    val tablePiles: List<TablePile> = emptyList()
 ) {
     /** True once the Match has a winner: a target score reached, or one Player with all the chips. */
     val isMatchOver: Boolean get() = dealComplete && (matchWinnerHeadline != null || matchChampionSeat != null)
@@ -1350,6 +1355,27 @@ class TableMatchController(
             seen.filterIndexed { viewer, _ -> viewer != x }.map { rows -> rows.filter { it.seat == x } }
                 .groupBy { rows -> rows.flatMap { row -> row.cards.map { it.id } } }.values
                 .maxWithOrNull(compareBy({ it.size }, { group -> -group[0].sumOf { it.cards.size } }))?.first().orEmpty()
+        }
+    }
+
+    /** Where the piles of [g] lie among the [cards] of its table that a view shows. A pile the view sees part of is as long as that part. */
+    private fun tablePiles(g: TableGame, viewer: Int, cards: List<Card>, loc: String): List<TablePile> {
+        val piles = g.piles(viewer)
+        if (piles.isEmpty()) return emptyList()
+        val of = HashMap<Int, CardPile>()
+        for (pile in piles) for (card in pile.cards) of[card.id] = pile
+        val text = gameText(loc)
+        return buildList {
+            var i = 0
+            while (i < cards.size) {
+                val pile = of[cards[i].id]
+                var end = i + 1
+                if (pile != null) {
+                    while (end < cards.size && of[cards[end].id] === pile) end++
+                    if (end - i > 1 || pile.label != null) add(TablePile(i, end - i, pile.label?.let { text.render(it) }))
+                }
+                i = end
+            }
         }
     }
 
@@ -2785,6 +2811,7 @@ class TableMatchController(
         } else defaultViewerSeat
 
         var tableCards = emptyList<Card>()
+        var tablePiles = emptyList<TablePile>()
         var hand = emptyList<Card>()
         var legalIds = emptySet<Int>()
         var faceDown = emptySet<Int>()
@@ -3307,6 +3334,7 @@ class TableMatchController(
             cribbageState != null -> {
                 val st = cribbageState!!
                 tableCards = listOfNotNull(st.starter) + st.pegPile.takeLast(4)
+                if (st.starter != null) tablePiles = listOf(TablePile(0, 1, GameplayLocalization.event("starterCard", loc)))
                 hand = st.hands[viewer].orEmpty()
                 legalIds = if (active == viewer && !st.isDealComplete) CribbageSubEngine.legalPlays(st, viewer).map { it.id }.toSet() else emptySet()
                 banner = when (st.stage) {
@@ -3742,6 +3770,10 @@ class TableMatchController(
         val cardPick = if (!effectiveCanPlay) CardPick() else if (game != null) gameCardPick else legacyCardPick()
         val effectiveRaiseBounds = if (redactPrivateHand) null else raiseBounds
 
+        // Copies, because the games go on changing their own lists. A screen that finds the very same list as last
+        // time takes it for unchanged, and would go on showing a card that was played, and not one that was drawn.
+        val shownTable = (if (redactPrivateHand && game != null) publicTable(game!!) else tableCards).toList()
+
         return TableUiSnapshot(
             matchId = matchId,
             dealNumber = dealNumber,
@@ -3754,9 +3786,7 @@ class TableMatchController(
             activeSeatIndex = active,
             awaitingPrivacyHandoffForSeat = if (spectating || forceViewerSeat) null else awaitingHandoffSeat,
             statusBanner = if (redactPrivateHand) publicBanner else banner,
-            // Copies, because the games go on changing their own lists. A screen that finds the very same list as last
-            // time takes it for unchanged, and would go on showing a card that was played, and not one that was drawn.
-            tableCards = (if (redactPrivateHand && game != null) publicTable(game!!) else tableCards).toList(),
+            tableCards = shownTable,
             handCards = effectiveHand.toList(),
             legalCardIds = effectiveLegalIds,
             faceDownHandIndices = effectiveFaceDown,
@@ -3791,6 +3821,7 @@ class TableMatchController(
             cribbageTargetScore = cribTarget,
             dealScoreLedger = dealScoreLedger.toList(),
             matchRound = matchRound,
+            tablePiles = if (game != null) tablePiles(game!!, viewer, shownTable, loc) else tablePiles,
             activeTrumpSuit = activeTrumpSuit,
             heartsPassDirection = heartsPassDir,
             botHeldSeats = botHeldSeats.toSet(),
