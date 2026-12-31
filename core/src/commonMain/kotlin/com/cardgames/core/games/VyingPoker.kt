@@ -755,6 +755,7 @@ class BlackjackGame(s: GameSetup) : BankingGame(s, seatBank = s.rules.boolRule("
         else -> Msg("blackjackStatus", SeatRef(turn), boxes[turn].firstOrNull { !it.done }?.let { total(it.cards) } ?: 0)
     }
     override fun rows(viewer: Int) = liveSeats.map { x -> SeatRow(x, boxes[x].flatMap { it.cards }, if (boxes[x].isEmpty()) stakeNote(x) else Msg("boxNote", boxes[x].joinToString(" / ") { "${total(it.cards)}" }, boxes[x].sumOf { it.bet })) }
+    override fun decidingCards() = if (house.isEmpty()) null else listOf(Msg("dealerHand", total(house)) to house.toList())
     override fun reveal(seat: Int): Pair<List<Card>, Msg?> = boxes[seat].flatMap { it.cards } to if (boxes[seat].isEmpty()) null else Msg("handCounts", boxes[seat].joinToString(" / ") { "${total(it.cards)}" })
 
     /** Basic strategy, near enough. */

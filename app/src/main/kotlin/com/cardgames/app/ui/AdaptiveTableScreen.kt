@@ -2431,6 +2431,7 @@ private fun DealSummaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(
+                            enabled = showsScoringHands,
                             role = Role.Button,
                             onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
                         ) {
@@ -2448,7 +2449,7 @@ private fun DealSummaryCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Text(
+                        if (showsScoringHands) Text(
                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2462,9 +2463,9 @@ private fun DealSummaryCard(
                                 learnerOverlay = learnerOverlay,
                                 width = 52.dp,
                                 height = 74.dp,
-                                onClick = {
-                                    onInspectCards(boardTitle, summary.boardCards, emptyList())
-                                }
+                                onClick = if (showsScoringHands) {
+                                    { onInspectCards(boardTitle, summary.boardCards, emptyList()) }
+                                } else null
                             )
                         }
                     }
@@ -2479,6 +2480,7 @@ private fun DealSummaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(
+                            enabled = showsScoringHands,
                             role = Role.Button,
                             onClickLabel = GameplayLocalization.tableUi("tapToInspect", loc)
                         ) {
@@ -2496,7 +2498,7 @@ private fun DealSummaryCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.tertiary
                         )
-                        Text(
+                        if (showsScoringHands) Text(
                             text = GameplayLocalization.tableUi("tapToInspect", loc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2510,9 +2512,9 @@ private fun DealSummaryCard(
                                 learnerOverlay = learnerOverlay,
                                 width = 50.dp,
                                 height = 70.dp,
-                                onClick = {
-                                    onInspectCards(extraTitle, summary.extraCards, summary.boardCards)
-                                }
+                                onClick = if (showsScoringHands) {
+                                    { onInspectCards(extraTitle, summary.extraCards, summary.boardCards) }
+                                } else null
                             )
                         }
                     }

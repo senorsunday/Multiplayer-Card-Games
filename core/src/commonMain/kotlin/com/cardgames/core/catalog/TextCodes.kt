@@ -269,6 +269,7 @@ object TextCodes {
         games: threeSets tookEverything widowGrows widowIs winsSet
         games: geier leftWithOddCard setCancelled
         logs: goldenDealStarts goldenDealScored catchUpGainFormat catchUpReliefFormat dealLimitFormat mercyRuleFormat
+        games: betOn betPlaced betSideNote dealerHand
     """
 
     private val messages: List<Pair<String, String>> by lazy {

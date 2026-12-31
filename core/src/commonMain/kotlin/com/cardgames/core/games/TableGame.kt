@@ -173,6 +173,13 @@ abstract class TableGame(val s: GameSetup) {
     /** [cards] laid out into melds, for explaining a hand; null in a game without melds. */
     open fun layOut(cards: List<Card>): HandLayout? = null
 
+    /**
+     * The cards of the table that decided a finished Deal, in up to two groups with a heading each. The result shows them
+     * above the Seats, for they often come after the last choice and nothing else would show them. By default a game
+     * played for chips shows the cards lying open on the table.
+     */
+    open fun decidingCards(): List<Pair<Msg, List<Card>>>? = null
+
     open val trump: String? get() = null
     open val phase: GamePhase get() = GamePhase.PLAYING
 

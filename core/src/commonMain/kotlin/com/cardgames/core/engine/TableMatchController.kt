@@ -4268,13 +4268,17 @@ class TableMatchController(
             )
         }
         val headline = renderLogEntry(headlineLogEntry, localeTag)
+        val decided = game?.decidingCards()
         val boardCards: List<Card> = when {
+            decided != null -> decided[0].second
+            game != null -> if (usesPersistentChips()) publicTable(game!!).filterNot { TableGame.isFaceDown(it) } else emptyList()
             pokerState != null -> pokerState!!.communityCards
             blackjackState != null -> blackjackState!!.dealerCards
             cribbageState != null -> listOfNotNull(cribbageState!!.starter)
             else -> emptyList()
         }
         val boardLabel: String? = when {
+            decided != null -> gameText(CodedText.LOCALE).render(decided[0].first)
             pokerState != null && pokerState!!.communityCards.isNotEmpty() -> codedEvent("communityBoard")
             blackjackState != null -> {
                 val dTot = BlackjackTableSubEngine.evaluateTotal(blackjackState!!.dealerCards).first
@@ -4284,10 +4288,11 @@ class TableMatchController(
             else -> null
         }
         val extraCards: List<Card> = when {
+            decided != null -> decided.getOrNull(1)?.second.orEmpty()
             cribbageState != null -> cribbageState!!.crib
             else -> emptyList()
         }
-        val extraCardsLabel: String? = cribbageState?.let { st ->
+        val extraCardsLabel: String? = decided?.getOrNull(1)?.let { gameText(CodedText.LOCALE).render(it.first) } ?: cribbageState?.let { st ->
             if (st.crib.size == 4 && st.starter != null) {
                 val cribPts = LayoutAddingEngine.scoreCribbageHand(st.crib, st.starter, isCrib = true)
                 codedEvent("cribOfScoreFormat", codedSeat(st.dealerSeat), cribPts)
