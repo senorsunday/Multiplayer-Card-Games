@@ -109,7 +109,8 @@ test('Baccarat shows both hands once the bets are in, until the next deal', asyn
   }, { message: 'the end of the deal', timeout: 30_000, intervals: [400] }).toBe(true);
   await expectToSee(page, /^Player: \d$/);
   await expectToSee(page, /^Banker: \d$/);
-  await expectToSee(page, 'Bet 10 on Player');
+  // Read out with the rest of the line, from the name to the chips.
+  await expectToSee(page, /Bet 10 on Player/);
   const shown = (await find(page, CARD)).length;
   expect(shown).toBeGreaterThanOrEqual(4);
   expect(shown).toBeLessThanOrEqual(6);
