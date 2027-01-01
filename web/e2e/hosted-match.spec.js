@@ -136,9 +136,9 @@ test('a host at the table hears that the room has a new code after the relay res
 });
 
 test('a guest hears that the host did not take their cards', async ({ browser }) => {
-  const { guest } = await sharedTable(browser, 'Classic Rummy & Rummy 500');
+  const { guest } = await sharedTable(browser, 'Canasta');
   // The player who didn't deal starts.
-  await press(guest, 'Draw from the stock');
+  await press(guest, 'Draw 2 cards');
   // The hand makes room for the card.
   await expectToSee(guest, 'Meld / Discard');
   const shown = (await settled(guest, CARD)).filter((card) => card.y > 500);

@@ -16,6 +16,8 @@ async function startSplitTable(page, humans) {
     await page.mouse.click(other.x + other.width / 2, other.y + other.height / 2);
     await settled(page, /^Local: Split Table/);
     await press(page, /^Local: Split Table/);
+    // A press on its way out would close the list and nothing else.
+    await expect.poll(async () => (await find(page, /^Local: Split Table/)).length, { message: 'the list of connections closed' }).toBe(0);
   }
   await press(page, 'Start Table');
   await expectToSee(page, 'Pause and exit');
