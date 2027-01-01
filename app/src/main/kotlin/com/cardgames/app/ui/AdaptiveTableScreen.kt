@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -499,16 +500,18 @@ fun AdaptiveTableScreen(
         val windowLayout = LocalWindowLayout.current
         val tabletopHinge = windowLayout.tabletopHinge
         CompositionLocalProvider(LocalCardSize provides windowLayout.tableCardSize) {
-        Column(
+        // A phone held sideways is too low for all three parts on top of each other, so there the table stands beside the rest.
+        val tableBeside = windowLayout.heightClass == HeightClass.COMPACT && windowLayout.width >= 560.dp && tabletopHinge == null
+        TableParts(
+            beside = tableBeside,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 12.dp, vertical = if (tableBeside) 4.dp else 10.dp)
         ) {
             // Adaptive Seat Header (compact strip with Partnership Scores, Dealer D, AI tier, monospace bot names, stacks, bets & Cribbage track)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 val effectiveSyncMode = activeSyncMode ?: snapshot.playMode
                 if ((effectiveSyncMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
                     Surface(
@@ -774,8 +777,8 @@ fun AdaptiveTableScreen(
                     }
                 }
 
-                // Compact Cribbage Pegging Progress Track (0..121)
-                snapshot.cribbageTargetScore?.let { cribTarget ->
+                // Compact Cribbage Pegging Progress Track (0..121). On a low screen the Seats above say the scores.
+                snapshot.cribbageTargetScore?.takeUnless { tableBeside }?.let { cribTarget ->
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1185,8 +1188,7 @@ fun AdaptiveTableScreen(
             }
             BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     .padding(vertical = 6.dp)
                     .clip(RoundedCornerShape(if (windowLayout.widthClass == WidthClass.COMPACT) 20.dp else 36.dp))
                     .background(feltBrush)
@@ -1740,13 +1742,10 @@ fun AdaptiveTableScreen(
 
             // Phase-Aware Hand Fan with legal-card highlighting, swipe-up-to-play & Spectator privacy (Issues #21, #55, #57)
             if (!snapshot.isSpectatorView) {
-                if (tabletopHinge != null) {
-                    // Tabletop posture: the shared table stays on the upright half, the hand sits below the hinge.
-                    Spacer(Modifier.height(tabletopHinge.bottom - tabletopHinge.top))
-                }
                 Column(
                     modifier = if (tabletopHinge != null) {
-                        Modifier.heightIn(min = (windowLayout.height - tabletopHinge.bottom - 24.dp).coerceAtLeast(0.dp))
+                        // Tabletop posture: the shared table stays on the upright half, the hand sits below the hinge.
+                        Modifier.padding(top = tabletopHinge.bottom - tabletopHinge.top).heightIn(min = (windowLayout.height - tabletopHinge.bottom - 24.dp).coerceAtLeast(0.dp))
                     } else Modifier,
                     verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom)
                 ) {
@@ -2210,6 +2209,38 @@ private fun RankStack(
                     )
                 }
             }
+        }
+    }
+}
+
+/** The least height left for the table itself when much is said above it; that part then scrolls. */
+private val LEAST_TABLE_HEIGHT = 150.dp
+
+/**
+ * Lays out the parts of the table screen, which come in this order: who plays and what happens, the table, and
+ * the viewer's hand (left out for a spectator). They stand on top of each other and the table takes the room
+ * that is left, or with [beside] the table takes one side, from top to bottom, and the others share the other.
+ */
+@Composable
+private fun TableParts(beside: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { parts, constraints ->
+        val (width, height) = constraints.maxWidth to constraints.maxHeight
+        val gap = 12.dp.roundToPx()
+        val side = if (beside) (width - gap) * 9 / 20 else width
+        val free = Constraints(maxWidth = side, maxHeight = height)
+        val hand = parts.getOrNull(2)?.measure(free.copy(minWidth = side))
+        val below = height - (hand?.height ?: 0)
+        val leastTable = if (beside) 0 else minOf(LEAST_TABLE_HEIGHT.roundToPx(), below / 2)
+        val header = parts[0].measure(free.copy(minWidth = side, maxHeight = (below - leastTable).coerceAtLeast(0)))
+        val table = parts[1].measure(
+            if (beside) Constraints.fixed(width - gap - side, height)
+            else Constraints.fixed(width, (below - header.height).coerceAtLeast(0))
+        )
+        layout(width, height) {
+            val sideX = if (beside) table.width + gap else 0
+            header.placeRelative(sideX, 0)
+            table.placeRelative(0, if (beside) 0 else header.height)
+            hand?.placeRelative(sideX, height - hand.height)
         }
     }
 }
