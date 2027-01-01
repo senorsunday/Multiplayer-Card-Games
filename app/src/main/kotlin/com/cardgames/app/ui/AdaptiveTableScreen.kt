@@ -2517,7 +2517,7 @@ private fun SplitTableMiddle(
                 IconButton(onClick = onExit) {
                     Icon(
                         if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
-                        contentDescription = GameplayLocalization.app(if (leavingEndsGame) "leaveTable" else "pauseAndExit", loc)
+                        contentDescription = if (leavingEndsGame) GameplayLocalization.app("leaveTable", loc) else GameplayLocalization.app("pauseAndExit", loc)
                     )
                 }
             }
