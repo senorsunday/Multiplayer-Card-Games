@@ -5,13 +5,14 @@ test('a phone held sideways shows the table, its buttons and the whole height of
   const sideways = { width: 844, height: 390 };
   const desktop = page.viewportSize();
   await openHome(page);
-  // The first move at Gin Rummy is a choice of two buttons on the table.
+  // The first move at Gin Rummy is a choice of two buttons on the table: about the first card, unless the computer took it.
+  const move = /^(Pass|Draw from the stock)$/;
   await openLobby(page, 'Gin Rummy');
   await startTable(page);
-  await expectToSee(page, 'Pass');
+  await expectToSee(page, move, { timeout: 15_000 });
   await page.setViewportSize(sideways);
   const [heading] = await settled(page, /^Player \(10\)/);
-  const button = (await settled(page, 'Pass')).pop();
+  const button = (await settled(page, move)).pop();
   const clear = (box) => box.x + box.width <= heading.x || box.y + box.height <= heading.y;
   expect(button.height, 'the height of the button').toBeGreaterThanOrEqual(40);
   expect(button.y + button.height, 'the end of the button').toBeLessThanOrEqual(sideways.height);

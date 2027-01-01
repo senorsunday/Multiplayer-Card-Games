@@ -247,7 +247,8 @@ class CanastaGame(s: GameSetup, private val kind: CanastaKind) : TableGame(s) {
         return opener(x, listOf(m), hands[x] + discard.last())
     }
 
-    override fun selectable(seat: Int) = if (drawn) hands[seat].mapTo(HashSet()) { it.id } else emptySet()
+    // With one card left that may not be thrown, there is nothing to pick.
+    override fun selectable(seat: Int): Set<Int> = if (drawn && super.selectable(seat).isNotEmpty()) hands[seat].mapTo(HashSet()) { it.id } else emptySet()
     override fun options(seat: Int): List<Opt> = buildList {
         val t = side(seat)
         val h = hands[seat]

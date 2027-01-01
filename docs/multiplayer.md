@@ -66,6 +66,7 @@ Some details matter when you choose:
 - **Android and browser direct invites don't mix.** Android uses its own direct link and browsers use WebRTC. Use a room code between the two.
 - **On Android, a direct invite applies to the whole table.** It isn't offered for individual Seats yet.
 - **Local Seats share one mode.** Everyone on the Hub's screen uses Pass-and-Play, or everyone uses Split Table.
+- **On a Split Table, hands lie face down.** Press **Peek** or your cards to see yours, and **Hide** when you're done. Only two people in a real-time game such as Speed keep their cards open.
 - **Fast games over the internet favor whoever has less delay.** The browser lobby marks these connections as latency-sensitive in reflex games.
 
 ### Wi-Fi Browser Host

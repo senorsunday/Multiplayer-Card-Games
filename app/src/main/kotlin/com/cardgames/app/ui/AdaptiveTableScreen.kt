@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
@@ -895,8 +896,7 @@ fun AdaptiveTableScreen(
                         TableStory.trumpToName(snapshot)?.let { trumpSuit ->
                             item(key = "felt-trump") {
                                 val iconKey = SuitVectorIcons.iconKeyForSuit(trumpSuit, skin)
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     leadingIcon = {
                                         SuitEmblemIcon(
                                             iconKey = iconKey,
@@ -918,16 +918,14 @@ fun AdaptiveTableScreen(
                         }
                         snapshot.heartsPassDirection?.let { passDir ->
                             item(key = "felt-pass") {
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     label = { Text("⇄ $passDir") }
                                 )
                             }
                         }
                         if (snapshot.currentStartingBet != null && snapshot.blindLevel > 1) {
                             item(key = "felt-blinds") {
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     label = {
                                         Text(
                                             GameplayLocalization.tableUi(
@@ -2424,8 +2422,7 @@ private fun Modifier.quarterTurn(towardsRight: Boolean): Modifier = layout { mea
  * buttons towards them (Issue #61). The Players who are not here, computers and people on other devices, show in the
  * middle with the cards on the table.
  *
- * Two people who play alone face each other and keep their cards open, for games such as Speed. At a larger table the
- * cards lie face down until their Player peeks.
+ * The cards lie face down until their Player peeks. Two people who race each other, as at Speed, keep theirs open.
  */
 @Composable
 private fun SplitTableScreen(
@@ -2442,7 +2439,7 @@ private fun SplitTableScreen(
     val loc = LocalAppLocale.current.code
     val faceToFace = snapshot.seats.size == 2
     // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
-    val open = faceToFace || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
+    val open = TableStory.playsOpenFaceToFace(snapshot) || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
     var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
 
     val zone: @Composable (Int, DpSize, Modifier) -> Unit = { place, cardSize, modifier ->
@@ -2450,6 +2447,8 @@ private fun SplitTableScreen(
             val seat = view.viewingSeatIndex
             SplitTableZone(
                 view = view,
+                neighbour = places.first { it !== view },
+                roomy = faceToFace,
                 peeking = open || seat in peekingSeats,
                 onTogglePeek = if (open) null else ({
                     peekingSeats = if (seat in peekingSeats) peekingSeats - seat else peekingSeats + seat
@@ -2612,6 +2611,8 @@ private fun SplitTableMiddle(
 @Composable
 private fun SplitTableZone(
     view: TableUiSnapshot,
+    neighbour: TableUiSnapshot,
+    roomy: Boolean,
     peeking: Boolean,
     onTogglePeek: (() -> Unit)?,
     cardSize: DpSize,
@@ -2651,7 +2652,7 @@ private fun SplitTableZone(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 // The cards themselves can be pressed to peek too, so the button need not take the room of a large one.
-                if (canPeek) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 32.dp) {
+                if (canPeek) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides if (roomy) 48.dp else 32.dp) {
                     OutlinedButton(
                         onClick = { onTogglePeek?.invoke() },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -2662,16 +2663,18 @@ private fun SplitTableZone(
                 }
             }
             // Each Player reads their own side of the story, such as how many cards they have left.
-            TableStory.ownStatus(view)?.let {
+            (if (canPeek && !peeking) TableStory.openStatus(view, neighbour) else TableStory.ownStatus(view))?.let {
                 Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
+            // While the cards lie face down, so do the moves that give them away.
             val buttons = if (view.dealComplete) emptyList() else view.actionButtons
+                .filterNot { canPeek && !peeking && TableStory.givesAwayHand(it.id, it.label, view, loc) }
             if (buttons.isNotEmpty()) FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 for (button in buttons) key(button.id) {
-                    val large = Modifier.defaultMinSize(minHeight = if (onTogglePeek == null) 48.dp else 40.dp)
+                    val large = Modifier.defaultMinSize(minHeight = if (roomy) 48.dp else 40.dp)
                     if (button.id == "FLIP" || button.id == "BATTLE_FLIP") {
                         Button(onClick = { onAction(button.id) }, modifier = large) { Text(button.label) }
                     } else {
@@ -3671,4 +3674,27 @@ private fun TableTopAppBar(
             }
         }
     )
+}
+
+/** A fact about the deal, like its trumps: looks like a chip but isn't one, so nothing offers it as a button. */
+@Composable
+internal fun FeltNote(label: @Composable () -> Unit, leadingIcon: (@Composable () -> Unit)? = null) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 32.dp)
+                .padding(start = if (leadingIcon == null) 16.dp else 8.dp, end = 16.dp)
+                .semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leadingIcon?.invoke()
+            ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
+        }
+    }
 }

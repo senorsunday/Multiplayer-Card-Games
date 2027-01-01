@@ -565,12 +565,20 @@ class TableMatchController(
     val isSeatViewMirror: Boolean get() = mirror != null
 
     /**
+     * On a Guest's table, whether the latest Seat View answered this Seat's move by leaving the table
+     * as it was: the Hub didn't take the move (cards that don't go together, say).
+     */
+    var moveRefused: Boolean = false
+        private set
+
+    /**
      * Shows the Hub's latest [view] of this table, [position] moves into Deal [TableUiSnapshot.dealNumber].
      * Returns false when the view needs a new table (a different Match, game or Seats).
      */
     fun applySeatView(view: TableUiSnapshot, position: Int): Boolean {
         val m = mirror ?: return false
         if (view.matchId != matchId || view.preset.id != preset.id || view.seats != seats) return false
+        moveRefused = m.pending.isNotEmpty() && position == m.position && view == m.view
         m.view = view
         m.position = position
         m.pending.clear()
@@ -602,6 +610,7 @@ class TableMatchController(
         }
         if (m.pending.isNotEmpty()) return PlayResult(false, "Waiting for the host…")
         m.pending += entry
+        moveRefused = false
         return PlayResult(true)
     }
 

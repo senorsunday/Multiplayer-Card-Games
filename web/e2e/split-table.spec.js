@@ -8,12 +8,16 @@ async function startSplitTable(page, humans) {
     await settled(page, 'Human');
     await press(page, 'Human');
     await settled(page, `Player ${seat}: Human`);
-    // The last choice of a connection is the one of the Player who sat down last.
-    const connection = (await settled(page, /^Connection: /)).pop();
-    if (/Split Table/.test(connection.text)) continue;
-    await press(page, /^Connection: /);
+  }
+  // Everybody at this screen has to share it in the same way.
+  for (let more = humans; more > 0; more--) {
+    const other = (await settled(page, /^Connection: /)).find((connection) => !/Split Table/.test(connection.text));
+    if (!other) break;
+    await page.mouse.click(other.x + other.width / 2, other.y + other.height / 2);
     await settled(page, /^Local: Split Table/);
     await press(page, /^Local: Split Table/);
+    // A press on its way out would close the list and nothing else.
+    await expect.poll(async () => (await find(page, /^Local: Split Table/)).length, { message: 'the list of connections closed' }).toBe(0);
   }
   await press(page, 'Start Table');
   await expectToSee(page, 'Pause and exit');
@@ -58,4 +62,55 @@ test('four people around one screen all have a side of it, with computers at the
     expect(part.x, part.text).toBeLessThanOrEqual(unfolded.width);
     expect(part.y, part.text).toBeLessThanOrEqual(unfolded.height);
   }
+});
+
+test('a hand that lies face down is not given away by a button', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Hearts');
+  await startSplitTable(page, 4);
+  await settled(page, 'Peek');
+  // The first move at Hearts is to pass three cards, and a button offers three by name.
+  const offer = /^Pass .*[♠♥♦♣]/;
+  expect(await find(page, offer)).toEqual([]);
+  // Whoever passes first may sit across the table, where a button is told by the corner it starts from.
+  for (const turned of [1, -1]) for (const peek of await find(page, 'Peek')) {
+    await page.mouse.click(peek.x + turned * peek.width / 2, peek.y + turned * peek.height / 2);
+  }
+  await expectToSee(page, offer);
+});
+
+test('two people at Gin Rummy see only the hand they peek at', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Gin Rummy');
+  await startSplitTable(page, 2);
+  expect((await settled(page, 'Peek')).length).toBe(2);
+  expect((await find(page, 'Face-down card')).length).toBeGreaterThanOrEqual(20);
+  // The points left in a hand say almost as much as its cards.
+  expect(await find(page, /Left in your hand/)).toEqual([]);
+  // The Player at the bottom looks, and the other's cards stay as they are.
+  const mine = (await find(page, 'Peek')).sort((a, b) => a.y - b.y).pop();
+  await page.mouse.click(mine.x + mine.width / 2, mine.y + mine.height / 2);
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBe(10);
+  expect((await find(page, 'Face-down card')).length).toBeGreaterThanOrEqual(10);
+  expect((await find(page, /Left in your hand/)).length).toBe(1);
+  await press(page, 'Hide');
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBe(0);
+});
+
+test('asking in Go Fish waits for a peek, since it names the ranks of a hand', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Go Fish (Books)');
+  await startSplitTable(page, 2);
+  expect((await settled(page, 'Peek')).length).toBe(2);
+  expect(await find(page, /^Ask for/)).toEqual([]);
+  const mine = (await find(page, 'Peek')).sort((a, b) => a.y - b.y).pop();
+  await page.mouse.click(mine.x + mine.width / 2, mine.y + mine.height / 2);
+  // Cards of one rank lie in a stack here, so there can be fewer to see than the seven dealt.
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBeGreaterThan(0);
+  // Whoever's turn it is, only the hand that is open may be asked from.
+  const asks = await find(page, /^Ask for/);
+  expect(asks.filter((ask) => ask.y < mine.y)).toEqual([]);
 });

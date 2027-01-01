@@ -66,7 +66,18 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
         i == discard.size - 1 && discard.size - i == 1 || table.any { grow(it, c) != null } || melds.meldsWith(c, hands[x] + discard.drop(i), emptyList()).isNotEmpty()
     }
 
-    override fun selectable(seat: Int) = if (drawn) hands[seat].mapTo(HashSet()) { it.id } else emptySet()
+    override fun selectable(seat: Int): Set<Int> = when {
+        !drawn -> emptySet()
+        due(seat).isNotEmpty() -> super.selectable(seat)
+        // Nothing is thrown away in Arlington, so without a meld only cards that go on the table's melds can be picked.
+        arlington && plan(seat).none { leaves(seat, it.size) } -> super.selectable(seat)
+        else -> hands[seat].mapTo(HashSet()) { it.id }
+    }
+    /** What [x] can do with the card it dug for, which comes before anything else. */
+    private fun due(x: Int): List<Opt> = must?.let { c ->
+        melds.meldsWith(c, hands[x], emptyList()).distinctBy { m -> m.map { it.id }.toSet() }.map { m -> Opt("MELD", Msg("layMeld", m), m) } +
+            table.withIndex().filter { (_, d) -> grow(d, c) != null }.map { (i, d) -> Opt("ADD:$i:${c.id}", Msg("addToMeld", d.meld.cards), listOf(c)) }
+    }.orEmpty()
     /** Someone has to be left with a card to throw, except where going out by melding is allowed. */
     private fun leaves(x: Int, k: Int) = !scala || hands[x].size - k >= 1
 
@@ -79,11 +90,8 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
             if (scala && discard.isNotEmpty() && (opened[seat] || opensWith(seat, discard.last()))) add(Opt("TAKE", Msg("takeCard", discard.last())))
             return@buildList
         }
-        must?.let { c ->
-            for (m in melds.meldsWith(c, h, emptyList()).distinctBy { m -> m.map { it.id }.toSet() }) add(Opt("MELD", Msg("layMeld", m), m))
-            table.forEachIndexed { i, d -> if (grow(d, c) != null) add(Opt("ADD:$i:${c.id}", Msg("addToMeld", d.meld.cards), listOf(c))) }
-            if (isNotEmpty()) return@buildList
-        }
+        addAll(due(seat))
+        if (isNotEmpty()) return@buildList
         if (scala && !opened[seat]) opening(seat)?.let { if (it.sumOf { m -> m.size } < h.size) add(Opt("OPEN", Msg("openWith", it.flatten()), strong = true)) }
         else {
             for (m in plan(seat)) if (leaves(seat, m.size)) add(Opt("MELD", Msg("layMeld", m), m))
@@ -195,7 +203,8 @@ class TableRummyGame(s: GameSetup, private val kind: TableRummyKind) : RummyBase
     override val lowerWins get() = scala
     override val target: Int? get() = if (five) goal.takeIf { it > 0 } else null
     override fun table(viewer: Int) = if (five) discard.takeLast(12) else discard.takeLast(1)
-    override fun status(viewer: Int) = Msg("handTotalStatus", SeatRef(turn), hands[viewer].sumOf { worth(it) })
+    override fun status(viewer: Int) = must?.takeIf { due(turn).isNotEmpty() }?.let { Msg("forcedToTake", SeatRef(turn), it) }
+        ?: Msg("handTotalStatus", SeatRef(turn), hands[viewer].sumOf { worth(it) })
     override fun rows(viewer: Int) = table.map { SeatRow(it.owner, it.meld.cards) } + (0 until n).map { SeatRow(it, emptyList(), if (inPlay(it)) Msg("cardCount", hands[it].size) else Msg("outNote")) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", hands[seat].sumOf { worth(it) })
     override fun layOut(cards: List<Card>) = melds.layOut(cards) { worth(it) }

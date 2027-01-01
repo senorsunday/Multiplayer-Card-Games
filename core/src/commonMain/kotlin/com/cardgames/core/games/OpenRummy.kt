@@ -56,7 +56,12 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
         return with.any { m -> m.map { it.rank }.distinct().size == 1 || nextSeat(mover) == x }
     }
 
-    override fun selectable(seat: Int) = if (drawn && caller < 0) hands[seat].map { it.id }.toSet() else emptySet()
+    override fun selectable(seat: Int) = when {
+        !drawn || caller >= 0 -> emptySet()
+        // A card taken from the discards is melded or laid off first, with whatever goes with it.
+        must != null -> super.selectable(seat)
+        else -> hands[seat].map { it.id }.toSet()
+    }
     override fun options(seat: Int): List<Opt> = buildList {
         if (caller >= 0) { add(Opt("FOLD", Msg("fold"))); if (opened[seat]) add(Opt("FIGHT", Msg("fight"), strong = true)); return@buildList }
         if (claimers.isNotEmpty()) { add(Opt("CLAIM", Msg("claimCard", discard.last()), strong = true)); add(Opt("NO", Msg("pass"))); return@buildList }
@@ -211,7 +216,8 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
 
     override fun carryOut() = if (tong) pot.joinToString(",") else ""
     override val target: Int? get() = if (kind == OpenKind.SEVEN_BRIDGE) rule("matchTarget", 200) else null
-    override fun status(viewer: Int) = if (caller >= 0) Msg("fightStatus", SeatRef(caller), SeatRef(turn)) else Msg("handTotalStatus", SeatRef(turn), load(viewer))
+    override fun status(viewer: Int) = must?.let { Msg("forcedToTake", SeatRef(turn), it) }
+        ?: if (caller >= 0) Msg("fightStatus", SeatRef(caller), SeatRef(turn)) else Msg("handTotalStatus", SeatRef(turn), load(viewer))
     override fun rows(viewer: Int) = table.map { d -> SeatRow(d.owner, if (d.hidden && viewer != d.owner && !over) d.meld.cards.mapIndexed { i, c -> faceDown(i, c) } else d.meld.cards) } +
         (0 until n).filter { x -> table.none { it.owner == x } }.map { SeatRow(it, emptyList(), Msg("cardCount", hands[it].size)) }
     override fun reveal(seat: Int) = hands[seat] to Msg("deadwoodNote", load(seat))

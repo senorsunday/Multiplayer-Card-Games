@@ -690,7 +690,13 @@ class ShengJiGame(s: GameSetup) : TrickGame(s) {
         for (g in h.filter { joker(it) }.groupBy { it.rank }.values) if (g.size == 2 && (declared.size < 2 || !joker(declared[0]) || power(g[0]) > power(declared[0]))) add(Opt("SHOW:NONE:2", Msg("declareNoTrumps", g), g))
     }
 
-    override fun selectable(seat: Int) = if (stage == "DECLARE") declareOpts(seat).flatMap { o -> o.cards.map { it.id } }.toSet() else hands[seat].map { it.id }.toSet()
+    override fun selectable(seat: Int): Set<Int> {
+        if (stage == "DECLARE") return declareOpts(seat).flatMapTo(HashSet()) { o -> o.cards.map { it.id } }
+        val lead = plays.firstOrNull()?.second
+        // With enough cards of the suit led, only those follow.
+        val same = if (stage == "PLAY" && lead != null) hands[seat].filter { suitOf(it) == suitOf(lead[0]) }.takeIf { it.size >= lead.size } else null
+        return (same ?: hands[seat]).mapTo(HashSet()) { it.id }
+    }
     private fun bury(cards: List<Card>, button: Boolean) = Opt("BURY", Msg("buryCards", cards), cards, button = button)
     private fun play(cards: List<Card>, button: Boolean = false) = Opt("PLAY", if (cards.size == 1) Msg("playCard", cards[0]) else Msg("playCards", cards), cards, button = button)
     override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "PLAY" && plays.isEmpty()) emptySet() else super.pickSizes(seat, listed)

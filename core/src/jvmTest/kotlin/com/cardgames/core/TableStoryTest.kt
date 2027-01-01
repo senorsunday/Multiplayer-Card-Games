@@ -30,6 +30,68 @@ class TableStoryTest {
     }
 
     @Test
+    fun twoPlayersKeepTheirHandsOpenOnlyInARace() {
+        fun view(id: String, players: Int): TableUiSnapshot {
+            val preset = presets.getValue(id)
+            return TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, (0 until players).map { Seat(it, "p$it", "P$it") }, explicitInitialSeed = 5L).snapshot(0)
+        }
+        for (id in listOf("speed", "spit", "nertz", "snap", "spy-swap-quartets")) assertTrue(id, TableStory.playsOpenFaceToFace(view(id, 2)))
+        for (id in listOf("gin-rummy", "crazy-eights", "cribbage", "durak", "texas-holdem", "president")) assertFalse(id, TableStory.playsOpenFaceToFace(view(id, 2)))
+        assertFalse(TableStory.playsOpenFaceToFace(view("nertz", 4)))
+    }
+
+    @Test
+    fun theNeighbourDoesNotReadHowManyPointsAreLeftInAHand() {
+        val preset = presets.getValue("gin-rummy")
+        for (loc in listOf("en", "ja", "ar")) {
+            val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = 5L)
+            val (ann, bob) = (0..1).map { hub.snapshot(it, loc, forceViewerSeat = true) }
+            val own = TableStory.ownStatus(ann).orEmpty()
+            val open = TableStory.openStatus(ann, bob).orEmpty()
+            assertEquals(loc, own.substringBefore(" · "), open.substringBefore(" • "))
+            assertTrue("$loc: $own", own.contains(" · "))
+            assertFalse("$loc: $open", open.contains(" · "))
+        }
+    }
+
+    @Test
+    fun aButtonThatNamesACardOfTheHandIsToldFromOneThatDoesNot() {
+        for (loc in listOf("en", "de", "ja", "ar")) {
+            fun start(id: String): TableUiSnapshot {
+                val preset = presets.getValue(id)
+                val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.PASS_AND_PLAY, (0 until 4).map { Seat(it, "p$it", "P$it") }, explicitInitialSeed = 5L)
+                return hub.snapshot(hub.snapshot().activeSeatIndex, loc, forceViewerSeat = true)
+            }
+            val hearts = start("hearts")
+            assertTrue(loc, hearts.actionButtons.isNotEmpty())
+            for (button in hearts.actionButtons) assertTrue("$loc: ${button.label}", TableStory.namesOwnCard(button.label, hearts, loc))
+            val spades = start("spades")
+            assertTrue(loc, spades.actionButtons.isNotEmpty())
+            for (button in spades.actionButtons) assertFalse("$loc: ${button.label}", TableStory.namesOwnCard(button.label, spades, loc))
+            val rummy = start("contract-rummy")
+            for (button in rummy.actionButtons) assertFalse("$loc: ${button.label}", TableStory.namesOwnCard(button.label, rummy, loc))
+        }
+    }
+
+    @Test
+    fun askingForARankGivesAwayAHandAndPassingDoesNot() {
+        fun start(id: String, players: Int): TableUiSnapshot {
+            val preset = presets.getValue(id)
+            val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, (0 until players).map { Seat(it, "p$it", "P$it") }, explicitInitialSeed = 5L)
+            return hub.snapshot(hub.snapshot().activeSeatIndex, "en", forceViewerSeat = true)
+        }
+        for ((id, players) in listOf("go-fish" to 2, "quartets" to 4, "authors-literature" to 4)) {
+            val view = start(id, players)
+            assertTrue(id, view.actionButtons.isNotEmpty())
+            assertTrue("$id: ${view.actionButtons}", view.actionButtons.any { TableStory.givesAwayHand(it.id, it.label, view, "en") })
+        }
+        val fish = start("go-fish", 2)
+        for (button in fish.actionButtons) assertTrue(button.label, TableStory.givesAwayHand(button.id, button.label, fish, "en"))
+        val gin = start("gin-rummy", 2)
+        for (button in gin.actionButtons) assertFalse(button.label, TableStory.givesAwayHand(button.id, button.label, gin, "en"))
+    }
+
+    @Test
     fun theCardsOfATrickShowOnceWithTheNameOfWhoPlayedThem() {
         for (id in listOf("hearts", "whist", "euchre", "briscola", "sheng-ji", "skat")) for (view in views(id, 3L)) {
             val played = TableStory.played(view)

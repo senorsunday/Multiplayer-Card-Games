@@ -285,7 +285,7 @@ class HubSession(
     private var relayClaim: RelayLink.RoomClaim? = null
     private var relayReclaims = 0
     private var relayRetryAtMs: Long? = null
-    /** The room a saved table is going back to (empty if it had none), until the relay answers. */
+    /** The room this table is going back to (empty if a saved one had none), until the relay answers. */
     private var returningToRoom: String? = null
     /** Relay peers watching without a Seat, such as a TV. They get a Spectator's view and can't move. */
     private val spectators = linkedSetOf<String>()
@@ -747,6 +747,7 @@ class HubSession(
         relayRoomCode = from.relayRoomCode
         relayClaim = from.relayClaim
         relayRetryAtMs = from.relayRetryAtMs
+        returningToRoom = from.returningToRoom
         from.successor = this
         from.relayLink = null
         from.relayRoomCode = null
@@ -846,6 +847,8 @@ class HubSession(
 
     private fun onRoomFailed(link: RelayLink, error: String) {
         relayError = error
+        // Whoever has this code has to hear about it if the relay no longer has the room.
+        relayRoomCode?.let { returningToRoom = it }
         relayRoomCode = null
         // A link that failed to open a room is closed, not just dropped.
         if (relayLink === link) {
@@ -1259,8 +1262,13 @@ class GuestSession(
             is TableMessage.Callout -> showCallout(message, gapMs = 0)
             is TableMessage.SeatView -> {
                 val current = controller
+                val sameTable = current.dealNumber == message.dealNumber && current.seatViewPosition == message.position
                 val next = runCatching { SeatViews.guestTable(current, message, PlayMode.WEBRTC_P2P) }.getOrNull() ?: return
                 if (next !== current) selectedCardIds = emptySet()
+                // Cards that come back after a move say why; the note goes once the table moves on, not with a second copy of it.
+                val refused = GameplayLocalization.hint("moveNotLegal", next.localeTag)
+                if (next.moveRefused) validationMessage = refused
+                else if (validationMessage == refused && !sameTable) validationMessage = null
                 controller = next
                 mySeat = message.seatIndex
                 // The host's phone is back in the same room, and the Seat is still ours.

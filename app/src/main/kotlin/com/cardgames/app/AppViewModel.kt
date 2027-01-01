@@ -2977,7 +2977,8 @@ class AppViewModel(
         _uiState.update {
             it.copy(
                 selectedCardIds = emptySet(),
-                tableValidationMessage = null,
+                // The host may have answered already, and not taken the move.
+                tableValidationMessage = it.tableValidationMessage?.takeIf { controller.moveRefused },
                 soloHintAsked = false,
                 tableTick = it.tableTick + 1
             )
@@ -5546,6 +5547,7 @@ class AppViewModel(
         if (room.isHost) return
         val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller?.takeIf { it.isSeatViewMirror }
         val playMode = playModeFor(room.transportKind)
+        val sameTable = current != null && current.dealNumber == message.dealNumber && current.seatViewPosition == message.position
         val table = runCatching { SeatViews.guestTable(current, message, playMode) }.getOrNull() ?: return
         table.localeTag = _uiState.value.effectiveLocale.code
         val fresh = table !== current
@@ -5554,9 +5556,12 @@ class AppViewModel(
             keepReplacedTable(nextMatchId = table.matchId)
         }
         countFinishedMatch(table)
+        // Cards that come back after a move say why; the note goes once the table moves on, not with a second copy of it.
+        val refused = GameplayLocalization.hint("moveNotLegal", table.localeTag)
         _uiState.update {
             it.copy(
                 screen = if (fresh) AppScreen.ActiveTable(controller = table, isNetworked = true) else it.screen,
+                tableValidationMessage = if (table.moveRefused) refused else it.tableValidationMessage?.takeIf { shown -> sameTable || shown != refused },
                 activeSyncMode = playMode,
                 roomState = sessionCoordinator.roomState.value,
                 tableTick = it.tableTick + 1,

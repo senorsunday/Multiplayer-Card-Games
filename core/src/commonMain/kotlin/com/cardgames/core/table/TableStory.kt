@@ -1,9 +1,11 @@
 package com.cardgames.core.table
 
+import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.RevealedSeatCards
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.games.GameText
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.multiplayer.TurnWatch
 
@@ -89,9 +91,19 @@ object TableStory {
      * The rest of it, for the Player who looks: how it stands for them, such as the size of their pile, and what their
      * own row says unless that only repeats the same numbers. Players who share a screen each read their own.
      */
-    fun ownStatus(snapshot: TableUiSnapshot): String? {
+    fun ownStatus(snapshot: TableUiSnapshot): String? = ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, ""))
+
+    /**
+     * What [ownStatus] says that a Player's neighbour, who has [theirs] in view, may read too: without what only the
+     * Player is told, such as how many points are left in a hand of Gin Rummy.
+     */
+    fun openStatus(snapshot: TableUiSnapshot, theirs: TableUiSnapshot): String? {
+        val told = theirs.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
+        return ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART).filter { it in told }.joinToString(STATUS_PART))
+    }
+
+    private fun ownStatus(snapshot: TableUiSnapshot, status: String): String? {
         if (snapshot.dealComplete) return null
-        val status = snapshot.statusBanner.substringAfter(STATUS_BREAK, "")
         val note = snapshot.visibleSeatCards.firstOrNull { it.seatIndex == snapshot.viewingSeatIndex }?.statusNote.orEmpty()
         val told = NUMBER.findAll(status).mapTo(HashSet()) { it.value } + "0"
         val numbers = NUMBER.findAll(note).map { it.value }.toList()
@@ -99,7 +111,34 @@ object TableStory {
         return listOf(status, note.takeUnless { repeats }.orEmpty()).filter { it.isNotBlank() }.joinToString(STATUS_BREAK).ifEmpty { null }
     }
 
+    /**
+     * Whether both Players who share one screen keep their cards face up, as they do in a race such as Speed: nobody
+     * has time to peek there, and there is little to hide. In a game with turns each hand lies face down until its
+     * Player looks.
+     */
+    fun playsOpenFaceToFace(snapshot: TableUiSnapshot): Boolean = snapshot.seats.size == 2 && !TurnWatch.hasTurns(snapshot.preset)
+
+    /**
+     * Whether [label], a button of the Player who looks, names a card of their own hand, as "Pass K♠ 9♥ 2♣" does.
+     * Where others see the screen too, such a button gives away a hand that lies face down.
+     */
+    fun namesOwnCard(label: String, snapshot: TableUiSnapshot, loc: String): Boolean = snapshot.handCards.any { card ->
+        val index = GameText.cardLabel(card)
+        (CardNames.translate(index, loc) ?: index) in label || CardNames.shortName(card, loc) in label
+    }
+
+    /**
+     * Whether the button [id] with [label] tells others something about a hand that lies face down: it names one of its
+     * cards, or the game offers it only to a Player who holds certain cards, as "Ask for 7" in Go Fish.
+     */
+    fun givesAwayHand(id: String, label: String, snapshot: TableUiSnapshot, loc: String): Boolean =
+        id.substringBefore(':') in heldCardsOnly || (id.startsWith("HALF:") && snapshot.preset.id == "marjapussi") || namesOwnCard(label, snapshot, loc)
+
+    /** Asking within a rank or set one must hold, singing or declaring a marriage, showing a wedding or four Nines. */
+    private val heldCardsOnly = setOf("GF_RANK", "SET", "SING", "MARRY", "OWN", "SEVEN", "WEDDING", "NINES")
+
     private const val STATUS_BREAK = " • "
+    private const val STATUS_PART = " · "
     private val NUMBER = Regex("\\d+")
 
     private val allAtOnce = setOf(
