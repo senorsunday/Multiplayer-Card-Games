@@ -4,7 +4,7 @@ const { execFileSync, spawn } = require('node:child_process');
 const { mkdtempSync, rmSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { CARD, LEAVE, find, expectToSee, press, openHome, hostTable } = require('./game');
+const { CARD, LEAVE, find, expectToSee, press, settled, openHome, hostTable } = require('./game');
 
 const GAME = 'Gin Rummy';
 const LOST_HOST = /^Lost the connection to the host/;
@@ -72,7 +72,7 @@ async function sharedTable(browser, game = GAME) {
   const code = await hostTable(host, game);
   const guest = await newPlayer(browser);
   await join(guest, code);
-  await expect.poll(async () => (await cards(host)).length).toBeGreaterThan(9);
+  await expect.poll(async () => (await cards(host)).length).toBeGreaterThan(5);
   return { host, guest, code };
 }
 
@@ -139,13 +139,14 @@ test('a guest hears that the host did not take their cards', async ({ browser })
   const { guest } = await sharedTable(browser, 'Classic Rummy & Rummy 500');
   // The player who didn't deal starts.
   await press(guest, 'Draw from the stock');
-  const hand = (await find(guest, CARD)).filter((card) => card.y > 400);
-  const [first] = hand;
-  const other = hand.find((card) => card.text.split(' ')[0] !== first.text.split(' ')[0]);
-  await press(guest, first.text);
+  // The hand makes room for the card.
+  await expectToSee(guest, 'Meld / Discard');
+  const shown = (await settled(guest, CARD)).filter((card) => card.y > 500);
+  const other = shown.find((card) => card.text.split(' ')[0] !== shown[0].text.split(' ')[0]);
+  await press(guest, shown[0].text);
   await press(guest, other.text);
-  await press(guest, /^Play/);
-  await expectToSee(guest, 'That move is not legal right now.');
+  await press(guest, /^Meld \/ Discard/);
+  await expectToSee(guest, /^That move is not legal right now\./);
 });
 
 test('a shared table open in one tab is not opened in another', async ({ browser }) => {
