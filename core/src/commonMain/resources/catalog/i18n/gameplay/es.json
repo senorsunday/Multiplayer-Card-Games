@@ -1740,6 +1740,7 @@
     "layMeldFor": "Combinar %1$s (%2$s)",
     "layOnTable": "Bajar %1$s",
     "laysHidden": "%1$s baja un cuarteto oculto",
+    "laysOff": "%1$s añade %2$s",
     "laysOnTable": "%1$s baja %2$s",
     "laysRedThree": "%1$s baja un Tres rojo",
     "leadAnyRank": "%1$s sale con cualquier valor",

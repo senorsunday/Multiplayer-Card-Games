@@ -1740,6 +1740,7 @@
     "layMeldFor": "%1$s melden (%2$s)",
     "layOnTable": "%1$s auslegen",
     "laysHidden": "%1$s legt einen verdeckten Vierling aus",
+    "laysOff": "%1$s legt %2$s an",
     "laysOnTable": "%1$s legt %2$s aus",
     "laysRedThree": "%1$s legt eine rote Drei aus",
     "leadAnyRank": "%1$s beginnt mit beliebigem Wert",

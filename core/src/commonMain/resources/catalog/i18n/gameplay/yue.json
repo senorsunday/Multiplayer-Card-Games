@@ -1740,6 +1740,7 @@
     "layMeldFor": "組合%1$s（%2$s）",
     "layOnTable": "攤出%1$s",
     "laysHidden": "%1$s攤出暗四條",
+    "laysOff": "%1$s加上%2$s",
     "laysOnTable": "%1$s攤出%2$s",
     "laysRedThree": "%1$s放下紅3",
     "leadAnyRank": "%1$s可領出任意點數",

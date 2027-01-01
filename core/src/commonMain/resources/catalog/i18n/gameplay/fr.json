@@ -1740,6 +1740,7 @@
     "layMeldFor": "Combiner %1$s (%2$s)",
     "layOnTable": "Poser %1$s",
     "laysHidden": "%1$s pose un carré caché",
+    "laysOff": "%1$s ajoute %2$s",
     "laysOnTable": "%1$s pose %2$s",
     "laysRedThree": "%1$s pose un trois rouge",
     "leadAnyRank": "%1$s entame librement",
