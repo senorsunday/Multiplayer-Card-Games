@@ -40,6 +40,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.ActiveRuleProposal
 import com.cardgames.app.ui.theme.LocalHighContrast
@@ -2373,12 +2375,15 @@ private val MIDDLE_CARD = DpSize(58.dp, 82.dp)
 /** From this width on, two Players sit at the sides; below it they stand side by side above the middle. */
 private val ROOM_FOR_SIDES = 600.dp
 
-/** Turns what it holds by a quarter, for a Player at the side of the screen, and takes the room that it fills then. */
-private fun Modifier.quarterTurn(clockwise: Boolean): Modifier = layout { measurable, constraints ->
+/**
+ * Turns what it holds by a quarter, for a Player at the side of the screen, and takes the room that it fills then.
+ * The top of it points to the right for a Player at the left, and the other way round.
+ */
+private fun Modifier.quarterTurn(towardsRight: Boolean): Modifier = layout { measurable, constraints ->
     val upright = measurable.measure(Constraints(maxWidth = constraints.maxHeight, maxHeight = constraints.maxWidth))
     layout(upright.height, upright.width) {
         upright.placeWithLayer((upright.height - upright.width) / 2, (upright.width - upright.height) / 2) {
-            rotationZ = if (clockwise) 90f else -90f
+            rotationZ = if (towardsRight) 90f else -90f
         }
     }
 }
@@ -2444,17 +2449,19 @@ private fun SplitTableScreen(
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(8.dp)) {
             val gap = Arrangement.spacedBy(8.dp)
+            // The first at the sides sits at the left, or at the right in a language written from there.
+            val sitsLeft = LocalLayoutDirection.current == LayoutDirection.Ltr
             val cardHeight = if (faceToFace) (maxHeight * 0.14f).coerceIn(SMALL_CARD.height, LocalCardSize.current.height) else SMALL_CARD.height
             val card = DpSize(cardHeight / WindowLayout.CARD_ASPECT, cardHeight)
             if (maxHeight < 480.dp && maxWidth > maxHeight) {
                 // A phone on its side is too low for Players above and below the cards.
                 Row(Modifier.fillMaxSize(), horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
                     Column(verticalArrangement = gap) {
-                        for (place in places.indices step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(clockwise = true).fillMaxWidth()) }
+                        for (place in places.indices step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(towardsRight = sitsLeft).fillMaxWidth()) }
                     }
                     middle(Modifier.weight(1f).fillMaxHeight())
                     Column(verticalArrangement = gap) {
-                        for (place in 1 until places.size step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(clockwise = false).fillMaxWidth()) }
+                        for (place in 1 until places.size step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(towardsRight = !sitsLeft).fillMaxWidth()) }
                     }
                 }
             } else {
@@ -2465,9 +2472,9 @@ private fun SplitTableScreen(
                         for (place in 2 until places.size) zone(place, card, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
-                        if (besideMiddle) zone(2, card, Modifier.quarterTurn(clockwise = true))
+                        if (besideMiddle) zone(2, card, Modifier.quarterTurn(towardsRight = sitsLeft))
                         middle(Modifier.weight(1f).fillMaxHeight())
-                        if (besideMiddle) zone(3, card, Modifier.quarterTurn(clockwise = false))
+                        if (besideMiddle) zone(3, card, Modifier.quarterTurn(towardsRight = !sitsLeft))
                     }
                     zone(0, card, Modifier.fillMaxWidth())
                 }
