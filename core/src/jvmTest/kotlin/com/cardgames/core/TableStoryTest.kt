@@ -30,6 +30,25 @@ class TableStoryTest {
     }
 
     @Test
+    fun aButtonThatNamesACardOfTheHandIsToldFromOneThatDoesNot() {
+        for (loc in listOf("en", "de", "ja", "ar")) {
+            fun start(id: String): TableUiSnapshot {
+                val preset = presets.getValue(id)
+                val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.PASS_AND_PLAY, (0 until 4).map { Seat(it, "p$it", "P$it") }, explicitInitialSeed = 5L)
+                return hub.snapshot(hub.snapshot().activeSeatIndex, loc, forceViewerSeat = true)
+            }
+            val hearts = start("hearts")
+            assertTrue(loc, hearts.actionButtons.isNotEmpty())
+            for (button in hearts.actionButtons) assertTrue("$loc: ${button.label}", TableStory.namesOwnCard(button.label, hearts, loc))
+            val spades = start("spades")
+            assertTrue(loc, spades.actionButtons.isNotEmpty())
+            for (button in spades.actionButtons) assertFalse("$loc: ${button.label}", TableStory.namesOwnCard(button.label, spades, loc))
+            val rummy = start("contract-rummy")
+            for (button in rummy.actionButtons) assertFalse("$loc: ${button.label}", TableStory.namesOwnCard(button.label, rummy, loc))
+        }
+    }
+
+    @Test
     fun theCardsOfATrickShowOnceWithTheNameOfWhoPlayedThem() {
         for (id in listOf("hearts", "whist", "euchre", "briscola", "sheng-ji", "skat")) for (view in views(id, 3L)) {
             val played = TableStory.played(view)

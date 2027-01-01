@@ -8,10 +8,12 @@ async function startSplitTable(page, humans) {
     await settled(page, 'Human');
     await press(page, 'Human');
     await settled(page, `Player ${seat}: Human`);
-    // The last choice of a connection is the one of the Player who sat down last.
-    const connection = (await settled(page, /^Connection: /)).pop();
-    if (/Split Table/.test(connection.text)) continue;
-    await press(page, /^Connection: /);
+  }
+  // Everybody at this screen has to share it in the same way.
+  for (let more = humans; more > 0; more--) {
+    const other = (await settled(page, /^Connection: /)).find((connection) => !/Split Table/.test(connection.text));
+    if (!other) break;
+    await page.mouse.click(other.x + other.width / 2, other.y + other.height / 2);
     await settled(page, /^Local: Split Table/);
     await press(page, /^Local: Split Table/);
   }
@@ -58,4 +60,20 @@ test('four people around one screen all have a side of it, with computers at the
     expect(part.x, part.text).toBeLessThanOrEqual(unfolded.width);
     expect(part.y, part.text).toBeLessThanOrEqual(unfolded.height);
   }
+});
+
+test('a hand that lies face down is not given away by a button', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Hearts');
+  await startSplitTable(page, 4);
+  await settled(page, 'Peek');
+  // The first move at Hearts is to pass three cards, and a button offers three by name.
+  const offer = /^Pass .*[♠♥♦♣]/;
+  expect(await find(page, offer)).toEqual([]);
+  // Whoever passes first may sit across the table, where a button is told by the corner it starts from.
+  for (const turned of [1, -1]) for (const peek of await find(page, 'Peek')) {
+    await page.mouse.click(peek.x + turned * peek.width / 2, peek.y + turned * peek.height / 2);
+  }
+  await expectToSee(page, offer);
 });

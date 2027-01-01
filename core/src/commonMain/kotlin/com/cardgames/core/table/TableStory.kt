@@ -1,9 +1,11 @@
 package com.cardgames.core.table
 
+import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.RevealedSeatCards
 import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.games.GameText
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.multiplayer.TurnWatch
 
@@ -97,6 +99,15 @@ object TableStory {
         val numbers = NUMBER.findAll(note).map { it.value }.toList()
         val repeats = numbers.isNotEmpty() && status.isNotEmpty() && told.containsAll(numbers)
         return listOf(status, note.takeUnless { repeats }.orEmpty()).filter { it.isNotBlank() }.joinToString(STATUS_BREAK).ifEmpty { null }
+    }
+
+    /**
+     * Whether [label], a button of the Player who looks, names a card of their own hand, as "Pass K♠ 9♥ 2♣" does.
+     * Where others see the screen too, such a button gives away a hand that lies face down.
+     */
+    fun namesOwnCard(label: String, snapshot: TableUiSnapshot, loc: String): Boolean = snapshot.handCards.any { card ->
+        val index = GameText.cardLabel(card)
+        (CardNames.translate(index, loc) ?: index) in label || CardNames.shortName(card, loc) in label
     }
 
     private const val STATUS_BREAK = " • "
