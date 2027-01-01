@@ -36,6 +36,7 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport, 
     @Volatile private var onPeerDisconnected: (String) -> Unit = {}
     @Volatile private var onReconnected: () -> Unit = {}
     @Volatile private var safetyCodesListener: () -> Unit = {}
+    @Volatile private var linkListener: (RelayLinkState) -> Unit = {}
 
     /**
      * Adds (or replaces) the member for [kind]. A replaced member is returned so the caller can stop it.
@@ -99,12 +100,18 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport, 
             heardOn.entries.removeIf { it.value == kind }
         }
         (member as? SafetyCodeSource)?.setSafetyCodesListener { if (members[kind] === member) safetyCodesListener() }
+        if (member is RemoteRelayTransport) {
+            member.setLinkListener { link -> if (members[kind] === member) linkListener(link) }
+            // A new room takes the place of one that was lost.
+            if (previous !== member) linkListener(RelayLinkState.UP)
+        }
         safetyCodesListener()
         return previous?.takeIf { it !== member }
     }
 
     fun removeMember(kind: TransportChannelKind): PeerTransport? {
         val removed = members.remove(kind) ?: return null
+        if (removed is RemoteRelayTransport) linkListener(RelayLinkState.UP)
         starMembers -= kind
         heardOn.entries.removeIf { it.value == kind }
         safetyCodesListener()
@@ -167,6 +174,11 @@ class CompositePeerTransport(override val localPeerId: String) : PeerTransport, 
 
     override fun setSafetyCodesListener(listener: () -> Unit) {
         safetyCodesListener = listener
+    }
+
+    /** Tells [listener] how the link to the relay is doing, when one of the members is a relay room. */
+    fun setLinkListener(listener: (RelayLinkState) -> Unit) {
+        linkListener = listener
     }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {

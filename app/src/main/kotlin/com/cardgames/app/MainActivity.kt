@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app
 
 import com.cardgames.app.ui.theme.keyboardFocusRing
@@ -32,6 +34,7 @@ import androidx.lifecycle.lifecycleScope
 import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.DiscoveredLobby
+import com.cardgames.app.network.MultiplayerSessionCoordinator
 import com.cardgames.app.network.NfcJoinManager
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.ui.*
@@ -621,6 +624,7 @@ class MainActivity : ComponentActivity() {
                                     TurnAlertOffer(onAnswer = { viewModel.setTurnAlerts(it) })
                                 }
                                 val controller = current.controller
+                                val trouble = remember(controller, state.roomState, state.activeSyncMode, state.webHostRunning, state.tableTick) { viewModel.tableTrouble() }
                                 // The tutorial opens over the table so the match (and any live sync) keeps
                                 // running and closing the tutorial returns to it.
                                 var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
@@ -805,7 +809,7 @@ class MainActivity : ComponentActivity() {
                                     onPauseAndExit = { viewModel.requestLeaveTable() },
                                     turnSecondsRemaining = turnSecondsRemaining,
                                     turnTimerTotalSeconds = if (timerConfig.enabled) timerConfig.secondsPerTurn else null,
-                                    onToggleAfkBot = if (!isSpectator) {
+                                    onToggleAfkBot = if (!isSpectator && viewModel.canLeaveSeatToAi()) {
                                         { viewModel.toggleAfkBotTakeover() }
                                     } else null,
                                     onRequestSoloHint = if (snap.playMode == PlayMode.SOLO_AI) {
@@ -825,7 +829,7 @@ class MainActivity : ComponentActivity() {
                                     } else null,
                                     isNetworked = current.isNetworked,
                                     onOpenSyncMethods = if (state.seatConnections != null) {
-                                        { showSeatConnectionsDialog = true }
+                                        { viewModel.checkSeatConnections(); showSeatConnectionsDialog = true }
                                     } else if (snap.playMode != PlayMode.SPLIT_TABLE) {
                                         { showSyncMethodDialog = true }
                                     } else null,
@@ -844,7 +848,21 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     pendingTurnSyncPrompt = state.pendingTurnSyncPrompt,
-                                    activeSyncMode = state.activeSyncMode
+                                    activeSyncMode = state.activeSyncMode,
+                                    connectionNotice = when (trouble) {
+                                        TableTrouble.RECONNECTING -> GameplayLocalization.status("Reconnecting…", uiLoc)
+                                        TableTrouble.LINK_LOST -> GameplayLocalization.app("tableLinkLost", uiLoc)
+                                        TableTrouble.HOST_AWAY -> GameplayLocalization.status(MultiplayerSessionCoordinator.HOST_AWAY_MID_MATCH, uiLoc)
+                                        TableTrouble.NOBODY_CONNECTED -> GameplayLocalization.app("othersNotConnected", uiLoc)
+                                        null -> null
+                                    },
+                                    onConnectionNotice = when (trouble) {
+                                        TableTrouble.LINK_LOST -> ({ viewModel.openJoinDialog() })
+                                        TableTrouble.NOBODY_CONNECTED -> if (state.seatConnections != null) {
+                                            ({ viewModel.checkSeatConnections(); showSeatConnectionsDialog = true })
+                                        } else ({ showSyncMethodDialog = true })
+                                        else -> null
+                                    }
                                 )
                             }
                         } }
@@ -979,7 +997,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             dismissButton = {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     TextButton(onClick = { viewModel.confirmPauseWithEviction(null) }) {
                                         Text(GameplayLocalization.ui("exitWithoutSaving", loc))
                                     }

@@ -164,7 +164,10 @@ fun AdaptiveTableScreen(
     onImportTurn: (() -> Unit)? = null,
     pendingTurnSyncPrompt: Boolean = false,
     /** The sync mode the table currently uses (may differ from [TableUiSnapshot.playMode] after a switch). */
-    activeSyncMode: PlayMode? = null
+    activeSyncMode: PlayMode? = null,
+    /** Why the table can't go on for now, such as a host who can't be reached. Stays until that is over. */
+    connectionNotice: String? = null,
+    onConnectionNotice: (() -> Unit)? = null
 ) {
     val uiLoc = LocalAppLocale.current.code
     val haptics = LocalHapticFeedback.current
@@ -229,6 +232,9 @@ fun AdaptiveTableScreen(
         }
     }
 
+    // A turn code's Player who has played waits for the host's next code, which only comes once theirs is sent.
+    val turnMade = snapshot.moveMade && (activeSyncMode ?: snapshot.playMode).isAsyncTurnExchange
+    val turnToSend = pendingTurnSyncPrompt || turnMade
     val seatToPlay = TableStory.seatToPlay(snapshot)
     LaunchedEffect(seatToPlay, snapshot.dealNumber) {
         if (!snapshot.isSpectatorView && seatToPlay == snapshot.viewingSeatIndex) {
@@ -491,12 +497,13 @@ fun AdaptiveTableScreen(
         ) {
             // Adaptive Seat Header (compact strip with Partnership Scores, Dealer D, AI tier, monospace bot names, stacks, bets & Cribbage track)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                if (connectionNotice != null) ConnectionNotice(connectionNotice, onConnectionNotice)
                 val effectiveSyncMode = activeSyncMode ?: snapshot.playMode
-                if ((effectiveSyncMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
+                if ((effectiveSyncMode.isAsyncTurnExchange || turnToSend) && (onSendTurn != null || onImportTurn != null)) {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
-                        color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                        border = cardBorderStroke(emphasized = pendingTurnSyncPrompt),
+                        color = if (turnToSend) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                        border = cardBorderStroke(emphasized = turnToSend),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -507,13 +514,13 @@ fun AdaptiveTableScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (pendingTurnSyncPrompt) GameplayLocalization.app("turnReadySendToOpponent", uiLoc) else GameplayLocalization.app("turnByTurnSync", uiLoc),
+                                text = if (turnToSend) GameplayLocalization.app("turnReadySendToOpponent", uiLoc) else GameplayLocalization.app("turnByTurnSync", uiLoc),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (pendingTurnSyncPrompt) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = if (turnToSend) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.weight(1f)
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (onSendTurn != null) {
                                     FilledTonalButton(
                                         onClick = onSendTurn,
@@ -839,7 +846,7 @@ fun AdaptiveTableScreen(
                         .fillMaxWidth()
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 ) {
-                    val phaseBadge = if (TableStory.isViewersTurn(snapshot)) {
+                    val phaseBadge = if (TableStory.isViewersTurn(snapshot) && !turnMade) {
                         GameplayLocalization.text("status", "yourTurnNow", loc)
                     } else when (snapshot.phase) {
                         com.cardgames.core.engine.TablePhase.BIDDING -> GameplayLocalization.app("bidding", uiLoc)
@@ -1028,7 +1035,7 @@ fun AdaptiveTableScreen(
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     FilledTonalButton(
                                         onClick = { onVoteBetweenDealRule(prop.proposalId, true) },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -3695,6 +3702,29 @@ internal fun FeltNote(label: @Composable () -> Unit, leadingIcon: (@Composable (
         ) {
             leadingIcon?.invoke()
             ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
+        }
+    }
+}
+
+/** One line above the Seats that says why the table waits; [onClick] leads to where the Player can change that. */
+@Composable
+private fun ConnectionNotice(text: String, onClick: (() -> Unit)?) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Row(
+            modifier = Modifier.defaultMinSize(minHeight = if (onClick != null) 48.dp else 0.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }

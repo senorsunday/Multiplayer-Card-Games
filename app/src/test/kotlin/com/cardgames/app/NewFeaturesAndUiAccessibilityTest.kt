@@ -353,7 +353,7 @@ class NewFeaturesAndUiAccessibilityTest {
         assertFalse("No Guest takes over a Match it can't see", guestACoord.roomState.value.isHost)
         assertEquals("host-key", guestACoord.roomState.value.hostPeerId)
         assertNull(migratedAtB)
-        assertTrue(guestBCoord.roomState.value.statusMessage.contains("Hub disconnected"))
+        assertTrue(guestBCoord.roomState.value.statusMessage.contains("host disconnected"))
 
         // 3. Verify LAN Transport ECDH P-256 + AES-256-GCM framing (opaque ciphertext + tamper rejection)
         val kpA = com.cardgames.app.network.PeerChannelCrypto.generateEphemeralKeyPair()

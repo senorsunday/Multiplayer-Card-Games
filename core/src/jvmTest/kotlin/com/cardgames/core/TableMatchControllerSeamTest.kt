@@ -81,10 +81,15 @@ class TableMatchControllerSeamTest {
         val opener = initialSnap.activeSeatIndex
         val other = 1 - opener
         assertEquals(opener, initialSnap.viewingSeatIndex)
-        assertNull(initialSnap.awaitingPrivacyHandoffForSeat)
+        assertEquals("Alice, in the first Seat, started the table: Bob confirms before his hand shows", 1, opener)
+        assertEquals(opener, initialSnap.awaitingPrivacyHandoffForSeat)
+        assertTrue(initialSnap.handCards.isEmpty())
+        controller.confirmPassAndPlayHandoff()
+        val openingSnap = controller.snapshot()
+        assertNull(openingSnap.awaitingPrivacyHandoffForSeat)
 
         // Opening Seat plays a legal card -> other human Seat is up -> privacy handoff triggers!
-        val card0 = initialSnap.handCards.first { it.id in initialSnap.legalCardIds }
+        val card0 = openingSnap.handCards.first { it.id in openingSnap.legalCardIds }
         assertTrue(controller.playSelectedCards(opener, listOf(card0)))
         val handoffSnap = controller.snapshot()
         assertEquals(other, handoffSnap.awaitingPrivacyHandoffForSeat)
@@ -106,6 +111,7 @@ class TableMatchControllerSeamTest {
         val ohHell = registry.getPreset("oh-hell")!!
         val humanSeats4 = (0..3).map { Seat(it, "h-$it", "P${it + 1}", isAi = false) }
         val ohCtrl = TableMatchController("oh-bid", ohHell, ohHell.defaultRuleset, PlayMode.PASS_AND_PLAY, humanSeats4, Random(11))
+        ohCtrl.confirmPassAndPlayHandoff()
         val bidSnap = ohCtrl.snapshot(1)
         assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, bidSnap.phase)
         assertTrue(bidSnap.actionButtons.any { it.id.startsWith("BID:") })
@@ -141,6 +147,7 @@ class TableMatchControllerSeamTest {
         // 3. In Barbu the declarer picks one of the seven contracts, then the others may double
         val barbu = registry.getPreset("barbu")!!
         val bCtrl = TableMatchController("barbu-sel", barbu, barbu.defaultRuleset, PlayMode.PASS_AND_PLAY, humanSeats4, Random(13))
+        bCtrl.confirmPassAndPlayHandoff()
         val selSnap = bCtrl.snapshot(1)
         assertEquals(com.cardgames.core.engine.TablePhase.BIDDING, selSnap.phase)
         assertEquals(7, selSnap.actionButtons.count { it.id.startsWith("PICK:") })

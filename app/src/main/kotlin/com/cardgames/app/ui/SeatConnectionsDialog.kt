@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app.ui
 
 import com.cardgames.app.ui.theme.keyboardFocusRing
@@ -106,7 +108,7 @@ fun SeatConnectionsDialog(
                     }
                 }
                 if (view.turnCodeSeats.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = onOpenSendTurn) { Text(GameplayLocalization.app("sendTurn", uiLoc)) }
                         OutlinedButton(onClick = onOpenImportTurn) { Text(GameplayLocalization.app("importReply", uiLoc)) }
                     }

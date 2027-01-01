@@ -71,7 +71,12 @@ test('a shared screen still hides the next hand after a reload', async ({ page }
   await press(page, 'Human');
   // While the menu fades out it still takes the clicks.
   await page.waitForTimeout(500);
-  await startTable(page);
+  // The first hand isn't for whoever started the table either.
+  await press(page, 'Start Table');
+  await expectToSee(page, 'Pass the Device');
+  expect(await find(page, CARD)).toEqual([]);
+  await press(page, /Show My Hand$/);
+  await expectToSee(page, CARD);
   await press(page, 'Pass');
   await expectToSee(page, 'Pass the Device');
   await page.reload();

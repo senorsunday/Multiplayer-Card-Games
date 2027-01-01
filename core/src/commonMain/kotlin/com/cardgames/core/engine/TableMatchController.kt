@@ -217,6 +217,8 @@ data class TableUiSnapshot(
     val handOrder: HandOrder = HandOrder.SUIT_OR_RANK,
     /** Matches this table finished before the one it shows ([TableMatchController.matchRound]). */
     val matchRound: Int = 0,
+    /** On a Guest's table: this Player has made their move, and the Hub hasn't answered it yet. */
+    val moveMade: Boolean = false,
     /** Which of [tableCards] form a pile or need a word to say what they are; the others lie one by one. */
     val tablePiles: List<TablePile> = emptyList()
 ) {
@@ -788,10 +790,19 @@ class TableMatchController(
         if (ruleset.familyId != PokerVyingEngine.FAMILY_ID || TrucoTableSubEngine.isTrucoPreset(preset.id)) {
             return null
         }
-        val currentBet = PokerVyingEngine.effectiveStartingBet(ruleset).coerceAtLeast(1L)
+        // A Guest's table gets the new blinds from the Hub.
+        if (mirror != null) return null
+        // The Deal in progress keeps the blinds it was dealt with: replaying it (Undo, a saved game) has to
+        // come to the same pot.
+        val rules = pendingRuleset ?: ruleset
+        val currentBet = PokerVyingEngine.effectiveStartingBet(rules).coerceAtLeast(1L)
         val nextBet = (currentBet * 2L).coerceAtMost(maxOf(currentBet * 2L, ruleset.startingPlayChips.coerceAtLeast(1000L)))
         blindLevel += 1
-        ruleset = ruleset.withHouseRule("startingBet", nextBet.toString())
+        val raised = rules.withHouseRule("startingBet", nextBet.toString())
+        if (isDealComplete()) {
+            ruleset = raised
+            pendingRuleset = null
+        } else pendingRuleset = raised
         logKey("blindsEscalatedLogFormat", blindLevel, nextBet)
         emitPopup(
             codedLog("blindsUpTitleFormat", blindLevel),
@@ -810,16 +821,14 @@ class TableMatchController(
      * (target score, scoring, chips), so an update made mid-deal waits in [pendingRuleset].
      */
     fun applyUpdatedRulesetForNextDeal(updated: Ruleset) {
+        // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
+        val next = pendingRuleset?.let { base ->
+            base.copy(houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v })
+        } ?: updated
         if (isDealComplete()) {
-            ruleset = updated
+            ruleset = next
             pendingRuleset = null
-        } else {
-            // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
-            val base = pendingRuleset
-            pendingRuleset = base?.copy(
-                houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v }
-            ) ?: updated
-        }
+        } else pendingRuleset = next
         logKey("rulesUpdatedLogFormat", updated.houseRules.size)
     }
 
@@ -1319,8 +1328,7 @@ class TableMatchController(
         if (isDealComplete()) {
             finalizeDealIfComplete()
         }
-        lastHumanSeatViewed = screenSeatOr(activeSeatIndex())
-        awaitingHandoffSeat = null
+        showOpeningHand()
     }
 
     private fun startGame(shuffled: List<Card>, dealerSeat: Int, stacks: Map<Int, Long>) {
@@ -2808,7 +2816,8 @@ class TableMatchController(
                 legalCardIds = emptySet(),
                 actionButtons = emptyList(),
                 canPlayCardsNow = false,
-                canUndo = false
+                canUndo = false,
+                moveMade = true
             )
         }
         val loc = localeTag
@@ -3763,7 +3772,7 @@ class TableMatchController(
         }
         val heartsPassDir: String? = heartsPassState?.directionLabel
         val currentStartingBet: Long? = if (ruleset.familyId == PokerVyingEngine.FAMILY_ID && !TrucoTableSubEngine.isTrucoPreset(preset.id)) {
-            PokerVyingEngine.effectiveStartingBet(ruleset)
+            PokerVyingEngine.effectiveStartingBet(pendingRuleset ?: ruleset)
         } else null
 
         // With no Local Seat the screen is a table view only, like a spectator's.
@@ -4006,7 +4015,9 @@ class TableMatchController(
                 seatIndex = seat,
                 turnSequence = lastAcceptedReplySeq
             )
-        }
+        },
+        pendingRulesetCode = pendingRuleset?.let(RulesetCodec::toShareCode).orEmpty(),
+        blindLevel = blindLevel
     )
 
     fun exportReplayRecord(nowMs: Long = currentTimeMillis()): DealReplayRecord {
@@ -4618,6 +4629,17 @@ class TableMatchController(
         else -> hand.description
     }
 
+    /**
+     * A new Deal starts on this screen. Whoever holds the device may not be the one who opens, so in
+     * Pass-and-Play the opener confirms the handoff before their hand appears, as on any other turn.
+     */
+    private fun showOpeningHand() {
+        awaitingHandoffSeat = null
+        val holder = if (dealNumber <= 1) seats.firstOrNull { isScreenSeat(it.seatIndex) }?.seatIndex else lastHumanSeatViewed
+        lastHumanSeatViewed = screenSeatOr(if (playMode == PlayMode.PASS_AND_PLAY && holder != null) holder else activeSeatIndex())
+        updatePrivacyHandoffIfNeeded()
+    }
+
     private fun updatePrivacyHandoffIfNeeded() {
         if (playMode != PlayMode.PASS_AND_PLAY || isDealComplete()) {
             awaitingHandoffSeat = null
@@ -5196,6 +5218,9 @@ class TableMatchController(
             if (snapshot.cumulativeScoresBySeat.isNotEmpty()) {
                 for ((k, v) in snapshot.cumulativeScoresBySeat) controller.cumulativeScores[k] = v
             }
+            controller.blindLevel = snapshot.blindLevel.coerceAtLeast(1)
+            controller.pendingRuleset = snapshot.pendingRulesetCode.takeIf { it.isNotBlank() }
+                ?.let { runCatching { RulesetCodec.fromShareCode(it) }.getOrNull() }
             snapshot.acceptedTurnReplyGuard?.let { guard ->
                 if (guard.dealNumber == controller.dealNumber && guard.actionCount == controller.currentActionCount()) {
                     controller.lastAcceptedReplyKey = Triple(guard.dealNumber, guard.actionCount, guard.seatIndex)

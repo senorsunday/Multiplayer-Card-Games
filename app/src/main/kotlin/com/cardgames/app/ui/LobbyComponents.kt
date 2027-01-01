@@ -70,7 +70,8 @@ fun HouseRulesGroup(
     ruleset: Ruleset,
     onRulesetChange: (Ruleset) -> Unit,
     modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false
+    initiallyExpanded: Boolean = false,
+    locked: Boolean = false
 ) {
     val loc = LocalAppLocale.current.code
     val specs = remember(preset.id) { lobbyHouseRules(preset) }
@@ -87,6 +88,7 @@ fun HouseRulesGroup(
         },
         emphasized = changed > 0,
         initiallyExpanded = initiallyExpanded,
+        locked = locked,
         modifier = modifier
     ) {
         groups.forEachIndexed { index, group ->
@@ -132,6 +134,7 @@ private fun HouseRuleGroupControls(
                     FilterChip(
                         selected = on,
                         onClick = { onRulesetChange(ruleset.withHouseRule(spec.key, (!on).toString())) },
+                        enabled = !LocalSettingsLocked.current,
                         leadingIcon = if (on) {
                             { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
                         } else null,

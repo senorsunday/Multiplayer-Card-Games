@@ -15,10 +15,12 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.AppScreen
 import com.cardgames.app.AppUiState
 import com.cardgames.app.AppViewModel
+import com.cardgames.app.TableTrouble
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.network.UsbDirectTransport
@@ -205,7 +207,8 @@ fun MatchSyncMethodDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
+                // Nothing is active yet for a saved online game that nobody has been let back into.
+                if (viewModel.tableTrouble() != TableTrouble.NOBODY_CONNECTED) Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -316,7 +319,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text(GameplayLocalization.app("hostUsbIp", uiLoc)) },
+                            label = { Text(GameplayLocalization.app("hostUsbIp", uiLoc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -489,7 +492,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text(GameplayLocalization.app("sixCharRoomCode", uiLoc)) },
+                            label = { Text(GameplayLocalization.app("sixCharRoomCode", uiLoc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )

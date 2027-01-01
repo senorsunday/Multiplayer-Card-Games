@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app.ui
 
 import com.cardgames.app.ui.theme.keyboardFocusRing
@@ -304,7 +306,7 @@ fun DealReplayViewerDialog(
                                     }
                                 )
                             }
-                            Row(
+                            FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {

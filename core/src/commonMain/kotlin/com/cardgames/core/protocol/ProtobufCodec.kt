@@ -1573,6 +1573,8 @@ object PausedMatchProtobufCodec {
                 m.hosted?.let { table -> writeMessage(22) { writeHostedTable(table) } }
                 with(TableMessageProtobufCodec) { writeLedger(23, m.dealScoreLedger) }
                 writeInt32(24, m.matchRound)
+                writeString(25, m.pendingRulesetCode)
+                writeInt32(26, m.blindLevel - 1)
             }
         }
     }.toByteArray()
@@ -1684,6 +1686,8 @@ object PausedMatchProtobufCodec {
         var hosted: HostedTable? = null
         val ledger = mutableListOf<DealScoreEntry>()
         var matchRound = 0
+        var pendingRulesetCode = ""
+        var blindLevel = 1
 
         while (r.hasMore()) {
             val tag = r.readTag()
@@ -1763,6 +1767,8 @@ object PausedMatchProtobufCodec {
                     if (ledger.size < TableMessageProtobufCodec.MAX_PROTO_LEDGER_ENTRIES) ledger += entry
                 }
                 24 -> matchRound = r.readInt32()
+                25 -> pendingRulesetCode = r.readString()
+                26 -> blindLevel = r.readInt32().coerceIn(0, 1000) + 1
                 19 -> turnSeqHighWater = r.readInt32().coerceAtLeast(0)
                 20 -> {
                     val sub = r.readSubReader()
@@ -1813,7 +1819,9 @@ object PausedMatchProtobufCodec {
             gameCarry = gameCarry,
             dealScoreLedger = ledger,
             matchRound = matchRound,
-            hosted = hosted
+            hosted = hosted,
+            pendingRulesetCode = pendingRulesetCode,
+            blindLevel = blindLevel
         )
     }
 }

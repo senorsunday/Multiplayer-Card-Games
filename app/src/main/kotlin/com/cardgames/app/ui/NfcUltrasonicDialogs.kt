@@ -51,7 +51,6 @@ fun NfcJoinDialog(
     val context = LocalContext.current
     val activity = remember(context) { context.findActivityOrNull() }
     val nfcSupported = remember(context) { NfcJoinManager.isNfcSupported(context) }
-    val nfcEnabled = remember(context) { NfcJoinManager.isNfcEnabled(context) }
     // Send Tap serves the payload by host card emulation, which some NFC phones lack.
     val hceSupported = remember(context) {
         context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_NFC_HOST_CARD_EMULATION)
@@ -69,6 +68,8 @@ fun NfcJoinDialog(
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var isForeground by remember { mutableStateOf(true) }
+    // Read again on return: the Player may have been to the settings to turn NFC on.
+    val nfcEnabled = remember(context, isForeground) { NfcJoinManager.isNfcEnabled(context) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
