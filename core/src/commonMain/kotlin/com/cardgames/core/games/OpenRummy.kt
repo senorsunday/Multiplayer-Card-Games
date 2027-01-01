@@ -199,9 +199,10 @@ class OpenRummyGame(s: GameSetup, private val kind: OpenKind) : RummyBase(s) {
         }
         for (x in 0 until n) if (x != w) {
             val sevens = hands[x].count { it.rank == 7 }
-            var pay = load(x) * times
-            if (kind == OpenKind.HOOLA && !opened[x]) pay *= 2
-            if (kind == OpenKind.SEVEN_BRIDGE && rule("sevensDouble", true)) repeat(sevens) { pay *= 2 }
+            var by = times
+            if (kind == OpenKind.HOOLA && !opened[x]) by *= 2
+            if (kind == OpenKind.SEVEN_BRIDGE && rule("sevensDouble", true)) repeat(sevens) { by *= 2 }
+            val pay = counted(x, load(x), by)
             points[w] += pay
             if (kind == OpenKind.HOOLA) points[x] -= pay
         }
