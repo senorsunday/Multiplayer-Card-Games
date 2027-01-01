@@ -79,3 +79,22 @@ test('a hand that lies face down is not given away by a button', async ({ page }
   }
   await expectToSee(page, offer);
 });
+
+test('two people at Gin Rummy see only the hand they peek at', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Gin Rummy');
+  await startSplitTable(page, 2);
+  expect((await settled(page, 'Peek')).length).toBe(2);
+  expect((await find(page, 'Face-down card')).length).toBeGreaterThanOrEqual(20);
+  // The points left in a hand say almost as much as its cards.
+  expect(await find(page, /Left in your hand/)).toEqual([]);
+  // The Player at the bottom looks, and the other's cards stay as they are.
+  const mine = (await find(page, 'Peek')).sort((a, b) => a.y - b.y).pop();
+  await page.mouse.click(mine.x + mine.width / 2, mine.y + mine.height / 2);
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBe(10);
+  expect((await find(page, 'Face-down card')).length).toBeGreaterThanOrEqual(10);
+  expect((await find(page, /Left in your hand/)).length).toBe(1);
+  await press(page, 'Hide');
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBe(0);
+});
