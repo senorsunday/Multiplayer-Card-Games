@@ -100,7 +100,8 @@ test('a card drawn from the stock joins the hand on the screen', async ({ page }
   await openLobby(page, 'Crazy Eights / Mau-Mau');
   await startTable(page);
   const DRAW = 'Draw from the stock';
-  await expectToSee(page, DRAW);
+  // Cards that skip a turn or turn the order around can keep the others playing for several rounds first.
+  await expectToSee(page, DRAW, { timeout: 30_000 });
   await expect.poll(async () => (await cards(page)).length).toBeGreaterThan(3);
   const before = await cards(page);
   await makeMove(page, [DRAW]);
