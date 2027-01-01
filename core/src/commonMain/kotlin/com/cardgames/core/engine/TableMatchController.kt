@@ -799,7 +799,10 @@ class TableMatchController(
         val nextBet = (currentBet * 2L).coerceAtMost(maxOf(currentBet * 2L, ruleset.startingPlayChips.coerceAtLeast(1000L)))
         blindLevel += 1
         val raised = rules.withHouseRule("startingBet", nextBet.toString())
-        if (isDealComplete()) ruleset = raised else pendingRuleset = raised
+        if (isDealComplete()) {
+            ruleset = raised
+            pendingRuleset = null
+        } else pendingRuleset = raised
         logKey("blindsEscalatedLogFormat", blindLevel, nextBet)
         emitPopup(
             codedLog("blindsUpTitleFormat", blindLevel),
@@ -818,16 +821,14 @@ class TableMatchController(
      * (target score, scoring, chips), so an update made mid-deal waits in [pendingRuleset].
      */
     fun applyUpdatedRulesetForNextDeal(updated: Ruleset) {
+        // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
+        val next = pendingRuleset?.let { base ->
+            base.copy(houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v })
+        } ?: updated
         if (isDealComplete()) {
-            ruleset = updated
+            ruleset = next
             pendingRuleset = null
-        } else {
-            // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
-            val base = pendingRuleset
-            pendingRuleset = base?.copy(
-                houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v }
-            ) ?: updated
-        }
+        } else pendingRuleset = next
         logKey("rulesUpdatedLogFormat", updated.houseRules.size)
     }
 

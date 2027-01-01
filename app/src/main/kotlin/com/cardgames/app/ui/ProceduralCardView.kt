@@ -546,8 +546,8 @@ fun ProceduralCardView(
     val playabilityState = when {
         faceDown -> GameplayLocalization.app("hidden", uiLoc)
         selected -> GameplayLocalization.app("selected", uiLoc)
-        // A card on the table or in a result isn't there to be played.
-        onClick == null -> null
+        // A card on the table or in a result isn't there to be played, even where a tap shows more about it.
+        !togglesSelection && onSwipeUpToPlay == null -> null
         else -> GameplayLocalization.app("playable", uiLoc)
     }
 

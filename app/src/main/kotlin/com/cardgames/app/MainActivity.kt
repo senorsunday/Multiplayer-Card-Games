@@ -624,7 +624,7 @@ class MainActivity : ComponentActivity() {
                                     TurnAlertOffer(onAnswer = { viewModel.setTurnAlerts(it) })
                                 }
                                 val controller = current.controller
-                                val trouble = remember(controller, state.roomState, state.activeSyncMode, state.tableTick) { viewModel.tableTrouble() }
+                                val trouble = remember(controller, state.roomState, state.activeSyncMode, state.webHostRunning, state.tableTick) { viewModel.tableTrouble() }
                                 // The tutorial opens over the table so the match (and any live sync) keeps
                                 // running and closing the tutorial returns to it.
                                 var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
@@ -829,7 +829,7 @@ class MainActivity : ComponentActivity() {
                                     } else null,
                                     isNetworked = current.isNetworked,
                                     onOpenSyncMethods = if (state.seatConnections != null) {
-                                        { showSeatConnectionsDialog = true }
+                                        { viewModel.checkSeatConnections(); showSeatConnectionsDialog = true }
                                     } else if (snap.playMode != PlayMode.SPLIT_TABLE) {
                                         { showSyncMethodDialog = true }
                                     } else null,
@@ -858,7 +858,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onConnectionNotice = when (trouble) {
                                         TableTrouble.LINK_LOST -> ({ viewModel.openJoinDialog() })
-                                        TableTrouble.NOBODY_CONNECTED -> ({ showSyncMethodDialog = true })
+                                        TableTrouble.NOBODY_CONNECTED -> if (state.seatConnections != null) {
+                                            ({ viewModel.checkSeatConnections(); showSeatConnectionsDialog = true })
+                                        } else ({ showSyncMethodDialog = true })
                                         else -> null
                                     }
                                 )

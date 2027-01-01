@@ -2390,6 +2390,12 @@ class AppViewModel(
         )
     }
 
+    /** Brings the list of connections up to date before it opens. A relay room that is gone can be opened again there. */
+    fun checkSeatConnections() {
+        if (_uiState.value.roomState.link == RelayLinkState.LOST) failedSeatTransports += TransportChannelKind.INTERNET_WEBRTC
+        refreshSeatConnectionsView()
+    }
+
     private fun refreshSeatConnectionsView() {
         val hub = activeMixedHub ?: return
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
@@ -2897,10 +2903,11 @@ class AppViewModel(
         val state = _uiState.value
         val table = (state.screen as? AppScreen.ActiveTable)?.controller ?: return null
         val room = state.roomState
+        val onRoom = room.isActive && playsOverRoom(state, table)
         return when {
-            room.isActive && room.link == RelayLinkState.RETRYING -> TableTrouble.RECONNECTING
-            room.isActive && room.link == RelayLinkState.LOST && table.isSeatViewMirror -> TableTrouble.LINK_LOST
-            table.isSeatViewMirror && room.hostIsAway -> TableTrouble.HOST_AWAY
+            onRoom && room.link == RelayLinkState.RETRYING -> TableTrouble.RECONNECTING
+            onRoom && room.link == RelayLinkState.LOST && table.isSeatViewMirror -> TableTrouble.LINK_LOST
+            onRoom && table.isSeatViewMirror && room.hostIsAway -> TableTrouble.HOST_AWAY
             othersNeedARoom(state, table) -> TableTrouble.NOBODY_CONNECTED
             else -> null
         }
@@ -2917,11 +2924,19 @@ class AppViewModel(
             mode.needsARoom() -> state.roomState.isActive && state.roomState.link != RelayLinkState.LOST
             else -> true
         }
-        if (othersCanPlay || activeMixedHub != null) return false
+        if (activeMixedHub?.matchId == table.matchId) {
+            // Players on this screen and on other connections play on, but nobody gets in by room code.
+            return state.roomState.isActive && state.roomState.link == RelayLinkState.LOST
+        }
+        if (othersCanPlay) return false
         val snapshot = table.snapshot()
         return !snapshot.isMatchOver &&
             table.seats.any { !it.isAi && it.peerId != state.profile.publicKeyHex && it.seatIndex !in snapshot.botHeldSeats }
     }
+
+    /** False for a table that came by turn code, say, while a room from before is still open. */
+    private fun playsOverRoom(state: AppUiState, table: TableMatchController): Boolean =
+        (state.activeSyncMode ?: table.playMode).needsARoom() || activeMixedHub?.matchId == table.matchId
 
     private fun PlayMode.needsARoom(): Boolean = when (this) {
         PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.BLUETOOTH_P2P, PlayMode.USB_DIRECT_P2P -> true
@@ -2931,6 +2946,7 @@ class AppViewModel(
     /** A Guest's move goes to the Hub. While the Hub can't be reached, say so instead of losing the move. */
     private fun refuseWhileHostIsAway(controller: TableMatchController): Boolean {
         if (!controller.isSeatViewMirror || !sessionCoordinator.roomState.value.hostIsAway) return false
+        if (!playsOverRoom(_uiState.value, controller)) return false
         _uiState.update { it.copy(tableValidationMessage = "Reconnecting to the host…") }
         return true
     }

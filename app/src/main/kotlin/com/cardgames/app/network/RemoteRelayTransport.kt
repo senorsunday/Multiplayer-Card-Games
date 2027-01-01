@@ -490,6 +490,11 @@ class RemoteRelayTransport(
         linkListener = listener
     }
 
+    private fun tellLink(link: RelayLinkState) {
+        // Players on a direct link play on without the relay.
+        linkListener?.invoke(if (connectedPeerIds().isEmpty()) link else RelayLinkState.UP)
+    }
+
     // ---- Mode 1: 1-Step 6-Char Room Codes via Go WebSocket Signaling/Relay Server ----
 
     fun createRoomViaSignaling(
@@ -572,17 +577,17 @@ class RemoteRelayTransport(
     private fun scheduleRelayReconnect() {
         if (closed.get()) return
         val code = lastRoomCode ?: run {
-            linkListener?.invoke(RelayLinkState.LOST)
+            tellLink(RelayLinkState.LOST)
             return
         }
         val attempt = reconnectAttempt.getAndIncrement()
         val attempts = reconnectBackoffMs.size + if (linkListener != null && wasInRoom) PATIENT_ATTEMPTS else 0
         if (attempt >= attempts) {
-            linkListener?.invoke(RelayLinkState.LOST)
+            tellLink(RelayLinkState.LOST)
             lastErrorCallback?.invoke("Lost connection to signaling relay after $attempts attempts")
             return
         }
-        linkListener?.invoke(RelayLinkState.RETRYING)
+        tellLink(RelayLinkState.RETRYING)
         val delayMs = reconnectBackoffMs.getOrElse(attempt) { PATIENT_RETRY_MS }
         runCatching {
             reconnectScheduler.schedule(
@@ -612,7 +617,7 @@ class RemoteRelayTransport(
                                 err.contains("room full", ignoreCase = true)
                             if (permanent) {
                                 lastRoomCode = null
-                                linkListener?.invoke(RelayLinkState.LOST)
+                                tellLink(RelayLinkState.LOST)
                             }
                             lastErrorCallback?.invoke("Relay reconnect failed: $err")
                         }
@@ -667,7 +672,7 @@ class RemoteRelayTransport(
                 relistedAwaitingKx.addAll(lost.filter { it in members })
             }
         }
-        linkListener?.invoke(RelayLinkState.UP)
+        tellLink(RelayLinkState.UP)
         // The link may have dropped after the relay moved the host seat but before it said so.
         completeHostTransfer(hostId)
         if (targets.isEmpty()) {

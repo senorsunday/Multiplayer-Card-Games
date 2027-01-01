@@ -2319,5 +2319,7 @@ internal fun roomStatusText(room: MultiplayerRoomState, loc: String): String {
     }
     val id = room.previewPresetId ?: return GameplayLocalization.status(room.statusMessage, loc)
     val name = GameBuilder.gameName(id, room.syncedRulesetCode?.let { GameBuilder.savedName(id, it) }.orEmpty(), localeTag = loc)
-    return GameplayLocalization.status(room.statusMessage.replace("Host selected $id (", "Host selected $name ("), loc)
+    val seats = room.previewSeatCount
+    if (seats == null || !room.statusMessage.startsWith("Host selected $id (")) return GameplayLocalization.status(room.statusMessage, loc)
+    return GameplayLocalization.format("status", "hostSelectedSeatsFormat", loc, name, seats)
 }

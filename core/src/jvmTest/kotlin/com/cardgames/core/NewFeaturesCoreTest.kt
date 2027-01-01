@@ -95,6 +95,33 @@ class NewFeaturesCoreTest {
     }
 
     @Test
+    fun blindsThatWaitOutlastWhatChangesBetweenDeals() {
+        val holdem = registry.getPreset("texas-holdem")!!
+        val ruleset = holdem.defaultRuleset.copy(startingPlayChips = 1000L).withHouseRule("startingBet", "20")
+        val seats = (0..2).map { Seat(it, "p$it", "P$it", isAi = true, playChips = 1000L) }
+        fun afterADealWithARise(): TableMatchController {
+            val table = TableMatchController("m-between", holdem, ruleset, PlayMode.SOLO_AI, seats, Random(42))
+            table.escalateBlinds()
+            var steps = 0
+            while (!table.isDealComplete() && steps++ < 500) assertTrue(table.stepAiTurnIfNeeded())
+            return table
+        }
+
+        // They rise once more before the next Deal.
+        val again = afterADealWithARise()
+        again.escalateBlinds()
+        assertTrue(again.triggerAction(0, "NEXT_DEAL"))
+        assertEquals("80", again.ruleset.houseRules["startingBet"])
+
+        // The Players agree on another rule, made from the rules of the Deal that is over.
+        val voted = afterADealWithARise()
+        voted.applyUpdatedRulesetForNextDeal(voted.ruleset.withHouseRule("bettingLimit", "pot"))
+        assertTrue(voted.triggerAction(0, "NEXT_DEAL"))
+        assertEquals("40", voted.ruleset.houseRules["startingBet"])
+        assertEquals("pot", voted.ruleset.houseRules["bettingLimit"])
+    }
+
+    @Test
     fun turnTimeoutAutoPlayBlindEscalationAndBotHoldWorkDeterministically() {
         val holdem = registry.getPreset("texas-holdem")!!
         val ruleset = holdem.defaultRuleset

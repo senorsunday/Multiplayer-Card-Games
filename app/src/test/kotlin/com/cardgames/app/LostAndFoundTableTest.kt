@@ -1,6 +1,7 @@
 package com.cardgames.app
 
 import com.cardgames.app.data.LocalPersistenceRepository
+import com.cardgames.app.network.CompositePeerTransport
 import com.cardgames.app.network.NetworkSettings
 import com.cardgames.app.network.RelayLinkState
 import com.cardgames.app.network.RemoteRelayTransport
@@ -12,6 +13,7 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.model.Seat
 import com.cardgames.core.protocol.InMemoryTransportHub
+import com.cardgames.core.protocol.PeerTransport
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
@@ -113,6 +115,60 @@ class LostAndFoundTableTest {
         assertEquals("Reconnecting to the host…", guest.uiState.value.tableValidationMessage)
     }
 
+    /** A link straight to the host, as on the same Wi-Fi, that can go down and come back. */
+    private class DirectLink(private val link: PeerTransport) : PeerTransport by link {
+        private var up = true
+        private var onDrop: (String) -> Unit = {}
+        private var onBack: () -> Unit = {}
+
+        override fun connectedPeerIds(): Set<String> = if (up) link.connectedPeerIds() else emptySet()
+
+        override fun setConnectionLifecycleListener(onPeerDisconnected: (peerId: String) -> Unit, onReconnected: () -> Unit) {
+            onDrop = onPeerDisconnected
+            onBack = onReconnected
+        }
+
+        fun drop(hostId: String) {
+            up = false
+            onDrop(hostId)
+        }
+
+        fun comeBack() {
+            up = true
+            onBack()
+        }
+    }
+
+    @Test
+    fun aGuestOnTheSameWifiPlaysOnAfterALostConnection() = inOneRoom {
+        val link = DirectLink(hub.createTransport(guest.id))
+        guest.sessionCoordinator.attachTransport(link, TransportChannelKind.LOCAL_LAN)
+        val gin = host.registry.getPreset("gin-rummy")!!
+        host.startMatch(gin, gin.defaultRuleset, PlayMode.LAN_TCP_P2P, listOf(Seat(0, host.id, "Ann"), Seat(1, guest.id, "Bob")))
+        link.drop(host.id)
+        assertEquals(TableTrouble.HOST_AWAY, guest.tableTrouble())
+
+        link.comeBack()
+        assertNull(guest.tableTrouble())
+        val moves = host.table.currentActionCount()
+        assertTrue(guest.triggerTableAction(guest.table.snapshot(defaultViewerSeat = 1).actionButtons.first().id))
+        assertEquals("The host got the move", moves + 1, host.table.currentActionCount())
+    }
+
+    @Test
+    fun aTurnCodeGameIsNotHeldUpByARoomFromBefore() = onBobsTurn {
+        withViewModel("Cleo") { cleo ->
+            val gin = cleo.registry.getPreset("gin-rummy")!!
+            cleo.startMatch(gin, gin.defaultRuleset, PlayMode.SMS_MMS_RCS, listOf(Seat(0, cleo.id, "Cleo"), Seat(1, guest.id, "Bob")))
+            val code = cleo.exportCurrentTurnCode("Bob's turn")!!
+            hub.simulateDisconnect(host.id)
+            assertNotNull(guest.importTurnCode(code))
+            assertTrue(guest.room.hostIsAway)
+            assertNull(guest.tableTrouble())
+            assertTrue(guest.triggerTableAction(guest.table.snapshot(defaultViewerSeat = 1).actionButtons.first().id))
+        }
+    }
+
     @Test
     fun aSavedOnlineGameSaysThatNobodyIsConnected() = onBobsTurn {
         host.requestLeaveTable()
@@ -173,6 +229,13 @@ class LostAndFoundTableTest {
         assertEquals("Host selected Gin Rummy (2 seats)", roomStatusText(guest.room, "en"))
         val french = roomStatusText(guest.room, "fr")
         assertTrue(french, french.contains("Gin") && !french.contains("gin-rummy") && !french.startsWith("Host"))
+
+        // A name with its own brackets, and more seats than any table has.
+        val baccarat = host.registry.allPresets().first { it.displayName == "Baccarat (Punto Banco)" }
+        host.sessionCoordinator.broadcastRulesPreview(baccarat.id, baccarat.defaultRuleset, 1_000_000)
+        assertEquals(32, guest.room.previewSeatCount)
+        val named = roomStatusText(guest.room, "fr")
+        assertTrue(named, named.contains("(Punto Banco)") && named.contains("32") && !named.startsWith("Host"))
     }
 
     @Test
@@ -221,6 +284,30 @@ class LostAndFoundTableTest {
         }
 
         override fun close() = server.close()
+    }
+
+    @Test
+    fun aRelayRoomIsAlsoWatchedWhereEachPlayerPicksTheirConnection() {
+        val joined = """{"type":"room_joined","room":"ABC234","hostId":"h","topology":"star","peers":["h"]}"""
+        val gone = """{"type":"error","error":"room not found"}"""
+        HangingUpRelay(joined, gone).use { relay ->
+            val me = Ed25519.createProfile("Bob")
+            val transport = RemoteRelayTransport(me.publicKeyHex, NetworkSettings(signalingServerUrl = relay.url), localPrivateKeyHex = me.privateKeyHex)
+            val states = LinkedBlockingQueue<RelayLinkState>()
+            val all = CompositePeerTransport(me.publicKeyHex)
+            all.setLinkListener { states += it }
+            all.addMember(TransportChannelKind.INTERNET_WEBRTC, transport)
+            assertEquals(RelayLinkState.UP, states.poll())
+            try {
+                transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = {})
+                assertEquals(RelayLinkState.RETRYING, states.poll(5, TimeUnit.SECONDS))
+                assertEquals(RelayLinkState.LOST, states.poll(5, TimeUnit.SECONDS))
+                all.removeMember(TransportChannelKind.INTERNET_WEBRTC)
+                assertEquals(RelayLinkState.UP, states.poll())
+            } finally {
+                transport.closeAll()
+            }
+        }
     }
 
     @Test

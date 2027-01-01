@@ -300,11 +300,7 @@ class MultiplayerSessionCoordinator(
             }
         )
         if (newTransport is RemoteRelayTransport) {
-            newTransport.setLinkListener { link ->
-                // Players on a direct link play on without the relay.
-                val shown = if (newTransport.connectedPeerIds().isEmpty()) link else RelayLinkState.UP
-                if (transport === newTransport) _roomState.update { if (it.isActive) it.copy(link = shown) else it }
-            }
+            newTransport.setLinkListener { link -> showLink(newTransport, link) }
             newTransport.setConnectionListener { peerId, connected ->
                 if (transport === newTransport && connected) {
                     if (peerId == _roomState.value.hostPeerId) {
@@ -323,9 +319,14 @@ class MultiplayerSessionCoordinator(
                 }
             }
         }
+        (newTransport as? CompositePeerTransport)?.setLinkListener { link -> showLink(newTransport, link) }
         (newTransport as? SafetyCodeSource)?.setSafetyCodesListener { refreshSafetyCodes() }
         refreshSafetyCodes()
         _roomState.update { it.copy(transportKind = kind, link = RelayLinkState.UP) }
+    }
+
+    private fun showLink(of: PeerTransport, link: RelayLinkState) {
+        if (transport === of) _roomState.update { if (it.isActive) it.copy(link = link) else it }
     }
 
     /**
@@ -975,9 +976,11 @@ class MultiplayerSessionCoordinator(
         val cur = _roomState.value
         if (!cur.isActive) return
         val matchId = activeMatchId
+        // On a direct link, such as the same Wi-Fi, it's the Host that this device has reached again.
+        val back = setOfNotNull(localPeerId, cur.hostPeerId.takeIf { it.isNotBlank() && stillReaches(it) })
         if (matchId != null && !cur.isHost) {
             _roomState.value = cur.copy(
-                disconnectedPeerIds = cur.disconnectedPeerIds - localPeerId,
+                disconnectedPeerIds = cur.disconnectedPeerIds - back,
                 statusMessage = "Reconnected — requesting table state resync..."
             )
             requestResync(matchId)
@@ -990,7 +993,7 @@ class MultiplayerSessionCoordinator(
             }
         } else if (!cur.isHost && cur.roomCode.isNotBlank()) {
             _roomState.value = cur.copy(
-                disconnectedPeerIds = cur.disconnectedPeerIds - localPeerId,
+                disconnectedPeerIds = cur.disconnectedPeerIds - back,
                 statusMessage = "Reconnected to Room ${cur.roomCode}"
             )
             transport?.broadcast(localHello(cur))
@@ -1097,7 +1100,7 @@ class MultiplayerSessionCoordinator(
                     state.copy(
                         syncedRulesetCode = msg.rulesetCode,
                         previewPresetId = msg.presetId,
-                        previewSeatCount = msg.seatCount,
+                        previewSeatCount = msg.seatCount.coerceIn(2, 32),
                         statusMessage = "Host selected ${msg.presetId} (${msg.seatCount} seats)"
                     )
                 }
@@ -1230,7 +1233,7 @@ class MultiplayerSessionCoordinator(
                         connectedPeers = state.connectedPeers + peerNames,
                         spectators = msg.spectators,
                         botHeldSeats = msg.botHeldSeats,
-                        disconnectedPeerIds = state.disconnectedPeerIds - localPeerId,
+                        disconnectedPeerIds = state.disconnectedPeerIds - localPeerId - state.hostPeerId,
                         syncedRulesetCode = msg.rulesetCode,
                         statusMessage = "Resynced Deal #${msg.dealNumber} (${msg.actionHistory.size} actions)"
                     )
@@ -1244,7 +1247,8 @@ class MultiplayerSessionCoordinator(
                 setActiveMatchId(msg.matchId)
                 unconfirmedHandover = null
                 awaitingNewHub = false
-                _roomState.update { state -> state.copy(disconnectedPeerIds = state.disconnectedPeerIds - localPeerId) }
+                // A Host who sends the table is there.
+                _roomState.update { state -> state.copy(disconnectedPeerIds = state.disconnectedPeerIds - localPeerId - state.hostPeerId) }
                 onSeatViewReceived(msg)
             }
             is TableMessage.TableHandover -> handleTableHandover(fromPeerId, msg)
