@@ -45,6 +45,7 @@ import com.cardgames.core.deck.DeckSystems
 import com.cardgames.core.model.JoinInviteCodec
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.PlayMode
+import com.cardgames.core.multiplayer.SeatConnectionPolicy
 import com.cardgames.core.protocol.MessageTurnCodec
 import kotlinx.coroutines.delay
 
@@ -757,11 +758,10 @@ class MainActivity : ComponentActivity() {
                                 }
 
                                 val seatSnapshots = remember(state.tableTick, controller.matchId, snap.playMode, effectiveLocale.code) {
-                                    if (snap.playMode == PlayMode.SPLIT_TABLE && snap.seats.size in 2..4) {
-                                        snap.seats.map { s -> controller.snapshot(s.seatIndex, effectiveLocale.code) }
-                                    } else {
-                                        emptyList()
+                                    val here = if (snap.playMode != PlayMode.SPLIT_TABLE) emptyList() else {
+                                        (state.seatConnections?.localSeats ?: snap.seats.filter { !it.isAi }.map { it.seatIndex }).sorted()
                                     }
+                                    here.take(SeatConnectionPolicy.MAX_SPLIT_TABLE_SEATS).map { controller.snapshot(it, effectiveLocale.code) }
                                 }
 
                                 AdaptiveTableScreen(

@@ -81,6 +81,27 @@ object TableStory {
     fun seatToPlay(snapshot: TableUiSnapshot): Int? =
         if (snapshot.dealComplete || snapshot.preset.id in allAtOnce) null else snapshot.activeSeatIndex
 
+    /** The part of the status line that is the same for everybody: which Deal it is, or how it ended. */
+    fun sharedStatus(snapshot: TableUiSnapshot): String =
+        if (snapshot.dealComplete) snapshot.statusBanner else snapshot.statusBanner.substringBefore(STATUS_BREAK)
+
+    /**
+     * The rest of it, for the Player who looks: how it stands for them, such as the size of their pile, and what their
+     * own row says unless that only repeats the same numbers. Players who share a screen each read their own.
+     */
+    fun ownStatus(snapshot: TableUiSnapshot): String? {
+        if (snapshot.dealComplete) return null
+        val status = snapshot.statusBanner.substringAfter(STATUS_BREAK, "")
+        val note = snapshot.visibleSeatCards.firstOrNull { it.seatIndex == snapshot.viewingSeatIndex }?.statusNote.orEmpty()
+        val told = NUMBER.findAll(status).mapTo(HashSet()) { it.value } + "0"
+        val numbers = NUMBER.findAll(note).map { it.value }.toList()
+        val repeats = numbers.isNotEmpty() && status.isNotEmpty() && told.containsAll(numbers)
+        return listOf(status, note.takeUnless { repeats }.orEmpty()).filter { it.isNotBlank() }.joinToString(STATUS_BREAK).ifEmpty { null }
+    }
+
+    private const val STATUS_BREAK = " • "
+    private val NUMBER = Regex("\\d+")
+
     private val allAtOnce = setOf(
         "california-speed", "commodity-pit", "four-of-a-kind-dash", "lightning-deck-race", "nertz", "racing-demon", "speed", "spit",
         "spy-swap-quartets"
