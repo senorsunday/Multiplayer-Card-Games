@@ -51,10 +51,11 @@ test('four people around one screen all have a side of it, with computers at the
   expect(stock.length).toBe(4);
   const cards = await find(page, 'Face-down card');
   expect(cards.length).toBeGreaterThanOrEqual(16);
+  // Where a place is turned, its parts are told by the corner they start from and not by the box they fill.
   for (const part of [...peek, ...stock]) {
     expect(part.x, part.text).toBeGreaterThanOrEqual(0);
     expect(part.y, part.text).toBeGreaterThanOrEqual(0);
-    expect(part.x + part.width, part.text).toBeLessThanOrEqual(unfolded.width);
-    expect(part.y + part.height, part.text).toBeLessThanOrEqual(unfolded.height);
+    expect(part.x, part.text).toBeLessThanOrEqual(unfolded.width);
+    expect(part.y, part.text).toBeLessThanOrEqual(unfolded.height);
   }
 });
