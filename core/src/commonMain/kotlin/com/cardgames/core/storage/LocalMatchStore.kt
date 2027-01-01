@@ -39,7 +39,11 @@ data class PausedMatchSnapshot(
     /** Matches this table finished before the paused one. */
     val matchRound: Int = 0,
     /** How Players on other devices get back to the table; null when everyone plays on this screen. */
-    val hosted: HostedTable? = null
+    val hosted: HostedTable? = null,
+    /** Rules that wait for the next Deal, such as blinds that went up during this one; blank when none do. */
+    val pendingRulesetCode: String = "",
+    /** How often the blinds have gone up, counting from 1. */
+    val blindLevel: Int = 1
 )
 
 /**

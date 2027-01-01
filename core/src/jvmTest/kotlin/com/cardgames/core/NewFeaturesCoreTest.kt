@@ -6,6 +6,7 @@ import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TablePhase
 import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.*
+import com.cardgames.core.protocol.PausedMatchProtobufCodec
 import com.cardgames.core.protocol.TableMessage
 import com.cardgames.core.protocol.TableMessageProtobufCodec
 import com.cardgames.core.storage.DealReplayRecord
@@ -60,6 +61,36 @@ class NewFeaturesCoreTest {
                 if ((r to c) == flipA || (r to c) == flipB) !base else base
             }
             assertEquals("RS error correction failed for $payload", payload, decodedCorrupted)
+        }
+    }
+
+    @Test
+    fun blindsThatGoUpDuringADealWaitForTheNextOneAndASavedGameKeepsItsPot() {
+        val holdem = registry.getPreset("texas-holdem")!!
+        val ruleset = holdem.defaultRuleset.copy(startingPlayChips = 1000L).withHouseRule("startingBet", "20")
+        val seats = (0..2).map { Seat(it, "p$it", "P$it", isAi = it > 0, playChips = 1000L) }
+        val table = TableMatchController("m-blinds", holdem, ruleset, PlayMode.SOLO_AI, seats, Random(42))
+        table.stepAllPendingAiTurns()
+        val before = table.snapshot(0)
+        table.escalateBlinds()
+        table.escalateBlinds()
+        assertEquals(before.statusBanner, table.snapshot(0).statusBanner)
+        assertEquals(80L, table.snapshot(0).currentStartingBet)
+
+        val saved = PausedMatchProtobufCodec.decodeList(PausedMatchProtobufCodec.encodeList(listOf(table.exportPausedSnapshot(nowMs = 1L)))).single()
+        val resumed = TableMatchController.fromPausedSnapshot(saved, holdem, RulesetCodec.fromShareCode(saved.rulesetCode))
+        val after = resumed.snapshot(0)
+        assertEquals(before.statusBanner, after.statusBanner)
+        assertEquals(before.actionButtons.map { it.id }, after.actionButtons.map { it.id })
+        assertEquals(3, resumed.blindLevel)
+
+        // Both tables deal the next hand with the higher blinds.
+        for (t in listOf(table, resumed)) {
+            t.setSeatBotTakeover(0, true)
+            var steps = 0
+            while (!t.isDealComplete() && steps++ < 500) assertTrue(t.stepAiTurnIfNeeded())
+            assertTrue(t.triggerAction(0, "NEXT_DEAL"))
+            assertEquals("80", t.ruleset.houseRules["startingBet"])
         }
     }
 

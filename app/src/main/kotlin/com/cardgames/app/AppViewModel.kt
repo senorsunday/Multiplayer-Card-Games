@@ -3173,9 +3173,10 @@ class AppViewModel(
     /** Escalates Poker blinds by 2× when the blind-escalation interval elapses (Issue #54). */
     fun escalateBlindsIfDue(): Long? {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return null
-        val newBet = active.controller.escalateBlinds()
+        val newBet = withTableMoveLocks { active.controller.escalateBlinds() }
         if (newBet != null) {
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
+            publishSeatViews()
         }
         return newBet
     }
