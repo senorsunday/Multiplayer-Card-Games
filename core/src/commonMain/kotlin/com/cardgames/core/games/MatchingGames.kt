@@ -422,9 +422,12 @@ class MatchGame(s: GameSetup, private val kind: MatchKind) : TableGame(s) {
             style.penalties -> {
                 for (x in seats) points[x] = left(x)
                 val c = top
-                if (kind == MatchKind.BRIDGE && winner != null && c.rank == 12) points[w] = -style.worth(c)
+                if (kind == MatchKind.BRIDGE && winner != null && c.rank == 12) { points[w] = -style.worth(c); log("bonusScored", c, points[w]) }
                 // Going out with a Jack is "Mau-Mau" and doubles what everybody else is left with.
-                if (kind == MatchKind.MAU && winner != null && c.rank == 11) { log("mauMau", SeatRef(w)); for (x in seats) points[x] *= 2 }
+                if (kind == MatchKind.MAU && winner != null && c.rank == 11) {
+                    log("mauMau", SeatRef(w))
+                    for (x in seats) points[x] = counted(x, points[x], 2)
+                }
                 if (style.knockout && goal > 0) {
                     for (x in seats) {
                         if (kind == MatchKind.BRIDGE && s.scores[x] + points[x] == goal) { points[x] = -s.scores[x]; log("exactlyBack", SeatRef(x), goal) }

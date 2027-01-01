@@ -288,14 +288,15 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
         finishMatch()
     }
 
-    private fun worthNow(x: Int): Int {
-        val k = score(x)
-        return k * (if (k >= 7 && rule("doubleAtSevenPoints", true)) 2 else 1) * if ((0 until n).any { it != x && called[it] > 0 }) 2 else 1
-    }
+    /** How often the yaku of [x] count at Koi-Koi: twice from seven points on, and twice after somebody else called. */
+    private fun koiTimes(x: Int) =
+        (if (score(x) >= 7 && rule("doubleAtSevenPoints", true)) 2 else 1) * if ((0 until n).any { it != x && called[it] > 0 }) 2 else 1
+
+    private fun worthNow(x: Int): Int = score(x) * koiTimes(x)
 
     private fun settle(x: Int) {
         over = true
-        if (koi) { points[x] = worthNow(x); log("winsHandFor", listOf(SeatRef(x)), points[x]); return finishMatch() }
+        if (koi) { points[x] = counted(x, score(x), koiTimes(x)); log("winsHandFor", listOf(SeatRef(x)), points[x]); return finishMatch() }
         val base = score(x) + minOf(called[x], 2)
         var times = factor
         repeat(shakes[x]) { times *= 2 }
@@ -303,6 +304,7 @@ class FlowerGame(s: GameSetup, private val kind: FlowerKind) : TableGame(s) {
         val brights = count(x, "BRIGHT") >= 3
         val junkWin = won[x].sumOf { junk(it) } >= 10
         if (count(x, "ANIMAL") >= 7) times *= 2
+        counted(x, base, times)
         val due = IntArray(n)
         for (y in 0 until n) if (y != x) {
             var k = base * times

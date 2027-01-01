@@ -152,6 +152,12 @@ abstract class TableGame(val s: GameSetup) {
         pendingLog += Msg(key, *args)
     }
 
+    /** What [count] points of [seat] come to when they count [times] over. The log shows the sum, so that the result can be followed. */
+    protected fun counted(seat: Int, count: Int, times: Int): Int {
+        if (times > 1 && count != 0) log("coiffeurScores", SeatRef(seat), count, times, count * times)
+        return count * times
+    }
+
     fun drainLog(): List<Msg> = pendingLog.toList().also { pendingLog.clear() }
 
     /** Legal options for [seat], assuming [mayAct]. Must not be empty while it is that Seat's turn. */

@@ -202,7 +202,7 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
         // Going down and out in one turn doubles what the others pay in Kalooki.
         val twice = w >= 0 && openedNow[w] && kind == ContractKind.KALOOKI && rule("superKalooki", true)
         for (x in 0 until n) points[x] = hands[x].sumOf { cost(it) } * if (twice) 2 else 1
-        if (w >= 0) log("goesOut", SeatRef(w)) else log("noWinner")
+        if (w >= 0) log(if (twice) "closesInHand" else "goesOut", SeatRef(w)) else log("noWinner")
         over = true
         if (s.dealNumber >= contracts.size) crownBest()
     }
