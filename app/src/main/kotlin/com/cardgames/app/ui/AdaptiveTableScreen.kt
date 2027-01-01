@@ -38,7 +38,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.network.ActiveRuleProposal
 import com.cardgames.app.ui.theme.LocalHighContrast
@@ -269,36 +272,11 @@ fun AdaptiveTableScreen(
         return
     }
 
-    // Same-Device Split-Table Mode: 2-Player (Phones/Tablets) and 3-4 Player 4-Side Tablet Table (Issue #61)
-    if (snapshot.playMode == PlayMode.SPLIT_TABLE && snapshot.seats.size == 2) {
-        SplitTableRealTimeScreen(
+    // Split Table: everybody who plays on this screen has a side of it.
+    if (snapshot.playMode == PlayMode.SPLIT_TABLE && seatSnapshots.size >= 2) {
+        SplitTableScreen(
             snapshot = snapshot,
-            seat0Snapshot = seatSnapshots.getOrNull(0) ?: snapshot,
-            seat1Snapshot = seatSnapshots.getOrNull(1) ?: snapshot,
-            skin = skin,
-            learnerOverlay = learnerOverlay,
-            onTriggerSeatAction = { seatIdx, action ->
-                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                TableFeedbackEffects.playCue(
-                    if (action == "SLAP") TableAudioCue.SLAP else TableAudioCue.ACTION_TAP,
-                    soundEnabled
-                )
-                onTriggerSeatAction(seatIdx, action)
-            },
-            onPlaySeatCard = { seatIdx, card ->
-                if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                onPlaySeatCard(seatIdx, card)
-            },
-            onOpenSwitchGame = onOpenSwitchGame,
-            onExit = onPauseAndExit
-        )
-        return
-    }
-    if (snapshot.playMode == PlayMode.SPLIT_TABLE && snapshot.seats.size in 3..4) {
-        TabletFourSideSplitTableScreen(
-            snapshot = snapshot,
-            seatSnapshots = seatSnapshots,
+            places = seatSnapshots,
             skin = skin,
             learnerOverlay = learnerOverlay,
             onTriggerSeatAction = { seatIdx, action ->
@@ -2421,172 +2399,332 @@ private fun playAgainLabel(snapshot: TableUiSnapshot, loc: String): String? = wh
     else -> GameplayLocalization.action("newMatchResetScores", loc)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SplitTableRealTimeScreen(
-    snapshot: TableUiSnapshot,
-    seat0Snapshot: TableUiSnapshot,
-    seat1Snapshot: TableUiSnapshot,
-    skin: RegionalSuitSkin,
-    learnerOverlay: LearnerOverlayConfig,
-    onTriggerSeatAction: (Int, String) -> Unit,
-    onPlaySeatCard: (Int, Card) -> Unit,
-    onOpenSwitchGame: (() -> Unit)?,
-    onExit: () -> Unit
-) {
-    val strings = LocalAppStrings.current
-    val hasSpeedHands = seat0Snapshot.handCards.isNotEmpty() || seat1Snapshot.handCards.isNotEmpty()
+/** Cards in a hand when more than two people play at the table, and the least size for two. */
+private val SMALL_CARD = DpSize(46.dp, 46.dp * WindowLayout.CARD_ASPECT)
+/** The cards in the middle, which everybody looks at. */
+private val MIDDLE_CARD = DpSize(58.dp, 82.dp)
+/** From this width on, two Players sit at the sides; below it they stand side by side above the middle. */
+private val ROOM_FOR_SIDES = 600.dp
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Top Player Zone (Seat 1 — Rotated 180° for face-to-face single-device play)
-            SplitTablePlayerZone(
-                seatName = snapshot.seats[1].displayName,
-                score = snapshot.cumulativeScores[1] ?: 0,
-                seatSnapshot = seat1Snapshot,
-                hasSpeedHands = hasSpeedHands,
-                skin = skin,
-                learnerOverlay = learnerOverlay,
-                onAction = { act -> onTriggerSeatAction(1, act) },
-                onPlayCard = { card -> onPlaySeatCard(1, card) },
-                modifier = Modifier.fillMaxWidth().rotate(180f)
-            )
-
-            // Shared Center Pile
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = cardBorderStroke(emphasized = true)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = snapshot.statusBanner,
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(snapshot.tableCards, key = { it.id }) { card ->
-                            ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay)
-                        }
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (snapshot.dealComplete) {
-                            Button(
-                                onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) { Text(playAgainLabel(snapshot, LocalAppLocale.current.code) ?: strings.nextDeal) }
-                            SwitchGameButton(onOpenSwitchGame)
-                        }
-                        OutlinedButton(
-                            onClick = onExit,
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        ) { Text(strings.exitSplitTable) }
-                    }
-                }
-            }
-
-            // Bottom Player Zone (Seat 0)
-            SplitTablePlayerZone(
-                seatName = snapshot.seats[0].displayName,
-                score = snapshot.cumulativeScores[0] ?: 0,
-                seatSnapshot = seat0Snapshot,
-                hasSpeedHands = hasSpeedHands,
-                skin = skin,
-                learnerOverlay = learnerOverlay,
-                onAction = { act -> onTriggerSeatAction(0, act) },
-                onPlayCard = { card -> onPlaySeatCard(0, card) },
-                modifier = Modifier.fillMaxWidth()
-            )
+/**
+ * Turns what it holds by a quarter, for a Player at the side of the screen, and takes the room that it fills then.
+ * The top of it points to the right for a Player at the left, and the other way round.
+ */
+private fun Modifier.quarterTurn(towardsRight: Boolean): Modifier = layout { measurable, constraints ->
+    val upright = measurable.measure(Constraints(maxWidth = constraints.maxHeight, maxHeight = constraints.maxWidth))
+    layout(upright.height, upright.width) {
+        upright.placeWithLayer((upright.height - upright.width) / 2, (upright.width - upright.height) / 2) {
+            rotationZ = if (towardsRight) 90f else -90f
         }
     }
 }
 
+/**
+ * Split Table: everybody in [places] plays on this one screen, each at a side of their own with their cards and
+ * buttons towards them (Issue #61). The Players who are not here, computers and people on other devices, show in the
+ * middle with the cards on the table.
+ *
+ * Two people who play alone face each other and keep their cards open, for games such as Speed. At a larger table the
+ * cards lie face down until their Player peeks.
+ */
 @Composable
-private fun SplitTablePlayerZone(
-    seatName: String,
-    score: Int,
-    seatSnapshot: TableUiSnapshot,
-    hasSpeedHands: Boolean,
+private fun SplitTableScreen(
+    snapshot: TableUiSnapshot,
+    places: List<TableUiSnapshot>,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    onTriggerSeatAction: (Int, String) -> Unit,
+    onPlaySeatCard: (Int, Card) -> Unit,
+    leavingEndsGame: Boolean,
+    onOpenSwitchGame: (() -> Unit)?,
+    onExit: () -> Unit
+) {
+    val loc = LocalAppLocale.current.code
+    val faceToFace = snapshot.seats.size == 2
+    // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
+    val open = faceToFace || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
+    var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
+
+    val zone: @Composable (Int, DpSize, Modifier) -> Unit = { place, cardSize, modifier ->
+        places.getOrNull(place)?.let { view ->
+            val seat = view.viewingSeatIndex
+            SplitTableZone(
+                view = view,
+                peeking = open || seat in peekingSeats,
+                onTogglePeek = if (open) null else ({
+                    peekingSeats = if (seat in peekingSeats) peekingSeats - seat else peekingSeats + seat
+                }),
+                cardSize = cardSize,
+                skin = skin,
+                learnerOverlay = learnerOverlay,
+                onAction = { onTriggerSeatAction(seat, it) },
+                onPlayCard = { onPlaySeatCard(seat, it) },
+                modifier = modifier
+            )
+        }
+    }
+    val middle: @Composable (Modifier) -> Unit = { modifier ->
+        SplitTableMiddle(
+            snapshot = snapshot,
+            others = snapshot.seats.filter { seat -> places.none { it.viewingSeatIndex == seat.seatIndex } },
+            skin = skin,
+            learnerOverlay = learnerOverlay,
+            leavingEndsGame = leavingEndsGame,
+            onNextDeal = { onTriggerSeatAction(places.first().viewingSeatIndex, "NEXT_DEAL") },
+            onOpenSwitchGame = onOpenSwitchGame,
+            onExit = onExit,
+            modifier = modifier
+        )
+    }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(8.dp)) {
+            val gap = Arrangement.spacedBy(8.dp)
+            // The first at the sides sits at the left, or at the right in a language written from there.
+            val sitsLeft = LocalLayoutDirection.current == LayoutDirection.Ltr
+            val cardHeight = if (faceToFace) (maxHeight * 0.14f).coerceIn(SMALL_CARD.height, LocalCardSize.current.height) else SMALL_CARD.height
+            val card = DpSize(cardHeight / WindowLayout.CARD_ASPECT, cardHeight)
+            if (maxHeight < 480.dp && maxWidth > maxHeight) {
+                // A phone on its side is too low for Players above and below the cards.
+                Row(Modifier.fillMaxSize(), horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+                    Column(verticalArrangement = gap) {
+                        for (place in places.indices step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(towardsRight = sitsLeft).fillMaxWidth()) }
+                    }
+                    middle(Modifier.weight(1f).fillMaxHeight())
+                    Column(verticalArrangement = gap) {
+                        for (place in 1 until places.size step 2) Box(Modifier.weight(1f)) { zone(place, card, Modifier.quarterTurn(towardsRight = !sitsLeft).fillMaxWidth()) }
+                    }
+                }
+            } else {
+                val besideMiddle = maxWidth >= ROOM_FOR_SIDES
+                Column(Modifier.fillMaxSize(), verticalArrangement = gap) {
+                    zone(1, card, Modifier.fillMaxWidth().rotate(180f))
+                    if (!besideMiddle && places.size > 2) Row(horizontalArrangement = gap) {
+                        for (place in 2 until places.size) zone(place, card, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+                        if (besideMiddle) zone(2, card, Modifier.quarterTurn(towardsRight = sitsLeft))
+                        middle(Modifier.weight(1f).fillMaxHeight())
+                        if (besideMiddle) zone(3, card, Modifier.quarterTurn(towardsRight = !sitsLeft))
+                    }
+                    zone(0, card, Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}
+
+/** What lies on the table between the Players of a [SplitTableScreen], and how the game stands for all of them. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SplitTableMiddle(
+    snapshot: TableUiSnapshot,
+    others: List<Seat>,
+    skin: RegionalSuitSkin,
+    learnerOverlay: LearnerOverlayConfig,
+    leavingEndsGame: Boolean,
+    onNextDeal: () -> Unit,
+    onOpenSwitchGame: (() -> Unit)?,
+    onExit: () -> Unit,
+    modifier: Modifier
+) {
+    val loc = LocalAppLocale.current.code
+    val status = TableStory.sharedStatus(snapshot)
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = cardBorderStroke(emphasized = true),
+        modifier = modifier
+    ) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = status,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                IconButton(onClick = onExit) {
+                    Icon(
+                        if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
+                        contentDescription = if (leavingEndsGame) GameplayLocalization.app("leaveTable", loc) else GameplayLocalization.app("pauseAndExit", loc)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (others.isNotEmpty()) FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    val onTurn = TableStory.seatToPlay(snapshot)
+                    for (seat in others) Text(
+                        text = listOfNotNull(
+                            seat.displayName,
+                            "${snapshot.cumulativeScores[seat.seatIndex] ?: 0}",
+                            snapshot.visibleSeatCards.firstOrNull { it.seatIndex == seat.seatIndex }?.statusNote
+                        ).joinToString(" • "),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontFamily = if (seat.isAi) FontFamily.Monospace else FontFamily.Default,
+                        fontWeight = if (onTurn == seat.seatIndex) FontWeight.Bold else FontWeight.Normal,
+                        color = if (onTurn == seat.seatIndex) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                val played = TableStory.played(snapshot).ifEmpty {
+                    snapshot.lastCompletedTrickCards.map { (who, card) -> TableStory.Played(null, who, listOf(card)) }
+                }
+                if (played.isEmpty()) {
+                    Text(
+                        text = LocalAppStrings.current.tableClear,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else CompositionLocalProvider(LocalCardSize provides MIDDLE_CARD) {
+                    PlayedCards(
+                        played = played,
+                        isAi = { seat -> snapshot.seats.any { it.seatIndex == seat && it.isAi } },
+                        skin = skin,
+                        learnerOverlay = learnerOverlay,
+                        onClick = null
+                    )
+                }
+                // What happened last; after the Deal, who won it.
+                val news = if (snapshot.dealComplete) snapshot.matchWinnerHeadline ?: snapshot.lastDealSummary?.headline else snapshot.recentLog.lastOrNull()
+                news?.takeIf { it != status }?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+                if (snapshot.dealComplete) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                    Button(onClick = onNextDeal, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                        Text(playAgainLabel(snapshot, loc) ?: GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
+                    }
+                    SwitchGameButton(onOpenSwitchGame)
+                }
+            }
+        }
+    }
+}
+
+/** The side of the screen that belongs to one Player of a [SplitTableScreen]: [view] is the table as they see it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SplitTableZone(
+    view: TableUiSnapshot,
+    peeking: Boolean,
+    onTogglePeek: (() -> Unit)?,
+    cardSize: DpSize,
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
     onAction: (String) -> Unit,
     onPlayCard: (Card) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
-    val controls = remember(seatSnapshot.preset.id, seatSnapshot.ruleset) { TableControls.forGame(seatSnapshot.preset, seatSnapshot.ruleset) }
     val loc = LocalAppLocale.current.code
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    val seat = view.viewingSeatIndex
+    val controls = remember(view.preset.id, view.ruleset) { TableControls.forGame(view.preset, view.ruleset) }
+    val row = view.visibleSeatCards.firstOrNull { it.seatIndex == seat }
+    val name = view.seats.first { it.seatIndex == seat }.displayName
+    val score = view.cumulativeScores[seat] ?: 0
+    val isTurn = TableStory.seatToPlay(view) == seat
+    // A hand that its Player may not look at either, as at Snap, leaves nothing to peek at.
+    val canPeek = onTogglePeek != null && view.handCards.indices.any { it !in view.faceDownHandIndices }
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (isTurn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        border = cardBorderStroke(emphasized = isTurn),
+        modifier = modifier
     ) {
-        Text(
-            text = GameplayLocalization.tableUi("scoreLabelFormat", loc, seatName, score),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold
-        )
-        if (hasSpeedHands && seatSnapshot.handCards.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (controls.playsByRank && seatSnapshot.faceDownHandIndices.isEmpty()) {
-                    items(rankStacks(seatSnapshot.handCards), key = { "rank-${it.first().rank}" }) { stack ->
-                        RankStack(
-                            cards = stack,
-                            skin = skin,
-                            learnerOverlay = learnerOverlay,
-                            highlightedLegal = seatSnapshot.legalCardIds.isEmpty() || stack.first().id in seatSnapshot.legalCardIds,
-                            onClick = { onPlayCard(stack.first()) }
-                        )
+        Column(
+            modifier = Modifier.padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = name.let { if (onTogglePeek == null) GameplayLocalization.tableUi("scoreLabelFormat", loc, it, score) else "$it • $score" },
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // The cards themselves can be pressed to peek too, so the button need not take the room of a large one.
+                if (canPeek) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 32.dp) {
+                    OutlinedButton(
+                        onClick = { onTogglePeek?.invoke() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.defaultMinSize(minHeight = 32.dp)
+                    ) {
+                        Text(GameplayLocalization.tableUi(if (peeking) "hideCards" else "peekCards", loc), style = MaterialTheme.typography.labelSmall)
                     }
-                } else {
-                    itemsIndexed(seatSnapshot.handCards, key = { _, card -> card.id }) { idx, card ->
-                        val isFaceDown = idx in seatSnapshot.faceDownHandIndices
-                        val isLegal = !isFaceDown && (seatSnapshot.legalCardIds.isEmpty() || card.id in seatSnapshot.legalCardIds)
+                }
+            }
+            // Each Player reads their own side of the story, such as how many cards they have left.
+            TableStory.ownStatus(view)?.let {
+                Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            }
+            val buttons = if (view.dealComplete) emptyList() else view.actionButtons
+            if (buttons.isNotEmpty()) FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                for (button in buttons) key(button.id) {
+                    val large = Modifier.defaultMinSize(minHeight = if (onTogglePeek == null) 48.dp else 40.dp)
+                    if (button.id == "FLIP" || button.id == "BATTLE_FLIP") {
+                        Button(onClick = { onAction(button.id) }, modifier = large) { Text(button.label) }
+                    } else {
+                        FilledTonalButton(onClick = { onAction(button.id) }, modifier = large) { Text(button.label) }
+                    }
+                }
+            }
+            if (view.handCards.isNotEmpty()) BoxWithConstraints(contentAlignment = Alignment.Center) {
+                val gap = 6.dp
+                // As many cards as fit side by side get a little smaller for it, and the rest scrolls.
+                val fitting = (maxWidth - gap * (view.handCards.size - 1)) / view.handCards.size
+                val width = fitting.coerceIn(minOf(SMALL_CARD.width, cardSize.width), cardSize.width)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    fun playable(card: Card) = view.canPlayCardsNow && (view.legalCardIds.isEmpty() || card.id in view.legalCardIds)
+                    // Only while peeking: stacks of face-down cards would give away the pairs in a hand.
+                    if (peeking && controls.playsByRank && view.faceDownHandIndices.isEmpty()) {
+                        items(rankStacks(view.handCards), key = { "rank-${it.first().rank}" }) { stack ->
+                            RankStack(
+                                cards = stack,
+                                skin = skin,
+                                learnerOverlay = learnerOverlay,
+                                highlightedLegal = playable(stack.first()),
+                                width = cardSize.width,
+                                height = cardSize.height,
+                                onClick = { if (playable(stack.first())) onPlayCard(stack.first()) }
+                            )
+                        }
+                    } else itemsIndexed(view.handCards, key = { _, card -> card.id }) { index, card ->
+                        val hidden = !peeking || index in view.faceDownHandIndices
                         ProceduralCardView(
                             card = card,
                             skin = skin,
                             learnerOverlay = learnerOverlay,
-                            highlightedLegal = isLegal,
-                            faceDown = isFaceDown,
-                            onClick = if (isFaceDown) null else ({ onPlayCard(card) })
+                            highlightedLegal = !hidden && playable(card),
+                            faceDown = hidden,
+                            width = width,
+                            height = width * WindowLayout.CARD_ASPECT,
+                            onClick = when {
+                                !peeking -> if (canPeek) onTogglePeek else null
+                                hidden -> null
+                                else -> ({ if (playable(card)) onPlayCard(card) })
+                            }
                         )
                     }
                 }
             }
-            if (seatSnapshot.actionButtons.isNotEmpty()) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(seatSnapshot.actionButtons, key = { "split-${seatSnapshot.viewingSeatIndex}-${it.id}" }) { btn ->
-                        FilledTonalButton(
-                            onClick = { onAction(btn.id) },
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        ) { Text(btn.label) }
+            // Cards in front of a Player that lie neither in their hand nor in the middle.
+            val inHand = view.handCards.mapTo(HashSet()) { it.id }
+            row?.takeIf { !TableStory.showsInTheMiddle(it, view) }?.cards?.filter { it.id !in inHand }?.takeIf { it.isNotEmpty() }?.let { cards ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(cards, key = { "front-${it.id}" }) { card ->
+                        ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay, width = SMALL_CARD.width, height = SMALL_CARD.height)
                     }
-                }
-            }
-        } else {
-            val primaryAction = seatSnapshot.actionButtons.firstOrNull { it.id == "FLIP" || it.id == "BATTLE_FLIP" }
-            val slapAction = seatSnapshot.actionButtons.firstOrNull { it.id == "SLAP" }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Button(
-                    onClick = { onAction(primaryAction?.id ?: "FLIP") },
-                    modifier = Modifier.defaultMinSize(minHeight = 52.dp)
-                ) { Text(primaryAction?.label ?: GameplayLocalization.action("flipCard", loc)) }
-                if (slapAction != null || primaryAction == null) {
-                    FilledTonalButton(
-                        onClick = { onAction(slapAction?.id ?: "SLAP") },
-                        modifier = Modifier.defaultMinSize(minHeight = 52.dp)
-                    ) { Text(slapAction?.label ?: GameplayLocalization.action("slap", loc)) }
                 }
             }
         }
@@ -3495,290 +3633,6 @@ private fun DropInRuleProposalDialog(
             TextButton(onClick = onDismiss) { Text(strings.cancel) }
         }
     )
-}
-
-/**
- * 4-Side Tablet Split-Table Layout (2–4 players around one flat screen, Issue #61):
- * South (Seat 0, 0°), North (Seat 1, 180°), West (Seat 2, 90°), and East (Seat 3, 270°)
- * with individual tap-to-peek privacy shields so hidden-hand games can be played around a shared tablet.
- */
-@Composable
-private fun TabletFourSideSplitTableScreen(
-    snapshot: TableUiSnapshot,
-    seatSnapshots: List<TableUiSnapshot>,
-    skin: RegionalSuitSkin,
-    learnerOverlay: LearnerOverlayConfig,
-    onTriggerSeatAction: (Int, String) -> Unit,
-    onPlaySeatCard: (Int, Card) -> Unit,
-    leavingEndsGame: Boolean,
-    onOpenSwitchGame: (() -> Unit)?,
-    onExit: () -> Unit
-) {
-    val uiLoc = LocalAppLocale.current.code
-    val controls = remember(snapshot.preset.id, snapshot.ruleset) { TableControls.forGame(snapshot.preset, snapshot.ruleset) }
-    val loc = LocalAppLocale.current.code
-    var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
-
-    fun togglePeek(seatIdx: Int) {
-        peekingSeats = if (seatIdx in peekingSeats) peekingSeats - seatIdx else peekingSeats + seatIdx
-    }
-
-    @Composable
-    fun SeatSidePanel(seatIdx: Int, rotationDeg: Float, modifier: Modifier = Modifier) {
-        val seatSnap = seatSnapshots.getOrNull(seatIdx) ?: return
-        val seat = snapshot.seats.firstOrNull { it.seatIndex == seatIdx } ?: return
-        val isTurn = TableStory.seatToPlay(snapshot) == seatIdx
-        // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
-        val handsOpen = com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
-        val isPeeking = handsOpen || seatIdx in peekingSeats
-        val score = snapshot.cumulativeScores[seatIdx] ?: 0
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = if (isTurn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-            border = cardBorderStroke(emphasized = isTurn),
-            modifier = modifier.rotate(rotationDeg)
-        ) {
-            Column(
-                modifier = Modifier.padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${seat.displayName} • $score",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (!handsOpen) {
-                        OutlinedButton(
-                            onClick = { togglePeek(seatIdx) },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            modifier = Modifier.defaultMinSize(minHeight = 32.dp)
-                        ) {
-                            Text(
-                                text = if (isPeeking) GameplayLocalization.tableUi("hideCards", loc)
-                                else GameplayLocalization.tableUi("peekCards", loc),
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    }
-                }
-                if (seatSnap.actionButtons.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(seatSnap.actionButtons, key = { "ts-$seatIdx-${it.id}" }) { btn ->
-                            FilledTonalButton(
-                                onClick = { onTriggerSeatAction(seatIdx, btn.id) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 34.dp)
-                            ) {
-                                Text(btn.label, style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
-                if (seatSnap.handCards.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        // Only while peeking: stacks of face-down cards would give away the pairs in a hand.
-                        if (isPeeking && controls.playsByRank && seatSnap.faceDownHandIndices.isEmpty()) {
-                            items(rankStacks(seatSnap.handCards), key = { "ts-rank-$seatIdx-${it.first().rank}" }) { stack ->
-                                val isLegal = isTurn && seatSnap.canPlayCardsNow &&
-                                    (seatSnap.legalCardIds.isEmpty() || stack.first().id in seatSnap.legalCardIds)
-                                RankStack(
-                                    cards = stack,
-                                    skin = skin,
-                                    learnerOverlay = learnerOverlay,
-                                    highlightedLegal = isLegal,
-                                    width = 46.dp,
-                                    height = 64.dp,
-                                    onClick = { if (isLegal) onPlaySeatCard(seatIdx, stack.first()) }
-                                )
-                            }
-                        } else {
-                            itemsIndexed(seatSnap.handCards, key = { _, card -> "ts-card-$seatIdx-${card.id}" }) { idx, card ->
-                                val isLegal = isTurn && seatSnap.canPlayCardsNow &&
-                                    (seatSnap.legalCardIds.isEmpty() || card.id in seatSnap.legalCardIds)
-                                ProceduralCardView(
-                                    card = card,
-                                    skin = skin,
-                                    learnerOverlay = learnerOverlay,
-                                    highlightedLegal = isPeeking && isLegal,
-                                    // Rule-hidden cards (e.g. War, Egyptian Ratscrew) stay face-down even while peeking.
-                                    faceDown = !isPeeking || idx in seatSnap.faceDownHandIndices,
-                                    width = 46.dp,
-                                    height = 64.dp,
-                                    onClick = {
-                                        if (!isPeeking) {
-                                            togglePeek(seatIdx)
-                                        } else if (isLegal) {
-                                            onPlaySeatCard(seatIdx, card)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun CenterFeltSurface(modifier: Modifier = Modifier) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = cardBorderStroke(emphasized = true),
-            modifier = modifier
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(10.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = snapshot.statusBanner,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onExit) {
-                        Icon(
-                            if (leavingEndsGame) Icons.Rounded.Close else AppIcons.Pause,
-                            contentDescription = if (leavingEndsGame) GameplayLocalization.app("leaveTable", uiLoc) else GameplayLocalization.app("pauseAndExit", uiLoc)
-                        )
-                    }
-                }
-
-                if (snapshot.tableCards.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(snapshot.tableCards, key = { "center-${it.id}" }) { card ->
-                            ProceduralCardView(
-                                card = card,
-                                skin = skin,
-                                learnerOverlay = learnerOverlay,
-                                width = 58.dp,
-                                height = 82.dp
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        text = LocalAppStrings.current.tableClear,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                if (snapshot.dealComplete) {
-                    Button(
-                        onClick = { onTriggerSeatAction(0, "NEXT_DEAL") },
-                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                    ) {
-                        Text(playAgainLabel(snapshot, loc) ?: GameplayLocalization.action("startDealFormat", loc, snapshot.dealNumber + 1))
-                    }
-                    SwitchGameButton(onOpenSwitchGame)
-                }
-            }
-        }
-    }
-
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(8.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            // North seat (Seat 1, rotated 180°)
-            SeatSidePanel(
-                seatIdx = 1,
-                rotationDeg = 180f,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Middle section adapts cleanly on narrow screens so the center pile, Pause,
-            // and Next Deal buttons are never clipped (M002).
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                val sideCount = (if (snapshot.seats.size >= 3) 1 else 0) + (if (snapshot.seats.size >= 4) 1 else 0)
-                val useStackedSides = sideCount > 0 && maxWidth < 480.dp
-                if (useStackedSides) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (snapshot.seats.size >= 3) {
-                                SeatSidePanel(
-                                    seatIdx = 2,
-                                    rotationDeg = 0f,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (snapshot.seats.size >= 4) {
-                                SeatSidePanel(
-                                    seatIdx = 3,
-                                    rotationDeg = 0f,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                        CenterFeltSurface(
-                            modifier = Modifier.fillMaxWidth().weight(1f)
-                        )
-                    }
-                } else {
-                    val sideWidth = (maxWidth * 0.24f).coerceIn(112.dp, 150.dp)
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (snapshot.seats.size >= 3) {
-                            SeatSidePanel(
-                                seatIdx = 2,
-                                rotationDeg = 90f,
-                                modifier = Modifier.width(sideWidth)
-                            )
-                        }
-
-                        CenterFeltSurface(
-                            modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp)
-                        )
-
-                        if (snapshot.seats.size >= 4) {
-                            SeatSidePanel(
-                                seatIdx = 3,
-                                rotationDeg = 270f,
-                                modifier = Modifier.width(sideWidth)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // South seat (Seat 0, upright 0°)
-            SeatSidePanel(
-                seatIdx = 0,
-                rotationDeg = 0f,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
 }
 
 /**
