@@ -66,10 +66,10 @@ async function join(page, code) {
 }
 
 /** A two-player table hosted on one page and joined on the other. */
-async function sharedTable(browser) {
+async function sharedTable(browser, game = GAME) {
   const host = await newPlayer(browser);
   await openHome(host);
-  const code = await hostTable(host, GAME);
+  const code = await hostTable(host, game);
   const guest = await newPlayer(browser);
   await join(guest, code);
   await expect.poll(async () => (await cards(host)).length).toBeGreaterThan(9);
@@ -117,6 +117,35 @@ test('a host whose room has closed gets a new code, and it brings the guest back
   await join(guest, newCode);
   await press(back, 'Close');
   await expect.poll(async () => [await cards(back), await cards(guest)]).toEqual(before);
+});
+
+test('a host at the table hears that the room has a new code after the relay restarts', async ({ browser }) => {
+  const { host, guest, code } = await sharedTable(browser);
+  const before = [await cards(host), await cards(guest)];
+
+  await stopRelay();
+  await startRelay();
+  await expectToSee(host, 'The old room has closed. Send everyone this new room code.', { timeout: 40_000 });
+  const newCode = await roomCode(host);
+  expect(newCode).not.toBe(code);
+
+  await guest.goto('about:blank');
+  await join(guest, newCode);
+  await press(host, 'Close');
+  await expect.poll(async () => [await cards(host), await cards(guest)]).toEqual(before);
+});
+
+test('a guest hears that the host did not take their cards', async ({ browser }) => {
+  const { guest } = await sharedTable(browser, 'Classic Rummy & Rummy 500');
+  // The player who didn't deal starts.
+  await press(guest, 'Draw from the stock');
+  const hand = (await find(guest, CARD)).filter((card) => card.y > 400);
+  const [first] = hand;
+  const other = hand.find((card) => card.text.split(' ')[0] !== first.text.split(' ')[0]);
+  await press(guest, first.text);
+  await press(guest, other.text);
+  await press(guest, /^Play/);
+  await expectToSee(guest, 'That move is not legal right now.');
 });
 
 test('a shared table open in one tab is not opened in another', async ({ browser }) => {

@@ -79,7 +79,14 @@ class KhanhooGame(s: GameSetup) : RummyBase(s) {
     }
 
     private fun laying(cards: List<Card>, button: Boolean = true) = Opt("MELD", Msg("layMeldFor", cards, worth(cards)), cards, button = button)
-    override fun selectable(seat: Int) = if (drawn) hands[seat].map { it.id }.toSet() else emptySet()
+    override fun selectable(seat: Int): Set<Int> = when {
+        !drawn -> emptySet()
+        // A card taken from the discards is melded first, with whatever goes with it. Either copy of a card will do.
+        must != null -> candidates(hands[seat], must).flatten().mapTo(HashSet()) { it.suit to it.rank }
+            .let { goes -> hands[seat].filter { (it.suit to it.rank) in goes || joker(it) }.mapTo(HashSet()) { it.id } }
+        else -> hands[seat].mapTo(HashSet()) { it.id }
+    }
+    override fun status(viewer: Int) = must?.let { Msg("forcedToTake", SeatRef(turn), it) } ?: super.status(viewer)
     override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = emptySet()
     override fun match(seat: Int, cards: List<Card>): List<Opt> = when {
         !drawn -> emptyList()

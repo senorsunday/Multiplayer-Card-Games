@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
@@ -895,8 +896,7 @@ fun AdaptiveTableScreen(
                         TableStory.trumpToName(snapshot)?.let { trumpSuit ->
                             item(key = "felt-trump") {
                                 val iconKey = SuitVectorIcons.iconKeyForSuit(trumpSuit, skin)
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     leadingIcon = {
                                         SuitEmblemIcon(
                                             iconKey = iconKey,
@@ -918,16 +918,14 @@ fun AdaptiveTableScreen(
                         }
                         snapshot.heartsPassDirection?.let { passDir ->
                             item(key = "felt-pass") {
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     label = { Text("⇄ $passDir") }
                                 )
                             }
                         }
                         if (snapshot.currentStartingBet != null && snapshot.blindLevel > 1) {
                             item(key = "felt-blinds") {
-                                AssistChip(
-                                    onClick = {},
+                                FeltNote(
                                     label = {
                                         Text(
                                             GameplayLocalization.tableUi(
@@ -3671,4 +3669,27 @@ private fun TableTopAppBar(
             }
         }
     )
+}
+
+/** A fact about the deal, like its trumps: looks like a chip but isn't one, so nothing offers it as a button. */
+@Composable
+internal fun FeltNote(label: @Composable () -> Unit, leadingIcon: (@Composable () -> Unit)? = null) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 32.dp)
+                .padding(start = if (leadingIcon == null) 16.dp else 8.dp, end = 16.dp)
+                .semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leadingIcon?.invoke()
+            ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
+        }
+    }
 }

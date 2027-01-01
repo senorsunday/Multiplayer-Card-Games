@@ -27,6 +27,8 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
 
     /** Strength of a card on its own. */
     protected abstract fun order(c: Card): Int
+    /** Strength of a card's suit among cards of its rank; the same for all where suits don't count. */
+    protected open fun suitOrder(c: Card): Int = 0
     protected open fun wild(c: Card) = false
     /** Every way [cards] can be read as a combination. */
     protected abstract fun read(cards: List<Card>): List<Combo>
@@ -77,7 +79,7 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
     protected open fun candidates(hand: List<Card>): List<List<Card>> {
         val out = mutableListOf<List<Card>>()
         val wilds = hand.filter { wild(it) }
-        val plain = hand.filter { !wild(it) }.sortedBy { order(it) }
+        val plain = hand.filter { !wild(it) }.sortedWith(compareBy({ order(it) }, { suitOrder(it) }))
         val groups = plain.groupBy { if (it.suit == "JOKER" || it.suit == "SPECIAL") -it.id - 1 else it.rank }.values.toList()
         for (w in wilds) out += listOf(w)
         for (g in groups) {
@@ -104,6 +106,8 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
         runs(low, 1, 3)
         runs(low, 2, 2)
         runs(low, 3, 2)
+        // Where suits count, the best card of each rank makes the best run.
+        if (plain.any { suitOrder(it) > 0 }) { val best = low.mapValues { it.value.reversed() }; runs(best, 1, 3); runs(best, 2, 2) }
         for (su in plain.map { it.suit }.distinct()) {
             val suited = plain.filter { it.suit == su }
             runs(suited.groupBy { it.rank } + (suited.filter { it.rank == 14 }.takeIf { it.isNotEmpty() }?.let { mapOf(1 to it) } ?: emptyMap()), 1, 3)
@@ -162,7 +166,21 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
     override fun pickSizes(seat: Int, listed: List<Opt>): Set<Int> = if (stage == "PLAY" && seat == turn) prev?.let { super.pickSizes(seat, listed) + it.cards.size } ?: emptySet() else super.pickSizes(seat, listed)
     override fun match(seat: Int, cards: List<Card>): List<Opt> =
         if (stage == "PLAY") (if (seat == turn && cards.isNotEmpty() && reading(seat, cards) != null) listOf(playOpt(cards)) else emptyList()) else super.match(seat, cards)
-    override fun selectable(seat: Int): Set<Int> = if (stage == "PLAY") hands[seat].mapTo(HashSet()) { it.id } else super.selectable(seat)
+    override fun selectable(seat: Int): Set<Int> = if (stage == "PLAY") answers(seat).mapTo(HashSet()) { it.id } else super.selectable(seat)
+
+    /**
+     * The cards of [seat] that may be part of a play now. Against a single card, a pair or the like those are the higher
+     * ones. With a bomb or a wild card in the hand, or against longer combinations, any card might be, so all of them are.
+     */
+    protected fun answers(seat: Int): List<Card> {
+        val hand = hands[seat]
+        val led = prev?.cards ?: return hand
+        if (!same(led) || (led + hand).any { wild(it) }) return hand
+        val plays = plays(seat).map { it.cards }
+        if (plays.any { it.size != led.size || !same(it) } || hand.groupBy { it.rank }.values.any { it.size > 3 }) return hand
+        val ranks = plays.flatten().mapTo(HashSet()) { it.rank to (it.suit == "JOKER") }
+        return hand.filter { (it.rank to (it.suit == "JOKER")) in ranks }
+    }
 
     override fun apply(seat: Int, opt: Opt) = climb(seat, opt)
 
@@ -224,7 +242,8 @@ abstract class ClimbGame(s: GameSetup) : TableGame(s) {
     protected abstract fun finished(): Boolean
 
     override fun table(viewer: Int): List<Card> = shown.toList()
-    override fun status(viewer: Int): Msg = if (prev == null) Msg("leadStatus", SeatRef(turn)) else Msg("beatStatus", SeatRef(turn), SeatRef(owner))
+    override fun status(viewer: Int): Msg = opener?.let { Msg("forcedToTake", SeatRef(turn), it) }
+        ?: if (prev == null) Msg("leadStatus", SeatRef(turn)) else Msg("beatStatus", SeatRef(turn), SeatRef(owner))
     override fun rows(viewer: Int) = (0 until n).map { SeatRow(it, emptyList(), if (it in outs) Msg("placeNote", outs.indexOf(it) + 1) else Msg("cardCount", hands[it].size)) }
     override val handOrder get() = HandOrder.FIXED
     override fun handView(viewer: Int): List<Card> = hands[viewer].sortedBy { order(it) }
@@ -268,7 +287,8 @@ class BigTwoGame(s: GameSetup, private val kind: Kind) : ClimbGame(s) {
     }
 
     override fun order(c: Card) = twoHigh(c)
-    private fun fine(c: Card) = twoHigh(c) * 4 + suitsUp.indexOf(c.suit)
+    override fun suitOrder(c: Card) = suitsUp.indexOf(c.suit)
+    private fun fine(c: Card) = twoHigh(c) * 4 + suitOrder(c)
     override fun read(cards: List<Card>): List<Combo> {
         val top = cards.maxOf { fine(it) }
         if (cards.size <= 3) return if (same(cards)) listOf(Combo(cards, listOf(Shape.SINGLE, Shape.PAIR, Shape.TRIPLE)[cards.size - 1], top)) else emptyList()
@@ -320,7 +340,8 @@ class TienLenGame(s: GameSetup) : ClimbGame(s) {
         }?.let { x -> log("winsAtOnce", SeatRef(x)); win(x) }
     }
     override fun order(c: Card) = twoHigh(c)
-    private fun fine(c: Card) = twoHigh(c) * 4 + suitsUp.indexOf(c.suit)
+    override fun suitOrder(c: Card) = suitsUp.indexOf(c.suit)
+    private fun fine(c: Card) = twoHigh(c) * 4 + suitOrder(c)
     override val passIsFinal get() = true
     override fun read(cards: List<Card>): List<Combo> {
         val top = cards.maxOf { fine(it) }
@@ -531,7 +552,7 @@ class RankClimbGame(s: GameSetup, private val kind: Kind) : ClimbGame(s) {
     override fun options(seat: Int) = if (stage == "TAX") listOf(giveOpt(give(seat, dues[0].third))) else climbOptions(seat)
     override fun picksOneRank(seat: Int) = kind != Kind.DAIFUGO && stage == "PLAY"
     override fun match(seat: Int, cards: List<Card>) = if (stage == "TAX") (if (seat == turn && cards.size == dues[0].third) listOf(giveOpt(cards)) else emptyList()) else super.match(seat, cards)
-    override fun selectable(seat: Int) = hands[seat].mapTo(HashSet()) { it.id }
+    override fun selectable(seat: Int) = if (stage == "TAX") hands[seat].mapTo(HashSet()) { it.id } else super.selectable(seat)
 
     override fun apply(seat: Int, opt: Opt) {
         if (stage == "TAX") {
@@ -662,7 +683,7 @@ class FourSeasonsGame(s: GameSetup) : ClimbGame(s) {
             (if (hands[seat].size == 14 && call[seat] == 0) listOf(Opt("CALL:1", Msg("callSmall"))) else emptyList())
     }
     override fun match(seat: Int, cards: List<Card>) = if (stage != "PLAY" || seat != turn) options(seat).filter { o -> o.cards.size == cards.size && o.cards.containsAll(cards) } else super.match(seat, cards)
-    override fun selectable(seat: Int) = if (stage == "PLAY" && seat == turn) hands[seat].mapTo(HashSet()) { it.id } else options(seat).flatMapTo(HashSet()) { o -> o.cards.map { it.id } }
+    override fun selectable(seat: Int) = if (stage == "PLAY" && seat == turn) super.selectable(seat) else options(seat).flatMapTo(HashSet()) { o -> o.cards.map { it.id } }
 
     override fun apply(seat: Int, opt: Opt) {
         val v = opt.id.substringAfter(':', "0").toIntOrNull() ?: 0

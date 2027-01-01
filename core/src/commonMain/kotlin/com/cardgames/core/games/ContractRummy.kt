@@ -125,7 +125,12 @@ class ContractRummyGame(s: GameSetup, private val kind: ContractKind) : RummyBas
     }
     private fun exchange(cards: List<Card>) = Opt("SWAP", Msg("exchangeCards", cards.size), cards, button = false)
 
-    override fun selectable(seat: Int) = if (swapping || drawn) hands[seat].map { it.id }.toSet() else emptySet()
+    override fun selectable(seat: Int) = when {
+        // A Joker can't be thrown in Kalooki, so without your contract on the table it only goes with one.
+        drawn && !swapping && kind == ContractKind.KALOOKI && !open[seat] -> super.selectable(seat)
+        swapping || drawn -> hands[seat].map { it.id }.toSet()
+        else -> emptySet()
+    }
     override fun options(seat: Int): List<Opt> = when {
         swapping -> listOf(Opt("KEEP", Msg("standPat"), strong = true)) + hands[seat].map { exchange(listOf(it)) }
         buyers.isNotEmpty() -> listOf(Opt("BUY", Msg("buyCard", discard.last(), tokens[seat]), strong = true), Opt("NO", Msg("pass")))

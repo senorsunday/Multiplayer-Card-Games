@@ -95,7 +95,8 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
         return if (kind == ClosedKind.INDIAN || kind == ClosedKind.QUEEN_CITY || kind == ClosedKind.HAND) whole(l) else l.dead <= limit && (gin || kind == ClosedKind.KNOCK || played[x] > 0 || l.dead == 0)
     }
 
-    override fun selectable(seat: Int) = if (drawn) hands[seat].mapTo(HashSet()) { it.id } else emptySet()
+    /** All but the card just taken from the discards, which may not go straight back. */
+    override fun selectable(seat: Int) = if (drawn) hands[seat].filter { it != picked }.mapTo(HashSet()) { it.id } else emptySet()
     override fun options(seat: Int): List<Opt> = buildList {
         if (!drawn) {
             if (offers > 0) { add(Opt("TAKE", Msg("takeCard", discard.last()))); add(Opt("NO", Msg("pass"), strong = true)); return@buildList }

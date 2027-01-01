@@ -246,6 +246,32 @@ class SeatViewTest {
     }
 
     @Test
+    fun aGuestLearnsThatTheHubDidNotTakeItsCards() {
+        val hub = hubFor("president", 3)!!
+        var steps = 0
+        while (hub.snapshot().activeSeatIndex != 1 || hub.snapshot(1, forceViewerSeat = true).legalCardIds.size < 3) {
+            check(steps++ < 200 && !hub.isDealComplete())
+            if (hub.snapshot().activeSeatIndex > 1) hub.stepAiTurnIfNeeded() else hub.autoPlayForTimeout(hub.snapshot().activeSeatIndex)
+        }
+        fun answer() = SeatViews.forSeat(hub, 1)
+        val guest = SeatViews.guestTable(null, answer(), PlayMode.LAN_TCP_P2P)
+        val hand = guest.snapshot(1).handCards
+        val odd = hand.first { a -> hand.any { it.rank != a.rank } }.let { a -> listOf(a, hand.first { it.rank != a.rank }) }
+        assertTrue(guest.playSelectedCards(1, odd))
+        assertFalse(hub.applySerializedAction(guest.pendingMirrorMoves().single()))
+        SeatViews.guestTable(guest, answer(), PlayMode.LAN_TCP_P2P)
+        assertTrue("the same table came back", guest.moveRefused)
+        // The next answer that isn't one to a move says nothing about it.
+        SeatViews.guestTable(guest, answer(), PlayMode.LAN_TCP_P2P)
+        assertFalse(guest.moveRefused)
+        val good = hand.first { c -> c.id in guest.snapshot(1).legalCardIds }
+        assertTrue(guest.playSelectedCards(1, listOf(good)))
+        assertTrue(hub.applySerializedAction(guest.pendingMirrorMoves().single()))
+        SeatViews.guestTable(guest, answer(), PlayMode.LAN_TCP_P2P)
+        assertFalse(guest.moveRefused)
+    }
+
+    @Test
     fun aPlayersMoveIsRefusedWhileAnAiHoldsTheirSeat() {
         val hub = hubFor("crazy-eights", 3)!!
         var guard = 0

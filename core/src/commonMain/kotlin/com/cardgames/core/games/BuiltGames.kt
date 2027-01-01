@@ -408,7 +408,8 @@ class BuiltRummyGame(s: GameSetup) : RummyBase(s) {
         melds.arrange(cards, 1500, ::cost).let { (m, r) -> Layout(m, r, r.sumOf { cost(it) }) }
     }
 
-    override fun selectable(seat: Int) = if (drawn) hands[seat].mapTo(HashSet()) { it.id } else emptySet()
+    /** All but the card just taken from the discards, which may not go straight back. */
+    override fun selectable(seat: Int) = if (drawn) hands[seat].filter { it != picked }.mapTo(HashSet()) { it.id } else emptySet()
     private fun mayClose(x: Int, c: Card) = layout(hands[x] - c).dead <= limit
     private fun close(x: Int, c: Card): Opt { val d = layout(hands[x] - c).dead; return Opt("CLOSE:${c.id}", Msg(if (d == 0) "closeClean" else "closeWith", c, d), listOf(c), button = true, strong = true) }
     override fun options(seat: Int): List<Opt> = if (!drawn) buildList {
