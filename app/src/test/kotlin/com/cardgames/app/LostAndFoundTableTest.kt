@@ -132,6 +132,23 @@ class LostAndFoundTableTest {
     }
 
     @Test
+    fun playersWhoShareTheScreenDontLeaveASeatToAnAi() = withViewModel("Ann") { vm ->
+        val gin = vm.registry.getPreset("gin-rummy")!!
+        val two = listOf(Seat(0, vm.id, "Ann"), Seat(1, "p2", "Bob"))
+        for (mode in listOf(PlayMode.PASS_AND_PLAY, PlayMode.SPLIT_TABLE)) {
+            vm.startMatch(gin, gin.defaultRuleset, mode, two)
+            assertFalse("$mode", vm.canLeaveSeatToAi())
+            vm.toggleAfkBotTakeover()
+            assertEquals("$mode", emptySet<Int>(), vm.table.botHeldSeats.toSet())
+        }
+
+        vm.startMatch(gin, gin.defaultRuleset, PlayMode.SOLO_AI, listOf(two[0], Seat(1, "ai-1", "Bot", isAi = true)))
+        assertTrue(vm.canLeaveSeatToAi())
+        vm.toggleAfkBotTakeover()
+        assertEquals(setOf(0), vm.table.botHeldSeats.toSet())
+    }
+
+    @Test
     fun theFirstSeatIsTheHostsAndAGuestLearnsTheHostsName() = inOneRoom {
         assertEquals(mapOf(0 to host.id), guest.room.claimedSeats)
         guest.sessionCoordinator.setLocalReady(true, claimedSeatIndex = 0)

@@ -217,6 +217,8 @@ data class TableUiSnapshot(
     val handOrder: HandOrder = HandOrder.SUIT_OR_RANK,
     /** Matches this table finished before the one it shows ([TableMatchController.matchRound]). */
     val matchRound: Int = 0,
+    /** On a Guest's table: this Player has made their move, and the Hub hasn't answered it yet. */
+    val moveMade: Boolean = false,
     /** Which of [tableCards] form a pile or need a word to say what they are; the others lie one by one. */
     val tablePiles: List<TablePile> = emptyList()
 ) {
@@ -2813,7 +2815,8 @@ class TableMatchController(
                 legalCardIds = emptySet(),
                 actionButtons = emptyList(),
                 canPlayCardsNow = false,
-                canUndo = false
+                canUndo = false,
+                moveMade = true
             )
         }
         val loc = localeTag

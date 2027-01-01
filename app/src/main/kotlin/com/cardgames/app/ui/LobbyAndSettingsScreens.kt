@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app.ui
 
 import com.cardgames.app.ui.theme.keyboardFocusRing
@@ -452,7 +454,7 @@ fun LobbySetupScreen(
                     ) { Text(GameplayLocalization.ui("save", activeLocale.code)) }
                 },
                 dismissButton = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (!customName.isNullOrBlank()) {
                             TextButton(
                                 onClick = {
@@ -518,7 +520,7 @@ fun LobbySetupScreen(
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                             Text(
-                                                text = "$playersText • ${paused.fairPlayMode.shortBadge}",
+                                                text = playersText,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                             )
@@ -645,12 +647,15 @@ fun LobbySetupScreen(
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Row(
+                                // The room code goes below the heading where the two don't fit side by side.
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    SectionHeading(text = strings.liveP2pTable, modifier = Modifier.weight(1f))
+                                    SectionHeading(
+                                        text = strings.liveP2pTable,
+                                        modifier = Modifier.padding(end = 12.dp).align(Alignment.CenterVertically)
+                                    )
                                     if (roomState.isActive && roomState.roomCode.isNotBlank()) {
                                         AssistChip(
                                             onClick = { onShareInviteText(webInviteLink ?: roomState.inviteUri ?: roomState.roomCode) },
@@ -793,40 +798,45 @@ fun LobbySetupScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        FilledTonalButton(
-                                            onClick = {
-                                                val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
-                                                    ?: runCatching {
-                                                        InviteLinkCodec.encode(
-                                                            InviteLinkPayload(
-                                                                roomCode = roomState.roomCode,
-                                                                presetId = preset.id,
-                                                                rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    val sharePayload = onBuildInviteDeepLink?.invoke()?.takeIf { it.isNotBlank() }
+                                                        ?: runCatching {
+                                                            InviteLinkCodec.encode(
+                                                                InviteLinkPayload(
+                                                                    roomCode = roomState.roomCode,
+                                                                    presetId = preset.id,
+                                                                    rulesetCode = RulesetCodec.toShareCode(ruleset)
+                                                                )
                                                             )
-                                                        )
-                                                    }.getOrElse {
-                                                        InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
+                                                        }.getOrElse {
+                                                            InviteLinkCodec.encode(InviteLinkPayload(roomCode = roomState.roomCode, presetId = preset.id))
+                                                        }
+                                                    val links = if (webInviteLink != null) {
+                                                        webInviteLink + "\n" + GameplayLocalization.ui("androidAppLinkFormat", activeLocale.code, sharePayload)
+                                                    } else {
+                                                        sharePayload
                                                     }
-                                                val links = if (webInviteLink != null) {
-                                                    webInviteLink + "\n" + GameplayLocalization.ui("androidAppLinkFormat", activeLocale.code, sharePayload)
-                                                } else {
-                                                    sharePayload
-                                                }
-                                                onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$links")
-                                            },
-                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(strings.shareInvite)
+                                                    onShareInviteText("$localizedPresetName — ${GameplayLocalization.ui("roomCodeBadgeFormat", activeLocale.code, roomState.roomCode)}\n$links")
+                                                },
+                                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                            ) {
+                                                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(strings.shareInvite)
+                                            }
+                                            OutlinedButton(
+                                                onClick = onLeaveP2pRoom,
+                                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                            ) {
+                                                Text(strings.leaveRoom)
+                                            }
                                         }
-                                        OutlinedButton(
-                                            onClick = onLeaveP2pRoom,
-                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                                        ) {
-                                            Text(strings.leaveRoom)
-                                        }
-                                        Spacer(Modifier.weight(1f))
                                         OverflowMenu(
                                             listOf(
                                                 MenuAction(GameplayLocalization.app("nfcTap", uiLoc), AppIcons.Sensors, onOpenNfcInvite),
@@ -1407,7 +1417,7 @@ fun LobbySetupScreen(
                 item(key = "share-rules") {
                     ExpandableSettingsGroup(title = strings.customRulesetPortability, icon = Icons.Rounded.Share) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = {
                                         onSaveCustomRuleset(ruleset)
@@ -1825,7 +1835,8 @@ fun ProfileStatsAndSettingsScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("$pausedTitle • $dealLabel", style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        text = paused.fairPlayMode.shortBadge,
+                                        text = GameplayLocalization.playModeLabel(paused.playMode.name, activeLocale.code, paused.playMode.name) + " • " +
+                                            GameplayLocalization.ui("playersCountFormat", activeLocale.code, paused.seats.size),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

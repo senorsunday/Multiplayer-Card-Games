@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cardgames.app.AppScreen
 import com.cardgames.app.AppUiState
@@ -318,7 +319,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text(GameplayLocalization.app("hostUsbIp", uiLoc)) },
+                            label = { Text(GameplayLocalization.app("hostUsbIp", uiLoc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -491,7 +492,7 @@ fun MatchSyncMethodDialog(
                                 joinErrorMessage = null
                                 permissionMessage = null
                             },
-                            label = { Text(GameplayLocalization.app("sixCharRoomCode", uiLoc)) },
+                            label = { Text(GameplayLocalization.app("sixCharRoomCode", uiLoc), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )

@@ -3108,10 +3108,28 @@ class AppViewModel(
     }
 
     /** Toggles AFK Bot Takeover for the local human seat during an active match (Issues #54, #59). */
+    /**
+     * True where one Seat is this device's own, so that an AI can hold it while its Player is away. Players who
+     * share the screen have a Seat each, and a turn code's guest only has the host's picture of the table.
+     */
+    fun canLeaveSeatToAi(): Boolean {
+        val state = _uiState.value
+        val table = (state.screen as? AppScreen.ActiveTable)?.controller ?: return false
+        val humans = table.seats.filter { !it.isAi }
+        val mode = state.activeSyncMode ?: table.playMode
+        return when {
+            table.isSeatViewMirror -> humans.any { it.peerId == state.profile.publicKeyHex }
+            state.seatConnections != null -> state.seatConnections.localSeats.size == 1
+            mode == PlayMode.PASS_AND_PLAY || mode == PlayMode.SPLIT_TABLE -> humans.size == 1
+            else -> true
+        }
+    }
+
     fun toggleAfkBotTakeover() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (!canLeaveSeatToAi()) return
         val controller = active.controller
-        val localSeat = controller.seats.firstOrNull { it.peerId == _uiState.value.profile.publicKeyHex }?.seatIndex ?: 0
+        val localSeat = localSeatIndexFor(controller)
         val nowHolding = localSeat !in controller.botHeldSeats
         controller.setSeatBotTakeover(localSeat, nowHolding)
         if (active.isNetworked) {

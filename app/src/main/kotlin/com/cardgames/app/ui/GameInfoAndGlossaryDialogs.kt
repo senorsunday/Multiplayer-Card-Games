@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app.ui
 
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -197,7 +199,7 @@ fun GameHistoryAndFactsDialog(
                     if (onOpenTutorial != null || onOpenGlossary != null) {
                         HorizontalDivider()
                         DisableSelection {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (onOpenTutorial != null) {
                                     FilledTonalButton(
                                         onClick = {
@@ -268,7 +270,7 @@ private fun BuiltGameRulesDialog(
                         }
                     }
                     DisableSelection {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             onOpenTutorial?.let { open ->
                                 FilledTonalButton(onClick = { onDismiss(); open() }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(strings.tutorial) }
                             }

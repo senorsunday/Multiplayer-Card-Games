@@ -265,10 +265,13 @@ class SeatViewTest {
         SeatViews.guestTable(guest, answer(), PlayMode.LAN_TCP_P2P)
         assertFalse(guest.moveRefused)
         val good = hand.first { c -> c.id in guest.snapshot(1).legalCardIds }
+        assertFalse(guest.snapshot(1).moveMade)
         assertTrue(guest.playSelectedCards(1, listOf(good)))
+        assertTrue("nothing to do but wait for the answer", guest.snapshot(1).moveMade)
         assertTrue(hub.applySerializedAction(guest.pendingMirrorMoves().single()))
         SeatViews.guestTable(guest, answer(), PlayMode.LAN_TCP_P2P)
         assertFalse(guest.moveRefused)
+        assertFalse(guest.snapshot(1).moveMade)
     }
 
     @Test

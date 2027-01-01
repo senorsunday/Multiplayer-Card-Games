@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.cardgames.app
 
 import com.cardgames.app.ui.theme.keyboardFocusRing
@@ -807,7 +809,7 @@ class MainActivity : ComponentActivity() {
                                     onPauseAndExit = { viewModel.requestLeaveTable() },
                                     turnSecondsRemaining = turnSecondsRemaining,
                                     turnTimerTotalSeconds = if (timerConfig.enabled) timerConfig.secondsPerTurn else null,
-                                    onToggleAfkBot = if (!isSpectator) {
+                                    onToggleAfkBot = if (!isSpectator && viewModel.canLeaveSeatToAi()) {
                                         { viewModel.toggleAfkBotTakeover() }
                                     } else null,
                                     onRequestSoloHint = if (snap.playMode == PlayMode.SOLO_AI) {
@@ -993,7 +995,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             dismissButton = {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     TextButton(onClick = { viewModel.confirmPauseWithEviction(null) }) {
                                         Text(GameplayLocalization.ui("exitWithoutSaving", loc))
                                     }
