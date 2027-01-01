@@ -98,3 +98,19 @@ test('two people at Gin Rummy see only the hand they peek at', async ({ page }) 
   await press(page, 'Hide');
   await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBe(0);
 });
+
+test('asking in Go Fish waits for a peek, since it names the ranks of a hand', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Go Fish (Books)');
+  await startSplitTable(page, 2);
+  expect((await settled(page, 'Peek')).length).toBe(2);
+  expect(await find(page, /^Ask for/)).toEqual([]);
+  const mine = (await find(page, 'Peek')).sort((a, b) => a.y - b.y).pop();
+  await page.mouse.click(mine.x + mine.width / 2, mine.y + mine.height / 2);
+  // Cards of one rank lie in a stack here, so there can be fewer to see than the seven dealt.
+  await expect.poll(async () => (await find(page, CARD)).filter((card) => card.y > mine.y).length).toBeGreaterThan(0);
+  // Whoever's turn it is, only the hand that is open may be asked from.
+  const asks = await find(page, /^Ask for/);
+  expect(asks.filter((ask) => ask.y < mine.y)).toEqual([]);
+});

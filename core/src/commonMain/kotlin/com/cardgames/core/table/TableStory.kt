@@ -127,6 +127,16 @@ object TableStory {
         (CardNames.translate(index, loc) ?: index) in label || CardNames.shortName(card, loc) in label
     }
 
+    /**
+     * Whether the button [id] with [label] tells others something about a hand that lies face down: it names one of its
+     * cards, or the game offers it only to a Player who holds certain cards, as "Ask for 7" in Go Fish.
+     */
+    fun givesAwayHand(id: String, label: String, snapshot: TableUiSnapshot, loc: String): Boolean =
+        id.substringBefore(':') in heldCardsOnly || (id.startsWith("HALF:") && snapshot.preset.id == "marjapussi") || namesOwnCard(label, snapshot, loc)
+
+    /** Asking within a rank or set one must hold, singing or declaring a marriage, showing a wedding or four Nines. */
+    private val heldCardsOnly = setOf("GF_RANK", "SET", "SING", "MARRY", "OWN", "SEVEN", "WEDDING", "NINES")
+
     private const val STATUS_BREAK = " • "
     private const val STATUS_PART = " · "
     private val NUMBER = Regex("\\d+")

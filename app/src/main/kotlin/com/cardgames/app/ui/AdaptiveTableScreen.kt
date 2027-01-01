@@ -2666,9 +2666,9 @@ private fun SplitTableZone(
             (if (canPeek && !peeking) TableStory.openStatus(view, neighbour) else TableStory.ownStatus(view))?.let {
                 Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
-            // While the cards lie face down, so do the moves that name them.
+            // While the cards lie face down, so do the moves that give them away.
             val buttons = if (view.dealComplete) emptyList() else view.actionButtons
-                .filterNot { canPeek && !peeking && TableStory.namesOwnCard(it.label, view, loc) }
+                .filterNot { canPeek && !peeking && TableStory.givesAwayHand(it.id, it.label, view, loc) }
             if (buttons.isNotEmpty()) FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
