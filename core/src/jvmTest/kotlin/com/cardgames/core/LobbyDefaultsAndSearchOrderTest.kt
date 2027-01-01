@@ -32,11 +32,24 @@ class LobbyDefaultsAndSearchOrderTest {
     @Test
     fun `a search ranks games by how well their name fits`() {
         val speed = ranks("Speed")
-        assertEquals("one of two names", 0, speed["Speed / Spit"])
-        assertEquals("a later word", 2, speed["California Speed"])
-        assertEquals("only the description", 4, speed["Egyptian Ratscrew"])
-        assertEquals("the start of a name", 1, ranks("Hear")["Hearts"])
-        assertEquals("inside a word", 3, ranks("earts")["Hearts"])
+        assertEquals("one of two names", 1, speed["Speed / Spit"])
+        assertEquals("a later word", 3, speed["California Speed"])
+        assertEquals("only the description", 5, speed["Egyptian Ratscrew"])
+        assertEquals("the start of a name", 2, ranks("Hear")["Hearts"])
+        assertEquals("inside a word", 4, ranks("earts")["Hearts"])
+    }
+
+    @Test
+    fun `a game searched for by its full name comes before the games that have that name among others`() {
+        val mauMau = ranks("Mau-Mau")
+        assertEquals(0, mauMau["Mau-Mau"])
+        assertEquals(1, mauMau["Crazy Eights / Mau-Mau"])
+        val browser = CatalogBrowser(registry)
+        for (preset in registry.allPresets()) {
+            val found = browser.browse(CatalogFilter(query = preset.displayName)).associate { it.preset.displayName to it.nameRank }
+            assertEquals(preset.displayName, 0, found[preset.displayName])
+            assertEquals("${preset.displayName} and others", 1, found.values.count { it == 0 })
+        }
     }
 
     @Test
