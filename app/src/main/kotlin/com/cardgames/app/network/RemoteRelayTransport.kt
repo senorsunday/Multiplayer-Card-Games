@@ -65,6 +65,15 @@ data class NetworkSettings(
     }
 }
 
+/** How a device's own connection to the relay is doing. */
+enum class RelayLinkState {
+    UP,
+    /** Down, and being opened again. */
+    RETRYING,
+    /** Down for good: the room is gone, or the relay stayed out of reach. */
+    LOST
+}
+
 /**
  * Pure-Kotlin Remote Internet Transport replacing `io.getstream:stream-webrtc-android`
  * (Issue #25 — eliminates ~43 MB of native Chromium media stack).
@@ -85,6 +94,9 @@ class RemoteRelayTransport(
 
     companion object {
         private const val HOST_TRANSFER_TIMEOUT_MS = 5_000L
+        /** At a table, the quick retries are followed by one every [PATIENT_RETRY_MS], for about ten minutes. */
+        private const val PATIENT_RETRY_MS = 15_000L
+        private const val PATIENT_ATTEMPTS = 40
         private const val MAX_RETIRED_KEYS_PER_PEER = 64
         private const val RELAY_CHUNK_RAW_BYTES = 24 * 1024
         private const val MAX_RELAY_CIPHERTEXT_BYTES = 2 * 1024 * 1024 + 4096
@@ -258,6 +270,9 @@ class RemoteRelayTransport(
     private val reconnectScheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val reconnectAttempt = AtomicInteger(0)
     private val reconnectBackoffMs = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
+    @Volatile private var linkListener: ((RelayLinkState) -> Unit)? = null
+    /** Set once the relay has let this device into the room: only then is the room worth waiting for. */
+    @Volatile private var wasInRoom = false
 
     @Volatile private var relaySocket: WebSocket? = null
     /** Generation of [relaySocket]; callbacks and sends from any other generation are stale. */
@@ -467,6 +482,14 @@ class RemoteRelayTransport(
         reconnectedListener = onReconnected
     }
 
+    /**
+     * Tells [listener] how this device's own link to the relay is doing. With a listener, somebody sits at a
+     * table on this link, so it keeps trying for several minutes instead of giving up after a few seconds.
+     */
+    fun setLinkListener(listener: (RelayLinkState) -> Unit) {
+        linkListener = listener
+    }
+
     // ---- Mode 1: 1-Step 6-Char Room Codes via Go WebSocket Signaling/Relay Server ----
 
     fun createRoomViaSignaling(
@@ -547,14 +570,20 @@ class RemoteRelayTransport(
     }
 
     private fun scheduleRelayReconnect() {
-        val code = lastRoomCode ?: return
         if (closed.get()) return
-        val attempt = reconnectAttempt.getAndIncrement()
-        if (attempt >= reconnectBackoffMs.size) {
-            lastErrorCallback?.invoke("Lost connection to signaling relay after ${reconnectBackoffMs.size} attempts")
+        val code = lastRoomCode ?: run {
+            linkListener?.invoke(RelayLinkState.LOST)
             return
         }
-        val delayMs = reconnectBackoffMs[attempt]
+        val attempt = reconnectAttempt.getAndIncrement()
+        val attempts = reconnectBackoffMs.size + if (linkListener != null && wasInRoom) PATIENT_ATTEMPTS else 0
+        if (attempt >= attempts) {
+            linkListener?.invoke(RelayLinkState.LOST)
+            lastErrorCallback?.invoke("Lost connection to signaling relay after $attempts attempts")
+            return
+        }
+        linkListener?.invoke(RelayLinkState.RETRYING)
+        val delayMs = reconnectBackoffMs.getOrElse(attempt) { PATIENT_RETRY_MS }
         runCatching {
             reconnectScheduler.schedule(
                 {
@@ -582,8 +611,8 @@ class RemoteRelayTransport(
                                 err.contains("hostToken", ignoreCase = true) ||
                                 err.contains("room full", ignoreCase = true)
                             if (permanent) {
-                                reconnectAttempt.set(reconnectBackoffMs.size)
                                 lastRoomCode = null
+                                linkListener?.invoke(RelayLinkState.LOST)
                             }
                             lastErrorCallback?.invoke("Relay reconnect failed: $err")
                         }
@@ -638,6 +667,7 @@ class RemoteRelayTransport(
                 relistedAwaitingKx.addAll(lost.filter { it in members })
             }
         }
+        linkListener?.invoke(RelayLinkState.UP)
         // The link may have dropped after the relay moved the host seat but before it said so.
         completeHostTransfer(hostId)
         if (targets.isEmpty()) {
@@ -866,6 +896,7 @@ class RemoteRelayTransport(
                 when (json.optString("type")) {
                     "room_created", "room_joined" -> {
                         reconnectAttempt.set(0)
+                        wasInRoom = true
                         val code = json.getString("room")
                         val hostId = json.optString("hostId", localPeerId)
                         val topology = json.optString("topology", "mesh")
@@ -932,12 +963,16 @@ class RemoteRelayTransport(
                 }
             }
 
+            // The relay is closing the connection. Without an answer the socket would stay half open, and
+            // nothing would say that the link is gone.
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                webSocket.close(1000, null)
+            }
+
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 // Callbacks from a superseded socket must not tear down or reconnect its replacement.
                 if (!retireRelayGeneration(gen)) return
-                if (!closed.get() && code != 1000) {
-                    scheduleRelayReconnect()
-                }
+                if (!closed.get()) scheduleRelayReconnect()
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {

@@ -46,6 +46,8 @@ data class MultiplayerRoomState(
     /** Devices that greeted this one through the app or a room link, so they can follow a Match to a new Hub. */
     val greetedPeers: Set<String> = emptySet(),
     val disconnectedPeerIds: Set<String> = emptySet(),
+    /** This device's own link to the relay. Only a room with a room code over the internet has one. */
+    val link: RelayLinkState = RelayLinkState.UP,
     val botHeldSeats: Set<Int> = emptySet(),
     val activeRuleProposals: List<ActiveRuleProposal> = emptyList(),
     val resolvedRuleProposalIds: Set<String> = emptySet(),
@@ -55,7 +57,16 @@ data class MultiplayerRoomState(
     val statusMessage: String = "Offline / Local",
     val lastError: String? = null,
     val inviteUri: String? = null
-)
+) {
+    /** True for a Guest whose Host can't be reached: nothing they do at the table gets there. */
+    val hostIsAway: Boolean
+        get() = isActive && !isHost &&
+            (link != RelayLinkState.UP || (hostPeerId.isNotBlank() && hostPeerId in disconnectedPeerIds))
+
+    /** The first Seat is the Host's. Everyone else may ask for any other. */
+    fun canClaimSeat(peerId: String, seatIndex: Int): Boolean =
+        seatIndex in (if (peerId == hostPeerId) 0 else 1) until (previewSeatCount ?: 32).coerceIn(2, 32)
+}
 
 /**
  * The app's table, as the coordinator needs it to pass a Match in progress to another Hub. The coordinator
@@ -289,6 +300,11 @@ class MultiplayerSessionCoordinator(
             }
         )
         if (newTransport is RemoteRelayTransport) {
+            newTransport.setLinkListener { link ->
+                // Players on a direct link play on without the relay.
+                val shown = if (newTransport.connectedPeerIds().isEmpty()) link else RelayLinkState.UP
+                if (transport === newTransport) _roomState.update { if (it.isActive) it.copy(link = shown) else it }
+            }
             newTransport.setConnectionListener { peerId, connected ->
                 if (transport === newTransport && connected) {
                     if (peerId == _roomState.value.hostPeerId) {
@@ -309,7 +325,7 @@ class MultiplayerSessionCoordinator(
         }
         (newTransport as? SafetyCodeSource)?.setSafetyCodesListener { refreshSafetyCodes() }
         refreshSafetyCodes()
-        _roomState.update { it.copy(transportKind = kind) }
+        _roomState.update { it.copy(transportKind = kind, link = RelayLinkState.UP) }
     }
 
     /**
@@ -411,7 +427,9 @@ class MultiplayerSessionCoordinator(
         hostPeerId: String? = null,
         transportKind: TransportChannelKind = _roomState.value.transportKind,
         asSpectator: Boolean = false,
-        sendHello: Boolean = true
+        sendHello: Boolean = true,
+        /** The Host's name where the invite or the list of tables gave one. */
+        hostName: String? = null
     ) {
         val clean = roomCode.trim().uppercase()
         resetHostAuthority()
@@ -432,7 +450,8 @@ class MultiplayerSessionCoordinator(
             peers[localPeerId] = profile.displayName
         }
         if (effectiveHostPeerId.isNotBlank() && effectiveHostPeerId != localPeerId) {
-            peers[effectiveHostPeerId] = prev.connectedPeers[effectiveHostPeerId] ?: "Host"
+            peers[effectiveHostPeerId] = prev.connectedPeers[effectiveHostPeerId]
+                ?: BotIdentityCatalog.sanitizeHumanName(hostName.orEmpty(), fallback = UNNAMED_HOST)
         }
         val localSpectators = if (asSpectator) listOf(Spectator(localPeerId, profile.displayName)) else emptyList()
         _roomState.value = MultiplayerRoomState(
@@ -444,6 +463,8 @@ class MultiplayerSessionCoordinator(
             roomCode = clean,
             transportKind = transportKind,
             connectedPeers = peers,
+            // The Host sits in the first Seat, so nobody else can claim it.
+            claimedSeats = if (effectiveHostPeerId.isNotBlank()) mapOf(0 to effectiveHostPeerId) else emptyMap(),
             spectators = localSpectators,
             statusMessage = if (asSpectator) {
                 "Spectating Room $clean via ${transportKind.label}"
@@ -483,10 +504,9 @@ class MultiplayerSessionCoordinator(
         var acceptedClaim = -1
         _roomState.update { state ->
             val nextReady = if (ready) state.readyPeers + localPeerId else state.readyPeers - localPeerId
-            val maxSeats = (state.previewSeatCount ?: 32).coerceIn(2, 32)
             val nextClaimed = state.claimedSeats.toMutableMap().apply {
                 val owner = this[claimedSeatIndex]
-                if (claimedSeatIndex in 0 until maxSeats && (owner == null || owner == localPeerId)) {
+                if (state.canClaimSeat(localPeerId, claimedSeatIndex) && (owner == null || owner == localPeerId)) {
                     entries.removeAll { it.value == localPeerId }
                     put(claimedSeatIndex, localPeerId)
                     acceptedClaim = claimedSeatIndex
@@ -595,6 +615,12 @@ class MultiplayerSessionCoordinator(
     fun updateActiveMatchContext(matchId: String, seats: List<Seat>) {
         setActiveMatchId(matchId)
         activeSeats = seats
+        // A Guest who joined by room code learns the Host's name here: the Host never greets.
+        _roomState.update { state ->
+            val name = seats.firstOrNull { !it.isAi && it.peerId == state.hostPeerId }?.displayName
+            if (state.isHost || name.isNullOrBlank() || state.hostPeerId !in state.connectedPeers) state
+            else state.copy(connectedPeers = state.connectedPeers + (state.hostPeerId to name))
+        }
     }
 
     /**
@@ -856,9 +882,9 @@ class MultiplayerSessionCoordinator(
             _roomState.update { it.copy(
                 disconnectedPeerIds = it.disconnectedPeerIds + droppedPeerId,
                 statusMessage = if (activeMatchId != null) {
-                    "The Hub disconnected. The Match continues when they're back."
+                    HOST_AWAY_MID_MATCH
                 } else {
-                    "The Hub disconnected. Waiting for them to return."
+                    "The host disconnected. Waiting for them to return."
                 }
             ) }
             return
@@ -1045,8 +1071,8 @@ class MultiplayerSessionCoordinator(
                         )
                     )
                 }
-                // After the preview, so a Seat given mid-match lands on the table rather than the lobby.
-                if (!msg.isSpectator && greetingReachesNow) onPeerGreeted(msg.peerId, cleanName)
+                // After the preview, so someone who comes mid-match lands on the table rather than the lobby.
+                if (msg.isSpectator || greetingReachesNow) onPeerGreeted(msg.peerId, cleanName)
             }
             is TableMessage.PeerReady -> {
                 // Prevent a remote peer from forging another player's ready status or stealing their seat claim
@@ -1054,10 +1080,9 @@ class MultiplayerSessionCoordinator(
                 tableSession?.dispatchMessage(fromPeerId, msg)
                 _roomState.update { state ->
                     val nextReady = if (msg.ready) state.readyPeers + msg.peerId else state.readyPeers - msg.peerId
-                    val maxSeats = (state.previewSeatCount ?: 32).coerceIn(2, 32)
                     val nextClaimed = state.claimedSeats.toMutableMap().apply {
                         val owner = this[msg.claimedSeatIndex]
-                        if (msg.claimedSeatIndex in 0 until maxSeats && (owner == null || owner == msg.peerId)) {
+                        if (state.canClaimSeat(msg.peerId, msg.claimedSeatIndex) && (owner == null || owner == msg.peerId)) {
                             entries.removeAll { it.value == msg.peerId }
                             put(msg.claimedSeatIndex, msg.peerId)
                         }
@@ -1525,7 +1550,7 @@ class MultiplayerSessionCoordinator(
                 isHost = amNewHost,
                 hostPeerId = newHost,
                 hostTerm = msg.term,
-                connectedPeers = if (newHost in state.connectedPeers) state.connectedPeers else state.connectedPeers + (newHost to "Host"),
+                connectedPeers = if (newHost in state.connectedPeers) state.connectedPeers else state.connectedPeers + (newHost to UNNAMED_HOST),
                 disconnectedPeerIds = if (hostEverReached) state.disconnectedPeerIds - newHost else state.disconnectedPeerIds,
                 readyPeers = state.readyPeers + newHost,
                 claimedSeats = if (newHost != before.hostPeerId) {
@@ -1906,6 +1931,11 @@ class MultiplayerSessionCoordinator(
 
     companion object {
         const val DEFAULT_TAKEOVER_GRACE_MS = 60_000L
+
+        /** Stands for a Host whose name hasn't reached this device yet. */
+        const val UNNAMED_HOST = "Host"
+
+        const val HOST_AWAY_MID_MATCH = "The host disconnected. The match continues when they're back."
         private const val ELECTION_SETTLE_MS = 5_000L
         private const val MAX_HOST_TERM_JUMP = 1024
         private const val HANDOVER_ANSWER_MS = 15_000L

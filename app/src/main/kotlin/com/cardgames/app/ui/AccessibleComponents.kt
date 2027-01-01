@@ -96,12 +96,14 @@ fun AccessibleSwitchRow(
     subtitle: String? = null,
     status: String? = null
 ) {
+    val changeable = !LocalSettingsLocked.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 56.dp)
             .toggleable(
                 value = checked,
+                enabled = changeable,
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
@@ -121,7 +123,8 @@ fun AccessibleSwitchRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = null
+            onCheckedChange = null,
+            enabled = changeable
         )
     }
 }

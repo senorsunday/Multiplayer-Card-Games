@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.cardgames.app.data.UiPreferences
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.MultiplayerRoomState
+import com.cardgames.app.network.MultiplayerSessionCoordinator
+import com.cardgames.app.network.RelayLinkState
 import com.cardgames.app.network.NetworkSettings
 import com.cardgames.app.network.lobbyPlayModes
 import com.cardgames.app.network.safetyCodesToCompare
@@ -142,6 +144,11 @@ fun LobbySetupScreen(
     }
     LaunchedEffect(maxSeatsForMode) {
         if (seatCount > maxSeatsForMode) seatCount = maxSeatsForMode
+    }
+    // In someone else's room the Host sets up the table; this screen shows it and changes nothing.
+    val isGuest = roomState.isActive && !roomState.isHost
+    LaunchedEffect(isGuest, roomState.previewSeatCount, maxSeatsForMode) {
+        if (isGuest) roomState.previewSeatCount?.let { seatCount = it.coerceIn(preset.minPlayers, maxSeatsForMode) }
     }
     LaunchedEffect(seatCount) {
         onSeatCountChanged(seatCount)
@@ -315,7 +322,7 @@ fun LobbySetupScreen(
             LobbyStartBar(
                 label = if (canStartTable) {
                     "${strings.startTable} • ${timeEstimate.formattedRange(activeLocale.code)}"
-                } else if (rulesBlocked) {
+                } else if (rulesBlocked && !isGuest) {
                     strings.startTable
                 } else if (roomState.isSpectator) {
                     GameplayLocalization.app("spectatingRoomWaitingForHost", uiLoc)
@@ -323,7 +330,7 @@ fun LobbySetupScreen(
                     GameplayLocalization.app("waitingForHostToStart", uiLoc)
                 },
                 enabled = canStartTable,
-                problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking }?.message, mixedStartError?.let { GameplayLocalization.status(it, uiLoc) }),
+                problems = listOfNotNull(ruleAdvice.firstOrNull { it.blocking && !isGuest }?.message, mixedStartError?.let { GameplayLocalization.status(it, uiLoc) }),
                 onStart = {
                     if (!canStartTable) return@LobbyStartBar
                     val usedBotNames = mutableSetOf<String>()
@@ -471,7 +478,7 @@ fun LobbySetupScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Resume Paused Game Banner inside this game's Lobby (especially handy for 1-human Solo games)
-                if (pausedMatchesForPreset.isNotEmpty()) {
+                if (pausedMatchesForPreset.isNotEmpty() && !isGuest) {
                     item(key = "resume-paused-preset") {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -581,7 +588,7 @@ fun LobbySetupScreen(
                                     }
                                 }
                                 val targetId = activeTransformation.targetPresetId
-                                if (targetId != null && onSwitchPreset != null) {
+                                if (targetId != null && onSwitchPreset != null && !isGuest) {
                                     FilledTonalButton(
                                         onClick = { onSwitchPreset(targetId) },
                                         modifier = Modifier.defaultMinSize(minHeight = 44.dp)
@@ -640,10 +647,10 @@ fun LobbySetupScreen(
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    SectionHeading(text = strings.liveP2pTable)
+                                    SectionHeading(text = strings.liveP2pTable, modifier = Modifier.weight(1f))
                                     if (roomState.isActive && roomState.roomCode.isNotBlank()) {
                                         AssistChip(
                                             onClick = { onShareInviteText(webInviteLink ?: roomState.inviteUri ?: roomState.roomCode) },
@@ -653,7 +660,7 @@ fun LobbySetupScreen(
                                     }
                                 }
                                 Text(
-                                    text = GameplayLocalization.status(roomState.statusMessage, uiLoc),
+                                    text = roomStatusText(roomState, uiLoc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -663,12 +670,15 @@ fun LobbySetupScreen(
                                         items(roomState.connectedPeers.entries.toList()) { (peerId, peerName) ->
                                             val isReady = peerId in roomState.readyPeers
                                             val claimedIdx = roomState.claimedSeats.entries.firstOrNull { it.value == peerId }?.key
+                                            val shownName = if (peerId == roomState.hostPeerId && peerName == MultiplayerSessionCoordinator.UNNAMED_HOST) {
+                                                GameplayLocalization.ui("hostLabel", uiLoc)
+                                            } else peerName
                                             val suffix = buildString {
                                                 if (claimedIdx != null) append(" (S${claimedIdx + 1})")
                                                 if (isReady) append(" ✓")
                                             }
                                             MetadataPill(
-                                                text = "$peerName$suffix",
+                                                text = "$shownName$suffix",
                                                 icon = if (isReady) Icons.Rounded.CheckCircle else Icons.Rounded.Person
                                             )
                                         }
@@ -701,14 +711,14 @@ fun LobbySetupScreen(
                                     // Guest interactive Ready Check & Seat Claiming (#60)
                                     if (!roomState.isHost && !roomState.isSpectator) {
                                         val isLocalReady = localProfile.publicKeyHex in roomState.readyPeers
-                                        val previewSeats = (roomState.previewSeatCount ?: seatCount).coerceIn(2, 8)
+                                        val previewSeats = roomState.previewSeatCount ?: seatCount
                                         Text(
                                             text = GameplayLocalization.ui("claimSeatLabel", activeLocale.code),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            items((0 until previewSeats).toList()) { sIdx ->
+                                            items((0 until previewSeats).filter { roomState.canClaimSeat(localProfile.publicKeyHex, it) }) { sIdx ->
                                                 val ownerPeer = roomState.claimedSeats[sIdx]
                                                 val claimedByMe = ownerPeer == localProfile.publicKeyHex
                                                 val takenByOther = ownerPeer != null && !claimedByMe
@@ -965,7 +975,19 @@ fun LobbySetupScreen(
                 }
 
                 // Who sits at the table: how many Seats, their names, Human or Bot, and how strong the Bots play
-                item(key = "players") {
+                if (isGuest) item(key = "players") {
+                    SettingsGroup(title = strings.playersFilter, icon = AppIcons.Groups) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(strings.tableSeats, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Text("$seatCount", style = MaterialTheme.typography.titleLarge)
+                        }
+                        Text(
+                            text = GameplayLocalization.app("hostSetsUpTable", uiLoc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else item(key = "players") {
                     val humanTotal = (0 until seatCount).count { !isSeatAi(it) }
                     SettingsGroup(
                         title = strings.playersFilter,
@@ -1057,7 +1079,7 @@ fun LobbySetupScreen(
 
                 // Joining mid-match, the Turn Timer and (poker) blinds
                 item(key = "table-options") {
-                    SettingsGroup(title = GameplayLocalization.ui("tableOptions", activeLocale.code), icon = AppIcons.Schedule) {
+                    SettingsGroup(title = GameplayLocalization.ui("tableOptions", activeLocale.code), icon = AppIcons.Schedule, locked = isGuest) {
                         ChoiceField(
                             label = GameplayLocalization.ui("matchModeLabel", activeLocale.code),
                             options = listOf(MatchMode.STRUCTURED, MatchMode.DROP_IN),
@@ -1154,6 +1176,7 @@ fun LobbySetupScreen(
                                                 val parsed = digits.toLongOrNull() ?: 0L
                                                 ruleset = ruleset.copy(startingPlayChips = parsed.coerceAtLeast(0L))
                                             },
+                                            enabled = !isGuest,
                                             label = { Text(GameplayLocalization.ui("chipsLabel", activeLocale.code)) },
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1168,6 +1191,7 @@ fun LobbySetupScreen(
                                             chipsInputText = snapped.toString()
                                             ruleset = ruleset.copy(startingPlayChips = snapped)
                                         },
+                                        enabled = !isGuest,
                                         valueRange = 0f..10000f,
                                         modifier = Modifier.semantics {
                                             contentDescription = chipsSliderDesc
@@ -1211,6 +1235,7 @@ fun LobbySetupScreen(
                                                     ruleset = ruleset.withHouseRule("startingBet", parsed.toString())
                                                 }
                                             },
+                                            enabled = !isGuest,
                                             label = { Text(GameplayLocalization.ui("betLabel", activeLocale.code)) },
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1233,6 +1258,7 @@ fun LobbySetupScreen(
                                             betInputText = snapped.toString()
                                             ruleset = ruleset.withHouseRule("startingBet", snapped.toString())
                                         },
+                                        enabled = !isGuest,
                                         valueRange = 1f..betSliderMax,
                                         modifier = Modifier.semantics {
                                             contentDescription = betSliderDesc
@@ -1260,7 +1286,8 @@ fun LobbySetupScreen(
                                         selected = activeBankruptcy,
                                         optionLabel = { HouseRuleFormatter.formatOptionLabel(bankruptcySpec, it, activeLocale.code) },
                                         optionDescription = { HouseRuleFormatter.explainSelection(bankruptcySpec, it, activeLocale.code) },
-                                        onSelect = { ruleset = ruleset.withHouseRule("bankruptcyMode", it) }
+                                        onSelect = { ruleset = ruleset.withHouseRule("bankruptcyMode", it) },
+                                        enabled = !isGuest
                                     )
                                 }
                             }
@@ -1271,7 +1298,7 @@ fun LobbySetupScreen(
                 // House rules, folded until opened so the Players stay in view (Issues #30, #38)
                 if (lobbyHouseRules(preset).isNotEmpty()) {
                     item(key = "house-rules") {
-                        HouseRulesGroup(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+                        HouseRulesGroup(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it }, locked = isGuest)
                     }
                 }
 
@@ -1302,7 +1329,8 @@ fun LobbySetupScreen(
                                 GameplayLocalization.ui("changedCountFormat", activeLocale.code, deckChanges)
                             },
                             description = GameplayLocalization.ui("adventurousSubtitle", activeLocale.code),
-                            emphasized = deckChanges > 0
+                            emphasized = deckChanges > 0,
+                            locked = isGuest
                         ) {
                             if (allowedCopies.size > 1) {
                                 ChoiceField(
@@ -1360,7 +1388,7 @@ fun LobbySetupScreen(
 
                 // Game Balance chart (Luck / Strategy / Speed / Bluffing), live with the table's house rules
                 item(key = "game-balance") {
-                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { ruleset = it })
+                    GameBalanceCard(preset = preset, ruleset = ruleset, onRulesetChange = { rs: Ruleset -> ruleset = rs }.takeIf { !isGuest })
                 }
 
                 // Fair play and the estimated time, which follows House Rules, Deck, Suits & Seats
@@ -1389,7 +1417,7 @@ fun LobbySetupScreen(
                                 ) {
                                     Text(GameplayLocalization.ui("saveExportCode", activeLocale.code))
                                 }
-                                FilledTonalButton(
+                                if (!isGuest) FilledTonalButton(
                                     onClick = { showRulesetQrScanner = true },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
@@ -1425,7 +1453,7 @@ fun LobbySetupScreen(
                                     }
                                 }
                             }
-                            OutlinedTextField(
+                            if (!isGuest) OutlinedTextField(
                                 value = importCodeInput,
                                 onValueChange = {
                                     importCodeInput = it
@@ -1439,7 +1467,7 @@ fun LobbySetupScreen(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            if (importCodeInput.isNotBlank()) {
+                            if (importCodeInput.isNotBlank() && !isGuest) {
                                 OutlinedButton(
                                     onClick = {
                                         runCatching { RulesetCodec.fromShareCode(importCodeInput.trim()) }
@@ -1623,6 +1651,7 @@ private fun CustomSuitsPicker(
             FilterChip(
                 selected = isSelected,
                 onClick = { onRulesetChange(AdventurousHouseRules.toggleSuit(ruleset, suitOpt.id)) },
+                enabled = !LocalSettingsLocked.current,
                 leadingIcon = {
                     SuitEmblemIcon(
                         iconKey = SuitVectorIcons.iconKeyForSuit(suitOpt.id, preferredSkin),
@@ -2268,4 +2297,16 @@ private fun RuleAdviceBanner(
             }
         }
     }
+}
+
+/** What's happening in the room, naming the Host's game rather than its id. */
+internal fun roomStatusText(room: MultiplayerRoomState, loc: String): String {
+    when (room.link) {
+        RelayLinkState.UP -> Unit
+        RelayLinkState.RETRYING -> return GameplayLocalization.status("Reconnecting…", loc)
+        RelayLinkState.LOST -> return GameplayLocalization.app("roomLinkLost", loc)
+    }
+    val id = room.previewPresetId ?: return GameplayLocalization.status(room.statusMessage, loc)
+    val name = GameBuilder.gameName(id, room.syncedRulesetCode?.let { GameBuilder.savedName(id, it) }.orEmpty(), localeTag = loc)
+    return GameplayLocalization.status(room.statusMessage.replace("Host selected $id (", "Host selected $name ("), loc)
 }

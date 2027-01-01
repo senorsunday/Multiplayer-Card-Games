@@ -95,6 +95,18 @@ enum class LeavingMeans {
     CLOSES_UNSAVED
 }
 
+/** Why a table with Players on other devices can't go on for now. */
+enum class TableTrouble {
+    /** This device's own link is down and being opened again. */
+    RECONNECTING,
+    /** A Guest's link is gone; they have to join again. */
+    LINK_LOST,
+    /** The host's device can't be reached. */
+    HOST_AWAY,
+    /** This device hosts, but no room is open for the others. */
+    NOBODY_CONNECTED
+}
+
 /** A question to answer before leaving the table [matchId]. */
 data class LeavePrompt(val matchId: String, val means: LeavingMeans, val otherPlayers: Int = 0)
 
@@ -971,7 +983,7 @@ class AppViewModel(
             // The new Hub of a Match in progress: everyone at the table waits for its first Seat View.
             publishSeatViews(resendAll = true)
         }
-        sessionCoordinator.onPeerGreeted = { peerId, name -> handlePeerGreetedOnMixedTable(peerId, name) }
+        sessionCoordinator.onPeerGreeted = { peerId, name -> if (!handlePeerGreetedOnMixedTable(peerId, name)) showTableToArrival(peerId) }
     }
 
     private val discoveryListener = object : LobbyDiscoveryListener {
@@ -1206,7 +1218,8 @@ class AppViewModel(
                 hostPeerId = hostPeerId,
                 transportKind = lobby.channel,
                 asSpectator = asSpectator,
-                sendHello = true
+                sendHello = true,
+                hostName = lobby.hostName
             )
             keepReplacedTable()
             _uiState.update {
@@ -2594,11 +2607,11 @@ class AppViewModel(
         composite.pinRoute(peerId, kind)
     }
 
-    /** A device said hello to the Hub of a mixed table: give it its Seat if one is waiting for it. */
-    private fun handlePeerGreetedOnMixedTable(peerId: String, displayName: String) {
-        val hub = activeMixedHub ?: return
-        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
-        if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return
+    /** A device said hello to the Hub of a mixed table: give it its Seat if one is waiting for it. False if none is. */
+    private fun handlePeerGreetedOnMixedTable(peerId: String, displayName: String): Boolean {
+        val hub = activeMixedHub ?: return false
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
+        if (!sessionCoordinator.roomState.value.isHost || peerId == _uiState.value.profile.publicKeyHex) return false
         val composite = sessionCoordinator.activeTransport() as? CompositePeerTransport
         // Binding the Seat and rebuilding the table with its new Player are one step for movers.
         // A drop is accepted under the takeover lock too, so one that lands after the greeting can't
@@ -2616,12 +2629,23 @@ class AppViewModel(
                 rebuilt.setSeatBotTakeover(seat, false)
                 seat to rebuilt
             }
-        } ?: return
+        } ?: return false
         sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
         publishSeatViews(resendAll = true)
         _uiState.update { it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") }
         refreshSeatConnectionsView()
         notifyWebStateChanged()
+        return true
+    }
+
+    /**
+     * Someone greeted the Hub while a Match is on: they see the table now. Waiting for the next move would
+     * leave a returning Player in the lobby for good when that move is theirs.
+     */
+    private fun showTableToArrival(peerId: String) {
+        val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
+        if (!active.isNetworked || active.controller.isSeatViewMirror || !sessionCoordinator.roomState.value.isHost) return
+        seatReturningPlayer(peerId, active.controller.matchId)
     }
 
     /**
@@ -2846,7 +2870,7 @@ class AppViewModel(
             localeTag = loc,
             isSpectator = _uiState.value.roomState.isSpectator
         )
-        if (snap.isSpectatorView) return false
+        if (snap.isSpectatorView || refuseWhileHostIsAway(controller)) return false
         val chosen = snap.handCards.filter { it.id in _uiState.value.selectedCardIds }
         val result = controller.playSelectedCardsWithResult(snap.viewingSeatIndex, chosen)
         if (result.accepted) {
@@ -2868,6 +2892,44 @@ class AppViewModel(
         return result.accepted
     }
 
+    /** What keeps the table on screen from going on, or null. The table says it until it's over. */
+    fun tableTrouble(): TableTrouble? {
+        val state = _uiState.value
+        val table = (state.screen as? AppScreen.ActiveTable)?.controller ?: return null
+        val room = state.roomState
+        return when {
+            room.isActive && room.link == RelayLinkState.RETRYING -> TableTrouble.RECONNECTING
+            room.isActive && room.link == RelayLinkState.LOST && table.isSeatViewMirror -> TableTrouble.LINK_LOST
+            table.isSeatViewMirror && room.hostIsAway -> TableTrouble.HOST_AWAY
+            othersNeedARoom(state, table) -> TableTrouble.NOBODY_CONNECTED
+            else -> null
+        }
+    }
+
+    /**
+     * True at a table for Players on other devices that no room connects, such as an online game that was
+     * saved and opened again: nobody can come back until this Player opens one.
+     */
+    private fun othersNeedARoom(state: AppUiState, table: TableMatchController): Boolean {
+        val roomWorks = state.roomState.isActive && state.roomState.link != RelayLinkState.LOST
+        if (roomWorks || activeMixedHub != null || !(state.activeSyncMode ?: table.playMode).needsARoom()) return false
+        val snapshot = table.snapshot()
+        return !snapshot.isMatchOver &&
+            table.seats.any { !it.isAi && it.peerId != state.profile.publicKeyHex && it.seatIndex !in snapshot.botHeldSeats }
+    }
+
+    private fun PlayMode.needsARoom(): Boolean = when (this) {
+        PlayMode.WEBRTC_P2P, PlayMode.LAN_TCP_P2P, PlayMode.NEARBY_P2P, PlayMode.BLUETOOTH_P2P, PlayMode.USB_DIRECT_P2P -> true
+        else -> false
+    }
+
+    /** A Guest's move goes to the Hub. While the Hub can't be reached, say so instead of losing the move. */
+    private fun refuseWhileHostIsAway(controller: TableMatchController): Boolean {
+        if (!controller.isSeatViewMirror || !sessionCoordinator.roomState.value.hostIsAway) return false
+        _uiState.update { it.copy(tableValidationMessage = "Reconnecting to the host…") }
+        return true
+    }
+
     private fun isAwaitingPendingChoice(controller: TableMatchController, seatIndex: Int, loc: String): Boolean =
         controller.snapshot(defaultViewerSeat = seatIndex, localeTag = loc).actionButtons.any {
             it.id.startsWith("WILD_SUIT:") ||
@@ -2887,6 +2949,7 @@ class AppViewModel(
     private fun triggerSeatActionLocked(seatIndex: Int, actionId: String): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
+        if (refuseWhileHostIsAway(controller)) return false
         // A Guest asks for the next Deal; the Hub shuffles it.
         val effectiveActionId = if (actionId == "NEXT_DEAL" && !controller.isSeatViewMirror &&
             (active.isNetworked || (_uiState.value.activeSyncMode?.isMultiDevice == true))
@@ -2921,6 +2984,7 @@ class AppViewModel(
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
         controller.localeTag = loc
+        if (refuseWhileHostIsAway(controller)) return false
         val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
         if (result.accepted) {
             val awaitingPendingChoice = isAwaitingPendingChoice(controller, seatIndex, loc)
@@ -3679,11 +3743,11 @@ class AppViewModel(
             ?: registry.getPreset("spades")
             ?: registry.allPresets().first()
         val ruleset = activeTable?.controller?.ruleset ?: lobby?.ruleset ?: preset.defaultRuleset
-        val syncMode = if (activeTable != null) {
-            st.activeSyncMode ?: activeTable.controller.playMode
-        } else {
-            lobby?.initialPlayMode
-                ?: if (st.roomState.isActive) playModeFor(st.roomState.transportKind) else PlayMode.WEBRTC_P2P
+        // An open room says how to reach it, whatever connection its lobby was opened with.
+        val syncMode = when {
+            activeTable != null -> st.activeSyncMode ?: activeTable.controller.playMode
+            st.roomState.isActive -> playModeFor(st.roomState.transportKind)
+            else -> lobby?.initialPlayMode ?: PlayMode.WEBRTC_P2P
         }
 
         val channel = when {
@@ -5519,7 +5583,11 @@ class AppViewModel(
         if (!sessionCoordinator.roomState.value.isHost) return
         if (req.matchId.isBlank() || controller.matchId != req.matchId) return
         if (fromPeerId.isBlank() || fromPeerId != req.peerId) return
-        // A returning Player gets their Seat back and a Seat View of it; anyone else a Spectator's view.
+        seatReturningPlayer(fromPeerId, req.matchId)
+    }
+
+    /** Gives a returning Player their Seat back and a Seat View of it; anyone else gets a Spectator's view. */
+    private fun seatReturningPlayer(fromPeerId: String, matchId: String) {
         // Nobody gets the deal seed.
         // Only a Player back as a Player (the coordinator cleared their drop) takes their Seat from the AI.
         // Under the table locks, against the table on screen now: a rebuild for another Seat can't
@@ -5527,7 +5595,7 @@ class AppViewModel(
         withTableMoveLocks {
             sessionCoordinator.withTakeoverLock {
                 val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
-                    ?.takeIf { it.matchId == req.matchId } ?: return@withTakeoverLock
+                    ?.takeIf { it.matchId == matchId } ?: return@withTakeoverLock
                 val room = sessionCoordinator.roomState.value
                 val returning = fromPeerId !in room.disconnectedPeerIds && room.spectators.none { it.peerId == fromPeerId }
                 val seat = current.seats.firstOrNull { !it.isAi && it.peerId == fromPeerId }?.takeIf { returning }

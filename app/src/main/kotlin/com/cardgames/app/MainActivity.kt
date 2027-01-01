@@ -32,6 +32,7 @@ import androidx.lifecycle.lifecycleScope
 import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.DiscoveredLobby
+import com.cardgames.app.network.MultiplayerSessionCoordinator
 import com.cardgames.app.network.NfcJoinManager
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.ui.*
@@ -621,6 +622,7 @@ class MainActivity : ComponentActivity() {
                                     TurnAlertOffer(onAnswer = { viewModel.setTurnAlerts(it) })
                                 }
                                 val controller = current.controller
+                                val trouble = remember(controller, state.roomState, state.activeSyncMode, state.tableTick) { viewModel.tableTrouble() }
                                 // The tutorial opens over the table so the match (and any live sync) keeps
                                 // running and closing the tutorial returns to it.
                                 var tableTutorialOpen by remember(controller.matchId) { mutableStateOf(false) }
@@ -844,7 +846,19 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     pendingTurnSyncPrompt = state.pendingTurnSyncPrompt,
-                                    activeSyncMode = state.activeSyncMode
+                                    activeSyncMode = state.activeSyncMode,
+                                    connectionNotice = when (trouble) {
+                                        TableTrouble.RECONNECTING -> GameplayLocalization.status("Reconnecting…", uiLoc)
+                                        TableTrouble.LINK_LOST -> GameplayLocalization.app("tableLinkLost", uiLoc)
+                                        TableTrouble.HOST_AWAY -> GameplayLocalization.status(MultiplayerSessionCoordinator.HOST_AWAY_MID_MATCH, uiLoc)
+                                        TableTrouble.NOBODY_CONNECTED -> GameplayLocalization.app("othersNotConnected", uiLoc)
+                                        null -> null
+                                    },
+                                    onConnectionNotice = when (trouble) {
+                                        TableTrouble.LINK_LOST -> ({ viewModel.openJoinDialog() })
+                                        TableTrouble.NOBODY_CONNECTED -> ({ showSyncMethodDialog = true })
+                                        else -> null
+                                    }
                                 )
                             }
                         } }

@@ -546,6 +546,8 @@ fun ProceduralCardView(
     val playabilityState = when {
         faceDown -> GameplayLocalization.app("hidden", uiLoc)
         selected -> GameplayLocalization.app("selected", uiLoc)
+        // A card on the table or in a result isn't there to be played.
+        onClick == null -> null
         else -> GameplayLocalization.app("playable", uiLoc)
     }
 
@@ -599,7 +601,7 @@ fun ProceduralCardView(
                 contentDescription = cardDescription
                 // The description of an unplayable card already says so.
                 if (!unplayable) {
-                    stateDescription = playabilityState
+                    playabilityState?.let { stateDescription = it }
                     if (onClick != null) this.selected = selected
                 }
             },

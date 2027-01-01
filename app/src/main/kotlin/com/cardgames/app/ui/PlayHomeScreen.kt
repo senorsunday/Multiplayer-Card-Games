@@ -668,7 +668,7 @@ private fun ContinueHeroCarousel(
                             )
                             Text(
                                 text = if (isMultiplayer) {
-                                    GameplayLocalization.ui("yourTurnMultiplayer", activeLocale.code)
+                                    GameplayLocalization.ui("multiplayerTable", activeLocale.code)
                                 } else {
                                     GameplayLocalization.ui("soloTable", activeLocale.code)
                                 },

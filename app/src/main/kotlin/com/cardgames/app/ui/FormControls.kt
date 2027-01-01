@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,9 @@ import com.cardgames.core.catalog.GameplayLocalization
  * info button beside its label. Set by "Always show descriptions" and by "Maximum accessibility".
  */
 val LocalShowDescriptions = compositionLocalOf { false }
+
+/** On where the settings are someone else's to change, as in a lobby you joined: they can be read, not changed. */
+val LocalSettingsLocked = compositionLocalOf { false }
 
 /** An info button that shows or hides one setting's explanation. A tap, a key press or a switch all work. */
 @Composable
@@ -158,15 +162,16 @@ fun <T> ChoiceField(
     enabled: Boolean = true,
     showLabel: Boolean = true
 ) {
+    val changeable = enabled && !LocalSettingsLocked.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val sideBySide = showLabel && maxWidth >= widthForTextScale(520.dp, maxGrowth = 2f)
         val controlWidth = if (sideBySide) (maxWidth - 16.dp) / 2 else maxWidth
         val segmented = optionGroup == null && options.size in 2..3 && segmentsFit(options.map(optionLabel), controlWidth)
         val control: @Composable (Modifier) -> Unit = { m ->
             if (segmented) {
-                SegmentedChoice(label, options, selected, optionLabel, onSelect, enabled, m)
+                SegmentedChoice(label, options, selected, optionLabel, onSelect, changeable, m)
             } else {
-                MenuChoice(label, options, selected, optionLabel, onSelect, optionDescription, optionGroup, enabled, m)
+                MenuChoice(label, options, selected, optionLabel, onSelect, optionDescription, optionGroup, changeable, m)
             }
         }
         if (!showLabel) {
@@ -265,7 +270,7 @@ private fun <T> MenuChoice(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+                if (enabled) Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
             }
         }
         DropdownMenu(
@@ -450,9 +455,11 @@ fun SettingsGroup(
     icon: ImageVector? = null,
     description: String? = null,
     emphasized: Boolean = false,
+    /** On when the settings here are someone else's to change. */
+    locked: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    GroupSurface(modifier, emphasized) {
+    GroupSurface(modifier, emphasized, locked) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HintLabel(
                 label = title,
@@ -480,12 +487,14 @@ fun ExpandableSettingsGroup(
     description: String? = null,
     emphasized: Boolean = false,
     initiallyExpanded: Boolean = false,
+    /** On when the settings here are someone else's to change. */
+    locked: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val loc = LocalAppLocale.current.code
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
     val state = GameplayLocalization.balance(if (expanded) "hideDetails" else "showDetails", loc)
-    GroupSurface(modifier, emphasized) {
+    GroupSurface(modifier, emphasized, locked) {
         Column {
             Row(
                 modifier = Modifier
@@ -541,12 +550,11 @@ fun ExpandableSettingsGroup(
 }
 
 @Composable
-private fun GroupSurface(modifier: Modifier, emphasized: Boolean, content: @Composable () -> Unit) {
+private fun GroupSurface(modifier: Modifier, emphasized: Boolean, locked: Boolean, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = cardBorderStroke(emphasized = emphasized),
-        content = content
-    )
+        border = cardBorderStroke(emphasized = emphasized)
+    ) { CompositionLocalProvider(LocalSettingsLocked provides locked, content = content) }
 }

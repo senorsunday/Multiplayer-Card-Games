@@ -428,7 +428,7 @@ private fun ActiveRoomBannerCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = GameplayLocalization.status(roomState.statusMessage, activeLocale.code),
+                    text = roomStatusText(roomState, activeLocale.code),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )

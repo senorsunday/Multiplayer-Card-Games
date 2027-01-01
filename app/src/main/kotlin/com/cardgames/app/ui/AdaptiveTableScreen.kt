@@ -164,7 +164,10 @@ fun AdaptiveTableScreen(
     onImportTurn: (() -> Unit)? = null,
     pendingTurnSyncPrompt: Boolean = false,
     /** The sync mode the table currently uses (may differ from [TableUiSnapshot.playMode] after a switch). */
-    activeSyncMode: PlayMode? = null
+    activeSyncMode: PlayMode? = null,
+    /** Why the table can't go on for now, such as a host who can't be reached. Stays until that is over. */
+    connectionNotice: String? = null,
+    onConnectionNotice: (() -> Unit)? = null
 ) {
     val uiLoc = LocalAppLocale.current.code
     val haptics = LocalHapticFeedback.current
@@ -491,6 +494,7 @@ fun AdaptiveTableScreen(
         ) {
             // Adaptive Seat Header (compact strip with Partnership Scores, Dealer D, AI tier, monospace bot names, stacks, bets & Cribbage track)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                if (connectionNotice != null) ConnectionNotice(connectionNotice, onConnectionNotice)
                 val effectiveSyncMode = activeSyncMode ?: snapshot.playMode
                 if ((effectiveSyncMode.isAsyncTurnExchange || pendingTurnSyncPrompt) && (onSendTurn != null || onImportTurn != null)) {
                     Surface(
@@ -3695,6 +3699,29 @@ internal fun FeltNote(label: @Composable () -> Unit, leadingIcon: (@Composable (
         ) {
             leadingIcon?.invoke()
             ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
+        }
+    }
+}
+
+/** One line above the Seats that says why the table waits; [onClick] leads to where the Player can change that. */
+@Composable
+private fun ConnectionNotice(text: String, onClick: (() -> Unit)?) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Row(
+            modifier = Modifier.defaultMinSize(minHeight = if (onClick != null) 48.dp else 0.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }
