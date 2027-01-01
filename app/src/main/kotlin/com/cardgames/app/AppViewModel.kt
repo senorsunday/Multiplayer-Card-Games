@@ -2907,12 +2907,17 @@ class AppViewModel(
     }
 
     /**
-     * True at a table for Players on other devices that no room connects, such as an online game that was
-     * saved and opened again: nobody can come back until this Player opens one.
+     * True at a table for Players on other devices that no room or browser page connects, such as an online game that
+     * was saved and opened again: nobody can come back until this Player opens one.
      */
     private fun othersNeedARoom(state: AppUiState, table: TableMatchController): Boolean {
-        val roomWorks = state.roomState.isActive && state.roomState.link != RelayLinkState.LOST
-        if (roomWorks || activeMixedHub != null || !(state.activeSyncMode ?: table.playMode).needsARoom()) return false
+        val mode = state.activeSyncMode ?: table.playMode
+        val othersCanPlay = when {
+            mode == PlayMode.LOCAL_WEB_HOST -> state.webHostRunning
+            mode.needsARoom() -> state.roomState.isActive && state.roomState.link != RelayLinkState.LOST
+            else -> true
+        }
+        if (othersCanPlay || activeMixedHub != null) return false
         val snapshot = table.snapshot()
         return !snapshot.isMatchOver &&
             table.seats.any { !it.isAi && it.peerId != state.profile.publicKeyHex && it.seatIndex !in snapshot.botHeldSeats }

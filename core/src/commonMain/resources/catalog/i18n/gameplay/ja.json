@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "完全版: %s（Webサイトを開きます）",
     "pauseAndExitMatch": "マッチを中断して終了",
     "leaveTable": "テーブルを離れる",
-    "othersNotConnected": "ほかのプレイヤーが接続していません。ここをタップして、もう一度テーブルを開いてください。",
+    "othersNotConnected": "ほかのプレイヤーが接続していません。ここをタップして、テーブルを開いてください。",
     "hostSetsUpTable": "このテーブルの設定はホストが行います。変更はここに表示されます。",
     "tableLinkLost": "テーブルとの接続が切れました。ここをタップして、もう一度参加してください。",
     "roomLinkLost": "このルームの接続が切れました。退出して、新しいルームを開くか別のルームに参加してください。",

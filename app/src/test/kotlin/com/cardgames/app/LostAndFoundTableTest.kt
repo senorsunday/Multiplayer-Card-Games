@@ -125,6 +125,13 @@ class LostAndFoundTableTest {
     }
 
     @Test
+    fun aBrowserGameSaysThatItsPageIsNotOnYet() = withViewModel("Ann") { vm ->
+        val gin = vm.registry.getPreset("gin-rummy")!!
+        vm.startMatch(gin, gin.defaultRuleset, PlayMode.LOCAL_WEB_HOST, listOf(Seat(0, vm.id, "Ann"), Seat(1, "p2", "Bob")))
+        assertEquals(TableTrouble.NOBODY_CONNECTED, vm.tableTrouble())
+    }
+
+    @Test
     fun aSoloGameNeedsNobodyElse() = withViewModel("Ann") { vm ->
         val gin = vm.registry.getPreset("gin-rummy")!!
         vm.startMatch(gin, gin.defaultRuleset, PlayMode.SOLO_AI, listOf(Seat(0, vm.id, "Ann"), Seat(1, "ai-1", "Bot", isAi = true)))

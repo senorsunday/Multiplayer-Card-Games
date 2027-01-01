@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "Vollversion: %s (öffnet die Website)",
     "pauseAndExitMatch": "Partie pausieren und verlassen",
     "leaveTable": "Tisch verlassen",
-    "othersNotConnected": "Die anderen Spieler sind nicht verbunden. Tippe hier und öffne den Tisch wieder für sie.",
+    "othersNotConnected": "Die anderen Spieler sind nicht verbunden. Tippe hier und öffne den Tisch für sie.",
     "hostSetsUpTable": "Der Host richtet diesen Tisch ein. Seine Änderungen erscheinen hier.",
     "tableLinkLost": "Die Verbindung zum Tisch ist weg. Tippe hier, um wieder beizutreten.",
     "roomLinkLost": "Dieser Raum hat keine Verbindung mehr. Verlasse ihn und öffne einen neuen oder tritt einem bei.",

@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "Buong bersiyon: %s (magbubukas ng website)",
     "pauseAndExitMatch": "I-pause ang laban at lumabas",
     "leaveTable": "Umalis sa mesa",
-    "othersNotConnected": "Hindi nakakonekta ang ibang manlalaro. Mag-tap dito at buksan ulit ang mesa para sa kanila.",
+    "othersNotConnected": "Hindi nakakonekta ang ibang manlalaro. Mag-tap dito at buksan ang mesa para sa kanila.",
     "hostSetsUpTable": "Ang host ang nag-aayos ng mesang ito. Lalabas dito ang mga binago niya.",
     "tableLinkLost": "Nawala ang koneksyon sa mesa. Mag-tap dito para sumali ulit.",
     "roomLinkLost": "Nawalan ng koneksyon ang kuwartong ito. Umalis dito, saka magbukas ng bago o sumali sa iba.",

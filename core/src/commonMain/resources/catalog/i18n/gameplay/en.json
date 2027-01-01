@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "Full version: %s (opens the website)",
     "pauseAndExitMatch": "Pause and exit match",
     "leaveTable": "Leave table",
-    "othersNotConnected": "The other players aren't connected. Tap here and open the table for them again.",
+    "othersNotConnected": "The other players aren't connected. Tap here and open the table for them.",
     "hostSetsUpTable": "The host sets up this table. Their changes show here.",
     "tableLinkLost": "Lost the connection to the table. Tap here to join again.",
     "roomLinkLost": "This room lost its connection. Leave it, then open or join a new one.",

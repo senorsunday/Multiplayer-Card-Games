@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "完整版：%s（會開網站）",
     "pauseAndExitMatch": "暫停並離開對局",
     "leaveTable": "離開牌枱",
-    "othersNotConnected": "其他玩家未連線。㩒呢度，再開返張枱畀佢哋。",
+    "othersNotConnected": "其他玩家未連線。㩒呢度，開張枱畀佢哋。",
     "hostSetsUpTable": "呢張枱由房主設定，改動會喺度顯示。",
     "tableLinkLost": "同張枱斷咗線。㩒呢度再加入。",
     "roomLinkLost": "呢間房斷咗線。離開之後，再開過一間或者加入另一間。",

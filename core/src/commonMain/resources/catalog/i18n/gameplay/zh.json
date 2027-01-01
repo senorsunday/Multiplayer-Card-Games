@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "完整版：%s（打开网站）",
     "pauseAndExitMatch": "暂停并退出对局",
     "leaveTable": "离开牌桌",
-    "othersNotConnected": "其他玩家尚未连接。点按此处，为他们重新打开牌桌。",
+    "othersNotConnected": "其他玩家尚未连接。点按此处，为他们打开牌桌。",
     "hostSetsUpTable": "这张牌桌由房主设置，改动会显示在这里。",
     "tableLinkLost": "与牌桌的连接已断开。点按此处重新加入。",
     "roomLinkLost": "此房间的连接已断开。请离开后新开一个房间或加入其他房间。",

@@ -2848,7 +2848,7 @@
     "fullVersionOpensTheWebsiteFormat": "Versione completa: %s (apre il sito web)",
     "pauseAndExitMatch": "Metti in pausa ed esci dalla partita",
     "leaveTable": "Lascia il tavolo",
-    "othersNotConnected": "Gli altri giocatori non sono connessi. Tocca qui e riapri il tavolo per loro.",
+    "othersNotConnected": "Gli altri giocatori non sono connessi. Tocca qui e apri il tavolo per loro.",
     "hostSetsUpTable": "L'host prepara questo tavolo. Le sue modifiche appaiono qui.",
     "tableLinkLost": "Connessione al tavolo persa. Tocca qui per rientrare.",
     "roomLinkLost": "Questa stanza ha perso la connessione. Esci, poi aprine una nuova o entra in un'altra.",
