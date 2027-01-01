@@ -1740,6 +1740,7 @@
     "layMeldFor": "Meld %1$s (%2$s)",
     "layOnTable": "Lay down %1$s",
     "laysHidden": "%1$s lays down a hidden four",
+    "laysOff": "%1$s adds %2$s",
     "laysOnTable": "%1$s lays down %2$s",
     "laysRedThree": "%1$s lays down a red Three",
     "leadAnyRank": "%1$s leads any rank",

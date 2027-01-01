@@ -1740,6 +1740,7 @@
     "layMeldFor": "Combina %1$s (%2$s)",
     "layOnTable": "Cala %1$s",
     "laysHidden": "%1$s cala un poker nascosto",
+    "laysOff": "%1$s aggiunge %2$s",
     "laysOnTable": "%1$s cala %2$s",
     "laysRedThree": "%1$s cala un tre rosso",
     "leadAnyRank": "%1$s apre con qualsiasi valore",

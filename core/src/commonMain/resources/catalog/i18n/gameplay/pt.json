@@ -1740,6 +1740,7 @@
     "layMeldFor": "Combinar %1$s (%2$s)",
     "layOnTable": "Baixar %1$s",
     "laysHidden": "%1$s baixa uma quadra oculta",
+    "laysOff": "%1$s junta %2$s",
     "laysOnTable": "%1$s baixa %2$s",
     "laysRedThree": "%1$s baixa um três vermelho",
     "leadAnyRank": "%1$s sai com qualquer valor",

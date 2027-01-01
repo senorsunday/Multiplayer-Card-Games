@@ -1740,6 +1740,7 @@
     "layMeldFor": "メルド%1$s（%2$s）",
     "layOnTable": "%1$sを場に出す",
     "laysHidden": "%1$sが伏せた4枚組を出した",
+    "laysOff": "%1$sが%2$sを加えた",
     "laysOnTable": "%1$sが%2$sを場に出した",
     "laysRedThree": "%1$sが赤い3を出した",
     "leadAnyRank": "%1$sは好きなランクをリード",

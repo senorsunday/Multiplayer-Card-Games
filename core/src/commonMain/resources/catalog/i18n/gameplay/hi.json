@@ -1740,6 +1740,7 @@
     "layMeldFor": "मेल्ड %1$s (%2$s)",
     "layOnTable": "%1$s रखें",
     "laysHidden": "%1$s ने छिपे चार रखे",
+    "laysOff": "%1$s ने %2$s जोड़ा",
     "laysOnTable": "%1$s ने %2$s रखा",
     "laysRedThree": "%1$s ने लाल तिक्की रखी",
     "leadAnyRank": "%1$s कोई भी रैंक चलें",

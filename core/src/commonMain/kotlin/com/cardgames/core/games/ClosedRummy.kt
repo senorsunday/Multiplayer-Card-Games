@@ -165,7 +165,10 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
         over = true
     }
 
-    /** What is left of [x]'s hand once it has been laid off on the closer's melds. */
+    /** What counts against each Seat that laid cards off when the Deal ended, for the result. */
+    private val leftAfter = HashMap<Int, Int>()
+
+    /** What is left of [x]'s hand once it has been laid off on the closer's melds. The log says what went there. */
     private fun laidOff(x: Int, on: List<List<Card>>): Layout {
         val base = layout(hands[x])
         val table = on.mapNotNull { melds.meld(it) }.toMutableList()
@@ -175,7 +178,9 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
             again = false
             for (c in rest.toList()) for (i in table.indices) melds.extend(table[i], c)?.let { table[i] = it; rest -= c; again = true; break }
         }
-        return Layout(base.melds, rest, rest.sumOf { cost(it) })
+        val gone = base.rest - rest.toSet()
+        if (gone.isNotEmpty()) log("laysOff", SeatRef(x), gone)
+        return Layout(base.melds, rest, rest.sumOf { cost(it) }).also { leftAfter[x] = it.dead }
     }
 
     private fun settle(thrown: Card?) {
@@ -262,7 +267,7 @@ class ClosedRummyGame(s: GameSetup, private val kind: ClosedKind) : RummyBase(s)
     override val target: Int? get() = if (knockout || kind == ClosedKind.HOLLYWOOD || kind == ClosedKind.HAND) null else goal.takeIf { it > 0 }
     override fun status(viewer: Int) = if (kind == ClosedKind.OKLAHOMA) Msg("knockStatus", SeatRef(turn), layout(hands[viewer]).dead, limit) else Msg("handTotalStatus", SeatRef(turn), if (hands[viewer].isEmpty()) 0 else layout(hands[viewer]).dead)
     override fun rows(viewer: Int) = (0 until n).filter { it != viewer }.map { SeatRow(it, emptyList(), if (dropped[it] || !inPlay(it)) Msg("outNote") else Msg("cardCount", hands[it].size)) }
-    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = if (hands[seat].isEmpty()) emptyList<Card>() to null else layout(hands[seat]).let { l -> (l.melds.flatten() + l.rest) to Msg("deadwoodNote", l.dead) }
+    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = if (hands[seat].isEmpty()) emptyList<Card>() to null else layout(hands[seat]).let { l -> (l.melds.flatten() + l.rest) to Msg("deadwoodNote", leftAfter[seat] ?: l.dead) }
     override fun layOut(cards: List<Card>) = layout(cards).let { l -> HandLayout(l.melds.mapNotNull { melds.meld(it) }, l.rest, l.dead) }
     override fun handView(viewer: Int) = if (hands[viewer].size > 1) layout(hands[viewer]).let { l -> l.melds.flatten() + l.rest.sortedWith(compareBy({ it.suit }, { it.rank })) } else hands[viewer].toList()
 

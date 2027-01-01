@@ -276,6 +276,7 @@ object TextCodes {
         games: pileTurnedUp rowBack rowFront rowMiddle
         games: coiffeurCounts hourNote hubNote knowsLaw wonSweepPointsNote madeAgainst failedAgainst
         logs: nobodyWonDealFormat
+        games: laysOff
     """
 
     private val messages: List<Pair<String, String>> by lazy {
