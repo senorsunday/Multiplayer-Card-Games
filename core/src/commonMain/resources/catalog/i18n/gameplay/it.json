@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Aumento bui (Poker)",
     "everyMinutesFormat": "Ogni %d min",
     "tabletSplitMode": "Tablet 4 lati",
-    "leaveWindowDetail": "Qui le partite in corso non vengono salvate: se chiudi o ricarichi la finestra, lasci il tavolo.",
+    "leaveWindowDetail": "Se chiudi o ricarichi la finestra, lasci il tavolo.",
     "phoneListTitle": "Scegli il telefono dell'host",
     "phoneListEmpty": "Ricerca dei telefoni vicini che ospitano un tavolo Bluetooth…",
     "phoneListUnnamed": "Telefono senza nome",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Posto %d",
     "chipsFormat": "%d fiches",
     "noCards": "Ancora nessuna carta sul tavolo",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Riconnessione all'host…"
   },
   "builder": {
     "title": "Crea giochi",

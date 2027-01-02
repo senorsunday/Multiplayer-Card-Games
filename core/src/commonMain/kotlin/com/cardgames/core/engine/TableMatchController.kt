@@ -1,5 +1,6 @@
 package com.cardgames.core.engine
 
+import com.cardgames.core.platform.Synchronized
 import com.cardgames.core.platform.currentTimeMillis
 import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.BalanceHouseRules
@@ -232,6 +233,10 @@ data class TableUiSnapshot(
  * Thirty-One/51, Cuckoo, Speed, War/Rang Milanti/Money) to UI and P2P sessions.
  *
  * Supports deterministic event-sourced pause/resume via [exportPausedSnapshot] and [fromPausedSnapshot].
+ *
+ * The screen reads a table while moves from other devices arrive on threads of their own, so whatever
+ * changes the table and whatever looks through its cards takes turns ([Synchronized]). It calls nothing
+ * outside itself meanwhile, so no caller's lock can wait on it in a circle.
  */
 class TableMatchController(
     val matchId: String,
@@ -377,6 +382,7 @@ class TableMatchController(
      * this screen was showing and any handoff still owed, then apply [screenSeats]. Replaying the
      * moves alone can't know which Seats shared the screen, so it may pick another viewed Seat.
      */
+    @Synchronized
     fun continueScreenViewFrom(previous: TableMatchController, screenSeats: Set<Int>?) {
         screenSharingSeats = previous.screenSharingSeats
         lastHumanSeatViewed = previous.lastHumanSeatViewed
@@ -524,6 +530,7 @@ class TableMatchController(
      * how many there were: they show as empty entries, followed by this device's own moves the Hub
      * hasn't answered yet.
      */
+    @Synchronized
     fun currentActionHistory(): List<String> {
         val m = mirror ?: return dealActionHistory.toList()
         return List(m.position) { "" } + m.pending
@@ -533,6 +540,7 @@ class TableMatchController(
      * Whether a move [seat] made [position] moves into this Deal still counts now, though others have moved since. It
      * does where everybody plays at once and [seat] itself hasn't moved since; the game's rules then judge it as usual.
      */
+    @Synchronized
     internal fun acceptsLateMove(seat: Int, position: Int, playsCards: Boolean): Boolean =
         mirror == null && position in 0 until dealActionHistory.size && (game?.playsAtOnce ?: (speedState != null && playsCards)) &&
             dealActionHistory.drop(position).none { it.split(":", limit = 3).getOrNull(1) == seat.toString() }
@@ -545,10 +553,12 @@ class TableMatchController(
      * at the same position when it refused it or asks a follow-up choice (a wild card's suit), so a
      * same-position view is new only if it differs from the one shown.
      */
+    @Synchronized
     fun showsSeatView(view: TableUiSnapshot, position: Int): Boolean =
         mirror?.let { it.position == position && it.view == view } == true
 
     /** On a Guest's table, the moves sent to the Hub that its latest Seat View doesn't show yet. */
+    @Synchronized
     fun pendingMirrorMoves(): List<String> = mirror?.pending?.toList().orEmpty()
 
     /** On a Guest's table, the Hub position its latest Seat View showed; null on a table that runs the deal. */
@@ -580,6 +590,7 @@ class TableMatchController(
      * Shows the Hub's latest [view] of this table, [position] moves into Deal [TableUiSnapshot.dealNumber].
      * Returns false when the view needs a new table (a different Match, game or Seats).
      */
+    @Synchronized
     fun applySeatView(view: TableUiSnapshot, position: Int): Boolean {
         val m = mirror ?: return false
         if (view.matchId != matchId || view.preset.id != preset.id || view.seats != seats) return false
@@ -629,12 +640,14 @@ class TableMatchController(
     }
 
     /** True when [turnSequence] is from an older turn view than an already-accepted non-committing reply at this position. */
+    @Synchronized
     fun isStaleTurnReply(seatIndex: Int, turnSequence: Int): Boolean {
         val key = lastAcceptedReplyKey ?: return false
         return key == Triple(dealNumber, currentActionCount(), seatIndex) && turnSequence <= lastAcceptedReplySeq
     }
 
     /** Records an accepted turn-code reply so delayed older replies at the same position cannot reopen canceled choices. */
+    @Synchronized
     fun recordAcceptedTurnReply(seatIndex: Int, positionBefore: Int, turnSequence: Int) {
         noteTurnSequence(turnSequence)
         if (currentActionCount() == positionBefore) {
@@ -648,6 +661,7 @@ class TableMatchController(
     }
 
     /** Seat currently mid-choice (wild suit, 7-swap, fishing capture, or 99 value), or null if none. */
+    @Synchronized
     fun pendingChoiceSeatIndex(): Int? = unrecordedChoiceSeatIndex() ?: gamePicks.keys.firstOrNull()
 
     /** Seat mid-choice on a card that isn't in [dealActionHistory] yet. One of [gamePicks] is: selecting its cards counts as a move. */
@@ -658,6 +672,7 @@ class TableMatchController(
             ?: pendingNinetyNineChoice?.seatIndex
 
     /** Copies transient uncommitted interactive choices from [other] onto this controller. */
+    @Synchronized
     fun copyPendingChoicesFrom(other: TableMatchController) {
         pendingWildCard = other.pendingWildCard
         pendingSevenSwap = other.pendingSevenSwap
@@ -676,6 +691,7 @@ class TableMatchController(
      * Classifies whether the queued move on a [isSeatViewMirror] will require another round-trip
      * with the Hub before the Seat's turn completes, or whether the mirror lacks state to decide.
      */
+    @Synchronized
     fun pendingMirrorReplyStatus(): MirrorReplyStatus {
         val m = mirror ?: return MirrorReplyStatus.TURN_DONE
         val entry = m.pending.lastOrNull() ?: return MirrorReplyStatus.TURN_DONE
@@ -758,6 +774,7 @@ class TableMatchController(
      * Hub before the Seat's turn is complete (for example cancelling/paging a choice, or playing a
      * card that opens a Fishing capture, 99 value, wild-suit, or 7-swap decision).
      */
+    @Synchronized
     fun pendingMirrorMoveAwaitsFollowUp(): Boolean =
         pendingMirrorReplyStatus() == MirrorReplyStatus.AWAITS_FOLLOW_UP
 
@@ -775,6 +792,7 @@ class TableMatchController(
     private fun cardName(card: Card, loc: String): String = com.cardgames.core.catalog.CardNames.translate(card.displayName, loc) ?: card.displayName
 
     /** Temporarily hands a human seat to AI (AFK / reconnect hold) or reclaims it (Issues #54, #59). */
+    @Synchronized
     fun setSeatBotTakeover(seatIndex: Int, holding: Boolean) {
         if (holding == (seatIndex in botHeldSeats)) return
         botHeldSeats = if (holding) botHeldSeats + seatIndex else botHeldSeats - seatIndex
@@ -782,6 +800,7 @@ class TableMatchController(
     }
 
     /** Escalates Poker blinds/starting bet by 2× (Issue #54). Returns new starting bet or null if N/A. */
+    @Synchronized
     fun escalateBlinds(): Long? {
         if (ruleset.familyId != PokerVyingEngine.FAMILY_ID || TrucoTableSubEngine.isTrucoPreset(preset.id)) {
             return null
@@ -815,6 +834,7 @@ class TableMatchController(
      * Applies [updated] from the next deal on. A deal in progress keeps the rules it started with
      * (target score, scoring, chips), so an update made mid-deal waits in [pendingRuleset].
      */
+    @Synchronized
     fun applyUpdatedRulesetForNextDeal(updated: Ruleset) {
         if (isDealComplete()) {
             ruleset = updated
@@ -843,12 +863,14 @@ class TableMatchController(
     fun loanAmount(): Long =
         maxOf(100L, (ruleset.startingPlayChips / 2L).takeIf { it > 0L } ?: 500L)
 
+    @Synchronized
     fun totalDebtForSeat(seatIndex: Int): Long {
         val bank = bankDebtBySeat[seatIndex] ?: 0L
         val peer = peerDebtLedger.entries.filter { it.key.first == seatIndex }.sumOf { it.value }
         return bank + peer
     }
 
+    @Synchronized
     fun borrowFromBank(seatIndex: Int): Boolean {
         if (!usesPersistentChips()) return false
         val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
@@ -868,6 +890,7 @@ class TableMatchController(
         return true
     }
 
+    @Synchronized
     fun borrowFromPeer(borrowerSeat: Int, lenderSeat: Int): Boolean {
         if (!usesPersistentChips() || borrowerSeat == lenderSeat) return false
         val mode = ruleset.stringRule("bankruptcyMode", "UNLIMITED_REBUY")
@@ -896,6 +919,7 @@ class TableMatchController(
     /**
      * Repays peer loans first and then Bank debt using surplus chips above the minimum table bet (Issue #46).
      */
+    @Synchronized
     fun repayLoans(seatIndex: Int): Boolean {
         if (!usesPersistentChips()) return false
         val totalDebt = totalDebtForSeat(seatIndex)
@@ -946,6 +970,7 @@ class TableMatchController(
      * Solo-only Undo Last Move: returns true when there is a human (Seat 0) action in the current
      * unfinished deal that can be deterministically rolled back (Issue #48).
      */
+    @Synchronized
     fun canUndoLastHumanMove(): Boolean {
         if (mirror != null || playMode != PlayMode.SOLO_AI || isDealComplete()) return false
         return unrecordedChoiceSeatIndex() == 0 || lastHumanMoveIndex() >= 0
@@ -971,6 +996,7 @@ class TableMatchController(
      * deal by replaying the trimmed action log from the saved deal seed (Issue #48). While a card
      * still waits for its follow-up choice, only that card goes back to the hand.
      */
+    @Synchronized
     fun undoLastHumanMove(): Boolean {
         if (!canUndoLastHumanMove()) return false
         if (unrecordedChoiceSeatIndex() == 0) {
@@ -1017,6 +1043,7 @@ class TableMatchController(
 
     private fun computeDeckSizing(n: Int): Triple<Int, Int, Int?> = deckSizingFor(preset, ruleset, n)
 
+    @Synchronized
     fun startNewDeal(explicitSeed: Long? = null, explicitDealNumber: Int? = null) {
         // A Guest's next Deal comes from the Hub.
         if (mirror != null) return
@@ -1474,6 +1501,7 @@ class TableMatchController(
         logKey("contractSelectedFormat", dealNumber, LogArg.CompendiumContractName(chosen.id, chosen.label))
     }
 
+    @Synchronized
     fun confirmPassAndPlayHandoff() {
         awaitingHandoffSeat = null
         lastHumanSeatViewed = screenSeatOr(activeSeatIndex())
@@ -1486,6 +1514,7 @@ class TableMatchController(
      * Attempts to play [cards] for [seatIndex] and returns a structured [PlayResult] with an
      * actionable human-readable rejection reason whenever a move is not legal (Issue #21).
      */
+    @Synchronized
     fun playSelectedCardsWithResult(seatIndex: Int, cards: List<Card>): PlayResult {
         mirror?.let { m ->
             if (cards.isEmpty()) return PlayResult(false, GameplayLocalization.hint("cardCannotPlay", localeTag))
@@ -1832,6 +1861,7 @@ class TableMatchController(
         }
     }
 
+    @Synchronized
     fun triggerAction(seatIndex: Int, actionId: String): Boolean {
         mirror?.let { m -> return mirrorIntent(m, seatIndex, "ACT:$seatIndex:$actionId").accepted }
         val isNextDealAction = actionId == "NEXT_DEAL" || actionId.startsWith("NEXT_DEAL:")
@@ -2357,6 +2387,7 @@ class TableMatchController(
      * Executes one legal turn for the active Seat if it is controlled by an AI Player or temporarily bot-held.
      * Returns true if an automated action was executed.
      */
+    @Synchronized
     fun stepAiTurnIfNeeded(): Boolean {
         // A Guest's table never plays: the Hub runs every Bot.
         if (mirror != null || isDealComplete()) return false
@@ -2370,6 +2401,7 @@ class TableMatchController(
      * Auto-plays a single legal move when a human player's turn timer expires (Issue #54).
      * Prefers safe passive actions (Check/Fold in Poker, Stand in Blackjack) without converting the seat to AI.
      */
+    @Synchronized
     fun autoPlayForTimeout(seatIndex: Int): Boolean {
         if (mirror != null || isDealComplete()) return false
         if (activeSeatIndex() != seatIndex) return false
@@ -2700,6 +2732,7 @@ class TableMatchController(
      * One line of advice for the Player at [seatIndex]: the move to make now, or what they are waiting for. It says
      * nothing about a hand this screen doesn't show, and only builds on cards that Player may see.
      */
+    @Synchronized
     fun coachHint(seatIndex: Int, localeTag: String = this.localeTag): String {
         fun coach(key: String, vararg args: Any) = GameplayLocalization.format("coach", key, localeTag, *args)
         if (isDealComplete()) return coach("dealOver")
@@ -2709,6 +2742,7 @@ class TableMatchController(
     }
 
     /** The move a hint names for [seatIndex], in words; null while that Player has none to make on this screen. */
+    @Synchronized
     fun suggestedMove(seatIndex: Int, loc: String = localeTag): String? {
         if (mirror != null || isDealComplete() || awaitingHandoffSeat != null || !isScreenSeat(seatIndex) || seatIndex in botHeldSeats) return null
         val text = gameText(loc)
@@ -2771,6 +2805,7 @@ class TableMatchController(
         }
     }
 
+    @Synchronized
     fun stepAllPendingAiTurns(maxSteps: Int = 32) {
         var count = 0
         while (count++ < maxSteps && stepAiTurnIfNeeded()) {
@@ -2778,6 +2813,7 @@ class TableMatchController(
         }
     }
 
+    @Synchronized
     fun currentPhase(): TablePhase = when {
         mirror != null -> mirror!!.view.phase
         isDealComplete() -> TablePhase.DEAL_COMPLETE
@@ -2798,6 +2834,7 @@ class TableMatchController(
         return GameplayLocalization.suitName(rawSuit, loc)
     }
 
+    @Synchronized
     fun snapshot(
         defaultViewerSeat: Int = 0,
         localeTag: String = this.localeTag,
@@ -3944,6 +3981,7 @@ class TableMatchController(
     }
 
     /** Exports deterministic mid-deal state for a reconnecting P2P peer (Issue #59). */
+    @Synchronized
     fun exportResyncState(spectators: List<Spectator> = emptyList()): TableMessage.ResyncState {
         check(mirror == null) { "A Guest's table has no deal to export" }
         return exportResyncStateUnchecked(spectators)
@@ -3974,6 +4012,7 @@ class TableMatchController(
         compendiumState = exportCompendiumRestoreState()
     )
 
+    @Synchronized
     fun exportPausedSnapshot(nowMs: Long = currentTimeMillis()): PausedMatchSnapshot = PausedMatchSnapshot(
         matchId = matchId,
         rulesetCode = RulesetCodec.toShareCode(ruleset),
@@ -4015,6 +4054,7 @@ class TableMatchController(
         blindLevel = blindLevel
     )
 
+    @Synchronized
     fun exportReplayRecord(nowMs: Long = currentTimeMillis()): DealReplayRecord {
         val ps = pokerState
         val foldedPeers = ps?.seats?.values?.filter { it.folded }?.mapNotNull { st ->
@@ -4051,9 +4091,14 @@ class TableMatchController(
             scoreDeltasByPeer = lastDealSummary?.rows.orEmpty().sortedBy { it.seatIndex }
                 .associate { row -> (seats.firstOrNull { it.seatIndex == row.seatIndex }?.peerId ?: row.displayName) to row.dealDelta },
             completedAtEpochMs = nowMs
-        ).copy(auditDeckCommitmentHash = currentDeckAuditHash, deckSystemId = ruleset.deckSystemId)
+        ).copy(
+            auditDeckCommitmentHash = currentDeckAuditHash,
+            deckSystemId = ruleset.deckSystemId,
+            namesByPeer = seats.associate { it.peerId to it.displayName }
+        )
     }
 
+    @Synchronized
     fun isDealComplete(): Boolean = when {
         mirror != null -> mirror!!.view.dealComplete
         trickBiddingState != null -> false
@@ -4960,6 +5005,7 @@ class TableMatchController(
      * Applies a serialized action (`PLAY:<seat>:<id1,id2>` or `ACT:<seat>:<actionId>`) from
      * either a paused snapshot replay or a live P2P [TableMessage.SeatMove] (Issues #13, #15).
      */
+    @Synchronized
     fun applySerializedAction(encoded: String, recordInHistory: Boolean = true): Boolean {
         // A Guest's table doesn't run moves; the Hub's next Seat View shows them.
         if (mirror != null) return false

@@ -283,6 +283,7 @@ class MultiplayerSessionCoordinator(
 
     fun attachTransport(newTransport: PeerTransport, kind: TransportChannelKind) {
         transport = newTransport
+        lostLink = null
         // Construct CardTableSession first, then register our multiplexer listener so both receive every message.
         tableSession = CardTableSession(
             profile = profile,
@@ -336,6 +337,10 @@ class MultiplayerSessionCoordinator(
         (newTransport as? SafetyCodeSource)?.setSafetyCodesListener { refreshSafetyCodes() }
         refreshSafetyCodes()
         _roomState.update { it.copy(transportKind = kind, link = RelayLinkState.UP) }
+        (newTransport as? HostLink)?.setLostListener {
+            if (transport === newTransport) lostLink = newTransport
+            showLink(newTransport, RelayLinkState.LOST)
+        }
     }
 
     /**
@@ -351,6 +356,9 @@ class MultiplayerSessionCoordinator(
         sendPeerHelloNow(room.hostPeerId)
         if (matchId != null) requestResync(matchId)
     }
+
+    /** The connection that is gone for good, which can happen before the room it was made for is joined. */
+    @Volatile private var lostLink: PeerTransport? = null
 
     /** The relay dropped one message, which is no failure of the room or of joining it. */
     private fun showRefusal(of: PeerTransport, error: String) {
@@ -506,6 +514,7 @@ class MultiplayerSessionCoordinator(
                 "Connected to Room $clean via ${transportKind.label}"
             }
         )
+        lostLink?.let { showLink(it, RelayLinkState.LOST) }
         if (sendHello) {
             sendPeerHelloNow()
         }

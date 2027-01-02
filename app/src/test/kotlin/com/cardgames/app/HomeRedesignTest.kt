@@ -193,6 +193,10 @@ class HomeRedesignTest {
         assertEquals(2, parsed.maxPlayers)
 
         assertNull("Not a table of ours", LobbyBeaconCodec.parse("Jordan's printer"))
+        val label = LobbyBeaconCodec.encode("Jordan with a name much longer than an announcement has room for", "hanafuda-koi-koi", 2, "ABC234")
+        val renamed = LobbyBeaconCodec.parse("$label (2)".also { assertTrue(it.length <= 63) })!!
+        assertEquals("Android renames a second announcement", "ABC234", renamed.roomCode)
+        assertEquals(4, LobbyBeaconCodec.parse(LobbyBeaconCodec.encode("Jordan", "hearts", 4) + " (3)")!!.maxPlayers)
 
         assertEquals(
             "https://multiplayer-card-games-signaling.fly.dev/rooms",

@@ -160,7 +160,7 @@ function leaveQuestion(lang, read) {
   const texts = gameTexts(lang, 'ui', read);
   return {
     message: texts.leaveTableTitle || 'Leave the table?',
-    detail: texts.leaveWindowDetail || "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
+    detail: texts.leaveWindowDetail || "Closing or reloading the window leaves the table.",
     leave: texts.leaveTable || 'Leave table',
     stay: texts.stayAtTable || 'Stay',
   };

@@ -6,6 +6,7 @@ import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.SeatViews
 import com.cardgames.core.storage.LocalMatchOutcome
+import com.cardgames.core.storage.recordedPlayerName
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,6 +66,7 @@ class LocalMatchOutcomeTest {
         val outcome = LocalMatchOutcome.of(hub, me, opponentKey = { if (it.seatIndex == 0) "kims-key" else it.peerId })!!
         assertTrue("Seat 1 is the one on this screen", outcome.won)
         assertEquals(listOf("kims-key", "ai-2", "ai-3"), outcome.opponentPeerKeys)
+        assertEquals(mapOf("kims-key" to "Kim"), outcome.opponentNames)
 
         hub.screenSharingSeats = emptySet()
         assertNull("a table that only shows the game has no Player of its own", LocalMatchOutcome.of(hub, me))
@@ -102,5 +104,13 @@ class LocalMatchOutcomeTest {
         controller.startNewDeal()
         assertEquals(1, controller.dealNumber)
         assertNull("nothing of the next Match is played yet", LocalMatchOutcome.of(controller, me))
+    }
+
+    /** In the JVM's tests, since the website loads its words at start-up and its tests have none. */
+    @Test
+    fun aPlayerWithoutANameIsShownByTheirSeat() {
+        val keys = listOf("ai-1", "seat-0", "local-human-2", "turn-seat-1")
+        assertEquals(listOf("🤖 Seat 2", "Seat 1", "Seat 3", "Seat 2"), keys.map { recordedPlayerName(it, emptyMap(), "en") })
+        assertEquals("Platz 1", recordedPlayerName("seat-0", emptyMap(), "de"))
     }
 }

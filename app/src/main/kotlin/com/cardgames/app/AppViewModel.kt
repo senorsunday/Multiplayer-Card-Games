@@ -1215,6 +1215,7 @@ class AppViewModel(
         fun commitDiscoveredJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null && lobby.lanPort != null) lobby.channel to hostAndPort(lobby.lanHost, lobby.lanPort) else null
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,
@@ -3002,26 +3003,29 @@ class AppViewModel(
             recordDealReplayIfComplete(controller)
             val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName} made a move"
             onLocalMoveCompleted(controller, label, promptAsync = !isLocalChoiceControl)
+        } else if (!controller.isSeatViewMirror) {
+            // A Guest's second press only waits for the host's answer to the first.
+            _uiState.update { it.copy(tableValidationMessage = GameplayLocalization.hint("moveNotLegal", it.effectiveLocale.code)) }
         }
         return ok
     }
 
-    fun playSeatCard(seatIndex: Int, card: Card): Boolean = withTableMoveLocks { playSeatCardLocked(seatIndex, card) }
+    fun playSeatCards(seatIndex: Int, cards: List<Card>): Boolean = withTableMoveLocks { playSeatCardsLocked(seatIndex, cards) }
 
-    private fun playSeatCardLocked(seatIndex: Int, card: Card): Boolean {
+    private fun playSeatCardsLocked(seatIndex: Int, cards: List<Card>): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
         controller.localeTag = loc
         if (refuseWhileHostIsAway(controller)) return false
-        val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
+        val result = controller.playSelectedCardsWithResult(seatIndex, cards)
         if (result.accepted) {
             val awaitingPendingChoice = isAwaitingPendingChoice(controller, seatIndex, loc)
             if (active.isNetworked && !awaitingPendingChoice) {
-                sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${card.id}")
+                sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${cards.joinToString(",") { it.id.toString() }}")
             }
             recordDealReplayIfComplete(controller)
-            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = !awaitingPendingChoice)
+            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${cards.joinToString(" ") { it.displayName }}", promptAsync = !awaitingPendingChoice)
         } else {
             _uiState.update {
                 it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("cardCannotPlay", loc))
@@ -3599,10 +3603,13 @@ class AppViewModel(
         _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
     }
 
+    /** The host's address, when this device joined by one instead of a room code. */
+    @Volatile private var joinedAddress: Pair<TransportChannelKind, String>? = null
+
     /** The join form filled in for the room this table lost, so that one press tries it again. */
     fun openJoinDialogForLostRoom() {
         val room = sessionCoordinator.roomState.value
-        updateJoinInput(room.roomCode)
+        updateJoinInput(joinedAddress?.takeIf { it.first == room.transportKind }?.second ?: room.roomCode)
         selectJoinTransport(room.transportKind)
         setJoinAsSpectator(room.isSpectator)
         openJoinDialog()
@@ -3674,10 +3681,10 @@ class AppViewModel(
         // 2. Direct IP[:port] for USB Direct or Same Wi-Fi LAN
         val selectedKind = _uiState.value.joinTransportKind
         if (selectedKind == TransportChannelKind.USB_DIRECT || selectedKind == TransportChannelKind.LOCAL_LAN) {
-            val ipPortMatch = Regex("""^([0-9]{1,3}(?:\.[0-9]{1,3}){3})(?::([0-9]{2,5}))?$""").matchEntire(raw)
-            if (ipPortMatch != null) {
-                val hostIp = ipPortMatch.groupValues[1]
-                val port = ipPortMatch.groupValues[2].toIntOrNull()
+            val address = readHostAndPort(raw)
+            if (address != null) {
+                val hostIp = address.first
+                val port = address.second
                     ?: if (selectedKind == TransportChannelKind.USB_DIRECT) UsbDirectTransport.DEFAULT_USB_TCP_PORT else 0
                 if (selectedKind == TransportChannelKind.USB_DIRECT && port in 1..65535) {
                     val ok = joinUsbDirectHost(hostIp, port, asSpectator = asSpectator)
@@ -4090,6 +4097,7 @@ class AppViewModel(
         fun commitUsbJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = TransportChannelKind.USB_DIRECT to hostAndPort(cleanHost, port)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -4291,6 +4299,7 @@ class AppViewModel(
         fun commitLanJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = TransportChannelKind.LOCAL_LAN to hostAndPort(cleanHost, port)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -5485,6 +5494,7 @@ class AppViewModel(
         fun commitPayloadJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = null
             sessionCoordinator.joinRoom(
                 roomCode = payload.roomCode,
                 hostPeerId = hostPeerId,

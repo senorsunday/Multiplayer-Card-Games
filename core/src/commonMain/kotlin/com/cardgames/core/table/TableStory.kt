@@ -6,6 +6,7 @@ import com.cardgames.core.deck.Card
 import com.cardgames.core.engine.RevealedSeatCards
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.games.GameText
+import com.cardgames.core.games.TableGame
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.multiplayer.TurnWatch
 
@@ -60,6 +61,32 @@ object TableStory {
         return groups
     }
 
+    /**
+     * The middle of a table that the Players with [views] look at together: [snapshot] with the cards there as every one
+     * of them may see them. A card that only its Player has drawn, as in Cabo or two-player Spades, is not among them.
+     */
+    fun sharedMiddle(snapshot: TableUiSnapshot, views: List<TableUiSnapshot>): TableUiSnapshot {
+        val open = views.map { view -> openCards(view) }
+        if (open.isEmpty()) return snapshot
+        val shared = open.reduce { all, cards -> all intersect cards }
+        val view = views.getOrNull(open.indexOfFirst { it == shared })
+            ?: return snapshot.copy(tableCards = snapshot.tableCards.filter { it.id in shared }, tablePiles = emptyList())
+        return snapshot.copy(tableCards = view.tableCards, tablePiles = view.tablePiles)
+    }
+
+    /** The cards that lie in the middle only for the Player with [view], not in the [shared] one. */
+    fun ownMiddleCards(view: TableUiSnapshot, shared: TableUiSnapshot): List<Card> {
+        val open = openCards(shared)
+        return view.tableCards.filter { !TableGame.isFaceDown(it) && it.id !in open }
+    }
+
+    /** The ids of the cards in the hand of [view] that the other Players, who see the table as [others], see too. */
+    fun openHandCards(view: TableUiSnapshot, others: List<TableUiSnapshot>): Set<Int> = others.map { other ->
+        other.visibleSeatCards.filter { it.seatIndex == view.viewingSeatIndex }.flatMap { it.cards }.filterNot { TableGame.isFaceDown(it) }.mapTo(HashSet()) { it.id }
+    }.reduceOrNull { all, cards -> HashSet(all intersect cards) }.orEmpty()
+
+    private fun openCards(view: TableUiSnapshot): Set<Int> = view.tableCards.filterNot { TableGame.isFaceDown(it) }.mapTo(HashSet()) { it.id }
+
     /** The lines of the log, in the language [loc], that say how the points of a finished Deal came about: those after its last play. */
     fun closingLines(snapshot: TableUiSnapshot, loc: String = "en"): List<String> {
         val summary = snapshot.lastDealSummary?.takeIf { snapshot.dealComplete } ?: return emptyList()
@@ -94,22 +121,30 @@ object TableStory {
     fun ownStatus(snapshot: TableUiSnapshot): String? = ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, ""))
 
     /**
-     * What [ownStatus] says that a Player's neighbour, who has [theirs] in view, may read too: without what only the
-     * Player is told, such as how many points are left in a hand of Gin Rummy.
+     * What [ownStatus] says, in the language [loc], that everybody at the table may read too, where [others] is how the
+     * other Players see it: without what only the Player is told, such as how many points are left in a hand of Gin
+     * Rummy. That stays out also when both hands hold the same number of points and so both lines read the same.
      */
-    fun openStatus(snapshot: TableUiSnapshot, theirs: TableUiSnapshot): String? {
-        val told = theirs.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
-        return ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART).filter { it in told }.joinToString(STATUS_PART))
+    fun openStatus(snapshot: TableUiSnapshot, others: List<TableUiSnapshot>, loc: String): String? {
+        val told = others.map { it.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART) }
+        val ownPoints = ownPoints.map { (key, value) ->
+            GameplayLocalization.text("games", key, loc).split(STATUS_PART).first { value in it }.substringBefore(value)
+        }
+        val open = snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
+            .filter { part -> told.all { part in it } && ownPoints.none { part.startsWith(it) } }
+        val note = others.map { noteBeside(snapshot.viewingSeatIndex, it) }.distinct().singleOrNull().orEmpty()
+        return ownStatus(snapshot, open.joinToString(STATUS_PART), note)
     }
 
-    private fun ownStatus(snapshot: TableUiSnapshot, status: String): String? {
+    private fun ownStatus(snapshot: TableUiSnapshot, status: String, note: String = noteBeside(snapshot.viewingSeatIndex, snapshot)): String? {
         if (snapshot.dealComplete) return null
-        val note = snapshot.visibleSeatCards.firstOrNull { it.seatIndex == snapshot.viewingSeatIndex }?.statusNote.orEmpty()
         val told = NUMBER.findAll(status).mapTo(HashSet()) { it.value } + "0"
         val numbers = NUMBER.findAll(note).map { it.value }.toList()
         val repeats = numbers.isNotEmpty() && status.isNotEmpty() && told.containsAll(numbers)
         return listOf(status, note.takeUnless { repeats }.orEmpty()).filter { it.isNotBlank() }.joinToString(STATUS_BREAK).ifEmpty { null }
     }
+
+    private fun noteBeside(seat: Int, view: TableUiSnapshot): String = view.visibleSeatCards.firstOrNull { it.seatIndex == seat }?.statusNote.orEmpty()
 
     /**
      * Whether both Players who share one screen keep their cards face up, as they do in a race such as Speed: nobody
@@ -120,9 +155,10 @@ object TableStory {
 
     /**
      * Whether [label], a button of the Player who looks, names a card of their own hand, as "Pass K♠ 9♥ 2♣" does.
-     * Where others see the screen too, such a button gives away a hand that lies face down.
+     * Where others see the screen too, such a button gives away a hand that lies face down. So does one that names a
+     * card only that Player has [drawn].
      */
-    fun namesOwnCard(label: String, snapshot: TableUiSnapshot, loc: String): Boolean = snapshot.handCards.any { card ->
+    fun namesOwnCard(label: String, snapshot: TableUiSnapshot, loc: String, drawn: List<Card> = emptyList()): Boolean = (snapshot.handCards + drawn).any { card ->
         val index = GameText.cardLabel(card)
         (CardNames.translate(index, loc) ?: index) in label || CardNames.shortName(card, loc) in label
     }
@@ -131,11 +167,14 @@ object TableStory {
      * Whether the button [id] with [label] tells others something about a hand that lies face down: it names one of its
      * cards, or the game offers it only to a Player who holds certain cards, as "Ask for 7" in Go Fish.
      */
-    fun givesAwayHand(id: String, label: String, snapshot: TableUiSnapshot, loc: String): Boolean =
-        id.substringBefore(':') in heldCardsOnly || (id.startsWith("HALF:") && snapshot.preset.id == "marjapussi") || namesOwnCard(label, snapshot, loc)
+    fun givesAwayHand(id: String, label: String, snapshot: TableUiSnapshot, loc: String, drawn: List<Card> = emptyList()): Boolean =
+        id.substringBefore(':') in heldCardsOnly || (id.startsWith("HALF:") && snapshot.preset.id == "marjapussi") || namesOwnCard(label, snapshot, loc, drawn)
 
     /** Asking within a rank or set one must hold, singing or declaring a marriage, showing a wedding or four Nines. */
     private val heldCardsOnly = setOf("GF_RANK", "SET", "SING", "MARRY", "OWN", "SEVEN", "WEDDING", "NINES")
+
+    /** Status lines that say what the Player's own cards count, and which of their values that is. */
+    private val ownPoints = mapOf("handTotalStatus" to "%2", "knockStatus" to "%2", "ochkoStatus" to "%2", "countStatus" to "%3")
 
     private const val STATUS_BREAK = " • "
     private const val STATUS_PART = " · "

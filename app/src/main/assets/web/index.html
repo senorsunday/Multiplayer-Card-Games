@@ -79,6 +79,8 @@
         </div>
         <div id="meBadge" class="seat" style="display:none;"></div>
       </div>
+      <!-- Always in the page, so that screen readers hear its text arrive. -->
+      <div id="hostAway" class="error" role="status"></div>
     </div>
 
     <div id="joinPanel" class="panel">
@@ -515,28 +517,40 @@
       });
     }
 
+    // How many polls in a row got no answer: one can be a blink of the Wi-Fi, two say the host is away.
+    let unanswered = 0;
+    function renderHostAway() {
+      $('hostAway').textContent = unanswered > 1 ? t('hostAway', 'Reconnecting to the host…') : '';
+    }
+
     async function pollOnce(waitMs, myGen) {
       if (myGen !== sessionGen) return;
       const requestToken = token;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       activePollController = controller;
+      // The host answers within waitMs. A phone that left the Wi-Fi answers nothing at all, for minutes.
+      const giveUp = setTimeout(() => { if (controller) controller.abort(); }, waitMs + 8000);
       try {
         const q = new URLSearchParams({ since: String(stateVersion), heard: String(heard), waitMs: String(waitMs) });
         const headers = requestToken ? { 'X-MCG-Token': requestToken } : {};
         const fetchOpts = controller ? { headers, signal: controller.signal } : { headers };
         const res = await fetch('/api/state?' + q.toString(), fetchOpts);
+        const st = res.ok ? await res.json() : null;
         if (myGen !== sessionGen) return;
-        if (res.ok) {
-          const st = await res.json();
-          if (myGen !== sessionGen) return;
+        unanswered = 0;
+        renderHostAway();
+        if (st) {
           stateVersion = st.version;
           renderState(st, { requestHadToken: Boolean(requestToken) });
           renderCallouts(st);
         }
       } catch (_e) {
         if (myGen !== sessionGen) return;
+        unanswered += 1;
+        renderHostAway();
         await new Promise((r) => setTimeout(r, 1200));
       } finally {
+        clearTimeout(giveUp);
         if (activePollController === controller) {
           activePollController = null;
         }
@@ -544,7 +558,8 @@
       if (myGen === sessionGen) {
         // The host answers an unjoined browser at once (no long poll), so wait longer between its polls.
         // A successful join restarts polling right away.
-        pollTimer = setTimeout(() => pollOnce(15000, myGen), token ? 120 : 1500);
+        // While the host is away, ask for an answer at once, to see it come back.
+        pollTimer = setTimeout(() => pollOnce(unanswered ? 0 : 15000, myGen), token ? 120 : 1500);
       }
     }
 

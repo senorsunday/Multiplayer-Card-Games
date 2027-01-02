@@ -36,7 +36,7 @@ class UsbDirectTransport(
     private val displayName: String,
     private val roomCode: String = "USBDIR",
     private val onStatusUpdate: (String) -> Unit = {}
-) : PeerTransport {
+) : PeerTransport, HostLink {
 
     companion object {
         const val DEFAULT_USB_TCP_PORT = 41929
@@ -126,6 +126,9 @@ class UsbDirectTransport(
     @Volatile private var accessoryFd: ParcelFileDescriptor? = null
     @Volatile private var usbPermissionReceiver: BroadcastReceiver? = null
     @Volatile private var running = false
+    /** True on a phone that joined a table. Nothing here dials the host again, so losing it once is final. */
+    @Volatile private var isGuest = false
+    private val lostHost = LostSignal()
     @Volatile private var boundHostIp: String = "127.0.0.1"
     @Volatile private var messageListener: ((String, TableMessage) -> Unit)? = null
     @Volatile private var disconnectListener: ((String) -> Unit)? = null
@@ -218,6 +221,7 @@ class UsbDirectTransport(
     ): Int {
         stop()
         running = true
+        isGuest = false
 
         // Bind strictly to an active USB interface IP or 127.0.0.1 loopback (never 0.0.0.0 Wi-Fi)
         val usbIp = detectUsbOnlyInterfaceIp()
@@ -309,6 +313,8 @@ class UsbDirectTransport(
     ) {
         stop()
         running = true
+        isGuest = true
+        lostHost.reset()
         val cleanIp = hostIp.trim().ifBlank { "127.0.0.1" }
         onStatusUpdate("Connecting via USB to $cleanIp:$port…")
 
@@ -415,12 +421,12 @@ class UsbDirectTransport(
                     }
                 } catch (_: Exception) {
                 } finally {
-                    peerLinks.remove(knownPeerId, link)
-                    peerLinks.remove(remoteKey, link)
+                    val wasCurrent = peerLinks.remove(knownPeerId, link) || peerLinks.remove(remoteKey, link)
                     // Close the descriptor now, not at the next stop(), and forget it if it is still ours.
                     link.close()
                     if (accessoryFd === fd) accessoryFd = null
                     disconnectListener?.invoke(knownPeerId)
+                    if (isGuest && running && wasCurrent) lostHost.lost()
                 }
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
@@ -497,6 +503,7 @@ class UsbDirectTransport(
                         link.writer.shutdownNow()
                         if (id != null && peerLinks.remove(id, link)) {
                             disconnectListener?.invoke(id)
+                            if (isGuest && running) lostHost.lost()
                         }
                     }
                     runCatching { socket.close() }
@@ -569,6 +576,8 @@ class UsbDirectTransport(
         disconnectListener = onPeerDisconnected
         reconnectListener = onReconnected
     }
+
+    override fun setLostListener(listener: () -> Unit) = lostHost.listen(listener)
 
     override val guestsReachOnlyHost: Boolean get() = true
 

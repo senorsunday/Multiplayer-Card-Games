@@ -28,7 +28,7 @@ class NearbyConnectionsTransport(
     private val displayName: String,
     @Suppress("UNUSED_PARAMETER") private val useStarStrategy: Boolean = false,
     private val localPrivateKeyHex: String? = null
-) : PeerTransport {
+) : PeerTransport, HostLink {
 
     companion object {
         const val SERVICE_ID = "com.cardgames.app.NEARBY_P2P"
@@ -50,8 +50,10 @@ class NearbyConnectionsTransport(
     /** Hex of each endpoint's raw UKEY2 authentication token (not the 4-digit display code). */
     private val endpointAuthTokens = ConcurrentHashMap<String, String>()
     private val proofDeadlines = ConcurrentHashMap<String, ScheduledFuture<*>>()
-    private val endpointToPeerId = ConcurrentHashMap<String, String>()
-    private val peerIdToEndpoint = ConcurrentHashMap<String, String>()
+    private val proven = ProvenPlayers()
+    /** The endpoint this device asked to join, as a guest. */
+    @Volatile private var hostEndpointId: String? = null
+    private val lostHost = LostSignal()
     private val pendingConnectCallbacks = ConcurrentHashMap<String, Pair<(String) -> Unit, (String) -> Unit>>()
 
     @Volatile private var msgListener: ((String, TableMessage) -> Unit)? = null
@@ -81,7 +83,7 @@ class NearbyConnectionsTransport(
                 proofDeadlines.remove(endpointId)
                 // Timeout and a successful proof compete under one lock: whichever comes first wins.
                 val timedOut = synchronized(proofLock) {
-                    endpointToPeerId[endpointId] == null && connectedEndpoints.remove(endpointId)
+                    proven.playerOn(endpointId) == null && connectedEndpoints.remove(endpointId)
                 }
                 if (!timedOut) return@schedule
                 endpointAuthTokens.remove(endpointId)
@@ -120,22 +122,17 @@ class NearbyConnectionsTransport(
             )
         }.getOrDefault(false)
         if (!verified) return false
-        return synchronized(proofLock) { bindLocked(endpointId, clean) }
-    }
-
-    /** Binds a verified ID, unless the proof deadline already dropped this connection. */
-    private fun bindLocked(endpointId: String, clean: String): Boolean {
-        if (endpointId !in connectedEndpoints) return false
-        val alreadyBound = endpointToPeerId[endpointId]
-        if (alreadyBound != null) return alreadyBound == clean
-        val existingOwner = peerIdToEndpoint.putIfAbsent(clean, endpointId)
-        if (existingOwner != null && existingOwner != endpointId) return false
-        val prev = endpointToPeerId.putIfAbsent(endpointId, clean)
-        if (prev != null && prev != clean) {
-            peerIdToEndpoint.remove(clean, endpointId)
-            return false
+        val bound = synchronized(proofLock) {
+            // The proof deadline may have dropped this connection already.
+            if (endpointId !in connectedEndpoints) return false
+            proven.bind(endpointId, clean)
         }
-        return true
+        bound.replaced?.let { old ->
+            connectedEndpoints.remove(old)
+            endpointAuthTokens.remove(old)
+            runCatching { client.disconnectFromEndpoint(old) }
+        }
+        return bound.taken
     }
 
     private val payloadCallback = object : PayloadCallback() {
@@ -165,7 +162,7 @@ class NearbyConnectionsTransport(
 
             // Require verified identity binding whenever localPrivateKeyHex is configured so an
             // unauthenticated Nearby endpoint can never spoof another player's profile ID.
-            val verifiedPeerId = endpointToPeerId[endpointId]
+            val verifiedPeerId = proven.playerOn(endpointId)
             if (verifiedPeerId == null && !localPrivateKeyHex.isNullOrBlank()) {
                 return
             }
@@ -202,17 +199,14 @@ class NearbyConnectionsTransport(
                 // (and the endpoint is released) if no valid proof arrives in time.
                 if (!requiresVerifiedIdentity) {
                     pendingConnectCallbacks.remove(endpointId)?.first?.invoke(endpointId)
-                } else if (endpointToPeerId[endpointId] == null) {
+                } else if (proven.playerOn(endpointId) == null) {
                     scheduleProofDeadline(endpointId)
                 }
             } else {
                 cancelProofDeadline(endpointId)
                 connectedEndpoints.remove(endpointId)
                 endpointAuthTokens.remove(endpointId)
-                val peerId = endpointToPeerId.remove(endpointId)
-                if (peerId != null) {
-                    peerIdToEndpoint.remove(peerId, endpointId)
-                }
+                proven.remove(endpointId)
                 pendingConnectCallbacks.remove(endpointId)?.second?.invoke(
                     "Nearby connection failed (${result.status.statusCode})"
                 )
@@ -225,11 +219,12 @@ class NearbyConnectionsTransport(
             connectedEndpoints.remove(endpointId)
             endpointAuthTokens.remove(endpointId)
             pendingConnectCallbacks.remove(endpointId)?.second?.invoke("Nearby peer disconnected")
-            val peerId = endpointToPeerId.remove(endpointId)
+            val peerId = proven.remove(endpointId)
             if (peerId != null) {
-                peerIdToEndpoint.remove(peerId, endpointId)
                 disconnectListener?.invoke(peerId)
-            } else {
+                // Nothing here looks for the host again, so the guest has to join again.
+                if (endpointId == hostEndpointId) lostHost.lost()
+            } else if (!requiresVerifiedIdentity) {
                 disconnectListener?.invoke(endpointId)
             }
         }
@@ -289,6 +284,8 @@ class NearbyConnectionsTransport(
         onConnected: (hostPeerId: String) -> Unit = {},
         onError: (String) -> Unit = {}
     ) {
+        hostEndpointId = endpointId
+        lostHost.reset()
         pendingConnectCallbacks[endpointId] = onConnected to onError
         client.requestConnection(displayName, endpointId, lifecycleCallback)
             .addOnFailureListener {
@@ -306,14 +303,14 @@ class NearbyConnectionsTransport(
         pendingEndpoints.clear()
         connectedEndpoints.clear()
         endpointAuthTokens.clear()
-        endpointToPeerId.clear()
-        peerIdToEndpoint.clear()
+        proven.clear()
+        hostEndpointId = null
         pendingConnectCallbacks.clear()
     }
 
     override fun sendToPeer(targetPeerId: String, message: TableMessage) {
         // In keyed mode only verified bindings receive table data; raw endpoint IDs are unverified.
-        val endpoint = peerIdToEndpoint[targetPeerId]
+        val endpoint = proven.connectionOf(targetPeerId)
             ?: targetPeerId.takeIf { !requiresVerifiedIdentity && it in connectedEndpoints }
             ?: return
         client.sendPayload(endpoint, Payload.fromBytes(WireCodec.encode(message)))
@@ -321,9 +318,9 @@ class NearbyConnectionsTransport(
 
     override fun broadcast(message: TableMessage) {
         val endpoints = if (requiresVerifiedIdentity) {
-            peerIdToEndpoint.values.filter { it in connectedEndpoints }.distinct()
+            proven.connections().filter { it in connectedEndpoints }
         } else {
-            (connectedEndpoints + peerIdToEndpoint.values).distinct()
+            (connectedEndpoints + proven.connections()).distinct()
         }
         if (endpoints.isEmpty()) return
         client.sendPayload(endpoints, Payload.fromBytes(WireCodec.encode(message)))
@@ -340,7 +337,9 @@ class NearbyConnectionsTransport(
         disconnectListener = onPeerDisconnected
     }
 
+    override fun setLostListener(listener: () -> Unit) = lostHost.listen(listener)
+
     override val guestsReachOnlyHost: Boolean get() = true
 
-    override fun connectedPeerIds(): Set<String> = peerIdToEndpoint.keys.toSet()
+    override fun connectedPeerIds(): Set<String> = proven.players()
 }

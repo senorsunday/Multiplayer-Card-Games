@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Subida de ciegas (Póker)",
     "everyMinutesFormat": "Cada %d min",
     "tabletSplitMode": "Tableta 4 lados",
-    "leaveWindowDetail": "Aquí no se guardan las partidas en curso: si cierras o recargas la ventana, sales de la mesa.",
+    "leaveWindowDetail": "Si cierras o recargas la ventana, sales de la mesa.",
     "phoneListTitle": "Elige el teléfono del anfitrión",
     "phoneListEmpty": "Buscando teléfonos cercanos con una mesa Bluetooth…",
     "phoneListUnnamed": "Teléfono sin nombre",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Asiento %d",
     "chipsFormat": "%d fichas",
     "noCards": "Aún no hay cartas en la mesa",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Reconectando con el anfitrión…"
   },
   "builder": {
     "title": "Creador de juegos",

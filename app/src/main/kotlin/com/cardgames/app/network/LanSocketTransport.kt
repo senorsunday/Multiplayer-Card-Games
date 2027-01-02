@@ -205,7 +205,7 @@ class LanSocketTransport(
     override val localPeerId: String,
     private val displayName: String,
     private val localPrivateKeyHex: String
-) : PeerTransport, SafetyCodeSource {
+) : PeerTransport, SafetyCodeSource, HostLink {
 
     companion object {
         /** Closes LAN sockets whose whole handshake runs past its deadline. Shared, daemon. */
@@ -290,6 +290,7 @@ class LanSocketTransport(
     @Volatile private var pinnedHostPeerId: String? = null
     @Volatile private var lastConnectErrorCallback: ((String) -> Unit)? = null
     private val reconnectAttempt = AtomicInteger(0)
+    private val lostHost = LostSignal()
     private val hostStartGeneration = AtomicInteger(0)
 
     val localBoundPort: Int
@@ -474,6 +475,7 @@ class LanSocketTransport(
         pinnedHostPeerId = cleanExpected
         lastConnectErrorCallback = onError
         reconnectAttempt.set(0)
+        lostHost.reset()
         dialHost(cleanHost, port, isReconnect = false, onConnected = onConnected, onError = onError)
     }
 
@@ -522,6 +524,7 @@ class LanSocketTransport(
         if (!running || isHostMode || port <= 0) return
         val attempt = reconnectAttempt.getAndIncrement()
         if (attempt >= MAX_RECONNECTS) {
+            lostHost.lost()
             lastConnectErrorCallback?.invoke("Lost connection to LAN host after $MAX_RECONNECTS reconnect attempts")
             return
         }
@@ -744,6 +747,8 @@ class LanSocketTransport(
         disconnectListener = onPeerDisconnected
         reconnectListener = onReconnected
     }
+
+    override fun setLostListener(listener: () -> Unit) = lostHost.listen(listener)
 
     override val guestsReachOnlyHost: Boolean get() = true
 

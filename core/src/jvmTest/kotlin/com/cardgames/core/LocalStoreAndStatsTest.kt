@@ -83,7 +83,9 @@ class LocalStoreAndStatsTest {
             val before = (0..3).associateWith { table.cumulativeScores[it] ?: 0 }
             while (!table.isDealComplete()) table.stepAiTurnIfNeeded()
             val expected = (0..3).associate { "p$it" to table.cumulativeScores.getValue(it) - before.getValue(it) }
-            assertEquals(expected, table.exportReplayRecord().scoreDeltasByPeer)
+            val replay = table.exportReplayRecord()
+            assertEquals(expected, replay.scoreDeltasByPeer)
+            assertEquals((0..3).associate { "p$it" to "P$it" }, replay.namesByPeer)
         }
     }
 

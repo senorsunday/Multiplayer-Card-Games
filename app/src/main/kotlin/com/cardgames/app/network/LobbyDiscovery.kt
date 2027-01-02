@@ -38,6 +38,8 @@ object LobbyBeaconCodec {
     private const val PREFIX = "MCG|"
     const val MAX_DNS_SD_BYTES = 63
     private const val MAX_PRESET_ID_BYTES = 32
+    /** Android adds " (2)" to a name that is taken on the Wi-Fi, such as by this host's own last announcement. */
+    private val RENAMED = Regex("""\s\(\d+\)$""")
 
     /** Truncates [input] strictly on Unicode code-point boundaries so its UTF-8 encoding is <= [maxBytes]. */
     fun truncateUtf8Bytes(input: String, maxBytes: Int): String {
@@ -74,7 +76,8 @@ object LobbyBeaconCodec {
         val cleanPreset = truncateUtf8Bytes(presetId?.replace("|", "")?.trim().orEmpty(), MAX_PRESET_ID_BYTES)
         val seats = maxPlayers?.takeIf { it in 2..32 }?.toString().orEmpty()
         val suffix = if (cleanCode.isNotEmpty()) "|$cleanPreset|$seats|$cleanCode" else "|$cleanPreset|$seats"
-        val hostBudget = (MAX_DNS_SD_BYTES - PREFIX.toByteArray(Charsets.UTF_8).size - suffix.toByteArray(Charsets.UTF_8).size)
+        // Room stays free for what Android may add to the name (see [RENAMED]), or the code would be cut off.
+        val hostBudget = (MAX_DNS_SD_BYTES - 5 - PREFIX.toByteArray(Charsets.UTF_8).size - suffix.toByteArray(Charsets.UTF_8).size)
             .coerceAtLeast(4)
         val cleanHost = truncateUtf8Bytes(
             hostName.replace("|", " ").filter { !it.isISOControl() }.trim().ifBlank { "Host" },
@@ -91,7 +94,7 @@ object LobbyBeaconCodec {
 
     /** The table [rawLabel] advertises, or null when it isn't one of ours. */
     fun parse(rawLabel: String): ParsedBeacon? {
-        val trimmed = rawLabel.filter { !it.isISOControl() }.trim()
+        val trimmed = rawLabel.filter { !it.isISOControl() }.trim().replace(RENAMED, "")
         if (!trimmed.startsWith(PREFIX)) return null
         val parts = trimmed.removePrefix(PREFIX).split("|")
         val host = parts.getOrNull(0)?.trim()?.takeCodePoints(32)?.ifBlank { "Host" } ?: "Host"

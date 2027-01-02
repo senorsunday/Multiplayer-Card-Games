@@ -597,7 +597,7 @@
     "blindEscalationLabel": "升盲間隔（撲克）",
     "everyMinutesFormat": "每 %d 分鐘",
     "tabletSplitMode": "四面平板模式",
-    "leaveWindowDetail": "進行中嘅遊戲唔會喺度儲存，閂咗或者重新載入視窗就會離開牌枱。",
+    "leaveWindowDetail": "閂咗或者重新載入視窗就會離開牌枱。",
     "phoneListTitle": "揀房主部手機",
     "phoneListEmpty": "搵緊附近開咗藍牙牌枱嘅手機…",
     "phoneListUnnamed": "未命名嘅手機",
@@ -3749,7 +3749,8 @@
     "seatFormat": "座位 %d",
     "chipsFormat": "%d 籌碼",
     "noCards": "枱面仲未有牌",
-    "bot": "機械人"
+    "bot": "機械人",
+    "hostAway": "重新連緊去房主…"
   },
   "builder": {
     "title": "遊戲工房",

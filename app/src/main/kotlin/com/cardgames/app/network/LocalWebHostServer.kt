@@ -506,6 +506,10 @@ class LocalWebHostServer(
             }
         } catch (_: java.io.IOException) {
             // Client went away or missed the request read deadline; the socket is already closed.
+        } catch (e: RuntimeException) {
+            // A request that can't be answered ends only its own connection: on Android, an exception that
+            // leaves a worker thread would close the whole app. The page asks again.
+            runCatching { android.util.Log.w("LocalWebHostServer", "A browser's request failed", e) }
         } finally {
             activeClientSockets.remove(socket)
         }

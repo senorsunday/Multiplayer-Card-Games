@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Blind-Erhöhung (Poker)",
     "everyMinutesFormat": "Alle %d Min.",
     "tabletSplitMode": "4-Seiten-Tablet",
-    "leaveWindowDetail": "Laufende Spiele werden hier nicht gespeichert. Wenn du das Fenster schließt oder neu lädst, verlässt du den Tisch.",
+    "leaveWindowDetail": "Wenn du das Fenster schließt oder neu lädst, verlässt du den Tisch.",
     "phoneListTitle": "Handy des Hosts auswählen",
     "phoneListEmpty": "Suche nach Handys in der Nähe, die einen Bluetooth-Tisch hosten…",
     "phoneListUnnamed": "Handy ohne Namen",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Platz %d",
     "chipsFormat": "%d Chips",
     "noCards": "Noch keine Karten auf dem Tisch",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Verbindung zum Host wird wiederhergestellt…"
   },
   "builder": {
     "title": "Spielebaukasten",

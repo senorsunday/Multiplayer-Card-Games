@@ -597,7 +597,7 @@
     "blindEscalationLabel": "Зростання блайндів (Покер)",
     "everyMinutesFormat": "Кожні %d хв",
     "tabletSplitMode": "Планшет 4 сторони",
-    "leaveWindowDetail": "Незавершені ігри тут не зберігаються: якщо закрити або перезавантажити вікно, ви покинете стіл.",
+    "leaveWindowDetail": "Якщо закрити або перезавантажити вікно, ви покинете стіл.",
     "phoneListTitle": "Виберіть телефон хоста",
     "phoneListEmpty": "Шукаємо поруч телефони зі столом Bluetooth…",
     "phoneListUnnamed": "Телефон без назви",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Місце %d",
     "chipsFormat": "Фішок: %d",
     "noCards": "На столі ще немає карт",
-    "bot": "Бот"
+    "bot": "Бот",
+    "hostAway": "Відновлюємо з'єднання з хостом…"
   },
   "builder": {
     "title": "Конструктор ігор",

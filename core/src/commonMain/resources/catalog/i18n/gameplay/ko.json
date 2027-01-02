@@ -597,7 +597,7 @@
     "blindEscalationLabel": "블라인드 상승 (포커)",
     "everyMinutesFormat": "%d분마다",
     "tabletSplitMode": "4면 태블릿",
-    "leaveWindowDetail": "진행 중인 게임은 여기에 저장되지 않으므로 창을 닫거나 새로고침하면 테이블에서 나가게 됩니다.",
+    "leaveWindowDetail": "창을 닫거나 새로고침하면 테이블에서 나가게 됩니다.",
     "phoneListTitle": "호스트의 휴대폰 선택",
     "phoneListEmpty": "블루투스 테이블을 연 가까운 휴대폰을 찾는 중…",
     "phoneListUnnamed": "이름 없는 휴대폰",
@@ -3749,7 +3749,8 @@
     "seatFormat": "좌석 %d",
     "chipsFormat": "칩 %d개",
     "noCards": "테이블에 아직 카드가 없습니다",
-    "bot": "봇"
+    "bot": "봇",
+    "hostAway": "호스트에 다시 연결하는 중…"
   },
   "builder": {
     "title": "게임 빌더",

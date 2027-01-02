@@ -597,7 +597,7 @@
     "blindEscalationLabel": "ブラインド上昇（ポーカー）",
     "everyMinutesFormat": "%d分ごと",
     "tabletSplitMode": "4方向タブレット",
-    "leaveWindowDetail": "進行中のゲームはここでは保存されません。ウィンドウを閉じるか再読み込みすると、テーブルを離れます。",
+    "leaveWindowDetail": "ウィンドウを閉じるか再読み込みすると、テーブルを離れます。",
     "phoneListTitle": "ホストのスマホを選択",
     "phoneListEmpty": "Bluetoothテーブルを開いている近くのスマホを探しています…",
     "phoneListUnnamed": "名前のないスマホ",
@@ -3749,7 +3749,8 @@
     "seatFormat": "席 %d",
     "chipsFormat": "%dチップ",
     "noCards": "場にはまだカードがありません",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "ホストに再接続中…"
   },
   "builder": {
     "title": "ゲームビルダー",

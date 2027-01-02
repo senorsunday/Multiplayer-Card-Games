@@ -579,7 +579,8 @@ class LocalPersistenceRepository(
                     scoreDeltasByPeer = deltas,
                     completedAtEpochMs = o.getLong("completedAtEpochMs"),
                     auditDeckCommitmentHash = o.optString("auditDeckCommitmentHash", "").takeIf { it.isNotBlank() },
-                    deckSystemId = o.optString("deckSystemId", "").takeIf { it.isNotBlank() }
+                    deckSystemId = o.optString("deckSystemId", "").takeIf { it.isNotBlank() },
+                    namesByPeer = decodeNames(o.optJSONObject("names"), 64)
                 )
             }
         }.getOrElse { throw java.io.IOException("The deal replay archive couldn't be parsed", it) }
@@ -664,6 +665,7 @@ class LocalPersistenceRepository(
                 put("completedAtEpochMs", r.completedAtEpochMs)
                 put("auditDeckCommitmentHash", r.auditDeckCommitmentHash ?: "")
                 put("deckSystemId", r.deckSystemId ?: "")
+                put("names", JSONObject(r.namesByPeer))
             })
         }
         return arr.toString().toByteArray(Charsets.UTF_8)
@@ -679,7 +681,8 @@ class LocalPersistenceRepository(
                 settled = LocalStatsSnapshot(
                     byFamily = decodeStatMap(o.optJSONObject("byFamily")),
                     byPreset = decodeStatMap(o.optJSONObject("byPreset")),
-                    headToHeadByPeerKey = decodeStatMap(o.optJSONObject("h2h"))
+                    headToHeadByPeerKey = decodeStatMap(o.optJSONObject("h2h")),
+                    namesByPeerKey = decodeNames(o.optJSONObject("names"), LocalStatsRecord.MAX_ENTRIES)
                 ),
                 recent = decodeOutcomes(o.optJSONArray("recent"))
             )
@@ -693,6 +696,7 @@ class LocalPersistenceRepository(
             put("byFamily", encodeStatMap(next.settled.byFamily))
             put("byPreset", encodeStatMap(next.settled.byPreset))
             put("h2h", encodeStatMap(next.settled.headToHeadByPeerKey))
+            put("names", JSONObject(next.settled.namesByPeerKey))
             put("recent", encodeOutcomes(next.recent))
         }
         writeAtomically(statsFile, root.toString())
@@ -856,6 +860,10 @@ class LocalPersistenceRepository(
         }
     }
 
+    /** Names by key; none in files from older versions. */
+    private fun decodeNames(o: JSONObject?, limit: Int): Map<String, String> =
+        o?.keys()?.asSequence()?.take(limit)?.associateWith { o.getString(it) }.orEmpty()
+
     private fun encodeOutcomes(outcomes: List<MatchOutcome>): JSONArray = JSONArray().apply {
         for (o in outcomes) {
             put(JSONObject().apply {
@@ -867,6 +875,7 @@ class LocalPersistenceRepository(
                 put("deals", o.dealsPlayed)
                 put("high", o.scoreOrPot)
                 put("finished", o.isFinished)
+                put("names", JSONObject(o.opponentNames))
             })
         }
     }
@@ -884,7 +893,8 @@ class LocalPersistenceRepository(
                 won = o.getBoolean("won"),
                 dealsPlayed = o.getInt("deals"),
                 scoreOrPot = o.getLong("high"),
-                isFinished = o.getBoolean("finished")
+                isFinished = o.getBoolean("finished"),
+                opponentNames = decodeNames(o.optJSONObject("names"), LocalStatsRecord.MAX_OPPONENTS)
             )
         }
     }

@@ -408,6 +408,7 @@ message MatchOutcomeProto {
   int32 deals_played = 6;
   sint64 score_or_pot = 7;
   bool is_finished = 8;
+  repeated PeerNameProto names = 9;       // of the people among the opponents
 }
 
 message LocalStatsProto {
@@ -415,6 +416,13 @@ message LocalStatsProto {
   repeated StatBucketProto by_preset = 2;
   repeated StatBucketProto head_to_head = 3;
   repeated MatchOutcomeProto recent = 4;   // not in the totals above yet, oldest first
+  repeated PeerNameProto names = 5;       // of the people in head_to_head
+}
+
+// What a Player in one of these records was called, for showing it.
+message PeerNameProto {
+  string peer_id = 1;
+  string name = 2;
 }
 
 message ShownHandProto {
@@ -440,6 +448,7 @@ message DealReplayProto {
   int64 completed_at_epoch_ms = 10;
   string audit_deck_commitment_hash = 11;
   string deck_system_id = 12;
+  repeated PeerNameProto names = 13;
 }
 
 // TV party mode (docs/adr/0004). A phone tells the TV who it is; the host's phone also names the
