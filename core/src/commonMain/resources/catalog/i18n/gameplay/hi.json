@@ -597,7 +597,7 @@
     "blindEscalationLabel": "ब्लाइंड बढ़ोतरी (पोकर)",
     "everyMinutesFormat": "हर %d मि.",
     "tabletSplitMode": "4-साइड टैबलेट",
-    "leaveWindowDetail": "चल रहे गेम यहाँ सेव नहीं होते, इसलिए विंडो बंद या रीलोड करने पर आप टेबल छोड़ देंगे।",
+    "leaveWindowDetail": "विंडो बंद या रीलोड करने पर आप टेबल छोड़ देंगे।",
     "phoneListTitle": "होस्ट का फ़ोन चुनें",
     "phoneListEmpty": "ब्लूटूथ टेबल होस्ट करने वाले आस-पास के फ़ोन खोजे जा रहे हैं…",
     "phoneListUnnamed": "बिना नाम का फ़ोन",
@@ -3749,7 +3749,8 @@
     "seatFormat": "सीट %d",
     "chipsFormat": "%d चिप्स",
     "noCards": "टेबल पर अभी कोई पत्ता नहीं है",
-    "bot": "बॉट"
+    "bot": "बॉट",
+    "hostAway": "होस्ट से फिर से कनेक्ट हो रहा है…"
   },
   "builder": {
     "title": "गेम बिल्डर",

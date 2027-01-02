@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Hausse des blinds (Poker)",
     "everyMinutesFormat": "Toutes les %d min",
     "tabletSplitMode": "Tablette 4 côtés",
-    "leaveWindowDetail": "Les parties en cours ne sont pas enregistrées ici : fermer ou recharger la fenêtre vous fait quitter la table.",
+    "leaveWindowDetail": "Fermer ou recharger la fenêtre vous fait quitter la table.",
     "phoneListTitle": "Choisissez le téléphone de l'hôte",
     "phoneListEmpty": "Recherche des téléphones à proximité qui hébergent une table Bluetooth…",
     "phoneListUnnamed": "Téléphone sans nom",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Place %d",
     "chipsFormat": "%d jetons",
     "noCards": "Pas encore de cartes sur la table",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Reconnexion à l'hôte…"
   },
   "builder": {
     "title": "Atelier de jeux",

@@ -597,7 +597,7 @@
     "blindEscalationLabel": "Pagtaas ng Blind (Poker)",
     "everyMinutesFormat": "Tuwing %dm",
     "tabletSplitMode": "4-Side Tablet",
-    "leaveWindowDetail": "Hindi nase-save dito ang mga larong hindi pa tapos, kaya aalis ka sa mesa kapag isinara o ni-reload mo ang window.",
+    "leaveWindowDetail": "Aalis ka sa mesa kapag isinara o ni-reload mo ang window.",
     "phoneListTitle": "Piliin ang telepono ng host",
     "phoneListEmpty": "Naghahanap ng mga teleponong malapit na may Bluetooth na mesa…",
     "phoneListUnnamed": "Teleponong walang pangalan",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Upuan %d",
     "chipsFormat": "%d chips",
     "noCards": "Wala pang baraha sa mesa",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Kumokonekta ulit sa host…"
   },
   "builder": {
     "title": "Gawaan ng Laro",

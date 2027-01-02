@@ -1204,12 +1204,10 @@ class MainActivity : ComponentActivity() {
                     if (showSendTurnDialog) {
                         val activeTable = state.screen as? AppScreen.ActiveTable
                         if (activeTable != null) {
-                            val localSeat = viewModel.localSeatIndexFor(activeTable.controller)
-                            val snap = activeTable.controller.snapshot(defaultViewerSeat = localSeat, localeTag = effectiveLocale.code)
                             val turnCode = remember(state.tableTick) { viewModel.exportCurrentTurnCode().orEmpty() }
                             val shareText = remember(state.tableTick) { viewModel.exportCurrentTurnShareMessage().orEmpty() }
                             SendTurnMessageDialog(
-                                snapshot = snap,
+                                table = activeTable.controller,
                                 shareMessage = shareText,
                                 turnCode = turnCode,
                                 onOpenQrTurn = {

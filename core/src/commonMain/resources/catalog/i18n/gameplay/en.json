@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Blind Escalation (Poker)",
     "everyMinutesFormat": "Every %dm",
     "tabletSplitMode": "4-Side Tablet",
-    "leaveWindowDetail": "Games in progress aren't saved here, so closing or reloading the window leaves the table.",
+    "leaveWindowDetail": "Closing or reloading the window leaves the table.",
     "phoneListTitle": "Choose the host's phone",
     "phoneListEmpty": "Looking for phones nearby that host a Bluetooth table…",
     "phoneListUnnamed": "Phone without a name",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Seat %d",
     "chipsFormat": "%d chips",
     "noCards": "No cards on table yet",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Reconnecting to the host…"
   },
   "builder": {
     "title": "Game Builder",

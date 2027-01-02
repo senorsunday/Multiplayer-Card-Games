@@ -596,7 +596,7 @@
     "blindEscalationLabel": "Aumento de blinds (Pôquer)",
     "everyMinutesFormat": "A cada %d min",
     "tabletSplitMode": "Tablet 4 lados",
-    "leaveWindowDetail": "As partidas em andamento não são salvas aqui: fechar ou recarregar a janela tira você da mesa.",
+    "leaveWindowDetail": "Fechar ou recarregar a janela tira você da mesa.",
     "phoneListTitle": "Escolha o celular do anfitrião",
     "phoneListEmpty": "Procurando celulares por perto com uma mesa Bluetooth…",
     "phoneListUnnamed": "Celular sem nome",
@@ -3749,7 +3749,8 @@
     "seatFormat": "Lugar %d",
     "chipsFormat": "%d fichas",
     "noCards": "Ainda não há cartas na mesa",
-    "bot": "Bot"
+    "bot": "Bot",
+    "hostAway": "Reconectando ao anfitrião…"
   },
   "builder": {
     "title": "Criador de jogos",

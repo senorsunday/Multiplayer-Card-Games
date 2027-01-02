@@ -597,7 +597,7 @@
     "blindEscalationLabel": "涨盲间隔（扑克）",
     "everyMinutesFormat": "每 %d 分钟",
     "tabletSplitMode": "四面平板模式",
-    "leaveWindowDetail": "进行中的游戏不会在此保存，关闭或重新加载窗口就会离开牌桌。",
+    "leaveWindowDetail": "关闭或重新加载窗口就会离开牌桌。",
     "phoneListTitle": "选择房主的手机",
     "phoneListEmpty": "正在查找附近开设蓝牙牌桌的手机…",
     "phoneListUnnamed": "未命名的手机",
@@ -3749,7 +3749,8 @@
     "seatFormat": "座位 %d",
     "chipsFormat": "%d 筹码",
     "noCards": "桌上还没有牌",
-    "bot": "机器人"
+    "bot": "机器人",
+    "hostAway": "正在重新连接房主…"
   },
   "builder": {
     "title": "游戏工坊",

@@ -24,10 +24,32 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
-import com.cardgames.core.engine.TableUiSnapshot
+import com.cardgames.core.engine.TableMatchController
+import com.cardgames.core.deck.Card
 import java.io.File
 import java.io.FileOutputStream
+
+/**
+ * What the picture sent along with a turn shows. It goes to an opponent, so it holds only what everybody
+ * at the table may see: never the line above the sender's own hand, which can tell what is in it.
+ */
+data class TurnPicture(val title: String, val scores: String, val status: String, val cards: List<Card>) {
+    companion object {
+        fun of(table: TableMatchController, uiLoc: String): TurnPicture {
+            val shown = table.snapshot(localeTag = uiLoc, isSpectator = true)
+            // A Guest's table knows only its own view, so its picture leaves out what may be private there.
+            val isPublic = !table.isSeatViewMirror
+            return TurnPicture(
+                title = GameplayLocalization.app("dealFormat", uiLoc, GameBuilder.gameName(table.preset, table.ruleset, uiLoc), shown.dealNumber),
+                scores = shown.seats.joinToString("  •  ") { "${it.displayName}: ${shown.cumulativeScores[it.seatIndex] ?: 0}" },
+                status = if (isPublic) shown.statusBanner else "",
+                cards = if (isPublic) shown.tableCards.takeLast(6) else emptyList()
+            )
+        }
+    }
+}
 
 /**
  * Zero-permission SMS / MMS / RCS / Messenger turn sharing utilities.
@@ -55,18 +77,18 @@ object MessageTurnShareHelper {
 
     fun sendViaMmsRcsWithTableSnapshot(
         context: Context,
-        snapshot: TableUiSnapshot,
+        table: TableMatchController,
         messageBody: String,
         uiLoc: String
     ): Boolean {
         return runCatching {
-            val bmp = renderCompactTableBitmap(snapshot, uiLoc)
+            val bmp = renderCompactTableBitmap(TurnPicture.of(table, uiLoc), uiLoc)
             val dir = File(context.cacheDir, "turns").apply { mkdirs() }
             pruneTurnSnapshotCache(dir)
-            val safeId = snapshot.matchId.replace(Regex("[^A-Za-z0-9_-]"), "_").take(24).ifEmpty { "turn" }
+            val safeId = table.matchId.replace(Regex("[^A-Za-z0-9_-]"), "_").take(24).ifEmpty { "turn" }
             // A unique file per share: a receiving app that opens an earlier URI late must not see a later turn.
             val unique = "${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(8)}"
-            val outFile = File(dir, "table_${safeId}_d${snapshot.dealNumber}_$unique.png")
+            val outFile = File(dir, "table_${safeId}_d${table.dealNumber}_$unique.png")
             val encoded = try {
                 FileOutputStream(outFile).use { fos ->
                     bmp.compress(Bitmap.CompressFormat.PNG, 92, fos)
@@ -113,7 +135,7 @@ object MessageTurnShareHelper {
         }
     }
 
-    private fun renderCompactTableBitmap(snapshot: TableUiSnapshot, uiLoc: String): Bitmap {
+    private fun renderCompactTableBitmap(picture: TurnPicture, uiLoc: String): Bitmap {
         val width = 720
         val height = 480
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -128,23 +150,20 @@ object MessageTurnShareHelper {
             textSize = 30f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText(GameplayLocalization.app("dealFormat", uiLoc, snapshot.preset.displayName, snapshot.dealNumber).take(38), 24f, 44f, titlePaint)
+        canvas.drawText(picture.title.take(38), 24f, 44f, titlePaint)
 
-        val scoreLine = snapshot.seats.joinToString("  •  ") {
-            "${it.displayName}: ${snapshot.cumulativeScores[it.seatIndex] ?: 0}"
-        }
         val scorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFF4D58D.toInt()
             textSize = 22f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText(scoreLine.take(54), 24f, 86f, scorePaint)
+        canvas.drawText(picture.scores.take(54), 24f, 86f, scorePaint)
 
         val bannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFD9EDE4.toInt()
             textSize = 22f
         }
-        canvas.drawText(snapshot.statusBanner.take(58), 24f, 150f, bannerPaint)
+        canvas.drawText(picture.status.take(58), 24f, 150f, bannerPaint)
 
         // Draw up to 6 face-up table cards
         val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFDF8.toInt() }
@@ -160,7 +179,7 @@ object MessageTurnShareHelper {
         }
         val cardTextRed = Paint(cardTextDark).apply { color = 0xFFC92A2A.toInt() }
 
-        val cards = snapshot.tableCards.takeLast(6)
+        val cards = picture.cards
         if (cards.isEmpty()) {
             canvas.drawText(GameplayLocalization.app("tapTheLinkInThis", uiLoc), 24f, 270f, bannerPaint)
         } else {
@@ -190,7 +209,7 @@ object MessageTurnShareHelper {
 
 @Composable
 fun SendTurnMessageDialog(
-    snapshot: TableUiSnapshot,
+    table: TableMatchController,
     shareMessage: String,
     turnCode: String,
     onOpenQrTurn: () -> Unit = {},
@@ -240,7 +259,7 @@ fun SendTurnMessageDialog(
                 }
                 FilledTonalButton(
                     onClick = {
-                        shareError = if (MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, snapshot, shareMessage, uiLoc)) null
+                        shareError = if (MessageTurnShareHelper.sendViaMmsRcsWithTableSnapshot(context, table, shareMessage, uiLoc)) null
                         else GameplayLocalization.app("couldNotShareTheTable", uiLoc)
                     },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
@@ -253,7 +272,7 @@ fun SendTurnMessageDialog(
                     onClick = {
                         val shared = MessageTurnShareHelper.shareViaAnyMessenger(
                             context,
-                            GameplayLocalization.app("turnFormat", uiLoc, snapshot.preset.displayName),
+                            GameplayLocalization.app("turnFormat", uiLoc, GameBuilder.gameName(table.preset, table.ruleset, uiLoc)),
                             shareMessage
                         )
                         shareError = if (shared) null else GameplayLocalization.app("couldNotOpenTheShare", uiLoc)
