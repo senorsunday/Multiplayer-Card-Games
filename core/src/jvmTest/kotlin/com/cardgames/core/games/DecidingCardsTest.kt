@@ -60,6 +60,25 @@ class DecidingCardsTest {
         }
     }
 
+    /** Three of a kind that lost to nothing looked like a wrong score, where it had folded. */
+    @Test
+    fun aHandThatFoldedToTheHouseSaysSo() {
+        for (seed in 1L..10L) {
+            val hub = table("island-stud", seed)
+            var folded: Int? = null
+            while (!hub.isDealComplete()) {
+                val seat = hub.snapshot().activeSeatIndex
+                if (folded == null && hub.snapshot(seat).actionButtons.any { it.id == "FOLD" }) {
+                    assertTrue(hub.triggerAction(seat, "FOLD"))
+                    folded = seat
+                } else check(hub.autoPlayForTimeout(seat))
+            }
+            val row = hub.snapshot(0).lastDealSummary!!.rows.single { it.seatIndex == folded }
+            assertEquals("Folded", row.handDescription)
+            assertEquals(5, row.revealedCards.size)
+        }
+    }
+
     @Test
     fun noCardOnTheTableIsMissingFromTheResultOfABettingGame() {
         val games = registry.allPresets().filter { it.familyId == PokerVyingEngine.FAMILY_ID && it.defaultRuleset.startingPlayChips > 0 && GameRegistry.has(it.id) }

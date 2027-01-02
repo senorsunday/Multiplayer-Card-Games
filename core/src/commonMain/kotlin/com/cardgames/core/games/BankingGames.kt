@@ -373,6 +373,7 @@ class IslandStudGame(s: GameSetup) : BankingGame(s, seatBank = false) {
     private val stock = s.deck.toMutableList()
     private val house = mutableListOf<Card>()
     private val raised = BooleanArray(n)
+    private val folded = BooleanArray(n)
     private var asked = 0
     override val reserve get() = 3
     init { startStakes() }
@@ -387,6 +388,7 @@ class IslandStudGame(s: GameSetup) : BankingGame(s, seatBank = false) {
     override fun apply(seat: Int, opt: Opt) {
         if (staking) return applyStake(seat, opt)
         raised[seat] = opt.id == "RAISE"
+        folded[seat] = !raised[seat]
         log(if (raised[seat]) "raises" else "folds", SeatRef(seat))
         if (++asked == players.size) finish() else turn = nextSeat(seat)
     }
@@ -420,9 +422,9 @@ class IslandStudGame(s: GameSetup) : BankingGame(s, seatBank = false) {
 
     override fun table(viewer: Int) = if (over) house.toList() else house.mapIndexed { i, c -> if (i == 0) c else faceDown(i, c) }
     override fun status(viewer: Int) = Msg(if (staking) "stakeStatus" else "turnOf", SeatRef(turn))
-    override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), stakeNote(it)) }
+    override fun rows(viewer: Int) = liveSeats.map { SeatRow(it, emptyList(), if (folded[it]) Msg("foldedNote") else stakeNote(it)) }
     override fun decidingCards() = if (house.isEmpty()) null else listOf(Msg("dealerHand", Msg("poker${pokerRank(house).category.name}")) to house.toList())
-    override fun reveal(seat: Int) = hands[seat] to if (hands[seat].size == 5) Msg("poker${pokerRank(hands[seat]).category.name}") else null
+    override fun reveal(seat: Int): Pair<List<Card>, Msg?> = hands[seat] to if (folded[seat]) Msg("foldedNote") else if (hands[seat].size == 5) Msg("poker${pokerRank(hands[seat]).category.name}") else null
     override fun value(seat: Int, opt: Opt, rng: Random): Double {
         if (staking) return stakeValue(seat, opt, rng)
         val e = pokerRank(hands[seat])
