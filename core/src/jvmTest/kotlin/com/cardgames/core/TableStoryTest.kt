@@ -47,10 +47,35 @@ class TableStoryTest {
             val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = 5L)
             val (ann, bob) = (0..1).map { hub.snapshot(it, loc, forceViewerSeat = true) }
             val own = TableStory.ownStatus(ann).orEmpty()
-            val open = TableStory.openStatus(ann, bob).orEmpty()
+            val open = TableStory.openStatus(ann, bob, loc).orEmpty()
             assertEquals(loc, own.substringBefore(" · "), open.substringBefore(" • "))
             assertTrue("$loc: $own", own.contains(" · "))
             assertFalse("$loc: $open", open.contains(" · "))
+        }
+    }
+
+    /** About one Deal in sixty starts with as many points in one hand as in the other. */
+    @Test
+    fun theNeighbourDoesNotReadThePointsOfAHandThatCountsTheSame() {
+        for (id in listOf("gin-rummy", "oklahoma-gin", "ochko-twenty-one")) {
+            val preset = presets.getValue(id)
+            var equal = 0
+            for (seed in 1L..400L) {
+                val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = seed)
+                // At Ochko the cards come once the stakes are in.
+                if (id == "ochko-twenty-one") repeat(2) { hub.autoPlayForTimeout(hub.snapshot(0).activeSeatIndex) }
+                if (hub.isDealComplete() || (0..1).map { hub.snapshot(it).statusBanner }.distinct().size > 1) continue
+                for (loc in listOf("en", "de", "ja", "ar")) {
+                    val (ann, bob) = (0..1).map { hub.snapshot(it, loc, forceViewerSeat = true) }
+                    if (!TableStory.ownStatus(ann).orEmpty().contains(" · ")) continue
+                    equal++
+                    val open = TableStory.openStatus(ann, bob, loc).orEmpty()
+                    assertTrue("$id, $loc: $open", open.isNotEmpty())
+                    val points = Regex("\\d+").find(TableStory.ownStatus(ann).orEmpty().split(" · ")[1])!!.value
+                    assertFalse("$id, $loc: $open", open.split(" · ", " • ").any { it.endsWith(points) })
+                }
+            }
+            assertTrue("$id: $equal", equal > 0)
         }
     }
 

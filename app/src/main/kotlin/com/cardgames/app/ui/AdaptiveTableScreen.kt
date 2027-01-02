@@ -2670,7 +2670,7 @@ private fun SplitTableZone(
                 }
             }
             // Each Player reads their own side of the story, such as how many cards they have left.
-            (if (canPeek && !peeking) TableStory.openStatus(view, neighbour) else TableStory.ownStatus(view))?.let {
+            (if (canPeek && !peeking) TableStory.openStatus(view, neighbour, loc) else TableStory.ownStatus(view))?.let {
                 Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
             // While the cards lie face down, so do the moves that give them away.

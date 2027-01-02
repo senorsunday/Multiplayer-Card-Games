@@ -94,12 +94,18 @@ object TableStory {
     fun ownStatus(snapshot: TableUiSnapshot): String? = ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, ""))
 
     /**
-     * What [ownStatus] says that a Player's neighbour, who has [theirs] in view, may read too: without what only the
-     * Player is told, such as how many points are left in a hand of Gin Rummy.
+     * What [ownStatus] says, in the language [loc], that a Player's neighbour, who has [theirs] in view, may read too:
+     * without what only the Player is told, such as how many points are left in a hand of Gin Rummy. That stays out also
+     * when both hands hold the same number of points and so both lines read the same.
      */
-    fun openStatus(snapshot: TableUiSnapshot, theirs: TableUiSnapshot): String? {
+    fun openStatus(snapshot: TableUiSnapshot, theirs: TableUiSnapshot, loc: String): String? {
         val told = theirs.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
-        return ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART).filter { it in told }.joinToString(STATUS_PART))
+        val ownPoints = handPoints.map { key ->
+            GameplayLocalization.text("games", key, loc).split(STATUS_PART).first { "%2" in it }.substringBefore("%2")
+        }
+        val open = snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
+            .filter { part -> part in told && ownPoints.none { part.startsWith(it) } }
+        return ownStatus(snapshot, open.joinToString(STATUS_PART))
     }
 
     private fun ownStatus(snapshot: TableUiSnapshot, status: String): String? {
@@ -136,6 +142,9 @@ object TableStory {
 
     /** Asking within a rank or set one must hold, singing or declaring a marriage, showing a wedding or four Nines. */
     private val heldCardsOnly = setOf("GF_RANK", "SET", "SING", "MARRY", "OWN", "SEVEN", "WEDDING", "NINES")
+
+    /** Status lines whose second value is what the Player's own hand counts. */
+    private val handPoints = listOf("handTotalStatus", "knockStatus", "ochkoStatus")
 
     private const val STATUS_BREAK = " • "
     private const val STATUS_PART = " · "
