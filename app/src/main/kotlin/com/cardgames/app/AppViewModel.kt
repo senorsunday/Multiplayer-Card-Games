@@ -1215,7 +1215,7 @@ class AppViewModel(
         fun commitDiscoveredJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
-            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null) lobby.channel to "${lobby.lanHost}:${lobby.lanPort}" else null
+            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null && lobby.lanPort != null) lobby.channel to "${lobby.lanHost}:${lobby.lanPort}" else null
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,

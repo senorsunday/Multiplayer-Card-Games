@@ -33,7 +33,7 @@ fun recordedPlayerName(key: String, names: Map<String, String>, localeTag: Strin
 }
 
 /** The keys of Players without one of their own, which count Seats from 0. */
-private val SEAT_KEY = Regex("(ai|seat|web-seat|open|local-human)-(\\d{1,3})")
+private val SEAT_KEY = Regex("(ai|seat|web-seat|turn-seat|awaiting-seat|open|local-human)-(\\d{1,3})")
 
 /** Decides which Matches count, for whom and as what. Every app asks here, so their statistics agree. */
 object LocalMatchOutcome {
@@ -52,10 +52,11 @@ object LocalMatchOutcome {
     ): MatchOutcome? {
         if (controller.dealNumber <= 1 && !controller.isDealComplete()) return null
         val mine = localSeat(controller, myPeerId)?.seatIndex ?: return null
-        val myScore = controller.cumulativeScores[mine] ?: 0
-        val others = controller.cumulativeScores.filterKeys { it != mine }.values
-        val best = if (controller.isLowerScoreBetter) myScore <= (others.minOrNull() ?: myScore) else myScore >= (others.maxOrNull() ?: 0)
+        // All from one look at the table, which a move that arrives meanwhile can't change.
         val shown = controller.snapshot()
+        val myScore = shown.cumulativeScores[mine] ?: 0
+        val others = shown.cumulativeScores.filterKeys { it != mine }.values
+        val best = if (controller.isLowerScoreBetter) myScore <= (others.minOrNull() ?: myScore) else myScore >= (others.maxOrNull() ?: 0)
         // Some games end a Match another way than by the most points, such as Buck Euchre's sweep, and
         // partners, or Players level at the top, win together.
         val winners = shown.matchWinnerSeats.takeIf { shown.isMatchOver }.orEmpty()
@@ -66,7 +67,7 @@ object LocalMatchOutcome {
             presetId = controller.ruleset.presetId,
             opponentPeerKeys = opponents.map(opponentKey),
             won = if (winners.isEmpty()) best else mine in winners,
-            dealsPlayed = controller.dealNumber,
+            dealsPlayed = shown.dealNumber,
             scoreOrPot = myScore.toLong(),
             isFinished = shown.isMatchOver,
             // A Seat's key stands for whoever sat there over the years, so it takes nobody's name.

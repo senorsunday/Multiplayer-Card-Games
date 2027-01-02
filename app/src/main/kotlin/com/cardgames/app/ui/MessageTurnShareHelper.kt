@@ -44,7 +44,7 @@ data class TurnPicture(val title: String, val scores: String, val status: String
             return TurnPicture(
                 title = GameplayLocalization.app("dealFormat", uiLoc, GameBuilder.gameName(table.preset, table.ruleset, uiLoc), shown.dealNumber),
                 scores = shown.seats.joinToString("  •  ") { "${it.displayName}: ${shown.cumulativeScores[it.seatIndex] ?: 0}" },
-                status = if (isPublic) shown.statusBanner else "",
+                status = if (!isPublic) "" else shown.lastDealSummary?.headline?.takeIf { shown.dealComplete } ?: shown.statusBanner,
                 cards = if (isPublic) shown.tableCards.takeLast(6) else emptyList()
             )
         }

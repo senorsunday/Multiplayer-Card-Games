@@ -47,4 +47,12 @@ class TurnPictureTest {
         val title = TurnPicture.of(table("war-battle"), "de").title
         assertTrue(title, title.startsWith("Krieg"))
     }
+
+    @Test
+    fun anEndedDealSaysHowItEnded() {
+        val table = table("war-battle")
+        while (!table.isDealComplete() && (0..1).any { table.autoPlayForTimeout(it) }) Unit
+        val picture = TurnPicture.of(table, "en")
+        assertEquals(table.snapshot(isSpectator = true).lastDealSummary!!.headline, picture.status)
+    }
 }

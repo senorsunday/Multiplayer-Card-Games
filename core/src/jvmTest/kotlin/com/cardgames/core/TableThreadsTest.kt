@@ -5,6 +5,9 @@ import com.cardgames.core.families.DefaultFamilyRegistry
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import com.cardgames.core.multiplayer.SeatViews
+import com.cardgames.core.protocol.SeatViewCodec
+import com.cardgames.core.storage.LocalMatchOutcome
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicBoolean
@@ -15,12 +18,12 @@ import kotlin.concurrent.thread
 class TableThreadsTest {
     private val registry = DefaultFamilyRegistry.create()
 
-    private fun table(game: String, seed: Long): TableMatchController {
+    private fun table(game: String, seed: Long, human: Int? = null): TableMatchController {
         val preset = registry.getPreset(game)!!
         val count = preset.recommendedPlayers.first()
         return TableMatchController(
             "threads", preset, preset.defaultRuleset, PlayMode.SOLO_AI,
-            (0 until count).map { Seat(it, "p$it", "P$it", isAi = true) }, explicitInitialSeed = seed
+            (0 until count).map { Seat(it, "p$it", "P$it", isAi = it != human) }, explicitInitialSeed = seed
         )
     }
 
@@ -47,5 +50,25 @@ class TableThreadsTest {
             screens.forEach { it.join() }
             assertNull("$game: ${failure.get()}", failure.get())
         }
+    }
+
+    /** Leaving an online table records the Match while another Player's move can still come in. */
+    @Test
+    fun aMatchCanBeRecordedWhileAMoveArrives() {
+        val hub = table("hearts", 1L, human = 1)
+        while (hub.dealNumber < 2) if (hub.isDealComplete()) hub.startNewDeal() else check(hub.stepAiTurnIfNeeded() || hub.autoPlayForTimeout(1))
+        val view = SeatViewCodec.decodeCoded(SeatViews.forSeat(hub, 1).view)
+        val guest = TableMatchController.mirrorOf(view, 0, PlayMode.LAN_TCP_P2P)
+        val done = AtomicBoolean(false)
+        val arrivals = thread { var move = 0; while (!done.get()) guest.applySeatView(view, ++move) }
+        val outcomes = HashSet<Pair<Long, Boolean>>()
+        val failure = runCatching {
+            val end = System.nanoTime() + 400_000_000L
+            while (System.nanoTime() < end) LocalMatchOutcome.of(guest, "p1")!!.let { outcomes += it.scoreOrPot to it.won }
+        }.exceptionOrNull()
+        done.set(true)
+        arrivals.join()
+        assertNull("$failure", failure)
+        assertEquals("One table has one outcome", 1, outcomes.size)
     }
 }

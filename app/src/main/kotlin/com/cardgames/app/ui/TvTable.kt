@@ -597,22 +597,30 @@ private fun DealResult(summary: DealSummary, skin: RegionalSuitSkin) {
                             contentColor = if (row.isWinner) colors.onPrimaryContainer else colors.onSurface,
                             modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
                         ) {
-                            Row(
-                                Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(row.displayName, style = TvText.medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    row.handDescription?.takeIf { it.isNotBlank() }?.let {
-                                        Text(it, style = TvText.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val cards = row.revealedCards.takeIf { it.size <= 5 }.orEmpty()
+                            val description: @Composable () -> Unit = {
+                                row.handDescription?.takeIf { it.isNotBlank() }?.let {
+                                    Text(it, style = TvText.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            // In two columns the cards would leave no room for the name beside them.
+                            val cardsBelow = cards.isNotEmpty() && perColumn < ranked.size
+                            Column(Modifier.padding(horizontal = 12.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(row.displayName, style = TvText.medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        if (!cardsBelow) description()
+                                    }
+                                    if (!cardsBelow) ResultCards(cards, skin)
+                                    Text(if (row.dealDelta > 0) "+${row.dealDelta}" else "${row.dealDelta}", style = TvText.medium, maxLines = 1, softWrap = false)
+                                    Text("${row.newTotal}", style = TvText.large, maxLines = 1, softWrap = false)
+                                }
+                                if (cardsBelow) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        ResultCards(cards, skin)
+                                        description()
                                     }
                                 }
-                                if (row.revealedCards.isNotEmpty() && row.revealedCards.size <= 5) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { row.revealedCards.forEach { MiniCard(it, skin) } }
-                                }
-                                Text(if (row.dealDelta > 0) "+${row.dealDelta}" else "${row.dealDelta}", style = TvText.medium)
-                                Text("${row.newTotal}", style = TvText.large)
                             }
                         }
                     }
@@ -626,6 +634,11 @@ private fun DealResult(summary: DealSummary, skin: RegionalSuitSkin) {
             modifier = Modifier.align(Alignment.End)
         )
     }
+}
+
+@Composable
+private fun ResultCards(cards: List<Card>, skin: RegionalSuitSkin) {
+    if (cards.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { cards.forEach { MiniCard(it, skin) } }
 }
 
 // ---- Fitting ----------------------------------------------------------------------------------

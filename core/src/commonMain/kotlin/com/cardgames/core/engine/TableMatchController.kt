@@ -540,6 +540,7 @@ class TableMatchController(
      * Whether a move [seat] made [position] moves into this Deal still counts now, though others have moved since. It
      * does where everybody plays at once and [seat] itself hasn't moved since; the game's rules then judge it as usual.
      */
+    @Synchronized
     internal fun acceptsLateMove(seat: Int, position: Int, playsCards: Boolean): Boolean =
         mirror == null && position in 0 until dealActionHistory.size && (game?.playsAtOnce ?: (speedState != null && playsCards)) &&
             dealActionHistory.drop(position).none { it.split(":", limit = 3).getOrNull(1) == seat.toString() }
