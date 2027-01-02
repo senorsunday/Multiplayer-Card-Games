@@ -80,6 +80,11 @@ object TableStory {
         return view.tableCards.filter { !TableGame.isFaceDown(it) && it.id !in open }
     }
 
+    /** The ids of the cards in the hand of [view] that the other Players, who see the table as [others], see too. */
+    fun openHandCards(view: TableUiSnapshot, others: List<TableUiSnapshot>): Set<Int> = others.map { other ->
+        other.visibleSeatCards.filter { it.seatIndex == view.viewingSeatIndex }.flatMap { it.cards }.filterNot { TableGame.isFaceDown(it) }.mapTo(HashSet()) { it.id }
+    }.reduceOrNull { all, cards -> HashSet(all intersect cards) }.orEmpty()
+
     private fun openCards(view: TableUiSnapshot): Set<Int> = view.tableCards.filterNot { TableGame.isFaceDown(it) }.mapTo(HashSet()) { it.id }
 
     /** The lines of the log, in the language [loc], that say how the points of a finished Deal came about: those after its last play. */
@@ -116,28 +121,30 @@ object TableStory {
     fun ownStatus(snapshot: TableUiSnapshot): String? = ownStatus(snapshot, snapshot.statusBanner.substringAfter(STATUS_BREAK, ""))
 
     /**
-     * What [ownStatus] says, in the language [loc], that a Player's neighbour, who has [theirs] in view, may read too:
-     * without what only the Player is told, such as how many points are left in a hand of Gin Rummy. That stays out also
-     * when both hands hold the same number of points and so both lines read the same.
+     * What [ownStatus] says, in the language [loc], that everybody at the table may read too, where [others] is how the
+     * other Players see it: without what only the Player is told, such as how many points are left in a hand of Gin
+     * Rummy. That stays out also when both hands hold the same number of points and so both lines read the same.
      */
-    fun openStatus(snapshot: TableUiSnapshot, theirs: TableUiSnapshot, loc: String): String? {
-        val told = theirs.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
+    fun openStatus(snapshot: TableUiSnapshot, others: List<TableUiSnapshot>, loc: String): String? {
+        val told = others.map { it.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART) }
         val ownPoints = ownPoints.map { (key, value) ->
             GameplayLocalization.text("games", key, loc).split(STATUS_PART).first { value in it }.substringBefore(value)
         }
         val open = snapshot.statusBanner.substringAfter(STATUS_BREAK, "").split(STATUS_PART)
-            .filter { part -> part in told && ownPoints.none { part.startsWith(it) } }
-        return ownStatus(snapshot, open.joinToString(STATUS_PART), theirs)
+            .filter { part -> told.all { part in it } && ownPoints.none { part.startsWith(it) } }
+        val note = others.map { noteBeside(snapshot.viewingSeatIndex, it) }.distinct().singleOrNull().orEmpty()
+        return ownStatus(snapshot, open.joinToString(STATUS_PART), note)
     }
 
-    private fun ownStatus(snapshot: TableUiSnapshot, status: String, reader: TableUiSnapshot = snapshot): String? {
+    private fun ownStatus(snapshot: TableUiSnapshot, status: String, note: String = noteBeside(snapshot.viewingSeatIndex, snapshot)): String? {
         if (snapshot.dealComplete) return null
-        val note = reader.visibleSeatCards.firstOrNull { it.seatIndex == snapshot.viewingSeatIndex }?.statusNote.orEmpty()
         val told = NUMBER.findAll(status).mapTo(HashSet()) { it.value } + "0"
         val numbers = NUMBER.findAll(note).map { it.value }.toList()
         val repeats = numbers.isNotEmpty() && status.isNotEmpty() && told.containsAll(numbers)
         return listOf(status, note.takeUnless { repeats }.orEmpty()).filter { it.isNotBlank() }.joinToString(STATUS_BREAK).ifEmpty { null }
     }
+
+    private fun noteBeside(seat: Int, view: TableUiSnapshot): String = view.visibleSeatCards.firstOrNull { it.seatIndex == seat }?.statusNote.orEmpty()
 
     /**
      * Whether both Players who share one screen keep their cards face up, as they do in a race such as Speed: nobody

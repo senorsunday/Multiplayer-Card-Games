@@ -784,7 +784,7 @@ class MainActivity : ComponentActivity() {
                                     onPlaySelected = { viewModel.playSelectedCards() },
                                     onTriggerAction = { actionId -> viewModel.triggerTableAction(actionId) },
                                     onTriggerSeatAction = { seatIdx, actionId -> viewModel.triggerSeatAction(seatIdx, actionId) },
-                                    onPlaySeatCard = { seatIdx, card -> viewModel.playSeatCard(seatIdx, card) },
+                                    onPlaySeatCards = { seatIdx, cards -> viewModel.playSeatCards(seatIdx, cards) },
                                     onConfirmPrivacyHandoff = { viewModel.confirmPassAndPlayHandoff() },
                                     onCycleSkin = {
                                         if (deckSupportedSkins.size > 1) {

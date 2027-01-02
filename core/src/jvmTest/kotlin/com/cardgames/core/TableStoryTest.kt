@@ -49,7 +49,7 @@ class TableStoryTest {
             val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = 5L)
             val (ann, bob) = (0..1).map { hub.snapshot(it, loc, forceViewerSeat = true) }
             val own = TableStory.ownStatus(ann).orEmpty()
-            val open = TableStory.openStatus(ann, bob, loc).orEmpty()
+            val open = TableStory.openStatus(ann, listOf(bob), loc).orEmpty()
             assertEquals(loc, own.substringBefore(" · "), open.substringBefore(" • "))
             assertTrue("$loc: $own", own.contains(" · "))
             assertFalse("$loc: $open", open.contains(" · "))
@@ -71,7 +71,7 @@ class TableStoryTest {
                     val (ann, bob) = (0..1).map { hub.snapshot(it, loc, forceViewerSeat = true) }
                     if (!TableStory.ownStatus(ann).orEmpty().contains(" · ")) continue
                     equal++
-                    val open = TableStory.openStatus(ann, bob, loc).orEmpty()
+                    val open = TableStory.openStatus(ann, listOf(bob), loc).orEmpty()
                     assertTrue("$id, $loc: $open", open.isNotEmpty())
                     val points = Regex("\\d+").find(TableStory.ownStatus(ann).orEmpty().split(" · ")[1])!!.value
                     assertFalse("$id, $loc: $open", open.split(" · ", " • ").any { it.endsWith(points) })
@@ -102,7 +102,7 @@ class TableStoryTest {
                             assertFalse("$id: $buttons", buttons.any { CardNames.shortName(card, "en") in it.label })
                         }
                         val note = other.visibleSeatCards.firstOrNull { it.seatIndex == view.viewingSeatIndex }?.statusNote.orEmpty()
-                        val open = TableStory.openStatus(view, other, "en").orEmpty()
+                        val open = TableStory.openStatus(view, listOf(other), "en").orEmpty()
                         val points = open.substringAfter(" • ", "")
                         assertTrue("$id: $open, but the other reads $note", points.isEmpty() || points == note)
                         assertFalse("$id: $open", "Your points" in open)
@@ -111,6 +111,32 @@ class TableStoryTest {
                 }
             }
             if (id !in setOf("bura-thirty-one", "kozel-ukrainian", "schnapsen")) assertTrue("$id: a card is drawn in secret", drawn > 0)
+        }
+    }
+
+    @Test
+    fun onlyWhatEverybodySeesOfAHandLiesOpen() {
+        for (id in listOf("six-card-golf", "gin-rummy")) {
+            val preset = presets.getValue(id)
+            val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = 5L)
+            repeat(8) { assertTrue(hub.autoPlayForTimeout(hub.snapshot(0).activeSeatIndex)) }
+            val views = (0..1).map { hub.snapshot(it) }
+            val open = TableStory.openHandCards(views[0], listOf(views[1]))
+            assertEquals(id, id == "six-card-golf", open.isNotEmpty())
+            // At Golf both see the same cards of a row, and the rest nobody sees.
+            if (id == "six-card-golf") assertEquals(views[0].handCards.filterNot { TableGame.isFaceDown(it) }.map { it.id }.toSet(), open)
+        }
+    }
+
+    /** At Kemps the Player across is the partner, who knows the sign, and the two beside are the ones it is kept from. */
+    @Test
+    fun aSecretSignStaysSecretAmongFour() {
+        val preset = presets.getValue("kemps")
+        val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, (0 until 4).map { Seat(it, "p$it", "P$it") }, explicitInitialSeed = 5L)
+        val views = (0 until 4).map { hub.snapshot(it) }
+        for (view in views) {
+            assertTrue(TableStory.ownStatus(view).orEmpty(), "secret sign" in TableStory.ownStatus(view).orEmpty())
+            assertFalse("secret sign" in TableStory.openStatus(view, views - view, "en").orEmpty())
         }
     }
 

@@ -3007,22 +3007,22 @@ class AppViewModel(
         return ok
     }
 
-    fun playSeatCard(seatIndex: Int, card: Card): Boolean = withTableMoveLocks { playSeatCardLocked(seatIndex, card) }
+    fun playSeatCards(seatIndex: Int, cards: List<Card>): Boolean = withTableMoveLocks { playSeatCardsLocked(seatIndex, cards) }
 
-    private fun playSeatCardLocked(seatIndex: Int, card: Card): Boolean {
+    private fun playSeatCardsLocked(seatIndex: Int, cards: List<Card>): Boolean {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return false
         val controller = active.controller
         val loc = _uiState.value.effectiveLocale.code
         controller.localeTag = loc
         if (refuseWhileHostIsAway(controller)) return false
-        val result = controller.playSelectedCardsWithResult(seatIndex, listOf(card))
+        val result = controller.playSelectedCardsWithResult(seatIndex, cards)
         if (result.accepted) {
             val awaitingPendingChoice = isAwaitingPendingChoice(controller, seatIndex, loc)
             if (active.isNetworked && !awaitingPendingChoice) {
-                sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${card.id}")
+                sendSeatMove(controller, seatIndex, "PLAY:$seatIndex:${cards.joinToString(",") { it.id.toString() }}")
             }
             recordDealReplayIfComplete(controller)
-            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${card.displayName}", promptAsync = !awaitingPendingChoice)
+            onLocalMoveCompleted(controller, "${_uiState.value.profile.displayName} played ${cards.joinToString(" ") { it.displayName }}", promptAsync = !awaitingPendingChoice)
         } else {
             _uiState.update {
                 it.copy(tableValidationMessage = result.reason ?: GameplayLocalization.hint("cardCannotPlay", loc))

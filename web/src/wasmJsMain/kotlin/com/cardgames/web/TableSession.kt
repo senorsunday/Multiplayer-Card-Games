@@ -141,7 +141,7 @@ abstract class TableSession(val profile: PlayerProfile) {
         playCards(snap.viewingSeatIndex, chosen)
     }
 
-    fun playSeatCard(seat: Int, card: Card) = playCards(seat, listOf(card))
+    fun playSeatCards(seat: Int, cards: List<Card>) = playCards(seat, cards)
 
     private fun playCards(seat: Int, cards: List<Card>) {
         val reason = submitLocal(seat) {

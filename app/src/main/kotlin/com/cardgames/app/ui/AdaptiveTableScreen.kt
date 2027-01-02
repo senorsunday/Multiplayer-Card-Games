@@ -72,11 +72,13 @@ import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.games.GameRegistry
 import com.cardgames.core.games.HandOrder
 import com.cardgames.core.model.*
+import com.cardgames.core.multiplayer.TurnWatch
 import com.cardgames.core.table.QuickCallout
 import com.cardgames.core.table.ShownCallout
 import com.cardgames.core.table.TableControls
 import com.cardgames.core.table.TableStory
 import com.cardgames.core.table.arrangedHand
+import com.cardgames.core.table.toggleSelection
 import com.cardgames.core.table.canSortHand
 import kotlinx.coroutines.delay
 
@@ -130,7 +132,7 @@ fun AdaptiveTableScreen(
     onPlaySelected: () -> Unit,
     onTriggerAction: (String) -> Unit,
     onTriggerSeatAction: (Int, String) -> Unit = { _, act -> onTriggerAction(act) },
-    onPlaySeatCard: (Int, Card) -> Unit = { _, _ -> },
+    onPlaySeatCards: (Int, List<Card>) -> Unit = { _, _ -> },
     onConfirmPrivacyHandoff: () -> Unit,
     onCycleSkin: () -> Unit,
     initialSortByRank: Boolean = false,
@@ -284,6 +286,7 @@ fun AdaptiveTableScreen(
         SplitTableScreen(
             snapshot = snapshot,
             places = seatSnapshots,
+            refusal = validationMessage,
             skin = skin,
             learnerOverlay = learnerOverlay,
             onTriggerSeatAction = { seatIdx, action ->
@@ -294,10 +297,10 @@ fun AdaptiveTableScreen(
                 )
                 onTriggerSeatAction(seatIdx, action)
             },
-            onPlaySeatCard = { seatIdx, card ->
+            onPlaySeatCards = { seatIdx, cards ->
                 if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                onPlaySeatCard(seatIdx, card)
+                onPlaySeatCards(seatIdx, cards)
             },
             leavingEndsGame = leavingEndsGame || snapshot.isMatchOver,
             onOpenSwitchGame = onOpenSwitchGame,
@@ -1821,15 +1824,8 @@ fun AdaptiveTableScreen(
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                 ) {
                                     Text(
-                                        when {
-                                            selectedRank != null ->
-                                                GameplayLocalization.action("askForRankFormat", loc, GoFishSubEngine.rankLabel(selectedRank))
-                                            snapshot.cardPick.fixedSize != null ->
-                                                "${snapshot.playActionLabel} (${selectedCount}/${snapshot.cardPick.fixedSize})"
-                                            // Games played one card at a time have nothing to count.
-                                            selectedCount > 1 -> "${snapshot.playActionLabel} (${selectedCount})"
-                                            else -> snapshot.playActionLabel
-                                        }
+                                        if (selectedRank != null) GameplayLocalization.action("askForRankFormat", loc, GoFishSubEngine.rankLabel(selectedRank))
+                                        else playLabel(snapshot, selectedCount)
                                     )
                                 }
                             }
@@ -1854,7 +1850,7 @@ fun AdaptiveTableScreen(
                                 {
                                     if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                                    onPlaySeatCard(snapshot.viewingSeatIndex, card)
+                                    onPlaySeatCards(snapshot.viewingSeatIndex, listOf(card))
                                 }
                             } else null,
                             togglesSelection = isLegal,
@@ -1920,7 +1916,7 @@ fun AdaptiveTableScreen(
                                                 {
                                                     if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                                     TableFeedbackEffects.playCue(TableAudioCue.CARD_PLAY, soundEnabled)
-                                                    onPlaySeatCard(snapshot.viewingSeatIndex, stack.first())
+                                                    onPlaySeatCards(snapshot.viewingSeatIndex, listOf(stack.first()))
                                                 }
                                             } else null,
                                             onClick = {
@@ -2435,10 +2431,12 @@ private fun Modifier.quarterTurn(towardsRight: Boolean): Modifier = layout { mea
 private fun SplitTableScreen(
     snapshot: TableUiSnapshot,
     places: List<TableUiSnapshot>,
+    /** Why the last move tried here can't be made. */
+    refusal: String?,
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
     onTriggerSeatAction: (Int, String) -> Unit,
-    onPlaySeatCard: (Int, Card) -> Unit,
+    onPlaySeatCards: (Int, List<Card>) -> Unit,
     leavingEndsGame: Boolean,
     onOpenSwitchGame: (() -> Unit)?,
     onExit: () -> Unit
@@ -2446,18 +2444,20 @@ private fun SplitTableScreen(
     val loc = LocalAppLocale.current.code
     val faceToFace = snapshot.seats.size == 2
     // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
-    val open = TableStory.playsOpenFaceToFace(snapshot) || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
+    val race = TableStory.playsOpenFaceToFace(snapshot)
+    val open = race || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
     var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
+    var triedBy by remember(snapshot.matchId) { mutableStateOf<Int?>(null) }
     // Everybody looks at the middle, whoever is to play.
-    val shared = if (open) snapshot else TableStory.sharedMiddle(snapshot, places)
+    val shared = if (race) snapshot else TableStory.sharedMiddle(snapshot, places)
 
     val zone: @Composable (Int, DpSize, Modifier) -> Unit = { place, cardSize, modifier ->
         places.getOrNull(place)?.let { view ->
             val seat = view.viewingSeatIndex
             SplitTableZone(
                 view = view,
-                neighbour = places.first { it !== view },
-                drawn = if (open) emptyList() else TableStory.ownMiddleCards(view, shared),
+                others = places.filter { it !== view },
+                drawn = if (race) emptyList() else TableStory.ownMiddleCards(view, shared),
                 roomy = faceToFace,
                 peeking = open || seat in peekingSeats,
                 onTogglePeek = if (open) null else ({
@@ -2466,8 +2466,9 @@ private fun SplitTableScreen(
                 cardSize = cardSize,
                 skin = skin,
                 learnerOverlay = learnerOverlay,
-                onAction = { onTriggerSeatAction(seat, it) },
-                onPlayCard = { onPlaySeatCard(seat, it) },
+                refusal = refusal.takeIf { triedBy == seat },
+                onAction = { triedBy = seat; onTriggerSeatAction(seat, it) },
+                onPlayCards = { triedBy = seat; onPlaySeatCards(seat, it) },
                 modifier = modifier
             )
         }
@@ -2616,12 +2617,20 @@ private fun SplitTableMiddle(
     }
 }
 
+/** What the button that plays [count] selected cards says. */
+private fun playLabel(snapshot: TableUiSnapshot, count: Int): String = when {
+    snapshot.cardPick.fixedSize != null -> "${snapshot.playActionLabel} ($count/${snapshot.cardPick.fixedSize})"
+    // Games played one card at a time have nothing to count.
+    count > 1 -> "${snapshot.playActionLabel} ($count)"
+    else -> snapshot.playActionLabel
+}
+
 /** The side of the screen that belongs to one Player of a [SplitTableScreen]: [view] is the table as they see it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SplitTableZone(
     view: TableUiSnapshot,
-    neighbour: TableUiSnapshot,
+    others: List<TableUiSnapshot>,
     /** Cards that only this Player may see and that are not in their hand yet. */
     drawn: List<Card>,
     roomy: Boolean,
@@ -2630,8 +2639,9 @@ private fun SplitTableZone(
     cardSize: DpSize,
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
+    refusal: String?,
     onAction: (String) -> Unit,
-    onPlayCard: (Card) -> Unit,
+    onPlayCards: (List<Card>) -> Unit,
     modifier: Modifier
 ) {
     val loc = LocalAppLocale.current.code
@@ -2642,7 +2652,12 @@ private fun SplitTableZone(
     val score = view.cumulativeScores[seat] ?: 0
     val isTurn = TableStory.seatToPlay(view) == seat
     // A hand that its Player may not look at either, as at Snap, leaves nothing to peek at.
-    val canPeek = onTogglePeek != null && (drawn.isNotEmpty() || view.handCards.indices.any { it !in view.faceDownHandIndices })
+    // What is turned up for everybody in a row of cards, as at Golf, needs no peek.
+    val open = remember(view, others) { if (view.handOrder == HandOrder.FIXED && TurnWatch.hasTurns(view.preset)) TableStory.openHandCards(view, others) else emptySet() }
+    val canPeek = onTogglePeek != null && (drawn.isNotEmpty() || view.handCards.withIndex().any { (i, card) -> i !in view.faceDownHandIndices && card.id !in open })
+    var picked by remember(view.matchId, view.dealNumber) { mutableStateOf(emptySet<Int>()) }
+    // With nothing left to look at, the next cards come face down again.
+    LaunchedEffect(canPeek) { if (!canPeek && peeking) onTogglePeek?.invoke() }
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = if (isTurn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
@@ -2675,8 +2690,29 @@ private fun SplitTableZone(
                 }
             }
             // Each Player reads their own side of the story, such as how many cards they have left.
-            (if (canPeek && !peeking) TableStory.openStatus(view, neighbour, loc) else TableStory.ownStatus(view))?.let {
+            // Without a hand there is nothing to peek at, so nobody can look away from what it says of their points.
+            val readByAll = if (canPeek) !peeking else onTogglePeek != null && view.handCards.isEmpty()
+            (if (readByAll) TableStory.openStatus(view, others, loc) else TableStory.ownStatus(view))?.let {
                 Text(text = it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            }
+            refusal?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            // A press plays a card at once where moves take one. Where they can take several, as a meld does, it picks the card.
+            val picksSeveral = view.canPlayCardsNow && !controls.playsByRank && view.cardPick.sizes.let { sizes -> sizes.isEmpty() || sizes.any { it > 1 } }
+            if (picksSeveral && peeking) {
+                val chosen = view.handCards.filter { it.id in picked }
+                Button(
+                    onClick = { onPlayCards(chosen) },
+                    enabled = view.cardPick.allows(chosen.size),
+                    modifier = Modifier.defaultMinSize(minHeight = if (roomy) 48.dp else 40.dp)
+                ) { Text(playLabel(view, chosen.size)) }
             }
             // While the cards lie face down, so do the moves that give them away.
             val buttons = if (view.dealComplete) emptyList() else view.actionButtons
@@ -2711,29 +2747,35 @@ private fun SplitTableZone(
                                 highlightedLegal = playable(stack.first()),
                                 width = cardSize.width,
                                 height = cardSize.height,
-                                onClick = { if (playable(stack.first())) onPlayCard(stack.first()) }
+                                onClick = { if (playable(stack.first())) onPlayCards(listOf(stack.first())) }
                             )
                         }
                     } else itemsIndexed(view.handCards, key = { _, card -> card.id }) { index, card ->
-                        val hidden = !peeking || index in view.faceDownHandIndices
+                        val unseen = index in view.faceDownHandIndices
+                        val hidden = unseen || !peeking && card.id !in open
+                        // A card its own Player can't see either is turned up or swapped by a press on its back, as at Golf.
+                        val blind = unseen && view.canPlayCardsNow && card.id in view.legalCardIds
                         ProceduralCardView(
                             card = card,
                             skin = skin,
                             learnerOverlay = learnerOverlay,
-                            highlightedLegal = !hidden && playable(card),
+                            highlightedLegal = if (unseen) blind && (peeking || !canPeek) else !hidden && playable(card),
                             faceDown = hidden,
                             width = width,
                             height = width * WindowLayout.CARD_ASPECT,
                             onClick = when {
-                                !peeking -> if (canPeek) onTogglePeek else null
+                                !peeking && canPeek && card.id !in open || !peeking && drawn.isNotEmpty() -> onTogglePeek
+                                unseen -> if (blind) ({ onPlayCards(listOf(card)) }) else null
                                 hidden -> null
-                                else -> ({ if (playable(card)) onPlayCard(card) })
-                            }
+                                else -> ({ if (playable(card)) if (picksSeveral) picked = view.toggleSelection(picked, card) else onPlayCards(listOf(card)) })
+                            },
+                            selected = !hidden && picksSeveral && card.id in picked,
+                            togglesSelection = !hidden && picksSeveral
                         )
                     }
                 }
             }
-            if (peeking && drawn.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if ((peeking || view.dealComplete) && drawn.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 items(drawn, key = { "drawn-${it.id}" }) { card ->
                     ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay, width = SMALL_CARD.width, height = SMALL_CARD.height)
                 }

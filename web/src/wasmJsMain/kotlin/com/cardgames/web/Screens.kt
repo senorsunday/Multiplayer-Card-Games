@@ -935,7 +935,7 @@ fun TableScreen(app: WebAppState, session: TableSession, localeCode: String) {
                 onPlaySelected = { session.playSelected() },
                 onTriggerAction = { session.triggerAction(snap.viewingSeatIndex, it) },
                 onTriggerSeatAction = { seat, act -> session.triggerAction(seat, act) },
-                onPlaySeatCard = { seat, card -> session.playSeatCard(seat, card) },
+                onPlaySeatCards = { seat, cards -> session.playSeatCards(seat, cards) },
                 onConfirmPrivacyHandoff = { session.confirmHandoff() },
                 onCycleSkin = {
                     val all = com.cardgames.core.model.RegionalSuitSkin.entries

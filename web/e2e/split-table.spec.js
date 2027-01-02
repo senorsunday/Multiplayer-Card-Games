@@ -114,3 +114,37 @@ test('asking in Go Fish waits for a peek, since it names the ranks of a hand', a
   const asks = await find(page, /^Ask for/);
   expect(asks.filter((ask) => ask.y < mine.y)).toEqual([]);
 });
+
+test('a card at Golf that nobody has seen yet can be turned up', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Six-Card Golf (2×3 Classic)');
+  await startSplitTable(page, 2);
+  await expect.poll(async () => (await find(page, 'Face-down card')).length).toBe(12);
+  // Whoever begins turns up the first card of their own side; the other press does nothing.
+  const backs = (await find(page, 'Face-down card')).sort((a, b) => a.y - b.y);
+  for (const card of [backs[0], backs[11]]) await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
+  await expect.poll(async () => (await find(page, 'Face-down card')).length).toBe(11);
+});
+
+test('cards that are played together are picked first', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await openHome(page);
+  await openLobby(page, 'Classic Rummy & Rummy 500');
+  await startSplitTable(page, 2);
+  for (const turned of [true, false]) {
+    const peeks = (await settled(page, 'Peek')).sort((a, b) => a.y - b.y);
+    const side = turned ? peeks[0] : peeks[peeks.length - 1];
+    await page.mouse.click(side.x + side.width / 2, side.y + side.height / 2);
+    await settled(page, 'Hide');
+  }
+  await press(page, /^Draw from the stock/);
+  await expectToSee(page, 'Meld / Discard');
+  // One press picks a card, and only the button plays it.
+  const hands = (await find(page, CARD)).length;
+  const play = (await find(page, 'Meld / Discard')).pop();
+  const mine = (await find(page, CARD)).filter((card) => Math.abs(card.y - play.y) < 260).sort((a, b) => a.x - b.x);
+  for (const card of mine.slice(0, 2)) await page.mouse.click(card.x + 8, card.y + card.height / 2);
+  await expectToSee(page, 'Meld / Discard (2)');
+  expect((await find(page, CARD)).length).toBe(hands);
+});
