@@ -1,5 +1,6 @@
 package com.cardgames.app.network
 
+import com.cardgames.core.crypto.RelayPlaceProof
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import okhttp3.OkHttpClient
@@ -271,6 +272,7 @@ class RemoteRelayTransport(
     private val reconnectAttempt = AtomicInteger(0)
     private val reconnectBackoffMs = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
     @Volatile private var linkListener: ((RelayLinkState) -> Unit)? = null
+    @Volatile private var refusalListener: ((String) -> Unit)? = null
     /** Set once the relay has let this device into the room: only then is the room worth waiting for. */
     @Volatile private var wasInRoom = false
 
@@ -490,6 +492,11 @@ class RemoteRelayTransport(
         linkListener = listener
     }
 
+    /** Tells [listener] why the relay refused a message from this device while it is in a room. */
+    fun setRefusalListener(listener: (String) -> Unit) {
+        refusalListener = listener
+    }
+
     private fun tellLink(link: RelayLinkState) {
         // Players on a direct link play on without the relay.
         linkListener?.invoke(if (connectedPeerIds().isEmpty()) link else RelayLinkState.UP)
@@ -558,6 +565,7 @@ class RemoteRelayTransport(
                     put("type", "join_room")
                     put("room", cleanCode)
                     put("peerId", localPeerId)
+                    put("proof", RelayPlaceProof.create(cleanCode, localPeerId, localPrivateKeyHex))
                 }.toString())
             },
             onRoomReady = { code, hostId, topology, peers, _ ->
@@ -573,6 +581,10 @@ class RemoteRelayTransport(
             onError = onError
         )
     }
+
+    /** True if the relay's [error] says that this device can't get back into its room. */
+    private fun isRoomGoneFor(error: String): Boolean =
+        listOf("not found", "expired", "hostToken", "room full").any { error.contains(it, ignoreCase = true) }
 
     private fun scheduleRelayReconnect() {
         if (closed.get()) return
@@ -600,6 +612,7 @@ class RemoteRelayTransport(
                                 put("type", "join_room")
                                 put("room", code)
                                 put("peerId", localPeerId)
+                                put("proof", RelayPlaceProof.create(code, localPeerId, localPrivateKeyHex))
                                 if (lastWasHost && hostReconnectToken.isNotBlank()) {
                                     put("hostToken", hostReconnectToken)
                                 }
@@ -611,15 +624,12 @@ class RemoteRelayTransport(
                             handleReconnectRoomReady(hostId, topology, peers, socketGen)
                         },
                         onError = { err ->
-                            val permanent = err.contains("not found", ignoreCase = true) ||
-                                err.contains("expired", ignoreCase = true) ||
-                                err.contains("hostToken", ignoreCase = true) ||
-                                err.contains("room full", ignoreCase = true)
-                            if (permanent) {
+                            // Anything else is tried again, and the link state says so.
+                            if (isRoomGoneFor(err)) {
                                 lastRoomCode = null
                                 tellLink(RelayLinkState.LOST)
+                                lastErrorCallback?.invoke("Relay reconnect failed: $err")
                             }
-                            lastErrorCallback?.invoke("Relay reconnect failed: $err")
                         }
                     )
                 },
@@ -632,11 +642,10 @@ class RemoteRelayTransport(
     /**
      * Reconciles post-reconnect room membership against [peersLostInOutage].
      *
-     * In Star rooms the designated [hostId] is retained in membership even while absent (the
-     * signaling server routes guests solely through [hostId] and holds its seat for reclaim).
-     * In Mesh rooms departures are derived strictly from [peers], and departure notifications are
-     * deferred until surviving peer channels complete key exchange (with a bounded timeout fallback)
-     * so any triggered `HostMigration` broadcast is delivered over established encrypted channels.
+     * Whoever isn't in [peers] has left, an absent Host too (the relay names it as [hostId] all the same,
+     * and keeps its place). Departure notifications are deferred until surviving peer channels complete
+     * key exchange (with a bounded timeout fallback) so any triggered `HostMigration` broadcast is
+     * delivered over established encrypted channels.
      */
     internal fun handleReconnectRoomReady(
         hostId: String,
@@ -644,10 +653,9 @@ class RemoteRelayTransport(
         peers: List<String>,
         gen: Int = relayGeneration.get()
     ) {
-        val members = if (topology == "star") peers.toSet() + hostId else peers.toSet()
+        val members = peers.toSet()
         val presentPeers = peers.filter { it.isNotBlank() && it != localPeerId }
-        val targets = (if (topology == "star") listOf(hostId) else peers)
-            .filter { it.isNotBlank() && it != localPeerId }
+        val targets = presentPeers.filter { topology != "star" || it == hostId }
         // Outage history moves into pending state in the same critical section that checks the
         // generation, so a retirement sees each lost peer either before the move (in the outage set)
         // or after it (in the pending set, which the retirement carries forward).
@@ -887,6 +895,9 @@ class RemoteRelayTransport(
         val gen = relayGeneration.incrementAndGet()
 
         val listener = object : WebSocketListener() {
+            /** Whether the relay has let this socket into the room. */
+            @Volatile private var admitted = false
+
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 if (closed.get() || relayGeneration.get() != gen) {
                     webSocket.close(1000, "closed")
@@ -900,6 +911,7 @@ class RemoteRelayTransport(
                 val json = runCatching { JSONObject(text) }.getOrNull() ?: return
                 when (json.optString("type")) {
                     "room_created", "room_joined" -> {
+                        admitted = true
                         reconnectAttempt.set(0)
                         wasInRoom = true
                         val code = json.getString("room")
@@ -963,7 +975,17 @@ class RemoteRelayTransport(
                     "error" -> {
                         val error = json.optString("error", "Signaling error")
                         val refused = if (error.startsWith("host transfer")) pendingHostTransfer.getAndSet(null) else null
-                        if (refused != null) refused.onResult(false) else onError(error)
+                        when {
+                            refused != null -> refused.onResult(false)
+                            // In the room, a refusal is about one message: the room and the link are fine.
+                            admitted && !isRoomGoneFor(error) -> refusalListener?.invoke(error)
+                            else -> onError(error)
+                        }
+                        if (isReconnect && !admitted) {
+                            // The relay keeps a refused socket for a while. Try again without waiting for that.
+                            webSocket.close(1000, null)
+                            if (retireRelayGeneration(gen) && !closed.get() && lastRoomCode != null) scheduleRelayReconnect()
+                        }
                     }
                 }
             }
@@ -983,7 +1005,8 @@ class RemoteRelayTransport(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (!retireRelayGeneration(gen)) return
                 if (!closed.get()) {
-                    if (!isReconnect) {
+                    // Once in the room, a lost connection is opened again, and the link state says so.
+                    if (!isReconnect && !admitted) {
                         onError(t.message ?: "Relay connection failed (use zero-server invite fallback)")
                     }
                     scheduleRelayReconnect()

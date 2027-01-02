@@ -479,8 +479,8 @@ class Pr1bMultiplayerSyncFixesTest {
                     "Star reconnect with only designated host absent must not schedule a host departure timeout",
                     starTimeouts.isEmpty()
                 )
-                assertFalse(
-                    "Star reconnect must keep designated host in membership rather than marking it departed",
+                assertTrue(
+                    "The guest is told that the designated Star host is away",
                     starHostProf.publicKeyHex in starCoord.roomState.value.disconnectedPeerIds
                 )
                 assertFalse(

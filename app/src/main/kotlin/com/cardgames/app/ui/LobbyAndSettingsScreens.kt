@@ -149,7 +149,7 @@ fun LobbySetupScreen(
     }
     // In someone else's room the Host sets up the table; this screen shows it and changes nothing.
     val isGuest = roomState.isActive && !roomState.isHost
-    LaunchedEffect(isGuest, roomState.previewSeatCount, maxSeatsForMode) {
+    LaunchedEffect(isGuest, preset, roomState.previewSeatCount, maxSeatsForMode) {
         if (isGuest) roomState.previewSeatCount?.let { seatCount = it.coerceIn(preset.minPlayers, maxSeatsForMode) }
     }
     LaunchedEffect(seatCount) {

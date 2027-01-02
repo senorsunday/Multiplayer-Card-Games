@@ -104,6 +104,30 @@ class TableMatchControllerSeamTest {
     }
 
     @Test
+    fun aRematchHidesTheOpenersHandFromWhoeverStillHoldsTheDevice() {
+        val preset = DefaultFamilyRegistry.create().getPreset("whisky-poker")!!
+        val seats = listOf(Seat(0, "human-0", "Alice", isAi = false), Seat(1, "human-1", "Bob", isAi = false))
+        val table = TableMatchController(
+            "pnp-rematch", preset, preset.defaultRuleset.withHouseRule("targetScore", "1"), PlayMode.PASS_AND_PLAY, seats, Random(3)
+        )
+        var lastToPlay = -1
+        var steps = 0
+        while (!table.snapshot().isMatchOver && steps++ < 400) {
+            if (table.isDealComplete()) assertTrue(table.triggerAction(0, "NEXT_DEAL"))
+            table.confirmPassAndPlayHandoff()
+            lastToPlay = table.snapshot().activeSeatIndex
+            assertTrue(table.autoPlayForTimeout(lastToPlay))
+        }
+        assertTrue("Setup must finish the match", table.snapshot().isMatchOver)
+        assertEquals("Setup must leave the device with Bob", 1, lastToPlay)
+        assertTrue(table.triggerAction(1, "NEXT_DEAL"))
+        val rematch = table.snapshot()
+        assertEquals("Setup must have Alice open the rematch", 0, rematch.activeSeatIndex)
+        assertEquals(0, rematch.awaitingPrivacyHandoffForSeat)
+        assertTrue(rematch.handCards.isEmpty())
+    }
+
+    @Test
     fun interactiveBiddingScrewTheDealerTrumpCallingAndCompendiumContractsWorkEndToEnd() {
         val registry = DefaultFamilyRegistry.create()
 

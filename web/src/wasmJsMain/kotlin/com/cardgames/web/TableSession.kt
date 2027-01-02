@@ -846,6 +846,8 @@ class HubSession(
     }
 
     private fun onRoomFailed(link: RelayLink, error: String) {
+        // The room is open still: the relay only refused one message.
+        if (link.isOpen) return
         relayError = error
         // Whoever has this code has to hear about it if the relay no longer has the room.
         relayRoomCode?.let { returningToRoom = it }
@@ -973,7 +975,20 @@ class HubSession(
                 val heard = message.copy(seatIndex = seat)
                 if (showCallout(heard, TableCallouts.HUB_GAP_MS)) passOn(heard)
             }
-            is TableMessage.ResyncRequest -> if (key in greeted) relay.seatFor(key)?.let { sendView(link, peerId, it, force = true) }
+            is TableMessage.ResyncRequest -> {
+                val seat = relay.seatFor(key)
+                when {
+                    seat == null -> if (link is RelayLink && peerId in spectators) sendView(link, peerId, SeatViews.SPECTATOR, force = true)
+                    key in greeted -> sendView(link, peerId, seat, force = true)
+                    // An Android Guest whose connection dropped asks for the table instead of greeting again.
+                    link is RelayLink && seatOwner[seat] == peerId ->
+                        onLinkMessage(link, peerId, TableMessage.PeerHello(link.roomCode, peerId, message.displayName))
+                }
+            }
+            // An Android Guest lets an AI play their own Seat, or takes it back.
+            is TableMessage.SeatBotTakeover -> if (key in greeted && message.matchId == controller.matchId) {
+                relay.seatFor(key)?.takeIf { it == message.seatIndex }?.let { letAiHold(it, message.botHolding) }
+            }
             else -> Unit
         }
     }

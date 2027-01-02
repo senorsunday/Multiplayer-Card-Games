@@ -55,8 +55,10 @@ class BluetoothTransport(
         private const val CONNECT_TIMEOUT_MS = 15_000L
         private const val FIND_TIMEOUT_MS = 20_000L
         private const val LOST_AFTER_MS = 15_000L
-        private const val MAX_RECONNECTS = 3
+        /** Each try looks for the table for up to [FIND_TIMEOUT_MS], so these take about ten minutes. */
+        private const val MAX_RECONNECTS = 20
         private const val RECONNECT_DELAY_MS = 1_000L
+        private const val MAX_RECONNECT_DELAY_MS = 10_000L
 
         fun isSupported(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
@@ -345,7 +347,7 @@ class BluetoothTransport(
                     // After a second drop this reports only a final failure; before it, try again.
                     onFailed = { if (!stopped.get()) reconnect(code, onGaveUp) }
                 )
-            }, RECONNECT_DELAY_MS * attempt, TimeUnit.MILLISECONDS)
+            }, (RECONNECT_DELAY_MS * attempt).coerceAtMost(MAX_RECONNECT_DELAY_MS), TimeUnit.MILLISECONDS)
         }
     }
 

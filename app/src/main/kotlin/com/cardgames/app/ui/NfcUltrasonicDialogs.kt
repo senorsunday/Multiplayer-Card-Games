@@ -68,8 +68,11 @@ fun NfcJoinDialog(
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var isForeground by remember { mutableStateOf(true) }
+    // Counts returns. Leaving and coming back can both happen before the screen is drawn again, and then
+    // isForeground alone looks as if nothing happened, though NFC was stopped on the way out.
+    var resumes by remember { mutableIntStateOf(0) }
     // Read again on return: the Player may have been to the settings to turn NFC on.
-    val nfcEnabled = remember(context, isForeground) { NfcJoinManager.isNfcEnabled(context) }
+    val nfcEnabled = remember(context, resumes) { NfcJoinManager.isNfcEnabled(context) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -82,6 +85,7 @@ fun NfcJoinDialog(
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
                     isForeground = true
+                    resumes++
                 }
                 else -> Unit
             }
@@ -90,7 +94,7 @@ fun NfcJoinDialog(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    DisposableEffect(selectedTab, outboundPayloadUri, activity, nfcSupported, nfcEnabled, isForeground, sendArmGeneration) {
+    DisposableEffect(selectedTab, outboundPayloadUri, activity, nfcSupported, nfcEnabled, isForeground, resumes, sendArmGeneration) {
         // Results posted by NFC after this session ends (tab change, pause, close) must be ignored.
         var sessionActive = true
         if (isForeground && nfcSupported && nfcEnabled) {
@@ -177,7 +181,7 @@ fun NfcJoinDialog(
     }
 
     // The HCE store stops serving the payload after its TTL; say so and offer to re-arm it.
-    LaunchedEffect(selectedTab, outboundPayloadUri, isForeground, sendArmGeneration, sendArmed) {
+    LaunchedEffect(selectedTab, outboundPayloadUri, isForeground, resumes, sendArmGeneration, sendArmed) {
         if (selectedTab != 0 || !isForeground || !nfcSupported || !nfcEnabled || !sendArmed) return@LaunchedEffect
         kotlinx.coroutines.delay(NfcHcePayloadStore.DEFAULT_TTL_MS)
         if (!sendServed) {

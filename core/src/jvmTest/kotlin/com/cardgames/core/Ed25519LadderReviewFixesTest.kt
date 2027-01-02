@@ -17,4 +17,17 @@ class Ed25519LadderReviewFixesTest {
         assertEquals(expectedSignature, signature.toHex())
         assertTrue(Ed25519.verify(ByteArray(0), signature, expectedPublic.hexToBytes()))
     }
+
+    /** signaling-server/server_rejoin_test.go checks the same proof, so that the two sides can't drift apart. */
+    @Test
+    fun aRelayPlaceProofIsWhatTheRelayExpects() {
+        val seed = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+        val peerId = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+        val proof = "526ab877fb316c0564bebe704a6835a0eb9b27496c2993f2f552a02ed6bbd18b" +
+            "4e8bdd7ecb9d60fdfaea23ebbd37f23036dc3b54fd6dbaca95e96ace73558304"
+        assertEquals(proof, RelayPlaceProof.create("ABC234", peerId, seed))
+        assertNotEquals(RelayPlaceProof.create("ABC234", peerId, seed), RelayPlaceProof.create("ABC235", peerId, seed))
+        assertNull(RelayPlaceProof.create("ABC234", peerId, null))
+        assertNull(RelayPlaceProof.create("ABC234", peerId, "no key"))
+    }
 }

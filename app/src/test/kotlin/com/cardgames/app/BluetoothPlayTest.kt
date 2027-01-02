@@ -112,6 +112,28 @@ class BluetoothPlayTest {
     }
 
     @Test
+    fun aGuestWhoseOldLinkNeverClosedGetsBackIn() {
+        val a = Ed25519.createProfile("Ann")
+        val host = peers(Ed25519.createProfile("Host"), maxPeers = 1)
+        val reported = LinkedBlockingQueue<String>()
+        val atHost = LinkedBlockingQueue<Pair<String, TableMessage>>()
+        host.onDisconnected = { reported += it }
+        host.onMessage = { from, m -> atHost += from to m }
+        val before = connect(host, peers(a))
+        before.guestJoined.soon()
+        waitFor { host.size == 1 }
+
+        val again = peers(a)
+        val after = connect(host, again)
+        val hostId = after.guestJoined.soon()
+        assertEquals("The old link is closed", End.DISCONNECTED, before.hostEnd.soon())
+        again.send(hostId, card(3))
+        assertEquals(a.publicKeyHex to card(3), atHost.soon())
+        assertEquals(setOf(a.publicKeyHex), host.peerIds())
+        assertTrue("They never left", reported.isEmpty())
+    }
+
+    @Test
     fun aFullTableRefusesAnotherGuest() {
         val host = peers(Ed25519.createProfile("Host"), maxPeers = 1)
         connect(host, peers(Ed25519.createProfile("Ann"))).guestJoined.soon()

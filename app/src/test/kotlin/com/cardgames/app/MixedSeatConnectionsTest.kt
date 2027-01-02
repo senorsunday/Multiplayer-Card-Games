@@ -383,6 +383,47 @@ class MixedSeatConnectionsTest {
     }
 
     @Test
+    fun aPlayerBackOnTheirConnectionFindsTheSeatAsTheyLeftIt() {
+        val relay = InMemoryTransportHub()
+        val host = newViewModel("Alice", FakeHubFactory(mapOf(TransportChannelKind.INTERNET_WEBRTC to relay)))
+        val bob = newViewModel("Bob")
+        try {
+            val preset = host.registry.getPreset("gin-rummy")!!
+            val seats = listOf(Seat(0, host.id(), "Alice"), Seat(1, "", "Bob"))
+            assertNull(host.startMatchWithSeatConnections(preset, preset.defaultRuleset, seats, mapOf(1 to ConnectionKind.RELAY_ROOM_CODE)))
+            val roomCode = host.sessionCoordinator.roomState.value.roomCode
+            fun comeBack() {
+                relay.simulateDisconnect(bob.id())
+                relay.simulateReconnect(bob.id())
+                bob.sessionCoordinator.sendPeerHelloNow()
+                bob.requestMidGameResync()
+            }
+            joinAsGuest(bob, relay, TransportChannelKind.INTERNET_WEBRTC, host.id(), roomCode)
+            assertEquals("Bob joined and took Seat 2.", host.uiState.value.pendingInviteNotice)
+            host.clearInviteNotice()
+
+            bob.toggleAfkBotTakeover()
+            assertEquals(setOf(1), host.table().botHeldSeats)
+            comeBack()
+            assertEquals("An AI still plays for Bob", setOf(1), host.table().botHeldSeats)
+            assertNull("A lost connection is no new Player", host.uiState.value.pendingInviteNotice)
+
+            bob.toggleAfkBotTakeover()
+            assertTrue(host.table().botHeldSeats.isEmpty())
+            comeBack()
+            assertTrue(host.table().botHeldSeats.isEmpty())
+
+            host.table().setSeatBotTakeover(1, true)
+            val drawn = host.uiState.value.tableTick
+            bob.sessionCoordinator.sendPeerHelloNow()
+            assertTrue(host.table().botHeldSeats.isEmpty())
+            assertTrue("The host's screen shows it", host.uiState.value.tableTick > drawn)
+        } finally {
+            listOf(host, bob).forEach { it.leaveP2pRoom() }
+        }
+    }
+
+    @Test
     fun hubPlaysOneMatchOverWifiRelayAndTurnCodesAtOnce() {
         val lan = InMemoryTransportHub()
         val relay = InMemoryTransportHub()

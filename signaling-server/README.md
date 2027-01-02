@@ -80,6 +80,7 @@ sequenceDiagram
 - **Topology** decides who can talk to whom. In a `mesh` room everyone reaches everyone. In a `star` room guests reach only the host. The default is `mesh`.
 - **`relay`** carries an encrypted payload to `target`, or to everyone the sender can reach when there is no target.
 - **`hostToken`** is a secret given only to the host, who sends it with `join_room` to reclaim the room after a dropped connection. The relay keeps a place free for them.
+- **Coming back** under a `peerId` that is still in the room works once the relay finds that the older connection no longer answers. That takes up to 5 seconds. While the older connection does answer, the relay refuses the new one, unless a guest's older connection never sent a valid proof. A guest's `join_room` needs a `proof` for this: the signature, in hex, of `MCG-PLACE-V1|<room>|<peerId>` with the Ed25519 key whose public half is the `peerId`. A host needs the `hostToken`.
 - **`transfer_host`** makes another device in the room its host. Only the current host can send it. Everyone gets `host_changed`, and only the new host's copy has a new `hostToken`; the old token stops working.
 - **`error`** reports a refused message and says why.
 

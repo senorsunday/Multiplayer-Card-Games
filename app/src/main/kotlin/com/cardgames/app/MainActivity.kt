@@ -857,7 +857,7 @@ class MainActivity : ComponentActivity() {
                                         null -> null
                                     },
                                     onConnectionNotice = when (trouble) {
-                                        TableTrouble.LINK_LOST -> ({ viewModel.openJoinDialog() })
+                                        TableTrouble.LINK_LOST -> ({ viewModel.openJoinDialogForLostRoom() })
                                         TableTrouble.NOBODY_CONNECTED -> if (state.seatConnections != null) {
                                             ({ viewModel.checkSeatConnections(); showSeatConnectionsDialog = true })
                                         } else ({ showSyncMethodDialog = true })
