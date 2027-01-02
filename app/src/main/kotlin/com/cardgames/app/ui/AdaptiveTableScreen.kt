@@ -287,6 +287,7 @@ fun AdaptiveTableScreen(
             snapshot = snapshot,
             places = seatSnapshots,
             refusal = validationMessage,
+            onExplainIllegalCard = onExplainIllegalCard,
             skin = skin,
             learnerOverlay = learnerOverlay,
             onTriggerSeatAction = { seatIdx, action ->
@@ -2433,6 +2434,7 @@ private fun SplitTableScreen(
     places: List<TableUiSnapshot>,
     /** Why the last move tried here can't be made. */
     refusal: String?,
+    onExplainIllegalCard: (String) -> Unit,
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
     onTriggerSeatAction: (Int, String) -> Unit,
@@ -2467,6 +2469,7 @@ private fun SplitTableScreen(
                 skin = skin,
                 learnerOverlay = learnerOverlay,
                 refusal = refusal.takeIf { triedBy == seat },
+                onNotPlayable = { triedBy = seat; onExplainIllegalCard(view.cardPlayDisabledHint ?: GameplayLocalization.hint("cardCannotPlay", loc)) },
                 onAction = { triedBy = seat; onTriggerSeatAction(seat, it) },
                 onPlayCards = { triedBy = seat; onPlaySeatCards(seat, it) },
                 modifier = modifier
@@ -2640,6 +2643,8 @@ private fun SplitTableZone(
     skin: RegionalSuitSkin,
     learnerOverlay: LearnerOverlayConfig,
     refusal: String?,
+    /** A press on a card that can't be played now, to say why. */
+    onNotPlayable: () -> Unit,
     onAction: (String) -> Unit,
     onPlayCards: (List<Card>) -> Unit,
     modifier: Modifier
@@ -2655,7 +2660,9 @@ private fun SplitTableZone(
     // What is turned up for everybody in a row of cards, as at Golf, needs no peek.
     val open = remember(view, others) { if (view.handOrder == HandOrder.FIXED && TurnWatch.hasTurns(view.preset)) TableStory.openHandCards(view, others) else emptySet() }
     val canPeek = onTogglePeek != null && (drawn.isNotEmpty() || view.handCards.withIndex().any { (i, card) -> i !in view.faceDownHandIndices && card.id !in open })
-    var picked by remember(view.matchId, view.dealNumber) { mutableStateOf(emptySet<Int>()) }
+    // A turn or a hand that changes starts anew, so a card that comes back later isn't picked already.
+    var picked by remember(view.matchId, view.dealNumber, view.activeSeatIndex, view.handCards.map { it.id }) { mutableStateOf(emptySet<Int>()) }
+    fun playable(card: Card) = view.canPlayCardsNow && (view.legalCardIds.isEmpty() || card.id in view.legalCardIds)
     // With nothing left to look at, the next cards come face down again.
     LaunchedEffect(canPeek) { if (!canPeek && peeking) onTogglePeek?.invoke() }
     Surface(
@@ -2706,8 +2713,9 @@ private fun SplitTableZone(
             }
             // A press plays a card at once where moves take one. Where they can take several, as a meld does, it picks the card.
             val picksSeveral = view.canPlayCardsNow && !controls.playsByRank && view.cardPick.sizes.let { sizes -> sizes.isEmpty() || sizes.any { it > 1 } }
-            if (picksSeveral && peeking) {
-                val chosen = view.handCards.filter { it.id in picked }
+            val chosen = if (picksSeveral) view.handCards.filter { it.id in picked && playable(it) } else emptyList()
+            // With nothing to peek at, or cards picked that lie open, the button is there without a peek.
+            if (picksSeveral && (peeking || !canPeek || chosen.isNotEmpty())) {
                 Button(
                     onClick = { onPlayCards(chosen) },
                     enabled = view.cardPick.allows(chosen.size),
@@ -2736,7 +2744,6 @@ private fun SplitTableZone(
                 val fitting = (maxWidth - gap * (view.handCards.size - 1)) / view.handCards.size
                 val width = fitting.coerceIn(minOf(SMALL_CARD.width, cardSize.width), cardSize.width)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    fun playable(card: Card) = view.canPlayCardsNow && (view.legalCardIds.isEmpty() || card.id in view.legalCardIds)
                     // Only while peeking: stacks of face-down cards would give away the pairs in a hand.
                     if (peeking && controls.playsByRank && view.faceDownHandIndices.isEmpty()) {
                         items(rankStacks(view.handCards), key = { "rank-${it.first().rank}" }) { stack ->
@@ -2767,7 +2774,13 @@ private fun SplitTableZone(
                                 !peeking && canPeek && card.id !in open || !peeking && drawn.isNotEmpty() -> onTogglePeek
                                 unseen -> if (blind) ({ onPlayCards(listOf(card)) }) else null
                                 hidden -> null
-                                else -> ({ if (playable(card)) if (picksSeveral) picked = view.toggleSelection(picked, card) else onPlayCards(listOf(card)) })
+                                else -> ({
+                                    when {
+                                        !playable(card) && card.id !in picked -> onNotPlayable()
+                                        picksSeveral -> picked = view.toggleSelection(picked, card)
+                                        else -> onPlayCards(listOf(card))
+                                    }
+                                })
                             },
                             selected = !hidden && picksSeveral && card.id in picked,
                             togglesSelection = !hidden && picksSeveral
