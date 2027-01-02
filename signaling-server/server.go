@@ -816,6 +816,7 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 			if leave != nil {
 				leave()
 			}
+			conn.provenID = false // nobody has signed for the ID in this room
 			s.rooms[code] = &room{
 				code:       code,
 				hostID:     peerID,

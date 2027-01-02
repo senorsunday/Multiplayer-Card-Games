@@ -128,6 +128,60 @@ func TestAPlayerGetsTheirPlaceBackFromSomeoneWhoNeverProvedIt(t *testing.T) {
 	}
 }
 
+// What a socket proved counts for the peer ID it was signed for, in the room it was signed for.
+func TestAProofDoesntOutliveThePeerIDItWasFor(t *testing.T) {
+	srv := NewSignalingServer(time.Minute)
+	_, addr := serve(t, srv)
+	_, created := openRoom(t, addr, TopologyMesh)
+	guest, victim := newPlayer(t), newPlayer(t)
+	proven := func(room, id string) bool {
+		srv.mu.Lock()
+		defer srv.mu.Unlock()
+		return srv.rooms[room].peers[id].provenID
+	}
+	c, _ := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
+	ask := func(env SignalEnvelope, answer string) SignalEnvelope {
+		t.Helper()
+		sendJSON(t, c, env)
+		for {
+			if got := readJSON(t, c); got.Type == answer {
+				return got
+			}
+		}
+	}
+	ask(SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: guest.id}, "room_joined")
+	if !proven(created.Room, guest.id) {
+		t.Fatal("expected a player who joins again on the same socket to stay proven")
+	}
+	ask(SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: victim.id}, "room_joined")
+	if proven(created.Room, victim.id) {
+		t.Fatal("expected another peer ID to need its own proof")
+	}
+	ask(SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: guest.id, Proof: guest.proof(created.Room)}, "room_joined")
+	own := ask(SignalEnvelope{Type: "create_room", PeerID: victim.id}, "room_created")
+	if proven(own.Room, victim.id) {
+		t.Fatal("expected the host of a new room not to count as proven")
+	}
+}
+
+func TestSecretsInARelayedMessageStayWithTheRelay(t *testing.T) {
+	_, addr := serve(t, NewSignalingServer(time.Minute))
+	host, created := openRoom(t, addr, TopologyStar)
+	guest := newPlayer(t)
+	c, _ := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
+	sendJSON(t, c, SignalEnvelope{Type: "relay", HostToken: "token", Proof: guest.proof(created.Room), Payload: []byte(`{"a":1}`)})
+	for {
+		got := readJSON(t, host)
+		if got.Type != "relay" {
+			continue
+		}
+		if got.HostToken != "" || got.Proof != "" || string(got.Payload) != `{"a":1}` {
+			t.Fatalf("expected the payload alone, got %+v", got)
+		}
+		return
+	}
+}
+
 // A phone that switches from Wi-Fi to mobile data can't close its old socket, and the relay hears nothing of it.
 func TestAPlayerWhosePhoneChangedNetworkGetsBackIn(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
