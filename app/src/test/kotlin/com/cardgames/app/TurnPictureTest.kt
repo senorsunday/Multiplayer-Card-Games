@@ -55,4 +55,13 @@ class TurnPictureTest {
         val picture = TurnPicture.of(table, "en")
         assertEquals(table.snapshot(isSpectator = true).lastDealSummary!!.headline, picture.status)
     }
+
+    @Test
+    fun aGuestsPictureOfAnEndedDealSaysHowItEndedToo() {
+        val table = table("gin-rummy")
+        while (!table.isDealComplete() && (0..1).any { table.autoPlayForTimeout(it) }) Unit
+        val guest = SeatViews.guestTable(null, SeatViews.forSeat(table, 1), PlayMode.SMS_MMS_RCS)
+        assertEquals(TurnPicture.of(table, "en").status, TurnPicture.of(guest, "en").status)
+        assertTrue(TurnPicture.of(guest, "en").status.isNotBlank())
+    }
 }

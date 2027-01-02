@@ -17,6 +17,7 @@ import com.cardgames.core.model.QuickRules
 import com.cardgames.core.model.Ruleset
 import com.cardgames.core.model.RulesetCodec
 import com.cardgames.core.model.Seat
+import com.cardgames.core.model.takeWhole
 import kotlin.random.Random
 
 /**
@@ -108,7 +109,7 @@ object GameBuilder {
         clean(kind.defaultRuleset.copy(id = id, displayName = name, houseRules = kind.defaultRuleset.houseRules + rules))!!
 
     /** [name] as a built game may be called, or null when nothing readable is left. */
-    fun cleanName(name: String): String? = name.filter { !it.isISOControl() }.trim().take(MAX_NAME_LENGTH).trim().ifEmpty { null }
+    fun cleanName(name: String): String? = name.filter { !it.isISOControl() }.trim().takeWhole(MAX_NAME_LENGTH).trim().ifEmpty { null }
 
     /**
      * [ruleset] reduced to what the builder can make, for games that arrive as share codes: unknown parts are dropped

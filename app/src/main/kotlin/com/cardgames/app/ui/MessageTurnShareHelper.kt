@@ -28,6 +28,7 @@ import com.cardgames.core.catalog.GameBuilder
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.deck.Card
+import com.cardgames.core.model.takeWhole
 import java.io.File
 import java.io.FileOutputStream
 
@@ -44,7 +45,7 @@ data class TurnPicture(val title: String, val scores: String, val status: String
             return TurnPicture(
                 title = GameplayLocalization.app("dealFormat", uiLoc, GameBuilder.gameName(table.preset, table.ruleset, uiLoc), shown.dealNumber),
                 scores = shown.seats.joinToString("  •  ") { "${it.displayName}: ${shown.cumulativeScores[it.seatIndex] ?: 0}" },
-                status = if (!isPublic) "" else shown.lastDealSummary?.headline?.takeIf { shown.dealComplete } ?: shown.statusBanner,
+                status = shown.lastDealSummary?.headline?.takeIf { shown.dealComplete } ?: if (isPublic) shown.statusBanner else "",
                 cards = if (isPublic) shown.tableCards.takeLast(6) else emptyList()
             )
         }
@@ -150,14 +151,14 @@ object MessageTurnShareHelper {
             textSize = 30f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText(picture.title.take(38), 24f, 44f, titlePaint)
+        canvas.drawText(picture.title.takeWhole(38), 24f, 44f, titlePaint)
 
         val scorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFF4D58D.toInt()
             textSize = 22f
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
-        canvas.drawText(picture.scores.take(54), 24f, 86f, scorePaint)
+        canvas.drawText(picture.scores.takeWhole(54), 24f, 86f, scorePaint)
 
         val bannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFD9EDE4.toInt()

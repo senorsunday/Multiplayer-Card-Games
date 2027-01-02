@@ -71,7 +71,7 @@ object BotIdentityCatalog {
             cleaned = cleaned.replace(marker, "")
         }
         cleaned = cleaned.substring(reservedPrefixEnd(cleaned))
-        return cleaned.trim().take(28).ifBlank { fallback }
+        return cleaned.trim().takeWhole(28).ifBlank { fallback }
     }
 
     private fun isRegexSpace(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
@@ -109,3 +109,6 @@ object BotIdentityCatalog {
         }
     }
 }
+
+/** The first [n] characters, without the half of an emoji that a cut can leave at the end. */
+fun String.takeWhole(n: Int): String = take(n).let { if (it.lastOrNull()?.isHighSurrogate() == true) it.dropLast(1) else it }

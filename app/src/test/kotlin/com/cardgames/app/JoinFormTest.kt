@@ -97,6 +97,23 @@ class JoinFormTest {
         }
     }
 
+    /** Same-Wi-Fi games can be found at any of these, so the form has to take them back. */
+    @Test
+    fun aHostFoundByItsAddressCanBeJoinedAgainFromTheForm() {
+        for ((address, typed) in listOf(
+            "192.168.1.5" to "192.168.1.5:4000", "fd00::12" to "[fd00::12]:4000",
+            "fe80::1%wlan0" to "[fe80::1%wlan0]:4000"
+        )) withViewModel { vm ->
+            assertTrue(address, vm.joinLanDirectHost(address, 4000))
+            repeat(2) {
+                vm.openJoinDialogForLostRoom()
+                assertEquals(typed, vm.uiState.value.joinInput)
+                assertTrue(address, vm.submitJoinDialog())
+                assertEquals(TransportChannelKind.LOCAL_LAN, vm.uiState.value.roomState.transportKind)
+            }
+        }
+    }
+
     @Test
     fun aCodeThatCannotBeReadOpensTheFormWhereItWouldGoUnseen() = withViewModel { vm ->
         vm.updateJoinInput("AB")

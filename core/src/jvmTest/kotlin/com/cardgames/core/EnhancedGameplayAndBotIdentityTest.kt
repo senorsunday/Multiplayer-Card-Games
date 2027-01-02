@@ -48,6 +48,9 @@ class EnhancedGameplayAndBotIdentityTest {
         assertEquals("Alice", BotIdentityCatalog.sanitizeHumanName("BOT: 👾 Alice"))
         assertEquals("Player", BotIdentityCatalog.sanitizeHumanName("🤖🤖 [BOT]", fallback = "Player"))
         assertFalse(BotIdentityCatalog.isBotDisplayName(BotIdentityCatalog.sanitizeHumanName("🤖 Hacker")))
+        // A name that is cut short never ends in half an emoji, which would show as a broken character.
+        assertEquals("a".repeat(27), BotIdentityCatalog.sanitizeHumanName("a".repeat(27) + "😀"))
+        assertEquals("a".repeat(26) + "😀", BotIdentityCatalog.sanitizeHumanName("a".repeat(26) + "😀"))
     }
 
     @Test

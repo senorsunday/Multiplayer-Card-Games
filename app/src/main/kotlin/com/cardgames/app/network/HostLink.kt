@@ -62,3 +62,12 @@ internal class ProvenPlayers {
         connectionOf.clear()
     }
 }
+
+/** A host's address as the join form takes it. IPv6 goes in brackets, to tell its colons from the port's. */
+internal fun hostAndPort(host: String, port: Int): String = if (':' in host) "[$host]:$port" else "$host:$port"
+
+private val HOST_AND_PORT = Regex("""^([0-9]{1,3}(?:\.[0-9]{1,3}){3}|\[[^]\s]+])(?::([0-9]{2,5}))?$""")
+
+/** The host and port (if given) in what [hostAndPort] writes or a Player types; null when it is no address. */
+internal fun readHostAndPort(text: String): Pair<String, Int?>? =
+    HOST_AND_PORT.matchEntire(text)?.let { it.groupValues[1].removeSurrounding("[", "]") to it.groupValues[2].toIntOrNull() }

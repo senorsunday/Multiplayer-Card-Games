@@ -60,7 +60,10 @@ class TableThreadsTest {
         val view = SeatViewCodec.decodeCoded(SeatViews.forSeat(hub, 1).view)
         val guest = TableMatchController.mirrorOf(view, 0, PlayMode.LAN_TCP_P2P)
         val done = AtomicBoolean(false)
-        val arrivals = thread { var move = 0; while (!done.get()) guest.applySeatView(view, ++move) }
+        val arrivalFailure = AtomicReference<Throwable?>()
+        val arrivals = thread {
+            runCatching { var move = 0; while (!done.get()) guest.applySeatView(view, ++move) }.onFailure { arrivalFailure.set(it) }
+        }
         val outcomes = HashSet<Pair<Long, Boolean>>()
         val failure = runCatching {
             val end = System.nanoTime() + 400_000_000L
@@ -69,6 +72,7 @@ class TableThreadsTest {
         done.set(true)
         arrivals.join()
         assertNull("$failure", failure)
+        assertNull("${arrivalFailure.get()}", arrivalFailure.get())
         assertEquals("One table has one outcome", 1, outcomes.size)
     }
 }

@@ -1215,7 +1215,7 @@ class AppViewModel(
         fun commitDiscoveredJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
-            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null && lobby.lanPort != null) lobby.channel to "${lobby.lanHost}:${lobby.lanPort}" else null
+            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null && lobby.lanPort != null) lobby.channel to hostAndPort(lobby.lanHost, lobby.lanPort) else null
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,
@@ -3681,10 +3681,10 @@ class AppViewModel(
         // 2. Direct IP[:port] for USB Direct or Same Wi-Fi LAN
         val selectedKind = _uiState.value.joinTransportKind
         if (selectedKind == TransportChannelKind.USB_DIRECT || selectedKind == TransportChannelKind.LOCAL_LAN) {
-            val ipPortMatch = Regex("""^([0-9]{1,3}(?:\.[0-9]{1,3}){3})(?::([0-9]{2,5}))?$""").matchEntire(raw)
-            if (ipPortMatch != null) {
-                val hostIp = ipPortMatch.groupValues[1]
-                val port = ipPortMatch.groupValues[2].toIntOrNull()
+            val address = readHostAndPort(raw)
+            if (address != null) {
+                val hostIp = address.first
+                val port = address.second
                     ?: if (selectedKind == TransportChannelKind.USB_DIRECT) UsbDirectTransport.DEFAULT_USB_TCP_PORT else 0
                 if (selectedKind == TransportChannelKind.USB_DIRECT && port in 1..65535) {
                     val ok = joinUsbDirectHost(hostIp, port, asSpectator = asSpectator)
@@ -4097,7 +4097,7 @@ class AppViewModel(
         fun commitUsbJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
-            joinedAddress = TransportChannelKind.USB_DIRECT to "$cleanHost:$port"
+            joinedAddress = TransportChannelKind.USB_DIRECT to hostAndPort(cleanHost, port)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -4299,7 +4299,7 @@ class AppViewModel(
         fun commitLanJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
-            joinedAddress = TransportChannelKind.LOCAL_LAN to "$cleanHost:$port"
+            joinedAddress = TransportChannelKind.LOCAL_LAN to hostAndPort(cleanHost, port)
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,

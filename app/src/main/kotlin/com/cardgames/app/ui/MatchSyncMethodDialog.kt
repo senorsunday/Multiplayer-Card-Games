@@ -24,6 +24,7 @@ import com.cardgames.app.TableTrouble
 import com.cardgames.app.network.AppPermissions
 import com.cardgames.app.network.TransportChannelKind
 import com.cardgames.app.network.UsbDirectTransport
+import com.cardgames.app.network.readHostAndPort
 import com.cardgames.app.network.safetyCodesToCompare
 import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.model.JoinInviteCodec
@@ -384,9 +385,9 @@ fun MatchSyncMethodDialog(
                         )
                         Button(
                             onClick = {
-                                val parts = lanHostInput.split(":")
-                                val ip = parts.getOrNull(0).orEmpty()
-                                val port = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                                val address = readHostAndPort(lanHostInput)
+                                val ip = address?.first.orEmpty()
+                                val port = address?.second ?: 0
                                 joinErrorMessage = null
                                 permissionMessage = null
                                 if (ip.isBlank() || port <= 0) {

@@ -188,6 +188,21 @@ class LostAndFoundTableTest {
     }
 
     @Test
+    fun aConnectionThatEndsBeforeTheRoomIsJoinedIsShownAsLost() = inOneRoom {
+        withViewModel("Cleo") { cleo ->
+            val link = DirectLink(hub.createTransport(cleo.id))
+            cleo.sessionCoordinator.attachTransport(link, TransportChannelKind.USB_DIRECT)
+            link.giveUp()
+            cleo.sessionCoordinator.joinRoom("USBDIR", host.id, TransportChannelKind.USB_DIRECT)
+            assertEquals(RelayLinkState.LOST, cleo.room.link)
+
+            cleo.sessionCoordinator.attachTransport(DirectLink(hub.createTransport(cleo.id)), TransportChannelKind.USB_DIRECT)
+            cleo.sessionCoordinator.joinRoom("USBDIR", host.id, TransportChannelKind.USB_DIRECT)
+            assertEquals("A new connection starts afresh", RelayLinkState.UP, cleo.room.link)
+        }
+    }
+
+    @Test
     fun aTurnCodeGameIsNotHeldUpByARoomFromBefore() = onBobsTurn {
         withViewModel("Cleo") { cleo ->
             val gin = cleo.registry.getPreset("gin-rummy")!!

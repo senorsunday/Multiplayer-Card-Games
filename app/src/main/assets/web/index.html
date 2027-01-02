@@ -535,12 +535,11 @@
         const headers = requestToken ? { 'X-MCG-Token': requestToken } : {};
         const fetchOpts = controller ? { headers, signal: controller.signal } : { headers };
         const res = await fetch('/api/state?' + q.toString(), fetchOpts);
+        const st = res.ok ? await res.json() : null;
         if (myGen !== sessionGen) return;
         unanswered = 0;
         renderHostAway();
-        if (res.ok) {
-          const st = await res.json();
-          if (myGen !== sessionGen) return;
+        if (st) {
           stateVersion = st.version;
           renderState(st, { requestHadToken: Boolean(requestToken) });
           renderCallouts(st);
