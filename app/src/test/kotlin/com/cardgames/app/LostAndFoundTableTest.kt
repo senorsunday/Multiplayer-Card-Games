@@ -14,6 +14,7 @@ import com.cardgames.core.crypto.Ed25519
 import com.cardgames.core.model.Seat
 import com.cardgames.core.protocol.InMemoryTransportHub
 import com.cardgames.core.protocol.PeerTransport
+import com.cardgames.core.protocol.TableMessage
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
@@ -67,6 +68,12 @@ class LostAndFoundTableTest {
         host.startMatch(gin, gin.defaultRuleset, PlayMode.WEBRTC_P2P, listOf(Seat(0, host.id, "Ann"), Seat(1, guest.id, "Bob")))
         assertEquals(1, host.table.snapshot().activeSeatIndex)
         check()
+    }
+
+    /** Bob's connection is lost and comes back by itself. */
+    private fun Online.blink() {
+        hub.simulateDisconnect(guest.id)
+        hub.simulateReconnect(guest.id)
     }
 
     private fun Online.bobLeaves() {
@@ -212,6 +219,115 @@ class LostAndFoundTableTest {
     }
 
     @Test
+    fun aGuestWhoStepsAwayLeavesTheirSeatToTheHostsAi() = onBobsTurn {
+        guest.toggleAfkBotTakeover()
+        assertEquals(setOf(1), host.table.botHeldSeats.toSet())
+
+        // A lost connection meanwhile isn't Bob coming back to the phone.
+        blink()
+        for (vm in listOf(host, guest)) assertEquals(setOf(1), vm.table.botHeldSeats)
+
+        guest.toggleAfkBotTakeover()
+        for (vm in listOf(host, guest)) assertEquals(emptySet<Int>(), vm.table.botHeldSeats)
+        blink()
+        for (vm in listOf(host, guest)) assertEquals(emptySet<Int>(), vm.table.botHeldSeats)
+    }
+
+    @Test
+    fun aSeatThatTheHostGaveBackStaysWithItsPlayer() = onBobsTurn {
+        guest.toggleAfkBotTakeover()
+        guest.sessionCoordinator.aiAnswerNs = 0
+        blink()
+        assertEquals("Not given back: the AI stays", setOf(1), host.table.botHeldSeats)
+        for (vm in listOf(host, guest)) vm.table.setSeatBotTakeover(1, false)
+        blink()
+        for (vm in listOf(host, guest)) assertEquals(emptySet<Int>(), vm.table.botHeldSeats)
+    }
+
+    @Test
+    fun aPlayerWhoMovesIsBackFromTheAi() = onBobsTurn {
+        guest.toggleAfkBotTakeover()
+        assertEquals(setOf(1), host.table.botHeldSeats)
+        val moves = host.table.currentActionCount()
+        assertTrue(guest.triggerTableAction(guest.table.snapshot(defaultViewerSeat = 1).actionButtons.first().id))
+        assertEquals("The host takes the move", moves + 1, host.table.currentActionCount())
+        blink()
+        for (vm in listOf(host, guest)) assertEquals(emptySet<Int>(), vm.table.botHeldSeats)
+    }
+
+    @Test
+    fun joiningAgainTakesTheSeatBackFromTheAiForGood() = onBobsTurn {
+        guest.toggleAfkBotTakeover()
+        hub.simulateDisconnect(guest.id)
+        join()
+        assertEquals(emptySet<Int>(), host.table.botHeldSeats)
+        blink()
+        assertEquals(emptySet<Int>(), host.table.botHeldSeats)
+    }
+
+    @Test
+    fun aGuestCantLeaveSomeoneElsesSeatToTheAi() = onBobsTurn {
+        val matchId = host.table.matchId
+        guest.sessionCoordinator.broadcastBotTakeover(matchId, 0, botHolding = true)
+        guest.sessionCoordinator.broadcastBotTakeover("another-match", 1, botHolding = true)
+        assertEquals(emptySet<Int>(), host.table.botHeldSeats.toSet())
+        assertEquals(emptySet<Int>(), host.room.botHeldSeats)
+    }
+
+    @Test
+    fun aGuestWhoseSeatIsGoneLeavesTheTable() = onBobsTurn {
+        // What a browser host sends a Player it let go.
+        host.sessionCoordinator.activeTransport()!!.sendToPeer(guest.id, TableMessage.SeatBotTakeover(host.table.matchId, -1, false))
+        assertEquals(AppScreen.Home, guest.uiState.value.screen)
+        assertFalse(guest.room.isActive)
+        assertEquals("You no longer have a Seat at the host's table.", guest.uiState.value.pendingInviteNotice)
+        assertNull(guest.uiState.value.leftTable)
+    }
+
+    /** A Match that [RelayRoom]'s first peer hosts for the second, over a relay room. */
+    private fun relayMatch(topology: String, check: (RelayRoom, RelayPeer, RelayPeer) -> Unit) {
+        val (host, guest) = listOf("Ann", "Bob").map { RelayPeer(Ed25519.createProfile(it)) }
+        val room = RelayRoom(listOf(host, guest), topology)
+        room.join(host)
+        room.join(guest)
+        val seats = listOf(Seat(0, host.id, "Ann"), Seat(1, guest.id, "Bob"))
+        host.coordinator.broadcastLobbyStart("m", roomPreset, roomPreset.defaultRuleset, seats)
+        room.deliver()
+        assertTrue(guest.coordinator.hasActiveMatch())
+        check(room, host, guest)
+    }
+
+    @Test
+    fun aGuestCatchesUpWhenTheHostIsBack() = relayMatch("mesh") { room, host, guest ->
+        val asked = mutableListOf<String>()
+        val greeted = mutableListOf<String>()
+        host.coordinator.onResyncRequested = { from, request -> asked += "$from ${request.matchId}" }
+        host.coordinator.onPeerGreeted = { from, _ -> greeted += from }
+        room.drop(host)
+        assertTrue(guest.state.hostIsAway)
+        room.enter(host)
+        room.deliver()
+        assertFalse(guest.state.hostIsAway)
+        assertTrue("The guest asks for the table: $asked", "${guest.id} m" in asked)
+        assertTrue("A browser host needs the greeting too", guest.id in greeted)
+    }
+
+    @Test
+    fun aGuestBackBeforeTheHostIsToldThatTheHostIsGone() {
+        for (topology in listOf("mesh", "star")) relayMatch(topology) { room, host, guest ->
+            room.drop(guest)
+            room.drop(host)
+            room.enter(guest)
+            room.deliver()
+            room.runTimers()
+            assertTrue(topology, guest.state.hostIsAway)
+            room.enter(host)
+            room.deliver()
+            assertFalse(topology, guest.state.hostIsAway)
+        }
+    }
+
+    @Test
     fun theFirstSeatIsTheHostsAndAGuestLearnsTheHostsName() = inOneRoom {
         assertEquals(mapOf(0 to host.id), guest.room.claimedSeats)
         guest.sessionCoordinator.setLocalReady(true, claimedSeatIndex = 0)
@@ -256,12 +372,20 @@ class LostAndFoundTableTest {
     }
 
     /** A relay that answers one line to each join it is sent, then hangs up. */
-    private class HangingUpRelay(private vararg val answers: String) : AutoCloseable {
+    private class HangingUpRelay(private vararg val answers: String, private val waitMs: Long = 100) : AutoCloseable {
         private val server = ServerSocket(0, 10, java.net.InetAddress.getLoopbackAddress())
         val url = "ws://127.0.0.1:${server.localPort}/ws"
 
         init {
-            Thread { runCatching { for (answer in answers) server.accept().use { serve(it, answer) } } }.apply { isDaemon = true }.start()
+            Thread {
+                runCatching {
+                    for (answer in answers) {
+                        val socket = server.accept()
+                        if (waitMs <= 100) socket.use { serve(it, answer) }
+                        else Thread { runCatching { socket.use { serve(it, answer) } } }.apply { isDaemon = true }.start()
+                    }
+                }
+            }.apply { isDaemon = true }.start()
         }
 
         private fun serve(socket: Socket, answer: String) {
@@ -280,7 +404,7 @@ class LostAndFoundTableTest {
             input.read() // the join
             out.write(byteArrayOf(0x81.toByte(), answer.length.toByte()) + answer.toByteArray())
             out.flush()
-            Thread.sleep(100)
+            Thread.sleep(if ("error" in answer) waitMs else 100)
         }
 
         override fun close() = server.close()
@@ -323,6 +447,29 @@ class LostAndFoundTableTest {
                 transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = {})
                 assertEquals(RelayLinkState.RETRYING, states.poll(5, TimeUnit.SECONDS))
                 assertEquals(RelayLinkState.LOST, states.poll(5, TimeUnit.SECONDS))
+            } finally {
+                transport.closeAll()
+            }
+        }
+    }
+
+    @Test
+    fun aRefusedReturnIsTriedAgainWithoutWaitingForTheRelayToHangUp() {
+        val joined = """{"type":"room_joined","room":"ABC234","hostId":"h","topology":"star","peers":["h"]}"""
+        val refused = """{"type":"error","error":"peerId already active in room"}"""
+        HangingUpRelay(joined, refused, joined, waitMs = 30_000).use { relay ->
+            val me = Ed25519.createProfile("Bob")
+            val transport = RemoteRelayTransport(me.publicKeyHex, NetworkSettings(signalingServerUrl = relay.url), localPrivateKeyHex = me.privateKeyHex)
+            val states = LinkedBlockingQueue<RelayLinkState>()
+            val errors = mutableListOf<String>()
+            transport.setLinkListener { states += it }
+            try {
+                transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = { errors += it })
+                val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+                var link: RelayLinkState? = null
+                while (link != RelayLinkState.UP && System.nanoTime() < end) link = states.poll(1, TimeUnit.SECONDS) ?: link
+                assertEquals(RelayLinkState.UP, link)
+                assertEquals("Trying again is no news", emptyList<String>(), errors)
             } finally {
                 transport.closeAll()
             }

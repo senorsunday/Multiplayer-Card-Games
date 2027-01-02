@@ -221,6 +221,9 @@ class LanSocketTransport(
         private const val MAX_PEERS = 32
         private const val MAX_QUEUED_FRAMES_PER_PEER = 256
         private val RECONNECT_BACKOFF_MS = longArrayOf(1_000L, 2_000L, 4_000L)
+        /** After the quick retries, one every [PATIENT_RETRY_MS] for about ten minutes, as over the internet. */
+        private const val PATIENT_RETRY_MS = 10_000L
+        private const val MAX_RECONNECTS = 60
 
         fun resolveLocalIpv4Address(): String? = runCatching {
             val ifaces = java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
@@ -518,11 +521,11 @@ class LanSocketTransport(
         val port = lastHostPort
         if (!running || isHostMode || port <= 0) return
         val attempt = reconnectAttempt.getAndIncrement()
-        if (attempt >= RECONNECT_BACKOFF_MS.size) {
-            lastConnectErrorCallback?.invoke("Lost connection to LAN host after ${RECONNECT_BACKOFF_MS.size} reconnect attempts")
+        if (attempt >= MAX_RECONNECTS) {
+            lastConnectErrorCallback?.invoke("Lost connection to LAN host after $MAX_RECONNECTS reconnect attempts")
             return
         }
-        val delayMs = RECONNECT_BACKOFF_MS[attempt]
+        val delayMs = RECONNECT_BACKOFF_MS.getOrElse(attempt) { PATIENT_RETRY_MS }
         runCatching {
             reconnectScheduler.schedule(
                 {
@@ -605,16 +608,16 @@ class LanSocketTransport(
                     val peerId = handshake.remotePeerId
                     val sharedKey = handshake.sharedKey
 
-                    // Atomically enforce max peers ceiling, prevent hijacking an already-connected live peerId,
-                    // and refuse registration once stopAll() has ended this lifecycle.
+                    // Atomically enforce max peers ceiling, and refuse registration once stopAll() has ended
+                    // this lifecycle. The handshake proved who this is, so it takes the place of an older
+                    // connection: a phone that lost its Wi-Fi leaves one behind that never closes here.
                     val connection = LanConnection(peerId, socket, output, sharedKey, handshake.safetyCode)
+                    var replaced: LanConnection? = null
                     val registered = synchronized(peerRegisterLock) {
-                        val existing = peerConnections[peerId]
+                        replaced = peerConnections[peerId]
                         if (!running || lifecycleGeneration.get() != startGeneration) {
                             false
-                        } else if (existing != null && !existing.socket.isClosed) {
-                            false
-                        } else if (existing == null && peerConnections.size >= MAX_PEERS) {
+                        } else if (replaced == null && peerConnections.size >= MAX_PEERS) {
                             false
                         } else {
                             peerConnections[peerId] = connection
@@ -628,6 +631,7 @@ class LanSocketTransport(
                     // Own the cleanup first: if the watchdog closes the socket now, the timeout setter
                     // below throws, and the finally block must still remove this peer.
                     registeredConnection = connection
+                    replaced?.let { runCatching { it.socket.close() } }
                     pendingSockets.remove(socket)
                     safetyCodesListener()
 

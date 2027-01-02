@@ -124,6 +124,21 @@ class MatchHandoverTest {
     }
 
     @Test
+    fun aSeatLeftToTheAiStaysWithItUnderTheNewHub() {
+        val (hub, a, b) = startMatch()
+        for (away in listOf(a, hub)) away.vm.toggleAfkBotTakeover()
+        room!!.deliver()
+        assertEquals(setOf(0, 1), hub.table.botHeldSeats)
+        hub.handTo(b)
+        for (device in listOf(hub, a, b)) assertEquals(setOf(0, 1), device.table.botHeldSeats)
+
+        a.vm.toggleAfkBotTakeover()
+        room!!.deliver()
+        b.handTo(hub)
+        for (device in listOf(hub, a, b)) assertEquals("Only Ana is back", setOf(0), device.table.botHeldSeats)
+    }
+
+    @Test
     fun onlyTheChosenPlayerIsSentTheTable() {
         val (hub, a, b) = startMatch()
         val received = mutableMapOf<String, MutableList<TableMessage>>()

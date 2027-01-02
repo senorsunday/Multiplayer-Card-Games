@@ -975,6 +975,8 @@ class AppViewModel(
         sessionCoordinator.onResyncRequested = { fromPeerId, req -> handleIncomingResyncRequest(fromPeerId, req) }
         sessionCoordinator.onSeatViewReceived = { view -> handleIncomingSeatView(view) }
         sessionCoordinator.onBotTakeoverReceived = { takeover -> handleIncomingBotTakeover(takeover) }
+        sessionCoordinator.onSeatRefused = { leaveTableWithoutASeat() }
+        sessionCoordinator.ownSeatShownWithAi = { ownSeatIsWithAi() }
         sessionCoordinator.onCalloutReceived = { said -> handleIncomingCallout(said) }
         sessionCoordinator.onRuleProposalApproved = { matchId, key, value -> handleApprovedHouseRuleProposal(matchId, key, value) }
         sessionCoordinator.onAutoResyncNeeded = { syncRoomState() }
@@ -1861,7 +1863,7 @@ class AppViewModel(
                         handleAsStartup = true
                     } else {
                         handlePostStartup = true
-                        sessionCoordinator.reportError("Room $code local fallback: $err")
+                        sessionCoordinator.reportError("Room ${sessionCoordinator.roomState.value.roomCode} local fallback: $err")
                         syncRoomState()
                     }
                 }
@@ -2562,7 +2564,7 @@ class AppViewModel(
         val hub = activeMixedHub ?: return
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         if (!sessionCoordinator.roomState.value.isHost || seatIndex !in hub.awaitingSeats()) return
-        active.controller.setSeatBotTakeover(seatIndex, holding)
+        sessionCoordinator.withTakeoverLock { active.controller.setSeatBotTakeover(seatIndex, holding) }
         sessionCoordinator.broadcastBotTakeover(active.controller.matchId, seatIndex, botHolding = holding)
         _uiState.update { it.copy(tableTick = it.tableTick + 1) }
         refreshSeatConnectionsView()
@@ -2623,22 +2625,28 @@ class AppViewModel(
         // A drop is accepted under the takeover lock too, so one that lands after the greeting can't
         // slip in before the bind: then the Seat stays waiting (with its hold) instead of going to
         // a Player who is already gone and whom no grace timer is watching.
-        val (seat, rebuilt) = withTableMoveLocks {
+        val (seat, rebuilt, isNew) = withTableMoveLocks {
             sessionCoordinator.withTakeoverLock {
                 if (!sessionCoordinator.reachesAsPlayerNow(peerId)) return@withTakeoverLock null
                 val seat = hub.bindLivePeer(peerId, composite?.kindOf(peerId)) ?: return@withTakeoverLock null
                 composite?.let { pinSeatRoute(it, hub, seat, peerId) }
-                val rebuilt = rebuildMixedSeats(active) { s ->
+                // Someone back after a lost connection finds the table as it is.
+                val current = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller
+                val back = current?.takeIf { it.seats.any { s -> s.seatIndex == seat && s.peerId == peerId && s.displayName == displayName } }
+                val rebuilt = back ?: rebuildMixedSeats(active) { s ->
                     if (s.seatIndex == seat) s.copy(peerId = peerId, displayName = displayName) else s
                 }
                 // Still under the locks, so no other rebuild can copy the old hold onto a newer table.
                 rebuilt.setSeatBotTakeover(seat, false)
-                seat to rebuilt
+                Triple(seat, rebuilt, back == null)
             }
         } ?: return false
         sessionCoordinator.broadcastBotTakeover(rebuilt.matchId, seat, botHolding = false)
         publishSeatViews(resendAll = true)
-        _uiState.update { it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") }
+        _uiState.update {
+            // A rebuilt table shows by itself; one left as it is still has its AI to take off the Seat.
+            if (isNew) it.copy(pendingInviteNotice = "$displayName joined and took Seat ${seat + 1}.") else it.copy(tableTick = it.tableTick + 1)
+        }
         refreshSeatConnectionsView()
         notifyWebStateChanged()
         return true
@@ -3128,7 +3136,6 @@ class AppViewModel(
         _uiState.update { it.copy(uiPrefs = updated) }
     }
 
-    /** Toggles AFK Bot Takeover for the local human seat during an active match (Issues #54, #59). */
     /**
      * True where one Seat is this device's own, so that an AI can hold it while its Player is away. Players who
      * share the screen have a Seat each, and a turn code's guest only has the host's picture of the table.
@@ -3146,15 +3153,23 @@ class AppViewModel(
         }
     }
 
+    private fun ownSeatIsWithAi(): Boolean {
+        val controller = (_uiState.value.screen as? AppScreen.ActiveTable)?.controller ?: return false
+        return localSeatIndexFor(controller) in controller.botHeldSeats
+    }
+
+    /** Lets an AI play this device's own Seat, or takes it back (Issues #54, #59). */
     fun toggleAfkBotTakeover() {
         val active = _uiState.value.screen as? AppScreen.ActiveTable ?: return
         if (!canLeaveSeatToAi()) return
         val controller = active.controller
+        if (refuseWhileHostIsAway(controller)) return
         val localSeat = localSeatIndexFor(controller)
         val nowHolding = localSeat !in controller.botHeldSeats
-        controller.setSeatBotTakeover(localSeat, nowHolding)
+        // A Guest's table shows it once the Hub has done it.
+        if (!controller.isSeatViewMirror) sessionCoordinator.withTakeoverLock { controller.setSeatBotTakeover(localSeat, nowHolding) }
         if (active.isNetworked) {
-            sessionCoordinator.broadcastBotTakeover(controller.matchId, localSeat, nowHolding)
+            sessionCoordinator.leaveSeatToAi(controller.matchId, localSeat, nowHolding)
             syncRoomState()
         }
         _uiState.update { it.copy(tableTick = it.tableTick + 1) }
@@ -3260,8 +3275,7 @@ class AppViewModel(
             sessionCoordinator.proposeHouseRule(key, value)
             syncRoomState()
         } else {
-            val updated = active.controller.ruleset.withHouseRule(key, value)
-            active.controller.applyUpdatedRulesetForNextDeal(updated)
+            active.controller.applyHouseRuleForNextDeal(key, value)
             _uiState.update { it.copy(tableTick = it.tableTick + 1) }
         }
         notifyWebStateChanged()
@@ -3583,6 +3597,15 @@ class AppViewModel(
 
     fun openJoinDialog() {
         _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
+    }
+
+    /** The join form filled in for the room this table lost, so that one press tries it again. */
+    fun openJoinDialogForLostRoom() {
+        val room = sessionCoordinator.roomState.value
+        updateJoinInput(room.roomCode)
+        selectJoinTransport(room.transportKind)
+        setJoinAsSpectator(room.isSpectator)
+        openJoinDialog()
     }
 
     /** Shows the join form with what was entered and why it failed, when the problem would otherwise go unseen. */
@@ -4767,7 +4790,7 @@ class AppViewModel(
                     // An AI that held the Seat meanwhile hands it back, as when a device joins live.
                     val controller = active?.controller
                     if (controller != null && candidateSeat in controller.botHeldSeats) {
-                        controller.setSeatBotTakeover(candidateSeat, false)
+                        sessionCoordinator.withTakeoverLock { controller.setSeatBotTakeover(candidateSeat, false) }
                         sessionCoordinator.broadcastBotTakeover(controller.matchId, candidateSeat, botHolding = false)
                         _uiState.update { it.copy(tableTick = it.tableTick + 1) }
                     }
@@ -5685,7 +5708,23 @@ class AppViewModel(
         if (active.controller.matchId != takeover.matchId) return
         active.controller.setSeatBotTakeover(takeover.seatIndex, takeover.botHolding)
         _uiState.update { it.copy(roomState = sessionCoordinator.roomState.value, tableTick = it.tableTick + 1) }
+        refreshSeatConnectionsView()
         notifyWebStateChanged()
+    }
+
+    /** A browser host has no Seat for this device (any more): leave, so the room has a place. */
+    private fun leaveTableWithoutASeat() {
+        val screen = _uiState.value.screen
+        val table = screen as? AppScreen.ActiveTable
+        if (table != null && !table.controller.isSeatViewMirror) return
+        if (table != null) finishExitingActiveTable(table) else leaveP2pRoom()
+        _uiState.update {
+            it.copy(
+                screen = if (it.screen is AppScreen.Lobby || table != null) AppScreen.Home else it.screen,
+                leftTable = null,
+                pendingInviteNotice = if (table != null) "You no longer have a Seat at the host's table." else "The host has no free room-code Seat for you."
+            )
+        }
     }
 
     private fun handleApprovedHouseRuleProposal(matchId: String, key: String, value: String) {
@@ -5696,8 +5735,7 @@ class AppViewModel(
             // Only a ballot opened for the Match now on the table changes its rules: not one from an
             // earlier Match, nor one opened in the lobby before any Match.
             if (active.controller.matchId != matchId) return@withTableMoveLocks false
-            val updated = active.controller.ruleset.withHouseRule(key, value)
-            active.controller.applyUpdatedRulesetForNextDeal(updated)
+            active.controller.applyHouseRuleForNextDeal(key, value)
             true
         }
         if (!applied) return

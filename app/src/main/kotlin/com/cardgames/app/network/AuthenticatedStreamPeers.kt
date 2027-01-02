@@ -96,13 +96,16 @@ internal class AuthenticatedStreamPeers(
             if (!handshakeOver.compareAndSet(false, true)) return End.HANDSHAKE_FAILED
 
             val connected = Peer(handshake.remotePeerId, link, output, handshake.sharedKey)
+            var replaced: Peer? = null
             val registered = synchronized(lock) {
-                val existing = peers[connected.id]
-                val free = existing == null || existing.closed.get()
-                (!stopped && free && (existing != null || peers.size < maxPeers)).also { if (it) peers[connected.id] = connected }
+                // This device has just proved that it is the one on the older link, which it lost without the
+                // link closing here: the new one takes its place.
+                replaced = peers[connected.id]
+                (!stopped && (replaced != null || peers.size < maxPeers)).also { if (it) peers[connected.id] = connected }
             }
             if (!registered) return End.REFUSED
             peer = connected
+            replaced?.close()
             onConnected(connected.id)
 
             var nextReceiveSeq = 1L
