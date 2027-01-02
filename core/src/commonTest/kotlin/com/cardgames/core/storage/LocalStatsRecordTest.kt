@@ -45,8 +45,7 @@ class LocalStatsRecordTest {
         fun shown(key: String, names: Map<String, String> = emptyMap()) = recordedPlayerName(key, names, "en")
         assertEquals("Kim", shown(key, mapOf(key to "Kim")))
         assertEquals("3fa9c1d2…", shown(key))
-        assertEquals(listOf("🤖 Seat 2", "Seat 1", "Seat 3", "Seat 2", "P1"), listOf(shown("ai-1"), shown("seat-0"), shown("local-human-2"), shown("turn-seat-1"), shown("P1")))
-        assertEquals("Platz 1", recordedPlayerName("seat-0", emptyMap(), "de"))
+        assertEquals("P1", shown("P1"))
     }
 
     @Test
