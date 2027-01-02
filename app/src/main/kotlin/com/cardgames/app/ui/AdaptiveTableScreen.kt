@@ -2661,7 +2661,7 @@ private fun SplitTableZone(
     val open = remember(view, others) { if (view.handOrder == HandOrder.FIXED && TurnWatch.hasTurns(view.preset)) TableStory.openHandCards(view, others) else emptySet() }
     val canPeek = onTogglePeek != null && (drawn.isNotEmpty() || view.handCards.withIndex().any { (i, card) -> i !in view.faceDownHandIndices && card.id !in open })
     // A turn or a hand that changes starts anew, so a card that comes back later isn't picked already.
-    var picked by remember(view.matchId, view.dealNumber, view.activeSeatIndex, view.handCards.map { it.id }) { mutableStateOf(emptySet<Int>()) }
+    var picked by remember(view.matchId, view.dealNumber, view.canPlayCardsNow, view.handCards.map { it.id }) { mutableStateOf(emptySet<Int>()) }
     fun playable(card: Card) = view.canPlayCardsNow && (view.legalCardIds.isEmpty() || card.id in view.legalCardIds)
     // With nothing left to look at, the next cards come face down again.
     LaunchedEffect(canPeek) { if (!canPeek && peeking) onTogglePeek?.invoke() }
@@ -2774,16 +2774,12 @@ private fun SplitTableZone(
                                 !peeking && canPeek && card.id !in open || !peeking && drawn.isNotEmpty() -> onTogglePeek
                                 unseen -> if (blind) ({ onPlayCards(listOf(card)) }) else null
                                 hidden -> null
-                                else -> ({
-                                    when {
-                                        !playable(card) && card.id !in picked -> onNotPlayable()
-                                        picksSeveral -> picked = view.toggleSelection(picked, card)
-                                        else -> onPlayCards(listOf(card))
-                                    }
-                                })
+                                picksSeveral -> ({ picked = view.toggleSelection(picked, card) })
+                                else -> ({ onPlayCards(listOf(card)) })
                             },
                             selected = !hidden && picksSeveral && card.id in picked,
-                            togglesSelection = !hidden && picksSeveral
+                            togglesSelection = !hidden && picksSeveral,
+                            onExplainNotPlayable = if (hidden) null else onNotPlayable
                         )
                     }
                 }

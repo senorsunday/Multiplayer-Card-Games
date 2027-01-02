@@ -3003,7 +3003,8 @@ class AppViewModel(
             recordDealReplayIfComplete(controller)
             val label = if (effectiveActionId.startsWith("NEXT_DEAL")) "Started Deal #${controller.dealNumber}" else "${_uiState.value.profile.displayName} made a move"
             onLocalMoveCompleted(controller, label, promptAsync = !isLocalChoiceControl)
-        } else {
+        } else if (!controller.isSeatViewMirror) {
+            // A Guest's second press only waits for the host's answer to the first.
             _uiState.update { it.copy(tableValidationMessage = GameplayLocalization.hint("moveNotLegal", it.effectiveLocale.code)) }
         }
         return ok
