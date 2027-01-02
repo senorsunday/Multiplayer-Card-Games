@@ -21,7 +21,7 @@ class HubHandoverTest {
             Seat(it, "p$it", "P$it", isAi = it > 0, aiDifficultyTier = 3, aiRunnerPeerId = if (it > 0) "p0" else null)
         }
         return TableMatchController("m-$presetId", preset, preset.defaultRuleset, PlayMode.WEBRTC_P2P, seats, explicitInitialSeed = 11L).also { t ->
-            t.botHeldSeats += 0
+            t.setSeatBotTakeover(0, true)
             repeat(moves) { if (!t.isDealComplete()) t.stepAiTurnIfNeeded() }
         }
     }

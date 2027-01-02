@@ -500,7 +500,10 @@ class TableMatchController(
             )
         }
     }
-    val botHeldSeats: MutableSet<Int> = mutableSetOf()
+    /** Seats that an AI plays for now. Replaced, never changed in place: the screen reads it while the network writes. */
+    @kotlin.concurrent.Volatile
+    var botHeldSeats: Set<Int> = emptySet()
+        private set
     var blindLevel: Int = 1
         private set
     var lastDealDeckCopies: Int = 1
@@ -594,8 +597,7 @@ class TableMatchController(
         dealNumber = view.dealNumber
         cumulativeScores.clear()
         cumulativeScores.putAll(view.cumulativeScores)
-        botHeldSeats.clear()
-        botHeldSeats.addAll(view.botHeldSeats)
+        botHeldSeats = view.botHeldSeats.toSet()
         seatChipStacks.clear()
         seatChipStacks.putAll(view.seatChipStacks)
         eliminatedSeats.clear()
@@ -774,15 +776,9 @@ class TableMatchController(
 
     /** Temporarily hands a human seat to AI (AFK / reconnect hold) or reclaims it (Issues #54, #59). */
     fun setSeatBotTakeover(seatIndex: Int, holding: Boolean) {
-        if (holding) {
-            if (botHeldSeats.add(seatIndex)) {
-                logKey("botHoldingLogFormat", LogArg.Seat(seatIndex))
-            }
-        } else {
-            if (botHeldSeats.remove(seatIndex)) {
-                logKey("reclaimedSeatLogFormat", LogArg.Seat(seatIndex))
-            }
-        }
+        if (holding == (seatIndex in botHeldSeats)) return
+        botHeldSeats = if (holding) botHeldSeats + seatIndex else botHeldSeats - seatIndex
+        logKey(if (holding) "botHoldingLogFormat" else "reclaimedSeatLogFormat", LogArg.Seat(seatIndex))
     }
 
     /** Escalates Poker blinds/starting bet by 2× (Issue #54). Returns new starting bet or null if N/A. */
@@ -811,7 +807,6 @@ class TableMatchController(
         return nextBet
     }
 
-    /** Applies a newly approved Drop-In house-rule ruleset for upcoming deals (Issue #55). */
     /** A Drop-In rule change approved mid-deal; it takes effect when the next deal starts. */
     var pendingRuleset: Ruleset? = null
         private set
@@ -821,16 +816,16 @@ class TableMatchController(
      * (target score, scoring, chips), so an update made mid-deal waits in [pendingRuleset].
      */
     fun applyUpdatedRulesetForNextDeal(updated: Ruleset) {
-        // Callers derive [updated] from the live ruleset: keep earlier pending changes as well.
-        val next = pendingRuleset?.let { base ->
-            base.copy(houseRules = base.houseRules + updated.houseRules.filter { (k, v) -> ruleset.houseRules[k] != v })
-        } ?: updated
         if (isDealComplete()) {
-            ruleset = next
+            ruleset = updated
             pendingRuleset = null
-        } else pendingRuleset = next
+        } else pendingRuleset = updated
         logKey("rulesUpdatedLogFormat", updated.houseRules.size)
     }
+
+    /** Changes one house rule from the next deal on, and keeps every other change that waits for it. */
+    fun applyHouseRuleForNextDeal(key: String, value: String) =
+        applyUpdatedRulesetForNextDeal((pendingRuleset ?: ruleset).withHouseRule(key, value))
 
     /**
      * Carries an approved change still waiting for the next deal over to a table rebuilt from a resync
@@ -4635,7 +4630,8 @@ class TableMatchController(
      */
     private fun showOpeningHand() {
         awaitingHandoffSeat = null
-        val holder = if (dealNumber <= 1) seats.firstOrNull { isScreenSeat(it.seatIndex) }?.seatIndex else lastHumanSeatViewed
+        // A rematch starts at Deal 1 too, but whoever ended the last match still holds the device.
+        val holder = if (dealNumber <= 1 && matchRound == 0) seats.firstOrNull { isScreenSeat(it.seatIndex) }?.seatIndex else lastHumanSeatViewed
         lastHumanSeatViewed = screenSeatOr(if (playMode == PlayMode.PASS_AND_PLAY && holder != null) holder else activeSeatIndex())
         updatePrivacyHandoffIfNeeded()
     }
@@ -5327,7 +5323,7 @@ class TableMatchController(
                     controller.cumulativeScores[k] = resync.dealStartScoresBySeat[k] ?: v
                 }
             }
-            controller.botHeldSeats.addAll(resync.botHeldSeats.filter { it in restoredSeats.indices })
+            controller.botHeldSeats = resync.botHeldSeats.filterTo(mutableSetOf()) { it in restoredSeats.indices }
             controller.restoreLedger(resync.dealScoreLedger)
             controller.matchRound = resync.matchRound.coerceAtLeast(0)
             for ((team, bags) in resync.spadesBagsByTeam) if (team in 0..1) controller.spadesBagsByTeam[team] = bags.coerceIn(0, 9)
