@@ -2448,6 +2448,8 @@ private fun SplitTableScreen(
     // Open Hands: every hand is face up for the whole table, so there is nothing to peek at.
     val open = TableStory.playsOpenFaceToFace(snapshot) || com.cardgames.core.catalog.BalanceHouseRules.openHands(snapshot.preset, snapshot.ruleset)
     var peekingSeats by remember(snapshot.matchId, snapshot.dealNumber) { mutableStateOf(emptySet<Int>()) }
+    // Everybody looks at the middle, whoever is to play.
+    val shared = if (open) snapshot else TableStory.sharedMiddle(snapshot, places)
 
     val zone: @Composable (Int, DpSize, Modifier) -> Unit = { place, cardSize, modifier ->
         places.getOrNull(place)?.let { view ->
@@ -2455,6 +2457,7 @@ private fun SplitTableScreen(
             SplitTableZone(
                 view = view,
                 neighbour = places.first { it !== view },
+                drawn = if (open) emptyList() else TableStory.ownMiddleCards(view, shared),
                 roomy = faceToFace,
                 peeking = open || seat in peekingSeats,
                 onTogglePeek = if (open) null else ({
@@ -2471,7 +2474,7 @@ private fun SplitTableScreen(
     }
     val middle: @Composable (Modifier) -> Unit = { modifier ->
         SplitTableMiddle(
-            snapshot = snapshot,
+            snapshot = shared,
             others = snapshot.seats.filter { seat -> places.none { it.viewingSeatIndex == seat.seatIndex } },
             skin = skin,
             learnerOverlay = learnerOverlay,
@@ -2619,6 +2622,8 @@ private fun SplitTableMiddle(
 private fun SplitTableZone(
     view: TableUiSnapshot,
     neighbour: TableUiSnapshot,
+    /** Cards that only this Player may see and that are not in their hand yet. */
+    drawn: List<Card>,
     roomy: Boolean,
     peeking: Boolean,
     onTogglePeek: (() -> Unit)?,
@@ -2637,7 +2642,7 @@ private fun SplitTableZone(
     val score = view.cumulativeScores[seat] ?: 0
     val isTurn = TableStory.seatToPlay(view) == seat
     // A hand that its Player may not look at either, as at Snap, leaves nothing to peek at.
-    val canPeek = onTogglePeek != null && view.handCards.indices.any { it !in view.faceDownHandIndices }
+    val canPeek = onTogglePeek != null && (drawn.isNotEmpty() || view.handCards.indices.any { it !in view.faceDownHandIndices })
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = if (isTurn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
@@ -2675,7 +2680,7 @@ private fun SplitTableZone(
             }
             // While the cards lie face down, so do the moves that give them away.
             val buttons = if (view.dealComplete) emptyList() else view.actionButtons
-                .filterNot { canPeek && !peeking && TableStory.givesAwayHand(it.id, it.label, view, loc) }
+                .filterNot { canPeek && !peeking && TableStory.givesAwayHand(it.id, it.label, view, loc, drawn) }
             if (buttons.isNotEmpty()) FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -2726,6 +2731,11 @@ private fun SplitTableZone(
                             }
                         )
                     }
+                }
+            }
+            if (peeking && drawn.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(drawn, key = { "drawn-${it.id}" }) { card ->
+                    ProceduralCardView(card = card, skin = skin, learnerOverlay = learnerOverlay, width = SMALL_CARD.width, height = SMALL_CARD.height)
                 }
             }
             // Cards in front of a Player that lie neither in their hand nor in the middle.

@@ -1,9 +1,11 @@
 package com.cardgames.core
 
+import com.cardgames.core.catalog.CardNames
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.engine.TablePile
 import com.cardgames.core.engine.TableUiSnapshot
 import com.cardgames.core.families.DefaultFamilyRegistry
+import com.cardgames.core.games.TableGame
 import com.cardgames.core.model.PlayMode
 import com.cardgames.core.model.Seat
 import com.cardgames.core.table.TableStory
@@ -76,6 +78,39 @@ class TableStoryTest {
                 }
             }
             assertTrue("$id: $equal", equal > 0)
+        }
+    }
+
+    /** Everything a split table shows while both hands lie face down, against what the other Player's own view tells. */
+    @Test
+    fun aSplitTableKeepsWhatOnlyOnePlayerMaySee() {
+        for (id in listOf("cabo-cambio", "four-card-peek-swap", "six-card-golf", "spades", "hokm", "bura-thirty-one", "kozel-ukrainian", "schnapsen")) {
+            val preset = presets.getValue(id)
+            var drawn = 0
+            for (seed in 1L..3L) {
+                val hub = TableMatchController("b", preset, preset.defaultRuleset, PlayMode.SPLIT_TABLE, listOf(Seat(0, "a", "Ann"), Seat(1, "b", "Bob")), explicitInitialSeed = seed)
+                var moves = 0
+                while (!hub.isDealComplete() && moves++ < 150) {
+                    val views = (0..1).map { hub.snapshot(it) }
+                    val middle = TableStory.sharedMiddle(views[0], views)
+                    for ((view, other) in listOf(views[0] to views[1], views[1] to views[0])) {
+                        assertEquals(id, emptyList<Int>(), middle.tableCards.filterNot { TableGame.isFaceDown(it) }.map { it.id } - other.tableCards.map { it.id }.toSet())
+                        val own = TableStory.ownMiddleCards(view, middle)
+                        if (own.isNotEmpty()) drawn++
+                        for (card in own) {
+                            val buttons = view.actionButtons.filterNot { TableStory.givesAwayHand(it.id, it.label, view, "en", own) }
+                            assertFalse("$id: $buttons", buttons.any { CardNames.shortName(card, "en") in it.label })
+                        }
+                        val note = other.visibleSeatCards.firstOrNull { it.seatIndex == view.viewingSeatIndex }?.statusNote.orEmpty()
+                        val open = TableStory.openStatus(view, other, "en").orEmpty()
+                        val points = open.substringAfter(" • ", "")
+                        assertTrue("$id: $open, but the other reads $note", points.isEmpty() || points == note)
+                        assertFalse("$id: $open", "Your points" in open)
+                    }
+                    if (!hub.autoPlayForTimeout(views[0].activeSeatIndex)) break
+                }
+            }
+            if (id !in setOf("bura-thirty-one", "kozel-ukrainian", "schnapsen")) assertTrue("$id: a card is drawn in secret", drawn > 0)
         }
     }
 
