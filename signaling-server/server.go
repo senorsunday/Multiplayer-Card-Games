@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha1"
@@ -43,6 +44,7 @@ type SignalEnvelope struct {
 	PeerID    string          `json:"peerId,omitempty"`    // Sender's peer ID
 	HostID    string          `json:"hostId,omitempty"`    // Room creator's peer ID
 	HostToken string          `json:"hostToken,omitempty"` // Secret token issued to room creator to authenticate Star host reclaim
+	Proof     string          `json:"proof,omitempty"`     // On join_room: signature that shows the sender owns peerId
 	Target    string          `json:"target,omitempty"`    // Destination peer ID for relay, or the new host for transfer_host
 	Topology  string          `json:"topology,omitempty"`  // mesh | star
 	MaxPeers  int             `json:"maxPeers,omitempty"`  // Optional room capacity (2..32)
@@ -685,7 +687,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 			}
 			hostToken := strings.TrimSpace(env.HostToken)
 			joinErr := s.joinRoom(code, peerID, hostToken, conn, leave, departing)
-			if joinErr == errPeerActive && s.replaceDeadPeer(code, peerID, hostToken, conn) {
+			if joinErr == errPeerActive && s.replaceDeadPeer(code, peerID, hostToken, strings.TrimSpace(env.Proof), conn) {
 				joinErr = s.joinRoom(code, peerID, hostToken, conn, leave, departing)
 			}
 			if joinErr != "" {
@@ -950,12 +952,20 @@ const errPeerActive = "peerId already active in room"
 
 // replaceDeadPeer makes room for conn to come back as peerID when the socket that holds the place no longer
 // has anyone behind it: a phone that changes network can't close its old one. It reports whether the place
-// is free now. A socket that still answers keeps its place, and a host's goes only to whoever has its token.
-func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken string, conn *wsConn) bool {
+// is free now. A socket that still answers keeps its place. Everyone in a room knows the others' peer IDs, so
+// conn has to show that this one is its own, and for a host's place that it has the host token.
+func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken, proof string, conn *wsConn) bool {
+	proven := provesPeerID(code, peerID, proof)
 	s.mu.Lock()
 	var old *wsConn
-	if rm, exists := s.rooms[code]; exists && (peerID != rm.hostID || rm.acceptsHostToken(hostToken)) {
-		old = rm.peers[peerID]
+	if rm, exists := s.rooms[code]; exists {
+		allowed := proven
+		if peerID == rm.hostID {
+			allowed = rm.acceptsHostToken(hostToken)
+		}
+		if allowed {
+			old = rm.peers[peerID]
+		}
 	}
 	s.mu.Unlock()
 	if old == nil || old == conn || old.answers(s.aliveWithin, s.probeTimeout) {
@@ -965,6 +975,15 @@ func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken string, conn *
 	s.removePeer(code, peerID, old)
 	_ = old.Close()
 	return true
+}
+
+// provesPeerID reports whether proof is a signature for this room by the owner of peerID, which in the
+// game's clients is an Ed25519 public key in hex. It must match RelayPlaceProof in the core module.
+func provesPeerID(code, peerID, proof string) bool {
+	key, keyErr := hex.DecodeString(peerID)
+	sig, sigErr := hex.DecodeString(proof)
+	return keyErr == nil && sigErr == nil && len(key) == ed25519.PublicKeySize && len(sig) == ed25519.SignatureSize &&
+		ed25519.Verify(ed25519.PublicKey(key), []byte("MCG-PLACE-V1|"+code+"|"+peerID), sig)
 }
 
 // transferHost moves the room's host seat from peerID, which must hold it on conn, to target, which must

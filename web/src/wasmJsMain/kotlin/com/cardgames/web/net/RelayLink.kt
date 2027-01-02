@@ -1,6 +1,7 @@
 package com.cardgames.web.net
 
 import com.cardgames.core.crypto.Ed25519
+import com.cardgames.core.crypto.RelayPlaceProof
 import com.cardgames.core.crypto.SafetyCode
 import com.cardgames.core.crypto.hexToBytes
 import com.cardgames.core.crypto.toHex
@@ -110,7 +111,8 @@ class RelayLink(
         roomCode = code.trim().uppercase()
         admitted = false
         open(onError) {
-            send(JsonText.obj("type" to "join_room", "room" to roomCode, "peerId" to localPeerId))
+            val proof = RelayPlaceProof.create(roomCode, localPeerId, profile.privateKeyHex)
+            send(JsonText.obj("type" to "join_room", "room" to roomCode, "peerId" to localPeerId, "proof" to proof))
         }
         roomReady = { c -> onJoined(c) }
     }

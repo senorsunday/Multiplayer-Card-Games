@@ -1,5 +1,6 @@
 package com.cardgames.app.network
 
+import com.cardgames.core.crypto.RelayPlaceProof
 import com.cardgames.core.protocol.PeerTransport
 import com.cardgames.core.protocol.TableMessage
 import okhttp3.OkHttpClient
@@ -558,6 +559,7 @@ class RemoteRelayTransport(
                     put("type", "join_room")
                     put("room", cleanCode)
                     put("peerId", localPeerId)
+                    put("proof", RelayPlaceProof.create(cleanCode, localPeerId, localPrivateKeyHex))
                 }.toString())
             },
             onRoomReady = { code, hostId, topology, peers, _ ->
@@ -604,6 +606,7 @@ class RemoteRelayTransport(
                                 put("type", "join_room")
                                 put("room", code)
                                 put("peerId", localPeerId)
+                                put("proof", RelayPlaceProof.create(code, localPeerId, localPrivateKeyHex))
                                 if (lastWasHost && hostReconnectToken.isNotBlank()) {
                                     put("hostToken", hostReconnectToken)
                                 }

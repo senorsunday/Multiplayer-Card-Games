@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/ed25519"
+	"encoding/hex"
 	"strings"
 	"sync"
 	"testing"
@@ -29,21 +31,81 @@ func join(t *testing.T, addr, room, peerID, token string) (*wsConn, SignalEnvelo
 	return c, readJSON(t, c)
 }
 
+// player is a guest with a peer ID of its own, as the game's clients make them.
+type player struct {
+	id  string
+	key ed25519.PrivateKey
+}
+
+func newPlayer(t *testing.T) player {
+	t.Helper()
+	public, private, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return player{hex.EncodeToString(public), private}
+}
+
+func (p player) proof(room string) string {
+	return hex.EncodeToString(ed25519.Sign(p.key, []byte("MCG-PLACE-V1|"+room+"|"+p.id)))
+}
+
+func joinWithProof(t *testing.T, addr, room, peerID, proof string) (*wsConn, SignalEnvelope) {
+	t.Helper()
+	c := dial(t, addr)
+	sendJSON(t, c, SignalEnvelope{Type: "join_room", Room: room, PeerID: peerID, Proof: proof})
+	return c, readJSON(t, c)
+}
+
+// The proof that the core module's test makes with the same key (RFC 8032's first test vector).
+func TestAProofFromTheGamesClientsIsAccepted(t *testing.T) {
+	const peerID = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+	const proof = "526ab877fb316c0564bebe704a6835a0eb9b27496c2993f2f552a02ed6bbd18b4e8bdd7ecb9d60fdfaea23ebbd37f23036dc3b54fd6dbaca95e96ace73558304"
+	if !provesPeerID("ABC234", peerID, proof) {
+		t.Fatal("expected the client's proof to be accepted")
+	}
+	for _, other := range []string{"", "00", strings.Repeat("0", len(proof)), proof[:len(proof)-2] + "zz"} {
+		if provesPeerID("ABC234", peerID, other) {
+			t.Fatalf("expected %q to be refused", other)
+		}
+	}
+	if provesPeerID("ABC235", peerID, proof) || provesPeerID("ABC234", newPlayer(t).id, proof) || provesPeerID("ABC234", "guest", proof) {
+		t.Fatal("expected the proof to count for its own room and peer ID alone")
+	}
+}
+
+// Everyone in a room knows the others' peer IDs, which mustn't be enough to push a quiet player out.
+func TestNobodyElseTakesAQuietPlayersPlace(t *testing.T) {
+	_, addr := serve(t, goneQuiet())
+	_, created := openRoom(t, addr, TopologyStar)
+	guest, other := newPlayer(t), newPlayer(t)
+	_, _ = join(t, addr, created.Room, guest.id, "")
+	for name, proof := range map[string]string{"none": "", "another player's": other.proof(created.Room), "another room's": guest.proof("ABC234")} {
+		if _, got := joinWithProof(t, addr, created.Room, guest.id, proof); got.Error != errPeerActive {
+			t.Fatalf("%s proof: expected to be refused, got %+v", name, got)
+		}
+	}
+	if _, got := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room)); got.Type != "room_joined" {
+		t.Fatalf("expected the player back in the room, got %+v", got)
+	}
+}
+
 // A phone that switches from Wi-Fi to mobile data can't close its old socket, and the relay hears nothing of it.
 func TestAPlayerWhosePhoneChangedNetworkGetsBackIn(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
+	guest := newPlayer(t)
 	host, created := openRoom(t, addr, TopologyMesh)
 	// Nobody reads this socket any more, so it answers no Ping.
-	_, _ = join(t, addr, created.Room, "guest", "")
+	_, _ = join(t, addr, created.Room, guest.id, "")
 	if got := readJSON(t, host); got.Type != "peer_joined" {
 		t.Fatalf("expected peer_joined, got %+v", got)
 	}
-	_, back := join(t, addr, created.Room, "guest", "")
+	_, back := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	if back.Type != "room_joined" {
 		t.Fatalf("expected the player back in the room, got %+v", back)
 	}
 	for _, want := range []string{"peer_left", "peer_joined"} {
-		if got := readJSON(t, host); got.Type != want || got.PeerID != "guest" {
+		if got := readJSON(t, host); got.Type != want || got.PeerID != guest.id {
 			t.Fatalf("expected %s for the guest, got %+v", want, got)
 		}
 	}
@@ -57,11 +119,12 @@ func TestAPlayerWhosePhoneChangedNetworkGetsBackIn(t *testing.T) {
 
 func TestAPlayerWhoIsStillThereKeepsTheirPlace(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
+	guest := newPlayer(t)
 	_, created := openRoom(t, addr, TopologyStar)
-	first, _ := join(t, addr, created.Room, "guest", "")
+	first, _ := join(t, addr, created.Room, guest.id, "")
 	heard := make(chan error, 1)
 	go func() { _, err := first.ReadText(MaxMessageBytes); heard <- err }() // answers Pings meanwhile
-	_, second := join(t, addr, created.Room, "guest", "")
+	_, second := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	if second.Type != "error" || second.Error != errPeerActive {
 		t.Fatalf("expected the second socket to be refused, got %+v", second)
 	}
@@ -105,8 +168,9 @@ func TestRepeatedJoinsDontPingALivePlayerOut(t *testing.T) {
 // Many sockets that ask for a player's place at once share one Ping. One each would get the player dropped.
 func TestManyJoinsAtOnceSendALivePlayerOnePing(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
+	guest := newPlayer(t)
 	_, created := openRoom(t, addr, TopologyMesh)
-	first, _ := join(t, addr, created.Room, "guest", "")
+	first, _ := join(t, addr, created.Room, guest.id, "")
 	lost := make(chan error, 1)
 	go func() {
 		time.Sleep(100 * time.Millisecond) // a slow connection: the Pong comes after every join
@@ -116,7 +180,7 @@ func TestManyJoinsAtOnceSendALivePlayerOnePing(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := 0; i < 2*maxControlFramesPerRead; i++ {
 		c := dial(t, addr)
-		sendJSON(t, c, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: "guest"})
+		sendJSON(t, c, SignalEnvelope{Type: "join_room", Room: created.Room, PeerID: guest.id, Proof: guest.proof(created.Room)})
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
