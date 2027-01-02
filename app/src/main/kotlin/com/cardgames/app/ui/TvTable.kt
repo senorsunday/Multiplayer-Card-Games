@@ -569,6 +569,7 @@ private fun TvCard(card: Card, skin: RegionalSuitSkin, width: Dp) {
 
 // ---- After the Deal ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DealResult(summary: DealSummary, skin: RegionalSuitSkin) {
     val loc = LocalAppLocale.current.code
@@ -616,9 +617,9 @@ private fun DealResult(summary: DealSummary, skin: RegionalSuitSkin) {
                                     Text("${row.newTotal}", style = TvText.large, maxLines = 1, softWrap = false)
                                 }
                                 if (cardsBelow) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         ResultCards(cards, skin)
-                                        description()
+                                        Box(Modifier.align(Alignment.CenterVertically)) { description() }
                                     }
                                 }
                             }
