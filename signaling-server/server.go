@@ -165,6 +165,11 @@ type room struct {
 	emptySince time.Time
 }
 
+func (rm *room) acceptsHostToken(token string) bool {
+	return rm.hostToken != "" && len(token) == len(rm.hostToken) &&
+		subtle.ConstantTimeCompare([]byte(token), []byte(rm.hostToken)) == 1
+}
+
 // EmptyRoomReconnectGrace is how long a room with no sockets is kept for reconnects.
 const EmptyRoomReconnectGrace = 2 * time.Minute
 
@@ -181,6 +186,8 @@ const (
 	DefaultMaxConns      = 4096
 	DefaultMaxConnsPerIP = 64
 	DefaultPreJoinTTL    = 30 * time.Second
+	DefaultAliveWithin   = 3 * time.Second
+	DefaultProbeTimeout  = 5 * time.Second
 	DefaultTurnTTL       = 3600 * time.Second
 	maxHTTPBodyBytes     = 4096
 )
@@ -190,6 +197,8 @@ type SignalingServer struct {
 	rooms            map[string]*room
 	roomTTL          time.Duration
 	preJoinTimeout   time.Duration
+	aliveWithin      time.Duration // a socket heard from this recently needs no probe (see replaceDeadPeer)
+	probeTimeout     time.Duration
 	maxRooms         int
 	maxConns         int
 	maxConnsPerIP    int
@@ -246,6 +255,8 @@ func NewSignalingServer(roomTTL time.Duration) *SignalingServer {
 		rooms:            make(map[string]*room),
 		roomTTL:          roomTTL,
 		preJoinTimeout:   DefaultPreJoinTTL,
+		aliveWithin:      DefaultAliveWithin,
+		probeTimeout:     DefaultProbeTimeout,
 		maxRooms:         maxRooms,
 		maxConns:         maxConns,
 		maxConnsPerIP:    maxConnsPerIP,
@@ -672,7 +683,11 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 					departing = currentPeerID
 				}
 			}
-			joinErr := s.joinRoom(code, peerID, strings.TrimSpace(env.HostToken), conn, leave, departing)
+			hostToken := strings.TrimSpace(env.HostToken)
+			joinErr := s.joinRoom(code, peerID, hostToken, conn, leave, departing)
+			if joinErr == errPeerActive && s.replaceDeadPeer(code, peerID, hostToken, conn) {
+				joinErr = s.joinRoom(code, peerID, hostToken, conn, leave, departing)
+			}
 			if joinErr != "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: code, Error: joinErr})
 				preJoinErrors++
@@ -845,16 +860,13 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 	gone := func(id string) bool { return departing != "" && id == departing }
 	if existing, already := rm.peers[peerID]; already {
 		if existing != conn {
-			return "peerId already active in room"
+			return errPeerActive
 		}
 	} else {
 		// Prevent unauthenticated takeover of a vacated host slot (especially in Star mode where
 		// rm.hostID carries privileged routing authority).
-		if peerID == rm.hostID {
-			if rm.hostToken == "" || len(hostToken) != len(rm.hostToken) ||
-				subtle.ConstantTimeCompare([]byte(hostToken), []byte(rm.hostToken)) != 1 {
-				return "host reclaim requires valid hostToken"
-			}
+		if peerID == rm.hostID && !rm.acceptsHostToken(hostToken) {
+			return "host reclaim requires valid hostToken"
 		}
 		capacity := rm.maxPeers
 		if peerID != rm.hostID && rm.hostID != "" {
@@ -932,6 +944,27 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 		})
 	}
 	return ""
+}
+
+const errPeerActive = "peerId already active in room"
+
+// replaceDeadPeer makes room for conn to come back as peerID when the socket that holds the place no longer
+// has anyone behind it: a phone that changes network can't close its old one. It reports whether the place
+// is free now. A socket that still answers keeps its place, and a host's goes only to whoever has its token.
+func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken string, conn *wsConn) bool {
+	s.mu.Lock()
+	var old *wsConn
+	if rm, exists := s.rooms[code]; exists && (peerID != rm.hostID || rm.acceptsHostToken(hostToken)) {
+		old = rm.peers[peerID]
+	}
+	s.mu.Unlock()
+	if old == nil || old == conn || old.answers(s.aliveWithin, s.probeTimeout) {
+		return false
+	}
+	// The others see the old socket leave before the new one joins, as after any lost connection.
+	s.removePeer(code, peerID, old)
+	_ = old.Close()
+	return true
 }
 
 // transferHost moves the room's host seat from peerID, which must hold it on conn, to target, which must
@@ -1034,12 +1067,14 @@ func (s *SignalingServer) removePeerLocked(code, peerID string, conn *wsConn) {
 	if !exists {
 		return
 	}
-	if current, ok := rm.peers[peerID]; ok && current == conn {
-		delete(rm.peers, peerID)
-	}
 	if conn.roomCode() == code {
 		conn.setRoom("")
 	}
+	if rm.peers[peerID] != conn {
+		// This player already left on conn, and may be back on another one.
+		return
+	}
+	delete(rm.peers, peerID)
 	// GET /rooms stops listing the room while its host is away (see handleRooms).
 	hostLeft := peerID == rm.hostID
 	remaining := make([]*wsConn, 0, len(rm.peers))

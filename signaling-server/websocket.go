@@ -50,6 +50,9 @@ type wsConn struct {
 	closeSent   bool // guarded by writeMu: a Close frame went out, so nothing may follow it
 	isClient    bool
 	readTimeout time.Duration
+	heardAt     atomic.Int64 // when this side last read a frame, in Unix nanoseconds
+	probeMu     sync.Mutex
+	probing     *probe // the Ping under way, guarded by probeMu (see answers)
 	// onPong, when set (tests only, before reading starts), sees each Pong frame this side reads.
 	onPong func(payload []byte)
 
@@ -196,6 +199,7 @@ func (c *wsConn) ReadText(maxBytes int64) ([]byte, error) {
 		if _, err := io.ReadFull(c.br, header); err != nil {
 			return nil, err
 		}
+		c.heardAt.Store(time.Now().UnixNano())
 		fin := (header[0] & 0x80) != 0
 		rsv := header[0] & 0x70
 		opcode := header[0] & 0x0F
@@ -468,6 +472,62 @@ func (c *wsConn) FlushAndClose() error {
 		<-c.writerDone
 	}
 	return c.Close()
+}
+
+// probe is one Ping sent to find out whether the other end is still there. alive is set before done closes.
+type probe struct {
+	done  chan struct{}
+	alive bool
+}
+
+// answers reports whether the other end is still there: it was heard from within recent, or it answers a
+// Ping before wait is over. A phone that changes network leaves its old socket open with nobody behind it.
+// Everyone who asks meanwhile shares one Ping, as too many would get a live client dropped for its Pongs.
+func (c *wsConn) answers(recent, wait time.Duration) bool {
+	c.probeMu.Lock()
+	if p := c.probing; p != nil {
+		c.probeMu.Unlock()
+		<-p.done
+		return p.alive
+	}
+	heard := c.heardAt.Load()
+	if time.Since(time.Unix(0, heard)) < recent {
+		c.probeMu.Unlock()
+		return true
+	}
+	p := &probe{done: make(chan struct{})}
+	c.probing = p
+	c.probeMu.Unlock()
+
+	// Not on this goroutine: writing to a dead socket can block until its deadline.
+	go func() { _ = c.writeFrame(opPingFrame, nil) }()
+	p.alive = c.hearsMore(heard, wait)
+
+	c.probeMu.Lock()
+	c.probing = nil
+	c.probeMu.Unlock()
+	close(p.done)
+	return p.alive
+}
+
+// hearsMore reports whether a frame newer than heard arrives before wait is over.
+func (c *wsConn) hearsMore(heard int64, wait time.Duration) bool {
+	deadline := time.NewTimer(wait)
+	defer deadline.Stop()
+	poll := time.NewTicker(20 * time.Millisecond)
+	defer poll.Stop()
+	for {
+		select {
+		case <-c.closed:
+			return false
+		case <-deadline.C:
+			return c.heardAt.Load() != heard
+		case <-poll.C:
+			if c.heardAt.Load() != heard {
+				return true
+			}
+		}
+	}
 }
 
 func (c *wsConn) Close() error {
