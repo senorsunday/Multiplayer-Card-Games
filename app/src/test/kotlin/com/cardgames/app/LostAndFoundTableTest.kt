@@ -2,6 +2,8 @@ package com.cardgames.app
 
 import com.cardgames.app.data.LocalPersistenceRepository
 import com.cardgames.app.network.CompositePeerTransport
+import com.cardgames.app.network.HostLink
+import com.cardgames.app.network.LostSignal
 import com.cardgames.app.network.NetworkSettings
 import com.cardgames.app.network.RelayLinkState
 import com.cardgames.app.network.RemoteRelayTransport
@@ -123,7 +125,8 @@ class LostAndFoundTableTest {
     }
 
     /** A link straight to the host, as on the same Wi-Fi, that can go down and come back. */
-    private class DirectLink(private val link: PeerTransport) : PeerTransport by link {
+    private class DirectLink(private val link: PeerTransport) : PeerTransport by link, HostLink {
+        private val lost = LostSignal()
         private var up = true
         private var onDrop: (String) -> Unit = {}
         private var onBack: () -> Unit = {}
@@ -144,6 +147,10 @@ class LostAndFoundTableTest {
             up = true
             onBack()
         }
+
+        override fun setLostListener(listener: () -> Unit) = lost.listen(listener)
+
+        fun giveUp() = lost.lost()
     }
 
     @Test
@@ -160,6 +167,24 @@ class LostAndFoundTableTest {
         val moves = host.table.currentActionCount()
         assertTrue(guest.triggerTableAction(guest.table.snapshot(defaultViewerSeat = 1).actionButtons.first().id))
         assertEquals("The host got the move", moves + 1, host.table.currentActionCount())
+    }
+
+    @Test
+    fun aGuestWhoseConnectionIsGoneForGoodCanJoinAgainFromTheTable() = inOneRoom {
+        val link = DirectLink(hub.createTransport(guest.id))
+        guest.sessionCoordinator.attachTransport(link, TransportChannelKind.BLUETOOTH)
+        val gin = host.registry.getPreset("gin-rummy")!!
+        host.startMatch(gin, gin.defaultRuleset, PlayMode.BLUETOOTH_P2P, listOf(Seat(0, host.id, "Ann"), Seat(1, guest.id, "Bob")))
+        link.drop(host.id)
+        assertEquals("It may still come back", TableTrouble.HOST_AWAY, guest.tableTrouble())
+        link.giveUp()
+        assertEquals(TableTrouble.LINK_LOST, guest.tableTrouble())
+
+        guest.openJoinDialogForLostRoom()
+        val form = guest.uiState.value
+        assertTrue(form.showJoinDialog)
+        assertEquals(code, form.joinInput)
+        assertEquals(TransportChannelKind.BLUETOOTH, form.joinTransportKind)
     }
 
     @Test

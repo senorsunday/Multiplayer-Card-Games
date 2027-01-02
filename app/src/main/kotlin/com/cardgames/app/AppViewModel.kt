@@ -1215,6 +1215,7 @@ class AppViewModel(
         fun commitDiscoveredJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = if (lobby.roomCode == null && lobby.lanHost != null) lobby.channel to "${lobby.lanHost}:${lobby.lanPort}" else null
             sessionCoordinator.joinRoom(
                 roomCode = roomLabel,
                 hostPeerId = hostPeerId,
@@ -3599,10 +3600,13 @@ class AppViewModel(
         _uiState.update { it.copy(showJoinDialog = true, joinError = null) }
     }
 
+    /** The host's address, when this device joined by one instead of a room code. */
+    @Volatile private var joinedAddress: Pair<TransportChannelKind, String>? = null
+
     /** The join form filled in for the room this table lost, so that one press tries it again. */
     fun openJoinDialogForLostRoom() {
         val room = sessionCoordinator.roomState.value
-        updateJoinInput(room.roomCode)
+        updateJoinInput(joinedAddress?.takeIf { it.first == room.transportKind }?.second ?: room.roomCode)
         selectJoinTransport(room.transportKind)
         setJoinAsSpectator(room.isSpectator)
         openJoinDialog()
@@ -4090,6 +4094,7 @@ class AppViewModel(
         fun commitUsbJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = TransportChannelKind.USB_DIRECT to "$cleanHost:$port"
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -4291,6 +4296,7 @@ class AppViewModel(
         fun commitLanJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = TransportChannelKind.LOCAL_LAN to "$cleanHost:$port"
             sessionCoordinator.joinRoom(
                 roomCode = roomCode,
                 hostPeerId = hostPeerId,
@@ -5485,6 +5491,7 @@ class AppViewModel(
         fun commitPayloadJoin(hostPeerId: String?) {
             if (pendingJoinGen.get() != gen || !joinCommitted.compareAndSet(false, true)) return
             reportJoinOutcome(gen, null)
+            joinedAddress = null
             sessionCoordinator.joinRoom(
                 roomCode = payload.roomCode,
                 hostPeerId = hostPeerId,

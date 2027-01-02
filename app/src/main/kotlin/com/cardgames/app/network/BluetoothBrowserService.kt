@@ -124,11 +124,16 @@ internal class BluetoothBrowserService(
         server = null
     }
 
-    private fun announce(): Unit = synchronized(lock) {
+    /** Some phones can't announce a long Bluetooth name. Then the table goes without one, so it is still found. */
+    private fun announce(withName: Boolean = true): Unit = synchronized(lock) {
         if (stopped || announcing != null) return
         val advertiser = manager?.adapter?.bluetoothLeAdvertiser ?: return problem("can't announce")
         val result = object : AdvertiseCallback() {
-            override fun onStartFailure(errorCode: Int) = problem("announcement failed ($errorCode)")
+            override fun onStartFailure(errorCode: Int) {
+                if (!withName || errorCode != ADVERTISE_FAILED_DATA_TOO_LARGE) return problem("announcement failed ($errorCode)")
+                synchronized(lock) { if (announcing === this) announcing = null }
+                announce(withName = false)
+            }
         }
         announcing = result
         runCatching {
@@ -139,7 +144,7 @@ internal class BluetoothBrowserService(
                     .setConnectable(true)
                     .build(),
                 AdvertiseData.Builder().addServiceUuid(ParcelUuid.fromString(BluetoothPackets.SERVICE)).build(),
-                AdvertiseData.Builder().setIncludeDeviceName(true).build(),
+                AdvertiseData.Builder().setIncludeDeviceName(withName).build(),
                 result
             )
         }.onFailure { problem(it.message) }

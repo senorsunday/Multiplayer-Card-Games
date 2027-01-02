@@ -46,7 +46,7 @@ class BluetoothTransport(
     override val localPeerId: String,
     private val displayName: String,
     localPrivateKeyHex: String
-) : PeerTransport {
+) : PeerTransport, HostLink {
 
     companion object {
         /** Phones commonly hold about seven Bluetooth LE connections at once. */
@@ -90,6 +90,7 @@ class BluetoothTransport(
     @Volatile private var hostPeerId: String? = null
     @Volatile private var reconnected: (() -> Unit)? = null
     private val reconnects = AtomicInteger(0)
+    private val lostHost = LostSignal()
 
     private fun off(): Boolean = adapter?.isEnabled != true
 
@@ -338,7 +339,10 @@ class BluetoothTransport(
     /** The host's Bluetooth address changes over time, so coming back means scanning for the code again. */
     private fun reconnect(code: String, onGaveUp: (String) -> Unit) {
         val attempt = reconnects.incrementAndGet()
-        if (attempt > MAX_RECONNECTS) return onGaveUp("Lost the Bluetooth connection to the host.")
+        if (attempt > MAX_RECONNECTS) {
+            lostHost.lost()
+            return onGaveUp("Lost the Bluetooth connection to the host.")
+        }
         runCatching {
             timers.schedule({
                 findAndConnect(
@@ -365,6 +369,8 @@ class BluetoothTransport(
         peers.onDisconnected = onPeerDisconnected
         reconnected = onReconnected
     }
+
+    override fun setLostListener(listener: () -> Unit) = lostHost.listen(listener)
 
     override val guestsReachOnlyHost: Boolean get() = true
 

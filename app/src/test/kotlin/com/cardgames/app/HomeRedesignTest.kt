@@ -193,6 +193,8 @@ class HomeRedesignTest {
         assertEquals(2, parsed.maxPlayers)
 
         assertNull("Not a table of ours", LobbyBeaconCodec.parse("Jordan's printer"))
+        val renamed = LobbyBeaconCodec.parse(LobbyBeaconCodec.encode("Jordan", "hearts", 4, "ABC234") + " (2)")!!
+        assertEquals("Android renames a second announcement", "ABC234", renamed.roomCode)
 
         assertEquals(
             "https://multiplayer-card-games-signaling.fly.dev/rooms",

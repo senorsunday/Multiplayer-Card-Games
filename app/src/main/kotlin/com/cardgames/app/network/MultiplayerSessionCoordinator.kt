@@ -336,6 +336,7 @@ class MultiplayerSessionCoordinator(
         (newTransport as? SafetyCodeSource)?.setSafetyCodesListener { refreshSafetyCodes() }
         refreshSafetyCodes()
         _roomState.update { it.copy(transportKind = kind, link = RelayLinkState.UP) }
+        (newTransport as? HostLink)?.setLostListener { showLink(newTransport, RelayLinkState.LOST) }
     }
 
     /**
