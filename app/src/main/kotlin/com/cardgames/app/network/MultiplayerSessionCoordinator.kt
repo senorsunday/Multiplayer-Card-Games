@@ -826,10 +826,13 @@ class MultiplayerSessionCoordinator(
 
     /** A Hub gives a Seat back to whoever returns to it, but this Player may still be away: asks again for the AI. */
     private fun repeatSeatLeftToAi(asked: TableMessage.SeatBotTakeover, host: String) {
+        var sent: TableMessage.SeatBotTakeover? = asked
         transport?.sendToPeer(host, asked)
-        // Its Player may have taken the Seat back on another thread while this was sent.
-        val latest = seatLeftToAi
-        if (latest !== asked) transport?.sendToPeer(host, latest ?: asked.copy(botHolding = false))
+        // Its Player may change their mind on another thread meanwhile: what the Host hears last is what they chose last.
+        while (seatLeftToAi !== sent) {
+            sent = seatLeftToAi
+            transport?.sendToPeer(host, sent ?: asked.copy(botHolding = false))
+        }
     }
 
     /** Lets an AI play this device's own Seat, or takes it back. Only the Hub's table has the AI, so a Guest asks the Hub. */

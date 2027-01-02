@@ -244,6 +244,27 @@ class LostAndFoundTableTest {
     }
 
     @Test
+    fun whatThePlayerChoseLastIsWhatTheHostHearsLast() = onBobsTurn {
+        // Bob taps twice while his device asks for the AI again: once as it asks, once as it corrects that.
+        val taps = mutableListOf<() -> Unit>()
+        val link = hub.createTransport(guest.id)
+        guest.sessionCoordinator.attachTransport(object : PeerTransport by link {
+            override fun sendToPeer(targetPeerId: String, message: TableMessage) {
+                if (message is TableMessage.SeatBotTakeover) taps.removeFirstOrNull()?.invoke()
+                link.sendToPeer(targetPeerId, message)
+            }
+        }, TransportChannelKind.INTERNET_WEBRTC)
+        val matchId = host.table.matchId
+        fun choose(ai: Boolean) = taps.add(0) { }.also { guest.sessionCoordinator.leaveSeatToAi(matchId, 1, ai) }
+        choose(ai = true)
+        taps += { choose(ai = false) }
+        taps += { choose(ai = true) }
+        guest.requestMidGameResync()
+        assertTrue(taps.isEmpty())
+        assertEquals(setOf(1), host.table.botHeldSeats)
+    }
+
+    @Test
     fun aPlayerWhoMovesIsBackFromTheAi() = onBobsTurn {
         guest.toggleAfkBotTakeover()
         assertEquals(setOf(1), host.table.botHeldSeats)
