@@ -1,5 +1,6 @@
 package com.cardgames.core.storage
 
+import com.cardgames.core.catalog.GameplayLocalization
 import com.cardgames.core.engine.TableMatchController
 import com.cardgames.core.model.Seat
 
@@ -15,8 +16,24 @@ data class MatchOutcome(
     val won: Boolean,
     val dealsPlayed: Int,
     val scoreOrPot: Long,
-    val isFinished: Boolean
+    val isFinished: Boolean,
+    /** What the [opponentPeerKeys] that are a Player's own called themselves at this Match. */
+    val opponentNames: Map<String, String> = emptyMap()
 )
+
+/**
+ * What to call the Player recorded under [key]: their name where [names] has it, else their Seat. A
+ * record from an older version, which kept no names, shows the start of a stranger's key.
+ */
+fun recordedPlayerName(key: String, names: Map<String, String>, localeTag: String): String {
+    names[key]?.takeIf { it.isNotBlank() }?.let { return it }
+    val seat = SEAT_KEY.matchEntire(key) ?: return if (key.length > 20) key.take(8) + "…" else key
+    val label = GameplayLocalization.app("seatFormat", localeTag, seat.groupValues[2].toInt() + 1)
+    return if (seat.groupValues[1] == "ai") "🤖 $label" else label
+}
+
+/** The keys of Players without one of their own, which count Seats from 0. */
+private val SEAT_KEY = Regex("(ai|seat|web-seat|open|local-human)-(\\d{1,3})")
 
 /** Decides which Matches count, for whom and as what. Every app asks here, so their statistics agree. */
 object LocalMatchOutcome {
@@ -42,15 +59,18 @@ object LocalMatchOutcome {
         // Some games end a Match another way than by the most points, such as Buck Euchre's sweep, and
         // partners, or Players level at the top, win together.
         val winners = shown.matchWinnerSeats.takeIf { shown.isMatchOver }.orEmpty()
+        val opponents = controller.seats.filter { it.seatIndex != mine && it.peerId != myPeerId }
         return MatchOutcome(
             matchId = controller.matchId,
             familyId = controller.ruleset.familyId,
             presetId = controller.ruleset.presetId,
-            opponentPeerKeys = controller.seats.filter { it.seatIndex != mine && it.peerId != myPeerId }.map(opponentKey),
+            opponentPeerKeys = opponents.map(opponentKey),
             won = if (winners.isEmpty()) best else mine in winners,
             dealsPlayed = controller.dealNumber,
             scoreOrPot = myScore.toLong(),
-            isFinished = shown.isMatchOver
+            isFinished = shown.isMatchOver,
+            // A Seat's key stands for whoever sat there over the years, so it takes nobody's name.
+            opponentNames = opponents.associate { opponentKey(it) to it.displayName }.filter { (key, name) -> !SEAT_KEY.matches(key) && name.isNotBlank() }
         )
     }
 
@@ -82,7 +102,8 @@ data class LocalStatsRecord(
     /** Records [outcome]; a Match that goes on after it had a winner starts a new entry. */
     fun with(outcome: MatchOutcome): LocalStatsRecord {
         val kept = recent.filterNot { it.matchId == outcome.matchId && !it.isFinished } +
-            outcome.copy(opponentPeerKeys = outcome.opponentPeerKeys.distinct().take(MAX_OPPONENTS))
+            outcome.opponentPeerKeys.distinct().take(MAX_OPPONENTS)
+                .let { keys -> outcome.copy(opponentPeerKeys = keys, opponentNames = outcome.opponentNames.filterKeys { it in keys }) }
         val overflow = (kept.size - MAX_RECENT).coerceAtLeast(0)
         return LocalStatsRecord(kept.take(overflow).fold(settled, ::add), kept.drop(overflow))
     }
@@ -97,11 +118,15 @@ data class LocalStatsRecord(
         /** Games, families or opponents kept; past it, the least played make room. */
         const val MAX_ENTRIES = 500
 
-        private fun add(stats: LocalStatsSnapshot, o: MatchOutcome) = LocalStatsSnapshot(
-            byFamily = bump(stats.byFamily, o.familyId, o),
-            byPreset = bump(stats.byPreset, o.presetId, o),
-            headToHeadByPeerKey = o.opponentPeerKeys.fold(stats.headToHeadByPeerKey) { map, key -> bump(map, key, o) }
-        )
+        private fun add(stats: LocalStatsSnapshot, o: MatchOutcome): LocalStatsSnapshot {
+            val headToHead = o.opponentPeerKeys.fold(stats.headToHeadByPeerKey) { map, key -> bump(map, key, o) }
+            return LocalStatsSnapshot(
+                byFamily = bump(stats.byFamily, o.familyId, o),
+                byPreset = bump(stats.byPreset, o.presetId, o),
+                headToHeadByPeerKey = headToHead,
+                namesByPeerKey = (stats.namesByPeerKey + o.opponentNames).filterKeys { it in headToHead }
+            )
+        }
 
         private fun bump(map: Map<String, StatBucket>, key: String, o: MatchOutcome): Map<String, StatBucket> {
             val updated = map + (key to (map[key] ?: StatBucket()).plus(o.won, o.dealsPlayed, o.scoreOrPot))

@@ -51,7 +51,7 @@ class LocalPersistenceRecoveryTest {
     private fun replay(id: String, events: List<String> = listOf("Deal started")) = DealReplayRecord(
         dealId = id, matchId = "m", familyId = "poker-vying", presetId = "texas-holdem", isRealTimeSummaryOnly = false,
         events = events, shownHandsByPeer = mapOf("p0" to listOf("AS", "KS")), redactedFoldedPeers = setOf("p1"),
-        scoreDeltasByPeer = mapOf("p0" to 5, "p1" to -5), completedAtEpochMs = 1L
+        scoreDeltasByPeer = mapOf("p0" to 5, "p1" to -5), completedAtEpochMs = 1L, namesByPeer = mapOf("p0" to "Ann")
     )
 
     @Test
@@ -260,6 +260,7 @@ class LocalPersistenceRecoveryTest {
         assertTrue(stored.events.first(), "501" in stored.events.first())
         assertEquals(mapOf("p0" to listOf("AS", "KS")), stored.shownHandsByPeer)
         assertEquals(setOf("p1"), stored.redactedFoldedPeers)
+        assertEquals(mapOf("p0" to "Ann"), stored.namesByPeer)
     }
 
     @Test
@@ -277,7 +278,7 @@ class LocalPersistenceRecoveryTest {
         val repo = relaunch()
         var matches = 0
         fun play(preset: String, won: Boolean, pot: Long = 0L, deals: Int = 1) =
-            repo.recordMatchOutcome(MatchOutcome("m${matches++}", "poker-vying", preset, listOf("friend"), won, deals, pot, isFinished = true))
+            repo.recordMatchOutcome(MatchOutcome("m${matches++}", "poker-vying", preset, listOf("friend"), won, deals, pot, isFinished = true, opponentNames = mapOf("friend" to "Kim")))
         play("texas-holdem", won = true, pot = 50L)
         play("texas-holdem", won = true, pot = 20L)
         play("texas-holdem", won = false)
@@ -287,6 +288,7 @@ class LocalPersistenceRecoveryTest {
         assertEquals(listOf(3, 2, 1, 0, 2), listOf(holdem.dealsPlayed, holdem.matchesWon, holdem.matchesLost, holdem.currentWinStreak, holdem.bestWinStreak))
         assertEquals(50L, holdem.highestScoreOrPot)
         assertEquals(4, stats.headToHeadByPeerKey.getValue("friend").dealsPlayed)
+        assertEquals(mapOf("friend" to "Kim"), stats.namesByPeerKey)
 
         val buckets = (1..500).joinToString(",") { "\"g$it\":{\"deals\":${it + 10}}" }
         File(store, "stats.json").writeText("{\"byPreset\":{$buckets}}")

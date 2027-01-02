@@ -20,6 +20,7 @@ import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.storage.DealReplayRecord
 import com.cardgames.core.storage.LocalStatsSnapshot
 import com.cardgames.core.storage.WorldExplorerCalculator
+import com.cardgames.core.storage.recordedPlayerName
 
 /**
  * The Player's wins, streaks, games explored and recorded Deals, on both apps' Settings (:web compiles
@@ -209,7 +210,7 @@ fun PlayRecordCard(
                 )
                 for ((peerKey, rec) in explorerReport.headToHeadRecords.take(5)) {
                     Text(
-                        text = GameplayLocalization.app("wLDealsFormat", loc, peerKey.take(14), rec.matchesWon, rec.matchesLost, rec.dealsPlayed),
+                        text = GameplayLocalization.app("wLDealsFormat", loc, recordedPlayerName(peerKey, stats.namesByPeerKey, loc).take(20), rec.matchesWon, rec.matchesLost, rec.dealsPlayed),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

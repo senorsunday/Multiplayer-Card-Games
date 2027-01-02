@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class LocalStatsRecordTest {
     private fun outcome(match: String, won: Boolean, deals: Int = 1, finished: Boolean = true, preset: String = "hearts", score: Long = 0L) =
-        MatchOutcome(match, "trick-taking", preset, listOf("ai-1", "kim"), won, deals, score, finished)
+        MatchOutcome(match, "trick-taking", preset, listOf("ai-1", "kim"), won, deals, score, finished, opponentNames = mapOf("kim" to "Kim"))
 
     private fun LocalStatsRecord.hearts() = total().byPreset.getValue("hearts")
 
@@ -33,6 +33,20 @@ class LocalStatsRecordTest {
         assertEquals(2, again.hearts().matchesWon)
         val third = again.with(outcome("a", won = false, deals = 1, finished = false)).with(outcome("a", won = false, deals = 2, finished = false))
         assertEquals(StatBucket(dealsPlayed = 4, matchesWon = 2, matchesLost = 1, currentWinStreak = 0, bestWinStreak = 2), third.hearts())
+    }
+
+    @Test
+    fun opponentsAreShownByTheNameTheyLastPlayedUnder() {
+        val record = LocalStatsRecord().with(outcome("a", won = true))
+            .with(outcome("b", won = true).copy(opponentNames = mapOf("kim" to "Kimberly", "stranger" to "Nobody here")))
+        assertEquals(mapOf("kim" to "Kimberly"), record.total().namesByPeerKey)
+
+        val key = "3fa9c1d2".repeat(8)
+        fun shown(key: String, names: Map<String, String> = emptyMap()) = recordedPlayerName(key, names, "en")
+        assertEquals("Kim", shown(key, mapOf(key to "Kim")))
+        assertEquals("3fa9c1d2…", shown(key))
+        assertEquals(listOf("🤖 Seat 2", "Seat 1", "Seat 3", "P1"), listOf(shown("ai-1"), shown("seat-0"), shown("local-human-2"), shown("P1")))
+        assertEquals("Platz 1", recordedPlayerName("seat-0", emptyMap(), "de"))
     }
 
     @Test
@@ -72,7 +86,8 @@ class LocalStatsRecordTest {
             isRealTimeSummaryOnly = false, events = listOf("Kim raises to 50", "", "Déjà vu ♠"),
             shownHandsByPeer = mapOf("kim" to listOf("SA", "H10")), redactedFoldedPeers = setOf("ai-1"),
             scoreDeltasByPeer = mapOf("kim" to 120, "ai-1" to -120), completedAtEpochMs = 1_798_257_600_000L,
-            auditDeckCommitmentHash = "abc", deckSystemId = "french-52"
+            auditDeckCommitmentHash = "abc", deckSystemId = "french-52",
+            namesByPeer = mapOf("kim" to "Kim", "ai-1" to "🤖 Comet")
         )
         assertEquals(replay, LocalRecordsCodec.decodeReplay(LocalRecordsCodec.encodeReplay(replay)))
 

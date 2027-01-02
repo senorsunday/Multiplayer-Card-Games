@@ -95,7 +95,9 @@ data class DealReplayRecord(
     val completedAtEpochMs: Long,
     val auditDeckCommitmentHash: String? = null,
     /** Deck the card codes belong to. Null when unknown; viewers then show raw text. */
-    val deckSystemId: String? = null
+    val deckSystemId: String? = null,
+    /** What the Players in the maps above were called. Empty in replays from older versions. */
+    val namesByPeer: Map<String, String> = emptyMap()
 )
 
 data class StatBucket(
@@ -123,7 +125,9 @@ data class StatBucket(
 data class LocalStatsSnapshot(
     val byFamily: Map<String, StatBucket> = emptyMap(),
     val byPreset: Map<String, StatBucket> = emptyMap(),
-    val headToHeadByPeerKey: Map<String, StatBucket> = emptyMap()
+    val headToHeadByPeerKey: Map<String, StatBucket> = emptyMap(),
+    /** What those opponents called themselves when they last played here; a key that is only a Seat's has none. */
+    val namesByPeerKey: Map<String, String> = emptyMap()
 )
 
 object DealReplayRecorder {

@@ -29,6 +29,7 @@ import com.cardgames.core.deck.DeckSystemIds
 import com.cardgames.core.model.LearnerOverlayConfig
 import com.cardgames.core.model.RegionalSuitSkin
 import com.cardgames.core.storage.DealReplayRecord
+import com.cardgames.core.storage.recordedPlayerName
 import kotlinx.coroutines.delay
 
 /**
@@ -363,7 +364,7 @@ fun DealReplayViewerDialog(
                         for ((peer, delta) in record.scoreDeltasByPeer) {
                             val sign = if (delta >= 0) "+" else ""
                             Text(
-                                text = "• ${peer.take(16)}: ${GameplayLocalization.tableUi("ptsUnitFormat", localeCode, sign, delta)}",
+                                text = "• ${recordedPlayerName(peer, record.namesByPeer, localeCode)}: ${GameplayLocalization.tableUi("ptsUnitFormat", localeCode, sign, delta)}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -380,7 +381,7 @@ fun DealReplayViewerDialog(
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = peer.take(20),
+                                    text = recordedPlayerName(peer, record.namesByPeer, localeCode),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )

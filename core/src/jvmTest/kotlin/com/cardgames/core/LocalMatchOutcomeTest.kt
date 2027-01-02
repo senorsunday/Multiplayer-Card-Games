@@ -65,6 +65,7 @@ class LocalMatchOutcomeTest {
         val outcome = LocalMatchOutcome.of(hub, me, opponentKey = { if (it.seatIndex == 0) "kims-key" else it.peerId })!!
         assertTrue("Seat 1 is the one on this screen", outcome.won)
         assertEquals(listOf("kims-key", "ai-2", "ai-3"), outcome.opponentPeerKeys)
+        assertEquals(mapOf("kims-key" to "Kim"), outcome.opponentNames)
 
         hub.screenSharingSeats = emptySet()
         assertNull("a table that only shows the game has no Player of its own", LocalMatchOutcome.of(hub, me))

@@ -16,6 +16,7 @@ object LocalRecordsCodec {
         writeBuckets(1, record.settled.byFamily)
         writeBuckets(2, record.settled.byPreset)
         writeBuckets(3, record.settled.headToHeadByPeerKey)
+        writeNames(5, record.settled.namesByPeerKey)
         for (o in record.recent) writeMessage(4) {
             writeString(1, o.matchId)
             writeString(2, o.familyId)
@@ -25,6 +26,7 @@ object LocalRecordsCodec {
             writeInt32(6, o.dealsPlayed)
             writeSInt64(7, o.scoreOrPot)
             writeBool(8, o.isFinished)
+            writeNames(9, o.opponentNames)
         }
     }.toByteArray()
 
@@ -33,17 +35,19 @@ object LocalRecordsCodec {
         val byPreset = linkedMapOf<String, StatBucket>()
         val headToHead = linkedMapOf<String, StatBucket>()
         val recent = mutableListOf<MatchOutcome>()
+        val names = linkedMapOf<String, String>()
         ProtoReader(bytes).forEachField { field, r ->
             when (field) {
                 1 -> readBucket(r.readSubReader(), byFamily)
                 2 -> readBucket(r.readSubReader(), byPreset)
                 3 -> readBucket(r.readSubReader(), headToHead)
                 4 -> recent += readOutcome(r.readSubReader())
+                5 -> readName(r.readSubReader(), names, LocalStatsRecord.MAX_ENTRIES)
                 else -> return@forEachField false
             }
             true
         }
-        return LocalStatsRecord(LocalStatsSnapshot(byFamily, byPreset, headToHead), recent.takeLast(LocalStatsRecord.MAX_RECENT))
+        return LocalStatsRecord(LocalStatsSnapshot(byFamily, byPreset, headToHead, names), recent.takeLast(LocalStatsRecord.MAX_RECENT))
     }
 
     fun encodeReplay(replay: DealReplayRecord): ByteArray = ProtoWriter().apply {
@@ -65,6 +69,7 @@ object LocalRecordsCodec {
         writeInt64(10, replay.completedAtEpochMs)
         writeString(11, replay.auditDeckCommitmentHash.orEmpty())
         writeString(12, replay.deckSystemId.orEmpty())
+        writeNames(13, replay.namesByPeer)
     }.toByteArray()
 
     fun decodeReplay(bytes: ByteArray): DealReplayRecord {
@@ -73,6 +78,7 @@ object LocalRecordsCodec {
         val shown = linkedMapOf<String, List<String>>()
         val folded = linkedSetOf<String>()
         val scores = linkedMapOf<String, Int>()
+        val names = linkedMapOf<String, String>()
         ProtoReader(bytes).forEachField { field, r ->
             when (field) {
                 1 -> replay = replay.copy(dealId = r.readString())
@@ -87,12 +93,13 @@ object LocalRecordsCodec {
                 10 -> replay = replay.copy(completedAtEpochMs = r.readInt64())
                 11 -> replay = replay.copy(auditDeckCommitmentHash = r.readString())
                 12 -> replay = replay.copy(deckSystemId = r.readString())
+                13 -> readName(r.readSubReader(), names, MAX_PEERS)
                 else -> return@forEachField false
             }
             true
         }
         require(replay.dealId.isNotEmpty() && replay.presetId.isNotEmpty()) { "Not a Deal replay" }
-        return replay.copy(events = events, shownHandsByPeer = shown, redactedFoldedPeers = folded, scoreDeltasByPeer = scores)
+        return replay.copy(events = events, shownHandsByPeer = shown, redactedFoldedPeers = folded, scoreDeltasByPeer = scores, namesByPeer = names)
     }
 
     /** Hands each field to [read], which answers false for one it doesn't know and hasn't read. */
@@ -113,6 +120,27 @@ object LocalRecordsCodec {
             writeInt32(6, b.bestWinStreak)
             writeSInt64(7, b.highestScoreOrPot)
         }
+    }
+
+    private fun ProtoWriter.writeNames(field: Int, names: Map<String, String>) {
+        for ((key, name) in names) writeMessage(field) {
+            writeString(1, key)
+            writeString(2, name)
+        }
+    }
+
+    private fun readName(reader: ProtoReader, into: MutableMap<String, String>, limit: Int) {
+        var key = ""
+        var name = ""
+        reader.forEachField { field, r ->
+            when (field) {
+                1 -> key = r.readString()
+                2 -> name = r.readString()
+                else -> return@forEachField false
+            }
+            true
+        }
+        if (into.size < limit) into[key] = name
     }
 
     private fun readBucket(reader: ProtoReader, into: MutableMap<String, StatBucket>) {
@@ -137,6 +165,7 @@ object LocalRecordsCodec {
     private fun readOutcome(reader: ProtoReader): MatchOutcome {
         var o = MatchOutcome("", "", "", emptyList(), won = false, dealsPlayed = 0, scoreOrPot = 0L, isFinished = false)
         val opponents = mutableListOf<String>()
+        val names = linkedMapOf<String, String>()
         reader.forEachField { field, r ->
             when (field) {
                 1 -> o = o.copy(matchId = r.readString())
@@ -147,11 +176,12 @@ object LocalRecordsCodec {
                 6 -> o = o.copy(dealsPlayed = r.readInt32())
                 7 -> o = o.copy(scoreOrPot = r.readSInt64())
                 8 -> o = o.copy(isFinished = r.readBool())
+                9 -> readName(r.readSubReader(), names, LocalStatsRecord.MAX_OPPONENTS)
                 else -> return@forEachField false
             }
             true
         }
-        return o.copy(opponentPeerKeys = opponents)
+        return o.copy(opponentPeerKeys = opponents, opponentNames = names)
     }
 
     private fun readShownHand(reader: ProtoReader): Pair<String, List<String>> {
