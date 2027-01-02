@@ -236,7 +236,6 @@ class LostAndFoundTableTest {
     @Test
     fun aSeatThatTheHostGaveBackStaysWithItsPlayer() = onBobsTurn {
         guest.toggleAfkBotTakeover()
-        guest.sessionCoordinator.aiAnswerNs = 0
         blink()
         assertEquals("Not given back: the AI stays", setOf(1), host.table.botHeldSeats)
         for (vm in listOf(host, guest)) vm.table.setSeatBotTakeover(1, false)
@@ -371,7 +370,7 @@ class LostAndFoundTableTest {
         assertTrue(met(vm.uiState.value))
     }
 
-    /** A relay that answers one line to each join it is sent, then hangs up. */
+    /** A relay that sends one of [answers], a message to a line, for each join it is sent, then hangs up. */
     private class HangingUpRelay(private vararg val answers: String, private val waitMs: Long = 100) : AutoCloseable {
         private val server = ServerSocket(0, 10, java.net.InetAddress.getLoopbackAddress())
         val url = "ws://127.0.0.1:${server.localPort}/ws"
@@ -402,7 +401,7 @@ class LostAndFoundTableTest {
             val out = socket.getOutputStream()
             out.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: $accept\r\n\r\n".toByteArray())
             input.read() // the join
-            out.write(byteArrayOf(0x81.toByte(), answer.length.toByte()) + answer.toByteArray())
+            for (line in answer.lines()) out.write(byteArrayOf(0x81.toByte(), line.length.toByte()) + line.toByteArray())
             out.flush()
             Thread.sleep(if ("error" in answer) waitMs else 100)
         }
@@ -470,6 +469,23 @@ class LostAndFoundTableTest {
                 while (link != RelayLinkState.UP && System.nanoTime() < end) link = states.poll(1, TimeUnit.SECONDS) ?: link
                 assertEquals(RelayLinkState.UP, link)
                 assertEquals("Trying again is no news", emptyList<String>(), errors)
+            } finally {
+                transport.closeAll()
+            }
+        }
+    }
+
+    @Test
+    fun aRefusedMessageIsReportedAfterAReconnectToo() {
+        val joined = """{"type":"room_joined","room":"ABC234","hostId":"h","topology":"star","peers":["h"]}"""
+        val limited = """{"type":"error","error":"rate limit exceeded"}"""
+        HangingUpRelay(joined, "$joined\n$limited", waitMs = 30_000).use { relay ->
+            val me = Ed25519.createProfile("Bob")
+            val transport = RemoteRelayTransport(me.publicKeyHex, NetworkSettings(signalingServerUrl = relay.url), localPrivateKeyHex = me.privateKeyHex)
+            val errors = LinkedBlockingQueue<String>()
+            try {
+                transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = { errors += it })
+                assertEquals("rate limit exceeded", errors.poll(10, TimeUnit.SECONDS))
             } finally {
                 transport.closeAll()
             }

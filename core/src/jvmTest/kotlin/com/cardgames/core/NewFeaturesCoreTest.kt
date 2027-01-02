@@ -115,23 +115,23 @@ class NewFeaturesCoreTest {
 
         // The Players agree on another rule, made from the rules of the Deal that is over.
         val voted = afterADealWithARise()
-        voted.applyHouseRuleForNextDeal("bettingLimit", "pot")
+        voted.applyHouseRuleForNextDeal("bettingLimit", "POT_LIMIT")
         assertTrue(voted.triggerAction(0, "NEXT_DEAL"))
         assertEquals("40", voted.ruleset.houseRules["startingBet"])
-        assertEquals("pot", voted.ruleset.houseRules["bettingLimit"])
+        assertEquals("POT_LIMIT", voted.ruleset.houseRules["bettingLimit"])
     }
 
     @Test
     fun aRuleVotedBackBeforeTheNextDealStaysAsItWas() {
         val holdem = registry.getPreset("texas-holdem")!!
-        val ruleset = holdem.defaultRuleset.withHouseRule("bettingLimit", "pot")
+        val ruleset = holdem.defaultRuleset.withHouseRule("bettingLimit", "POT_LIMIT")
         val seats = (0..2).map { Seat(it, "p$it", "P$it", isAi = true, playChips = 1000L) }
         val table = TableMatchController("m-voted-back", holdem, ruleset, PlayMode.SOLO_AI, seats, Random(42))
-        table.applyHouseRuleForNextDeal("bettingLimit", "no-limit")
+        table.applyHouseRuleForNextDeal("bettingLimit", "NO_LIMIT")
         table.applyHouseRuleForNextDeal("buttonAnte", "true")
-        table.applyHouseRuleForNextDeal("bettingLimit", "pot")
+        table.applyHouseRuleForNextDeal("bettingLimit", "POT_LIMIT")
         table.startNewDeal()
-        assertEquals("pot", table.ruleset.houseRules["bettingLimit"])
+        assertEquals("POT_LIMIT", table.ruleset.houseRules["bettingLimit"])
         assertEquals("true", table.ruleset.houseRules["buttonAnte"])
     }
 

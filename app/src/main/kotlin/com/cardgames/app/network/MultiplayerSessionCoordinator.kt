@@ -506,6 +506,8 @@ class MultiplayerSessionCoordinator(
     fun sendPeerHelloNow(targetPeerId: String? = null) {
         val cur = _roomState.value
         if (!cur.isActive || cur.isHost || cur.roomCode.isBlank()) return
+        // A Hub that is greeted gives the Seat back until it is asked again.
+        if (activeMatchId?.let { seatStillLeftToAi(it) } != null) awaitingAi = true
         val hello = localHello(cur)
         val dest = targetPeerId?.takeIf { it.isNotBlank() } ?: cur.hostPeerId.takeIf { it.isNotBlank() }
         if (dest != null) {
@@ -797,21 +799,24 @@ class MultiplayerSessionCoordinator(
 
     /** Set while an AI plays this device's own Seat at its Player's wish: until they take it back, move or join again. */
     @Volatile private var seatLeftToAi: TableMessage.SeatBotTakeover? = null
-    @Volatile private var askedForAiAt = 0L
-    /** How long the table may take to show what this device asked for. */
-    internal var aiAnswerNs = 10_000_000_000L
+    /** True until the table shows the AI this device asked for, or asked for again after coming back. */
+    @Volatile private var awaitingAi = false
 
-    /** [seatLeftToAi], unless the Hub's Player has given the Seat back since, which the table shows once it caught up. */
+    /** [seatLeftToAi], unless the Hub's Player has given the Seat back since, which the table shows. */
     private fun seatStillLeftToAi(matchId: String): TableMessage.SeatBotTakeover? {
         val asked = seatLeftToAi?.takeIf { it.matchId == matchId } ?: return null
-        if (System.nanoTime() - askedForAiAt <= aiAnswerNs || ownSeatShownWithAi()) return asked
+        if (awaitingAi || ownSeatShownWithAi()) return asked
         seatLeftToAi = null
         return null
     }
 
+    private fun noteAiShown() {
+        if (awaitingAi && seatLeftToAi != null && ownSeatShownWithAi()) awaitingAi = false
+    }
+
     /** A Hub gives a Seat back to whoever returns to it, but this Player may still be away: asks again for the AI. */
     private fun repeatSeatLeftToAi(asked: TableMessage.SeatBotTakeover, host: String) {
-        askedForAiAt = System.nanoTime()
+        awaitingAi = true
         transport?.sendToPeer(host, asked)
         // Its Player may have taken the Seat back on another thread while this was sent.
         val latest = seatLeftToAi
@@ -821,7 +826,7 @@ class MultiplayerSessionCoordinator(
     /** Lets an AI play this device's own Seat, or takes it back. Only the Hub's table has the AI, so a Guest asks the Hub. */
     fun leaveSeatToAi(matchId: String, seatIndex: Int, holding: Boolean) {
         val asked = TableMessage.SeatBotTakeover(matchId, seatIndex, botHolding = holding)
-        askedForAiAt = System.nanoTime()
+        awaitingAi = true
         seatLeftToAi = asked.takeIf { holding }
         val room = _roomState.value
         if (room.isHost || room.hostPeerId.isBlank()) broadcastBotTakeover(matchId, seatIndex, holding)
@@ -1312,6 +1317,7 @@ class MultiplayerSessionCoordinator(
                 // A Host who sends the table is there.
                 _roomState.update { state -> state.copy(disconnectedPeerIds = state.disconnectedPeerIds - localPeerId - state.hostPeerId) }
                 onSeatViewReceived(msg)
+                noteAiShown()
             }
             is TableMessage.TableHandover -> handleTableHandover(fromPeerId, msg)
             is TableMessage.SeatBotTakeover -> {
@@ -1328,6 +1334,7 @@ class MultiplayerSessionCoordinator(
                     state.copy(botHeldSeats = nextHeld)
                 }
                 onBotTakeoverReceived(msg)
+                noteAiShown()
             }
             is TableMessage.HostMigration -> handleHostMigration(fromPeerId, msg)
             is TableMessage.Callout -> handleCallout(fromPeerId, msg)

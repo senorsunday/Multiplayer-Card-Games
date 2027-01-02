@@ -574,6 +574,10 @@ class RemoteRelayTransport(
         )
     }
 
+    /** True if the relay's [error] says that this device can't get back into its room. */
+    private fun isRoomGoneFor(error: String): Boolean =
+        listOf("not found", "expired", "hostToken", "room full").any { error.contains(it, ignoreCase = true) }
+
     private fun scheduleRelayReconnect() {
         if (closed.get()) return
         val code = lastRoomCode ?: run {
@@ -611,12 +615,8 @@ class RemoteRelayTransport(
                             handleReconnectRoomReady(hostId, topology, peers, socketGen)
                         },
                         onError = { err ->
-                            val permanent = err.contains("not found", ignoreCase = true) ||
-                                err.contains("expired", ignoreCase = true) ||
-                                err.contains("hostToken", ignoreCase = true) ||
-                                err.contains("room full", ignoreCase = true)
                             // Anything else is tried again, and the link state says so.
-                            if (permanent) {
+                            if (isRoomGoneFor(err)) {
                                 lastRoomCode = null
                                 tellLink(RelayLinkState.LOST)
                                 lastErrorCallback?.invoke("Relay reconnect failed: $err")
@@ -967,6 +967,8 @@ class RemoteRelayTransport(
                         val error = json.optString("error", "Signaling error")
                         val refused = if (error.startsWith("host transfer")) pendingHostTransfer.getAndSet(null) else null
                         if (refused != null) refused.onResult(false) else onError(error)
+                        // Back in the room, a refusal is about one message, which nothing else reports.
+                        if (refused == null && isReconnect && admitted && !isRoomGoneFor(error)) lastErrorCallback?.invoke(error)
                         if (isReconnect && !admitted) {
                             // The relay keeps a refused socket for a while. Try again without waiting for that.
                             webSocket.close(1000, null)
