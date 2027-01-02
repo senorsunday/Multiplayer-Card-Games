@@ -686,9 +686,10 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			hostToken := strings.TrimSpace(env.HostToken)
-			joinErr := s.joinRoom(code, peerID, hostToken, conn, leave, departing)
-			if joinErr == errPeerActive && s.replaceDeadPeer(code, peerID, hostToken, strings.TrimSpace(env.Proof), conn) {
-				joinErr = s.joinRoom(code, peerID, hostToken, conn, leave, departing)
+			proven := provesPeerID(code, peerID, strings.TrimSpace(env.Proof))
+			joinErr := s.joinRoom(code, peerID, hostToken, proven, conn, leave, departing)
+			if joinErr == errPeerActive && s.replacePeer(code, peerID, hostToken, proven, conn) {
+				joinErr = s.joinRoom(code, peerID, hostToken, proven, conn, leave, departing)
 			}
 			if joinErr != "" {
 				s.sendEnvelope(conn, SignalEnvelope{Type: "error", Room: code, Error: joinErr})
@@ -718,6 +719,7 @@ func (s *SignalingServer) handleWS(w http.ResponseWriter, r *http.Request) {
 			}
 			env.Room = currentRoom
 			env.PeerID = currentPeerID
+			env.HostToken, env.Proof = "", "" // never anyone else's business
 			s.relaySignal(currentRoom, env)
 
 		default:
@@ -839,7 +841,7 @@ func (s *SignalingServer) createRoom(peerID, topology string, maxPeers int, isPu
 // so a socket moving between rooms keeps its old room when the new one refuses it. departing names
 // this socket's own current identity in the same room, if any: admission is judged, and the roster
 // and notifications built, as if it had already left, while it stays put if admission fails.
-func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn, leave func(), departing string) string {
+func (s *SignalingServer) joinRoom(code, peerID, hostToken string, proven bool, conn *wsConn, leave func(), departing string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rm, exists := s.rooms[code]
@@ -929,6 +931,7 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 	if leave != nil {
 		leave()
 	}
+	conn.provenID = proven || (conn.provenID && rm.peers[peerID] == conn)
 	rm.peers[peerID] = conn
 	if peerID == rm.hostID && rm.wantPublic {
 		rm.isPublic = true
@@ -950,14 +953,15 @@ func (s *SignalingServer) joinRoom(code, peerID, hostToken string, conn *wsConn,
 
 const errPeerActive = "peerId already active in room"
 
-// replaceDeadPeer makes room for conn to come back as peerID when the socket that holds the place no longer
-// has anyone behind it: a phone that changes network can't close its old one. It reports whether the place
-// is free now. A socket that still answers keeps its place. Everyone in a room knows the others' peer IDs, so
-// conn has to show that this one is its own, and for a host's place that it has the host token.
-func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken, proof string, conn *wsConn) bool {
-	proven := provesPeerID(code, peerID, proof)
+// replacePeer makes room for conn to come back as peerID, and reports whether the place is free now. Everyone
+// in a room knows the others' peer IDs, so conn has to be proven to own this one, and for a host's place to
+// have the host token. The socket that holds the place loses it when nobody is behind it any more, as a phone
+// that changes network can't close its old one. A guest's place also goes to its owner when whoever took it
+// meanwhile never proved to be them.
+func (s *SignalingServer) replacePeer(code, peerID, hostToken string, proven bool, conn *wsConn) bool {
 	s.mu.Lock()
 	var old *wsConn
+	impostor := false
 	if rm, exists := s.rooms[code]; exists {
 		allowed := proven
 		if peerID == rm.hostID {
@@ -965,10 +969,11 @@ func (s *SignalingServer) replaceDeadPeer(code, peerID, hostToken, proof string,
 		}
 		if allowed {
 			old = rm.peers[peerID]
+			impostor = old != nil && peerID != rm.hostID && !old.provenID
 		}
 	}
 	s.mu.Unlock()
-	if old == nil || old == conn || old.answers(s.aliveWithin, s.probeTimeout) {
+	if old == nil || old == conn || (!impostor && old.answers(s.aliveWithin, s.probeTimeout)) {
 		return false
 	}
 	// The others see the old socket leave before the new one joins, as after any lost connection.

@@ -476,18 +476,26 @@ class LostAndFoundTableTest {
     }
 
     @Test
-    fun aRefusedMessageIsReportedAfterAReconnectToo() {
+    fun aRefusedMessageIsNoFailureOfTheRoom() {
         val joined = """{"type":"room_joined","room":"ABC234","hostId":"h","topology":"star","peers":["h"]}"""
         val limited = """{"type":"error","error":"rate limit exceeded"}"""
-        HangingUpRelay(joined, "$joined\n$limited", waitMs = 30_000).use { relay ->
-            val me = Ed25519.createProfile("Bob")
-            val transport = RemoteRelayTransport(me.publicKeyHex, NetworkSettings(signalingServerUrl = relay.url), localPrivateKeyHex = me.privateKeyHex)
-            val errors = LinkedBlockingQueue<String>()
-            try {
-                transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = { errors += it })
-                assertEquals("rate limit exceeded", errors.poll(10, TimeUnit.SECONDS))
-            } finally {
-                transport.closeAll()
+        // In the first connection to the room, and in one that was opened again.
+        for (answers in listOf(arrayOf("$joined\n$limited"), arrayOf(joined, "$joined\n$limited"))) {
+            HangingUpRelay(*answers, waitMs = 30_000).use { relay ->
+                val me = Ed25519.createProfile("Bob")
+                val transport = RemoteRelayTransport(me.publicKeyHex, NetworkSettings(signalingServerUrl = relay.url), localPrivateKeyHex = me.privateKeyHex)
+                val composite = CompositePeerTransport(me.publicKeyHex)
+                val refusals = LinkedBlockingQueue<String>()
+                val failures = LinkedBlockingQueue<String>()
+                try {
+                    composite.addMember(TransportChannelKind.INTERNET_WEBRTC, transport)
+                    composite.setRefusalListener { refusals += it }
+                    transport.joinRoomViaSignaling("ABC234", onJoined = { _, _, _ -> }, onError = { failures += it })
+                    assertEquals("rate limit exceeded", refusals.poll(10, TimeUnit.SECONDS))
+                    assertEquals(emptyList<String>(), failures.toList())
+                } finally {
+                    transport.closeAll()
+                }
             }
         }
     }

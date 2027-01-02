@@ -272,6 +272,7 @@ class RemoteRelayTransport(
     private val reconnectAttempt = AtomicInteger(0)
     private val reconnectBackoffMs = longArrayOf(1_000L, 2_000L, 4_000L, 8_000L)
     @Volatile private var linkListener: ((RelayLinkState) -> Unit)? = null
+    @Volatile private var refusalListener: ((String) -> Unit)? = null
     /** Set once the relay has let this device into the room: only then is the room worth waiting for. */
     @Volatile private var wasInRoom = false
 
@@ -489,6 +490,11 @@ class RemoteRelayTransport(
      */
     fun setLinkListener(listener: (RelayLinkState) -> Unit) {
         linkListener = listener
+    }
+
+    /** Tells [listener] why the relay refused a message from this device while it is in a room. */
+    fun setRefusalListener(listener: (String) -> Unit) {
+        refusalListener = listener
     }
 
     private fun tellLink(link: RelayLinkState) {
@@ -969,9 +975,12 @@ class RemoteRelayTransport(
                     "error" -> {
                         val error = json.optString("error", "Signaling error")
                         val refused = if (error.startsWith("host transfer")) pendingHostTransfer.getAndSet(null) else null
-                        if (refused != null) refused.onResult(false) else onError(error)
-                        // Back in the room, a refusal is about one message, which nothing else reports.
-                        if (refused == null && isReconnect && admitted && !isRoomGoneFor(error)) lastErrorCallback?.invoke(error)
+                        when {
+                            refused != null -> refused.onResult(false)
+                            // In the room, a refusal is about one message: the room and the link are fine.
+                            admitted && !isRoomGoneFor(error) -> refusalListener?.invoke(error)
+                            else -> onError(error)
+                        }
                         if (isReconnect && !admitted) {
                             // The relay keeps a refused socket for a while. Try again without waiting for that.
                             webSocket.close(1000, null)

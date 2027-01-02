@@ -53,6 +53,7 @@ type wsConn struct {
 	heardAt     atomic.Int64 // when this side last read a frame, in Unix nanoseconds
 	probeMu     sync.Mutex
 	probing     *probe // the Ping under way, guarded by probeMu (see answers)
+	provenID    bool   // its player signed for the peer ID it holds; guarded by SignalingServer.mu
 	// onPong, when set (tests only, before reading starts), sees each Pong frame this side reads.
 	onPong func(payload []byte)
 

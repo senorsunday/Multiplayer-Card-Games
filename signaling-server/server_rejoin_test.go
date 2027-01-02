@@ -79,7 +79,7 @@ func TestNobodyElseTakesAQuietPlayersPlace(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
 	_, created := openRoom(t, addr, TopologyStar)
 	guest, other := newPlayer(t), newPlayer(t)
-	_, _ = join(t, addr, created.Room, guest.id, "")
+	_, _ = joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	for name, proof := range map[string]string{"none": "", "another player's": other.proof(created.Room), "another room's": guest.proof("ABC234")} {
 		if _, got := joinWithProof(t, addr, created.Room, guest.id, proof); got.Error != errPeerActive {
 			t.Fatalf("%s proof: expected to be refused, got %+v", name, got)
@@ -90,13 +90,51 @@ func TestNobodyElseTakesAQuietPlayersPlace(t *testing.T) {
 	}
 }
 
+// While a player is away, somebody else can join under their peer ID. They can do nothing with it, and the
+// player gets their place back even though that socket answers.
+func TestAPlayerGetsTheirPlaceBackFromSomeoneWhoNeverProvedIt(t *testing.T) {
+	_, addr := serve(t, NewSignalingServer(time.Minute))
+	host, created := openRoom(t, addr, TopologyStar)
+	guest := newPlayer(t)
+	squatter, got := join(t, addr, created.Room, guest.id, "")
+	if got.Type != "room_joined" {
+		t.Fatalf("expected an older app without a proof to get in, got %+v", got)
+	}
+	gone := make(chan struct{})
+	go func() {
+		defer close(gone)
+		for {
+			if _, err := squatter.ReadText(MaxMessageBytes); err != nil {
+				return
+			}
+		}
+	}()
+	owner, back := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
+	if back.Type != "room_joined" {
+		t.Fatalf("expected the player back in the room, got %+v", back)
+	}
+	<-gone
+	for _, want := range []string{"peer_joined", "peer_left", "peer_joined"} {
+		if got := readJSON(t, host); got.Type != want || got.PeerID != guest.id {
+			t.Fatalf("expected %s, got %+v", want, got)
+		}
+	}
+	go func() { _, _ = owner.ReadText(MaxMessageBytes) }()
+	// Not the other way round, and not from the player's own live connection either.
+	for _, proof := range []string{"", guest.proof(created.Room)} {
+		if _, got := joinWithProof(t, addr, created.Room, guest.id, proof); got.Error != errPeerActive {
+			t.Fatalf("expected the owner to keep the place, got %+v", got)
+		}
+	}
+}
+
 // A phone that switches from Wi-Fi to mobile data can't close its old socket, and the relay hears nothing of it.
 func TestAPlayerWhosePhoneChangedNetworkGetsBackIn(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
 	guest := newPlayer(t)
 	host, created := openRoom(t, addr, TopologyMesh)
 	// Nobody reads this socket any more, so it answers no Ping.
-	_, _ = join(t, addr, created.Room, guest.id, "")
+	_, _ = joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	if got := readJSON(t, host); got.Type != "peer_joined" {
 		t.Fatalf("expected peer_joined, got %+v", got)
 	}
@@ -121,7 +159,7 @@ func TestAPlayerWhoIsStillThereKeepsTheirPlace(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
 	guest := newPlayer(t)
 	_, created := openRoom(t, addr, TopologyStar)
-	first, _ := join(t, addr, created.Room, guest.id, "")
+	first, _ := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	heard := make(chan error, 1)
 	go func() { _, err := first.ReadText(MaxMessageBytes); heard <- err }() // answers Pings meanwhile
 	_, second := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
@@ -170,7 +208,7 @@ func TestManyJoinsAtOnceSendALivePlayerOnePing(t *testing.T) {
 	_, addr := serve(t, goneQuiet())
 	guest := newPlayer(t)
 	_, created := openRoom(t, addr, TopologyMesh)
-	first, _ := join(t, addr, created.Room, guest.id, "")
+	first, _ := joinWithProof(t, addr, created.Room, guest.id, guest.proof(created.Room))
 	lost := make(chan error, 1)
 	go func() {
 		time.Sleep(100 * time.Millisecond) // a slow connection: the Pong comes after every join
